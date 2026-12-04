@@ -1,0 +1,92 @@
+import type {
+  Enquiry,
+  FulfilmentMethod,
+  Order,
+  OrderStatus,
+  PaymentStatus,
+  Product,
+  ShopConfig,
+  ShopCopy,
+  ShopSettings,
+  TrayLine,
+} from '@/lib/types';
+
+export interface CreateOrderInput {
+  customerName: string;
+  whatsapp: string;
+  instagram?: string;
+  note?: string;
+  method: FulfilmentMethod;
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  fulfilDate: string;
+  slotId: string | null;
+  lines: TrayLine[];
+}
+
+export interface CreateEnquiryInput {
+  occasion: string;
+  neededDate: string;
+  servings?: number;
+  weightKg: number;
+  budget?: string;
+  flavour: string;
+  eggless: boolean;
+  notes: string;
+  photoUrls: string[];
+  method: FulfilmentMethod;
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  customerName: string;
+  whatsapp: string;
+  company?: string;
+  quantity?: number;
+}
+
+export interface SaveQuoteInput {
+  quotePaise: number;
+  depositPaise?: number;
+  quoteNote?: string;
+}
+
+export interface ConvertEnquiryOverrides {
+  fulfilDate?: string;
+  slotId?: string | null;
+  method?: FulfilmentMethod;
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  note?: string;
+}
+
+export interface ShopRepository {
+  getShopBySlug(slug: string): Promise<ShopConfig | null>;
+  listProducts(slug: string): Promise<Product[]>;
+  getCopy(slug: string): Promise<ShopCopy | null>;
+}
+
+export interface OrderRepository {
+  listOrders(slug: string): Promise<Order[]>;
+  getOrderByCode(slug: string, code: string): Promise<Order | null>;
+  createOrder(slug: string, input: CreateOrderInput): Promise<Order>;
+  updateOrderStatus(slug: string, orderId: string, status: OrderStatus): Promise<Order>;
+  updateOrderPayment(
+    slug: string,
+    orderId: string,
+    paymentStatus: PaymentStatus,
+    paidPaise: number,
+  ): Promise<Order>;
+  listEnquiries(slug: string): Promise<Enquiry[]>;
+  createEnquiry(slug: string, input: CreateEnquiryInput): Promise<Enquiry>;
+  saveQuote(slug: string, enquiryId: string, quote: SaveQuoteInput): Promise<Enquiry>;
+  convertEnquiryToOrder(
+    slug: string,
+    enquiryId: string,
+    overrides?: ConvertEnquiryOverrides,
+  ): Promise<Order>;
+  getSettings(slug: string): Promise<ShopSettings>;
+  setTakingOrders(slug: string, takingOrders: boolean): Promise<ShopSettings>;
+  subscribe(slug: string, cb: () => void): () => void;
+}

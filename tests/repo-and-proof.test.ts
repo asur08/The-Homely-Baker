@@ -1,0 +1,345 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { computeProofMetrics } from '@/lib/proof';
+import { createDemoOrderRepository, createDemoShopRepository } from '@/lib/repo/demo';
+import { getOrderRepository, getShopRepository } from '@/lib/repo';
+import { config } from '@/tenants/eroor-demo/config';
+import { products } from '@/tenants/eroor-demo/products';
+import type { Enquiry, Order } from '@/lib/types';
+
+describe('DemoShopRepository', () => {
+  it('resolves eroor-demo config, products, and copy and returns null/empty for unknown shops', async () => {
+    const shopRepo = createDemoShopRepository();
+    const shop = await shopRepo.getShopBySlug('eroor-demo');
+    expect(shop?.name).toBe(config.name);
+
+    const shopProducts = await shopRepo.listProducts('eroor-demo');
+    expect(shopProducts).toHaveLength(products.length);
+
+    const copy = await shopRepo.getCopy('eroor-demo');
+    expect(copy?.heroPrimaryCta).toBeTruthy();
+
+    expect(await shopRepo.getShopBySlug('non-existent')).toBeNull();
+    expect(await shopRepo.listProducts('non-existent')).toEqual([]);
+    expect(await shopRepo.getCopy('non-existent')).toBeNull();
+  });
+});
+
+describe('demo OrderRepository isolation and proof tracking', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete process.env.NEXT_PUBLIC_DATA_MODE;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.NEXT_PUBLIC_DATA_MODE;
+  });
+
+  it('isolates orders, enquiries, and settings strictly by shopSlug', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+    const created = await repo.createOrder('eroor-demo', {
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+      method: 'pickup',
+      fulfilDate: '2026-12-10',
+      slotId: config.slots[0].id,
+      lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: 0 }],
+    });
+
+    expect(await repo.listOrders('eroor-demo')).toHaveLength(1);
+    expect(await repo.listOrders('other-shop')).toHaveLength(0);
+    expect(await repo.getOrderByCode('eroor-demo', created.code.toLowerCase())).toMatchObject({
+      id: created.id,
+      shopSlug: 'eroor-demo',
+    });
+    expect(await repo.getOrderByCode('other-shop', created.code)).toBeNull();
+
+    await repo.createEnquiry('eroor-demo', {
+      occasion: 'Birthday',
+      neededDate: '2026-12-12',
+      weightKg: 1.5,
+      flavour: 'Chocolate Truffle',
+      eggless: true,
+      notes: 'Minimal icing',
+      photoUrls: [],
+      method: 'pickup',
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+    });
+    expect(await repo.listEnquiries('eroor-demo')).toHaveLength(1);
+    expect(await repo.listEnquiries('other-shop')).toHaveLength(0);
+
+    await repo.setTakingOrders('eroor-demo', false);
+    expect((await repo.getSettings('eroor-demo')).takingOrders).toBe(false);
+    expect((await repo.getSettings('other-shop')).takingOrders).toBe(true);
+  });
+
+  it('recomputes canonical prices and rejects orders when shop is paused or unknown', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+
+    const order = await repo.createOrder('eroor-demo', {
+      customerName: 'Meera',
+      whatsapp: '9876543210',
+      method: 'delivery',
+      zone: config.deliveryZones[0].id,
+      address: 'Eroor South Junction',
+      fulfilDate: '2026-12-10',
+      slotId: null,
+      lines: [{ type: 'simple', productId: simple.id, qty: 2, pricePaise: 1 }],
+    });
+
+    expect(order.subtotalPaise).toBe(simple.pricePaise * 2);
+    expect(order.deliveryPaise).toBe(config.deliveryZones[0].feePaise);
+    expect(order.totalPaise).toBe(simple.pricePaise * 2 + config.deliveryZones[0].feePaise);
+    expect(order.status).toBe('new');
+    expect(order.paymentStatus).toBe('unpaid');
+    expect(order.paidPaise).toBe(0);
+    expect(order.depositPaise).toBe(0);
+    expect(order.source).toBe('site');
+    expect(order.slotId).toBeNull();
+
+    await repo.setTakingOrders('eroor-demo', false);
+    await expect(
+      repo.createOrder('eroor-demo', {
+        customerName: 'Meera',
+        whatsapp: '9876543210',
+        method: 'pickup',
+        fulfilDate: '2026-12-10',
+        slotId: config.slots[0].id,
+        lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: 0 }],
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      repo.createOrder('missing-shop', {
+        customerName: 'Meera',
+        whatsapp: '9876543210',
+        method: 'pickup',
+        fulfilDate: '2026-12-10',
+        slotId: null,
+        lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: 0 }],
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('excludes unconfirmed new orders from Confirmed ₹ and converts enquiries cleanly', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+    const newOrder = await repo.createOrder('eroor-demo', {
+      customerName: 'Unconfirmed',
+      whatsapp: '9876543210',
+      method: 'pickup',
+      fulfilDate: '2026-12-10',
+      slotId: config.slots[0].id,
+      lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: 0 }],
+    });
+
+    let metrics = computeProofMetrics(await repo.listOrders('eroor-demo'), []);
+    expect(metrics.confirmedCount).toBe(0);
+    expect(metrics.bookedPaise).toBe(0);
+
+    const enq = await repo.createEnquiry('eroor-demo', {
+      occasion: 'Birthday',
+      neededDate: '2026-12-12',
+      weightKg: 2,
+      flavour: 'Chocolate Truffle',
+      eggless: true,
+      notes: 'Gold drip',
+      photoUrls: [],
+      method: 'delivery',
+      zone: config.deliveryZones[0].id,
+      address: 'Near Eroor Temple',
+      landmark: 'Opposite library',
+      customerName: 'Dev',
+      whatsapp: '9876543211',
+    });
+    await repo.saveQuote('eroor-demo', enq.id, {
+      quotePaise: 240000,
+      depositPaise: 100000,
+      quoteNote: 'Includes topper',
+    });
+    const converted = await repo.convertEnquiryToOrder('eroor-demo', enq.id);
+
+    expect(converted.status).toBe('confirmed');
+    expect(converted.confirmedAt).toBeTruthy();
+    expect(converted.source).toBe('enquiry');
+    expect(converted.slotId).toBeNull();
+    expect(converted.lines).toEqual([]);
+    expect(converted.depositPaise).toBe(100000);
+    expect(converted.address).toBe('Near Eroor Temple');
+    expect(converted.landmark).toBe('Opposite library');
+    expect(converted.totalPaise).toBe(240000 + config.deliveryZones[0].feePaise);
+
+    // Prevent duplicate conversion
+    await expect(repo.convertEnquiryToOrder('eroor-demo', enq.id)).rejects.toThrow();
+
+    await repo.updateOrderPayment('eroor-demo', converted.id, 'deposit_paid', 100000);
+    metrics = computeProofMetrics(
+      await repo.listOrders('eroor-demo'),
+      await repo.listEnquiries('eroor-demo'),
+    );
+    expect(metrics.confirmedCount).toBe(1);
+    expect(metrics.pendingNewCount).toBe(1);
+    expect(metrics.bookedPaise).toBe(converted.totalPaise);
+    expect(metrics.collectedPaise).toBe(100000);
+    expect(metrics.conversionPct).toBe(100);
+    expect(newOrder.status).toBe('new');
+
+    const confirmedSiteOrder = await repo.updateOrderStatus('eroor-demo', newOrder.id, 'confirmed');
+    expect(confirmedSiteOrder.confirmedAt).toBeTruthy();
+    const afterConfirmMetrics = computeProofMetrics(
+      await repo.listOrders('eroor-demo'),
+      await repo.listEnquiries('eroor-demo'),
+    );
+    expect(afterConfirmMetrics.confirmedCount).toBe(2);
+    expect(afterConfirmMetrics.pendingNewCount).toBe(0);
+    expect(afterConfirmMetrics.bookedPaise).toBe(converted.totalPaise + newOrder.totalPaise);
+  });
+
+  it('excludes cancelled orders from bookedPaise and collectedPaise in computeProofMetrics', () => {
+    const baseOrder: Order = {
+      id: 'ord-1',
+      shopSlug: 'eroor-demo',
+      code: 'ED-2345',
+      status: 'handed',
+      paymentStatus: 'paid',
+      paidPaise: 50000,
+      depositPaise: 0,
+      customerName: 'Asha',
+      whatsapp: '9876543210',
+      method: 'pickup',
+      fulfilDate: '2026-12-10',
+      slotId: 'morning',
+      lines: [],
+      subtotalPaise: 50000,
+      deliveryPaise: 0,
+      totalPaise: 50000,
+      source: 'site',
+      createdAt: '2026-12-04T10:00:00Z',
+      confirmedAt: '2026-12-04T10:05:00Z',
+      statusChangedAt: '2026-12-04T12:00:00Z',
+    };
+    const cancelledOrder: Order = {
+      ...baseOrder,
+      id: 'ord-2',
+      code: 'ED-6789',
+      status: 'cancelled',
+      paidPaise: 25000,
+      totalPaise: 70000,
+    };
+    const enquiries: Enquiry[] = [
+      {
+        id: 'enq-1',
+        shopSlug: 'eroor-demo',
+        status: 'won',
+        occasion: 'Birthday',
+        neededDate: '2026-12-12',
+        weightKg: 1,
+        flavour: 'Vanilla',
+        eggless: true,
+        notes: '',
+        photoUrls: [],
+        method: 'pickup',
+        customerName: 'Asha',
+        whatsapp: '9876543210',
+        createdAt: '2026-12-04T09:00:00Z',
+      },
+      {
+        id: 'enq-2',
+        shopSlug: 'eroor-demo',
+        status: 'quoted',
+        occasion: 'Anniversary',
+        neededDate: '2026-12-13',
+        weightKg: 2,
+        flavour: 'Chocolate',
+        eggless: false,
+        notes: '',
+        photoUrls: [],
+        method: 'pickup',
+        customerName: 'Bala',
+        whatsapp: '9876543211',
+        createdAt: '2026-12-04T09:30:00Z',
+      },
+      {
+        id: 'enq-3',
+        shopSlug: 'eroor-demo',
+        status: 'lost',
+        occasion: 'Office',
+        neededDate: '2026-12-14',
+        weightKg: 1,
+        flavour: 'Coffee',
+        eggless: true,
+        notes: '',
+        photoUrls: [],
+        method: 'pickup',
+        customerName: 'Chitra',
+        whatsapp: '9876543212',
+        createdAt: '2026-12-04T09:45:00Z',
+      },
+    ];
+
+    const metrics = computeProofMetrics([baseOrder, cancelledOrder], enquiries);
+    expect(metrics).toEqual({
+      confirmedCount: 1,
+      pendingNewCount: 0,
+      bookedPaise: 50000,
+      collectedPaise: 50000,
+      enquiryCount: 3,
+      wonEnquiryCount: 1,
+      conversionPct: 33,
+    });
+  });
+
+  it('notifies slug-scoped subscribers via BroadcastChannel and storage events without leaking across shops', async () => {
+    const repo = createDemoOrderRepository();
+    const eroorCb = vi.fn();
+    const otherCb = vi.fn();
+
+    const unsubEroor = repo.subscribe('eroor-demo', eroorCb);
+    const unsubOther = repo.subscribe('other-shop', otherCb);
+
+    await repo.setTakingOrders('eroor-demo', false);
+    expect(eroorCb).toHaveBeenCalledTimes(1);
+    expect(otherCb).not.toHaveBeenCalled();
+
+    // Simulate cross-tab storage event for eroor-demo vs other-shop
+    window.dispatchEvent(new StorageEvent('storage', { key: 'orders:eroor-demo' }));
+    expect(eroorCb).toHaveBeenCalledTimes(2);
+    expect(otherCb).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new StorageEvent('storage', { key: 'orders:other-shop' }));
+    expect(eroorCb).toHaveBeenCalledTimes(2);
+    expect(otherCb).toHaveBeenCalledTimes(1);
+
+    unsubEroor();
+    unsubOther();
+  });
+
+  it('handles SSR (no window / no BroadcastChannel) gracefully', async () => {
+    vi.stubGlobal('window', undefined);
+    vi.stubGlobal('BroadcastChannel', undefined);
+
+    const repo = createDemoOrderRepository();
+    expect(await repo.listOrders('eroor-demo')).toEqual([]);
+    expect(await repo.listEnquiries('eroor-demo')).toEqual([]);
+    expect(await repo.getSettings('eroor-demo')).toEqual({
+      shopSlug: 'eroor-demo',
+      takingOrders: true,
+    });
+
+    const unsub = repo.subscribe('eroor-demo', () => {});
+    expect(() => unsub()).not.toThrow();
+  });
+
+  it('factory returns demo repos by default and throws a clear error for live mode', () => {
+    expect(getShopRepository()).toBeDefined();
+    expect(getOrderRepository()).toBeDefined();
+
+    process.env.NEXT_PUBLIC_DATA_MODE = 'live';
+    expect(() => getShopRepository()).toThrow(/live/i);
+    expect(() => getOrderRepository()).toThrow(/live/i);
+  });
+});
