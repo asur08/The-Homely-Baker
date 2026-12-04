@@ -251,6 +251,70 @@ describe('3-step no-account checkout flow', () => {
     const fullSlotBtn = within(dialog).getByRole('button', { name: /Full/i }) as HTMLButtonElement;
     expect(fullSlotBtn.disabled).toBe(true);
   });
+
+  it('keeps SuccessView mounted after onClearTray changes leadTime.earliestDate for 24h lead-time items', async () => {
+    // 10:00 IST on Friday Dec 4 (before 11:00 cutoff): empty tray allows same-day Dec 4, 24h cake pushes earliestDate to Dec 5
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-04T04:30:00Z'));
+
+    try {
+      const cakeProduct = products.find((p) => p.id === 'signature-celebration-cake')!;
+      getTrayApi('eroor-demo').addOptionsLine(
+        cakeProduct,
+        { weight: '0.5', flavour: 'truffle', eggless: false },
+        1,
+      );
+
+      render(<MenuClient shop={config} products={products.filter((p) => p.active)} />);
+
+      const trayPanel = screen.getByTestId('tray-panel');
+      await waitFor(() => {
+        expect((within(trayPanel).getByRole('button', { name: 'Check out' }) as HTMLButtonElement).disabled).toBe(false);
+      });
+
+      fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
+      const dialog = screen.getByRole('dialog');
+
+      fireEvent.click(within(dialog).getByRole('button', { name: /Continue/i }));
+      await waitFor(() => expect(dialog.textContent).toContain('Step 2 of 3'));
+
+      fireEvent.change(within(dialog).getByLabelText(/Your name/i), { target: { value: 'Kavya Das' } });
+      fireEvent.change(within(dialog).getByLabelText(/WhatsApp number/i), { target: { value: '9847012345' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: /Review order/i }));
+      await waitFor(() => expect(dialog.textContent).toContain('Step 3 of 3'));
+
+      fireEvent.click(within(dialog).getByRole('button', { name: /Place order/i }));
+
+      await waitFor(() => {
+        expect(getTrayApi('eroor-demo').lines).toHaveLength(0);
+        expect(dialog.textContent).toMatch(/ED-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}/);
+      });
+      expect(within(dialog).getByRole('link', { name: /Confirm on WhatsApp/i })).toBeTruthy();
+      expect(dialog.textContent).not.toContain('Step 1 of 3');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows Pickup only and disables Delivery cleanly when shop.deliveryZones is empty', async () => {
+    const pickupOnlyShop = { ...config, deliveryZones: [] };
+    getTrayApi('eroor-demo').setSimpleQty(simpleProduct.id, 2, simpleProduct.pricePaise);
+
+    render(<MenuClient shop={pickupOnlyShop} products={products.filter((p) => p.active)} />);
+    const trayPanel = screen.getByTestId('tray-panel');
+    await waitFor(() => {
+      expect((within(trayPanel).getByRole('button', { name: 'Check out' }) as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
+    const dialog = screen.getByRole('dialog');
+
+    const deliveryBtn = within(dialog).getByRole('button', { name: /Delivery/i }) as HTMLButtonElement;
+    expect(deliveryBtn.disabled).toBe(true);
+    expect(dialog.textContent).toContain('Pickup only');
+    expect(dialog.textContent).not.toContain('∞');
+    expect(dialog.textContent).not.toContain('Infinity');
+  });
 });
 
 describe('/s/[slug]/order/[code] UPI & live status page', () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
@@ -63,8 +63,12 @@ export function CheckoutModal({
     [shop, products, lines],
   );
 
+  const wasOpenRef = useRef(false);
+
   useEffect(() => {
-    if (!open) return;
+    const justOpened = open && !wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (!justOpened) return;
     setStep(1);
     setCreatedOrder(null);
     setSubmitting(false);
@@ -107,7 +111,10 @@ export function CheckoutModal({
 
   const effectiveHow: StepHowValues = {
     ...how,
-    method: subtotalPaise < shop.minDeliveryOrderPaise ? 'pickup' : how.method,
+    method:
+      subtotalPaise < shop.minDeliveryOrderPaise || shop.deliveryZones.length === 0
+        ? 'pickup'
+        : how.method,
     fulfilDate: effectiveDate,
     slotId: effectiveSlotId,
   };

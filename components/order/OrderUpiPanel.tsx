@@ -63,6 +63,7 @@ export function OrderUpiPanel({ shop, order }: OrderUpiPanelProps) {
 
         {qrDataUrl && (
           <div className="shrink-0 rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-2.5 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={qrDataUrl}
               alt={`UPI QR code for ${order.code}`}

@@ -40,9 +40,10 @@ export function StepHow({
   onNext,
 }: StepHowProps) {
   const [error, setError] = useState<string | null>(null);
-  const deliveryAllowed = subtotalPaise >= shop.minDeliveryOrderPaise;
+  const hasZones = shop.deliveryZones.length > 0;
+  const deliveryAllowed = hasZones && subtotalPaise >= shop.minDeliveryOrderPaise;
   const shortfallPaise = Math.max(0, shop.minDeliveryOrderPaise - subtotalPaise);
-  const minZoneFee = Math.min(...shop.deliveryZones.map((z) => z.feePaise));
+  const minZoneFee = hasZones ? Math.min(...shop.deliveryZones.map((z) => z.feePaise)) : 0;
 
   const handleSelectMethod = (method: FulfilmentMethod) => {
     if (method === 'delivery' && !deliveryAllowed) return;
@@ -116,13 +117,15 @@ export function StepHow({
               Delivery
             </span>
             <span className="text-xs text-ink/70">
-              {deliveryAllowed
-                ? `Zones from ${formatInr(minZoneFee)}`
-                : `Add ${formatInr(shortfallPaise)} more for delivery`}
+              {!hasZones
+                ? 'Pickup only'
+                : deliveryAllowed
+                  ? `Zones from ${formatInr(minZoneFee)}`
+                  : `Add ${formatInr(shortfallPaise)} more for delivery`}
             </span>
           </button>
         </div>
-        {!deliveryAllowed && (
+        {hasZones && !deliveryAllowed && (
           <p className="text-xs text-accent">
             Add {formatInr(shortfallPaise)} more to unlock delivery (minimum{' '}
             {formatInr(shop.minDeliveryOrderPaise)}). Pickup has no minimum.
