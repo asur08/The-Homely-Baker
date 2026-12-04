@@ -1,0 +1,38 @@
+# AGENTS.md — `{PLATFORM}` Engineering Guidelines
+
+This repository implements `{PLATFORM}`, a multi-tenant pre-order platform for Kochi bakeries and destination cafés, built with Next.js 15 (App Router), TypeScript (strict), and Tailwind CSS v4.
+
+## Global Constraints
+
+1. **Brand & Placeholder Discipline**
+   - Keep `{PLATFORM}` as the platform brand placeholder everywhere until a name is chosen.
+   - **Never invent real Eroor shop names, branding, menus, prices, addresses, WhatsApp numbers, UPI IDs, or FSSAI numbers.** All demo data must use clearly marked `eroor-demo` placeholders (`Eroor Crumb & Whisk`, prefix `ED`).
+   - Leave `Bakery Website Claude Code Prompt.md` untouched as a reference document.
+
+2. **Money in Integer Paise**
+   - Store, pass, and compute all money strictly in integer **paise** (`₹650` = `65000`).
+   - Every monetary field uses a `*Paise` suffix (`pricePaise`, `feePaise`, `minDeliveryOrderPaise`, `priceDeltaPaise`, `subtotalPaise`, `deliveryPaise`, `totalPaise`, `depositPaise`, `paidPaise`, `quotePaise`).
+   - Format INR exclusively with `formatInr(paise)` using `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })`.
+
+3. **Multi-Tenant Isolation**
+   - Never hard-code shop copy, theme colors, phone numbers, or prices inside components.
+   - Scope every repository call, `BroadcastChannel`, and `localStorage` key (`tray:<slug>`, `orders:<slug>`, `enquiries:<slug>`, `settings:<slug>`) by `shopSlug`.
+
+4. **Timezone & Lead-Time**
+   - Evaluate all fulfilment dates, same-day cutoffs, and lead-time calculations in `Asia/Kolkata` (`IST`, UTC+5:30).
+
+5. **Stage 1 Scope & Visual Rules**
+   - Use fast Tailwind/CSS transitions only in Stage 1 (no GSAP, Lenis, SVG bite-mark preloader, or 3D box-fold).
+   - Product visuals use neutral SVG/shape placeholders matching `product.shape` (`round | square | tall | wide`) and `product.bg` — never stock or scraped photos.
+   - Ensure `>= 4.5:1` WCAG contrast between `ink` and `cream`/`butter` across all theme presets (`candy`, `heritage`, `fresh`).
+
+6. **Code Hygiene & Verification Gates**
+   - Keep files and components focused and ≤ ~200 lines where practical.
+   - Follow strict TDD (RED -> GREEN -> verify -> commit).
+   - Verify with `npm test && npm run typecheck && npm run lint` (and `npm run build` for UI/route changes).
+
+## `docs/superpowers/` Workflow
+
+- Product requirements live in `docs/superpowers/specs/`.
+- Task-by-task implementation plans live in `docs/superpowers/plans/`.
+- Always consult the spec and plan before altering domain schemas, pricing rules, or repository contracts.

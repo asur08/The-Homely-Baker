@@ -1,0 +1,263 @@
+export type ThemePresetName = 'candy' | 'heritage' | 'fresh';
+
+export type DisplayFontName = 'Fraunces' | 'Gluten';
+
+export type OrderStyle = 'box' | 'options' | 'simple' | 'enquiry';
+
+export type ProductShape = 'round' | 'square' | 'tall' | 'wide';
+
+export type OrderStatus =
+  | 'new'
+  | 'confirmed'
+  | 'preparing'
+  | 'ready'
+  | 'handed'
+  | 'cancelled';
+
+export type PaymentStatus = 'unpaid' | 'deposit_paid' | 'paid';
+
+export type FulfilmentMethod = 'pickup' | 'delivery';
+
+export type OrderSource = 'site' | 'enquiry';
+
+export type EnquiryStatus = 'new' | 'quoted' | 'won' | 'lost';
+
+export interface ThemeTokens {
+  primary: string;
+  ink: string;
+  cream: string;
+  butter: string;
+  accent: string;
+  success: string;
+}
+
+export interface DeliveryZone {
+  id: string;
+  label: string;
+  feePaise: number;
+}
+
+export interface FulfilmentSlot {
+  id: string;
+  label: string;
+  capacity?: number;
+}
+
+export interface OccasionDef {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+export interface CategoryDef {
+  id: string;
+  label: string;
+}
+
+export interface BoxSizeOption {
+  size: number;
+  label: string;
+  pricePaise: number;
+}
+
+export interface BoxDefinition {
+  id: string;
+  name: string;
+  group: string;
+  slotShape: 'circle' | 'square';
+  sizes: BoxSizeOption[];
+}
+
+export interface ShopConfig {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  orderPrefix: string;
+  themePreset: ThemePresetName;
+  themeOverrides?: Partial<ThemeTokens>;
+  displayFont: DisplayFontName;
+  whatsapp: string;
+  upiId: string;
+  upiName: string;
+  fssai: string;
+  address: string;
+  area: string;
+  mapsUrl: string;
+  hours: string;
+  instagram?: string;
+  swiggyUrl?: string;
+  zomatoUrl?: string;
+  sameDayCutoff: string;
+  closedDays: number[];
+  bookingWindowDays: number;
+  customLeadDays: number;
+  minDeliveryOrderPaise: number;
+  deliveryZones: DeliveryZone[];
+  slots: FulfilmentSlot[];
+  occasions: OccasionDef[];
+  categories: CategoryDef[];
+  boxes: BoxDefinition[];
+}
+
+export type OptionGroup =
+  | {
+      id: string;
+      label: string;
+      type: 'single';
+      required: boolean;
+      choices: { id: string; label: string; priceDeltaPaise: number }[];
+    }
+  | {
+      id: string;
+      label: string;
+      type: 'toggle';
+      priceDeltaPaise: number;
+    }
+  | {
+      id: string;
+      label: string;
+      type: 'text';
+      maxLength: number;
+    }
+  | {
+      id: string;
+      label: string;
+      type: 'photo';
+      required: boolean;
+    };
+
+export interface SeasonalWindow {
+  start: string;
+  end: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  tagline: string;
+  description?: string;
+  category: string;
+  occasions: string[];
+  orderStyle: OrderStyle;
+  pricePaise: number;
+  unit: string;
+  options?: OptionGroup[];
+  boxGroup?: string;
+  tags: string[];
+  allergens?: string[];
+  eggless: boolean;
+  veg: boolean;
+  leadHours: number;
+  dailyLimit?: number;
+  availableDays?: number[];
+  seasonal?: SeasonalWindow;
+  shape: ProductShape;
+  bg: string;
+  image?: string;
+  featured: boolean;
+  active: boolean;
+  sort: number;
+}
+
+export type TrayLine =
+  | {
+      type: 'simple';
+      productId: string;
+      qty: number;
+      pricePaise: number;
+    }
+  | {
+      type: 'options';
+      productId: string;
+      choices: Record<string, string | boolean>;
+      qty: number;
+      pricePaise: number;
+    }
+  | {
+      type: 'box';
+      boxId: string;
+      size: number;
+      items: { productId: string; qty: number }[];
+      pricePaise: number;
+    };
+
+export interface Order {
+  id: string;
+  shopSlug: string;
+  code: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paidPaise: number;
+  depositPaise: number;
+  customerName: string;
+  whatsapp: string;
+  instagram?: string;
+  note?: string;
+  method: FulfilmentMethod;
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  fulfilDate: string;
+  slotId: string | null;
+  lines: TrayLine[];
+  subtotalPaise: number;
+  deliveryPaise: number;
+  totalPaise: number;
+  source: OrderSource;
+  createdAt: string;
+  confirmedAt?: string;
+  statusChangedAt: string;
+}
+
+export interface Enquiry {
+  id: string;
+  shopSlug: string;
+  status: EnquiryStatus;
+  occasion: string;
+  neededDate: string;
+  servings?: number;
+  weightKg: number;
+  budget?: string;
+  flavour: string;
+  eggless: boolean;
+  notes: string;
+  photoUrls: string[];
+  method: FulfilmentMethod;
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  customerName: string;
+  whatsapp: string;
+  company?: string;
+  quantity?: number;
+  quotePaise?: number;
+  depositPaise?: number;
+  quoteNote?: string;
+  orderId?: string;
+  createdAt: string;
+  quotedAt?: string;
+}
+
+export interface ShopSettings {
+  shopSlug: string;
+  takingOrders: boolean;
+  chime?: boolean;
+}
+
+export interface ShopCopy {
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  occasionsHeading: string;
+  signatureHeading: string;
+  signatureSubtitle: string;
+  dealsTitle: string;
+  dealsSubtitle: string;
+  customPageTitle: string;
+  customPageSubtitle: string;
+  footerNote: string;
+  pausedBanner: string;
+}

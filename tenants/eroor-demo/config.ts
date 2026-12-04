@@ -1,0 +1,63 @@
+import type { ShopConfig } from '@/lib/types';
+
+export const config: ShopConfig = {
+  id: 'shop-eroor-demo',
+  slug: 'eroor-demo',
+  name: 'Eroor Crumb & Whisk',
+  tagline: 'Small-batch macarons, mini cheesecakes & celebration bakes in Eroor',
+  orderPrefix: 'ED',
+  themePreset: 'fresh',
+  displayFont: 'Fraunces',
+  whatsapp: '919000000001',
+  upiId: 'eroorcrumb.demo@upi',
+  upiName: 'Eroor Crumb & Whisk (Demo)',
+  fssai: 'FSSAI Reg. (Demo Placeholder): 21326000000000',
+  address: 'Demo Plot 14, Near Eroor South Junction, Tripunithura, Kochi 682306',
+  area: 'Eroor, Tripunithura',
+  mapsUrl: 'https://maps.google.com/?q=Eroor+Tripunithura+Kochi',
+  hours: 'Tue–Sun, 10:30 AM – 8:30 PM (Mon closed)',
+  instagram: '@eroorcrumb.demo',
+  swiggyUrl: 'https://www.swiggy.com',
+  zomatoUrl: 'https://www.zomato.com',
+  sameDayCutoff: '11:00',
+  closedDays: [1],
+  bookingWindowDays: 14,
+  customLeadDays: 3,
+  minDeliveryOrderPaise: 50000,
+  deliveryZones: [
+    { id: 'eroor-tripunithura', label: 'Eroor & Tripunithura', feePaise: 4000 },
+    { id: 'vyttila-maradu', label: 'Vyttila & Maradu', feePaise: 7000 },
+    { id: 'kakkanad-panampilly', label: 'Kakkanad & Panampilly Nagar', feePaise: 9500 },
+  ],
+  slots: [
+    { id: 'morning', label: '11:00 AM – 1:30 PM', capacity: 8 },
+    { id: 'afternoon', label: '2:00 PM – 5:00 PM', capacity: 10 },
+    { id: 'evening', label: '5:30 PM – 8:00 PM', capacity: 10 },
+  ],
+  occasions: [
+    { id: 'birthday', label: 'Birthday', description: 'Celebration cakes & dessert boxes' },
+    { id: 'tea-time', label: 'Tea-time', description: 'Wheat cinnamon rolls & warm loaves' },
+    { id: 'gift-boxes', label: 'Gift boxes', description: 'Build your own macaron & cheesecake box' },
+    { id: 'office', label: 'Office & team', description: 'Shared trays for studio & team treats' },
+    { id: 'custom-cake', label: 'Custom cake', description: 'Bespoke tiered & theme designs' },
+  ],
+  categories: [
+    { id: 'boxes', label: 'Macarons & Mini Cheesecakes' },
+    { id: 'bakes', label: 'Rolls & Loaves' },
+    { id: 'cakes', label: 'Celebration Cakes' },
+    { id: 'custom', label: 'Custom Cakes' },
+  ],
+  boxes: [
+    {
+      id: 'tasting-box',
+      name: 'Build-Your-Own Dessert Box',
+      group: 'tasting-box',
+      slotShape: 'circle',
+      sizes: [
+        { size: 4, label: 'Box of 4', pricePaise: 52000 },
+        { size: 6, label: 'Box of 6', pricePaise: 74000 },
+        { size: 12, label: 'Box of 12', pricePaise: 142000 },
+      ],
+    },
+  ],
+};

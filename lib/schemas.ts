@@ -1,0 +1,228 @@
+import { z } from 'zod';
+
+const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected 6-digit hex color');
+const IntPaiseSchema = z.number().int().nonnegative();
+const TimeHHMM = z.string().regex(/^\d{2}:\d{2}$/, 'Expected HH:mm time');
+const DateYYYYMMDD = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date');
+const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
+
+export const ThemePresetSchema = z.enum(['candy', 'heritage', 'fresh']);
+
+export const ThemeTokensSchema = z.object({
+  primary: HexColorSchema,
+  ink: HexColorSchema,
+  cream: HexColorSchema,
+  butter: HexColorSchema,
+  accent: HexColorSchema,
+  success: HexColorSchema,
+});
+
+export const BoxDefinitionSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  group: z.string().min(1),
+  slotShape: z.enum(['circle', 'square']),
+  sizes: z
+    .array(
+      z.object({
+        size: z.number().int().positive(),
+        label: z.string().min(1),
+        pricePaise: IntPaiseSchema,
+      }),
+    )
+    .min(1),
+});
+
+export const ShopConfigSchema = z.object({
+  id: z.string().min(1),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  tagline: z.string().min(1),
+  orderPrefix: z.string().regex(/^[A-Z]{2,4}$/),
+  themePreset: ThemePresetSchema,
+  themeOverrides: ThemeTokensSchema.partial().optional(),
+  displayFont: z.enum(['Fraunces', 'Gluten']),
+  whatsapp: z.string().regex(/^\d{10,15}$/),
+  upiId: z.string().includes('@'),
+  upiName: z.string().min(1),
+  fssai: z.string().min(1),
+  address: z.string().min(1),
+  area: z.string().min(1),
+  mapsUrl: z.string().url(),
+  hours: z.string().min(1),
+  instagram: z.string().optional(),
+  swiggyUrl: z.string().url().optional(),
+  zomatoUrl: z.string().url().optional(),
+  sameDayCutoff: TimeHHMM,
+  closedDays: z.array(z.number().int().min(0).max(6)),
+  bookingWindowDays: z.number().int().positive(),
+  customLeadDays: z.number().int().nonnegative(),
+  minDeliveryOrderPaise: IntPaiseSchema,
+  deliveryZones: z.array(
+    z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      feePaise: IntPaiseSchema,
+    }),
+  ),
+  slots: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().min(1),
+        capacity: z.number().int().positive().optional(),
+      }),
+    )
+    .min(1),
+  occasions: z.array(
+    z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      description: z.string().optional(),
+    }),
+  ),
+  categories: z.array(
+    z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+    }),
+  ),
+  boxes: z.array(BoxDefinitionSchema),
+});
+
+export const OptionGroupSchema = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    type: z.literal('single'),
+    required: z.boolean(),
+    choices: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          label: z.string().min(1),
+          priceDeltaPaise: z.number().int(),
+        }),
+      )
+      .min(1),
+  }),
+  z.object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    type: z.literal('toggle'),
+    priceDeltaPaise: z.number().int(),
+  }),
+  z.object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    type: z.literal('text'),
+    maxLength: z.number().int().positive(),
+  }),
+  z.object({
+    id: z.string().min(1),
+    label: z.string().min(1),
+    type: z.literal('photo'),
+    required: z.boolean(),
+  }),
+]);
+
+export const ProductSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  tagline: z.string().min(1),
+  description: z.string().optional(),
+  category: z.string().min(1),
+  occasions: z.array(z.string()),
+  orderStyle: z.enum(['box', 'options', 'simple', 'enquiry']),
+  pricePaise: IntPaiseSchema,
+  unit: z.string().min(1),
+  options: z.array(OptionGroupSchema).optional(),
+  boxGroup: z.string().min(1).optional(),
+  tags: z.array(z.string()),
+  allergens: z.array(z.string()).optional(),
+  eggless: z.boolean(),
+  veg: z.boolean(),
+  leadHours: z.number().int().nonnegative(),
+  dailyLimit: z.number().int().positive().optional(),
+  availableDays: z.array(z.number().int().min(0).max(6)).optional(),
+  seasonal: z
+    .object({
+      start: DateYYYYMMDD,
+      end: DateYYYYMMDD,
+    })
+    .optional(),
+  shape: z.enum(['round', 'square', 'tall', 'wide']),
+  bg: HexColorSchema,
+  image: z.string().optional(),
+  featured: z.boolean(),
+  active: z.boolean(),
+  sort: z.number().int(),
+});
+
+export const TrayLineSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('simple'),
+    productId: z.string().min(1),
+    qty: z.number().int().positive(),
+    pricePaise: IntPaiseSchema,
+  }),
+  z.object({
+    type: z.literal('options'),
+    productId: z.string().min(1),
+    choices: z.record(z.union([z.string(), z.boolean()])),
+    qty: z.number().int().positive(),
+    pricePaise: IntPaiseSchema,
+  }),
+  z.object({
+    type: z.literal('box'),
+    boxId: z.string().min(1),
+    size: z.number().int().positive(),
+    items: z.array(z.object({ productId: z.string().min(1), qty: z.number().int().positive() })),
+    pricePaise: IntPaiseSchema,
+  }),
+]);
+
+export const CheckoutInputSchema = z
+  .object({
+    customerName: z.string().trim().min(2, 'Please enter your name'),
+    whatsapp: IndianPhoneSchema,
+    instagram: z.string().trim().optional(),
+    note: z.string().trim().max(300).optional(),
+    method: z.enum(['pickup', 'delivery']),
+    zone: z.string().optional(),
+    address: z.string().trim().optional(),
+    landmark: z.string().trim().optional(),
+    fulfilDate: DateYYYYMMDD,
+    slotId: z.string().nullable(),
+    lines: z.array(TrayLineSchema).min(1, 'Your tray is empty'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.method === 'delivery') {
+      if (!data.zone) {
+        ctx.addIssue({ code: 'custom', path: ['zone'], message: 'Select a delivery zone' });
+      }
+      if (!data.address || data.address.length < 5) {
+        ctx.addIssue({ code: 'custom', path: ['address'], message: 'Enter your delivery address' });
+      }
+    }
+  });
+
+export const EnquiryInputSchema = z.object({
+  occasion: z.string().min(1),
+  neededDate: DateYYYYMMDD,
+  servings: z.number().int().positive().optional(),
+  weightKg: z.number().positive(),
+  budget: z.string().optional(),
+  flavour: z.string().min(1, 'Pick or type a flavour'),
+  eggless: z.boolean(),
+  notes: z.string().trim().max(600),
+  photoUrls: z.array(z.string()).max(3),
+  method: z.enum(['pickup', 'delivery']),
+  zone: z.string().optional(),
+  address: z.string().trim().optional(),
+  landmark: z.string().trim().optional(),
+  customerName: z.string().trim().min(2, 'Please enter your name'),
+  whatsapp: IndianPhoneSchema,
+  company: z.string().trim().optional(),
+  quantity: z.number().int().positive().optional(),
+});
