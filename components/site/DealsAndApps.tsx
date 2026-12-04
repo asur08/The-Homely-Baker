@@ -21,7 +21,7 @@ export function DealsAndApps({ shop, copy }: DealsAndAppsProps) {
         <div className="space-y-4 lg:col-span-7">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-accent">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Kochi pickup &amp; scheduled delivery</span>
+            <span>{shop.area} pickup &amp; scheduled delivery</span>
           </div>
 
           <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">

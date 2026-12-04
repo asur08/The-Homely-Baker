@@ -10,6 +10,7 @@ import { middleware } from '@/middleware';
 import ShopLayout from '@/app/s/[slug]/layout';
 import ShopSiteLayout from '@/app/s/[slug]/(site)/layout';
 import StorefrontPage from '@/app/s/[slug]/(site)/page';
+import { DealsAndApps } from '@/components/site/DealsAndApps';
 
 const mockNotFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND');
@@ -133,5 +134,13 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     await waitFor(() => {
       expect(screen.getByText(eroorCopy.pausedBanner)).toBeTruthy();
     });
+  });
+
+  it('renders DealsAndApps area badge dynamically from shop.area without hard-coded Kochi', () => {
+    const customShop = { ...eroorConfig, area: 'Thrissur' };
+    const { container } = render(<DealsAndApps shop={customShop} copy={eroorCopy} />);
+
+    expect(screen.getByText('Thrissur pickup & scheduled delivery')).toBeTruthy();
+    expect(container.textContent).not.toContain('Kochi');
   });
 });
