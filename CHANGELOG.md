@@ -1,0 +1,42 @@
+# Changelog
+
+All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
+
+## [Stage 1 Demo] — 2026-12-04
+
+### Task 1: Workspace, Schemas, Themes & Demo Tenant (`1b54c15`)
+- Scaffolded Next.js 15 (App Router), TypeScript strict mode, Tailwind CSS v4, ESLint, and Vitest.
+- Defined domain types (`lib/types.ts`), Zod schemas (`lib/schemas.ts`), integer-paise INR formatting (`lib/format.ts`), and accessible WCAG `>= 4.5:1` theme presets (`candy`, `heritage`, `fresh` in `lib/themes.ts`).
+- Created the `eroor-demo` placeholder tenant (`tenants/eroor-demo/config.ts`, `products.ts`, `copy.ts`).
+
+### Task 2: Canonical Paise Pricing, Order Codes, UPI & WhatsApp Builders (`0ca23db`)
+- Added integer-paise pricing and 50% custom-cake deposit calculations (`lib/pricing.ts`).
+- Added deterministic-format order code generation (`lib/order-code.ts`), UPI intent deep-link builder (`lib/upi.ts`), and WhatsApp order/enquiry/quote link builders (`lib/whatsapp.ts`).
+
+### Task 3: IST Lead-Time & Slot Capacity Engine (`1b6e3c6`)
+- Implemented `Asia/Kolkata` (`IST`, UTC+5:30) fulfilment date resolution enforcing `sameDayCutoff`, `closedDays`, `leadHours`, `customLeadDays`, and `bookingWindowDays` (`lib/lead-time.ts`).
+- Added active-order slot capacity aggregation (`lib/slots.ts`).
+
+### Task 4: Repository Contracts, Demo Storage & Proof Metrics (`d4169e3`, `7533d94`)
+- Defined `ShopRepository` and `OrderRepository` interfaces (`lib/repo/types.ts`) with `NEXT_PUBLIC_DATA_MODE` switching (`lib/repo/index.ts`).
+- Implemented Zod-backed `DemoShopRepository` (`lib/repo/demo-shop.ts`) and slug-isolated `DemoOrderRepository` backed by `localStorage` + `BroadcastChannel` (`lib/repo/demo.ts`, `lib/repo/demo-storage.ts`), preventing same-tab double notifications.
+- Added proof KPI calculations for orders, revenue, and commission saved (`lib/proof.ts`).
+
+### Task 5: Multi-Shop Routing, Theme Injection & Storefront (`b347eb5`, `124b6f9`)
+- Added `/?shop=<slug>` redirect middleware (`middleware.ts`), `{PLATFORM}` landing page (`app/(platform)/page.tsx`), and `/s/[slug]` layouts injecting per-shop CSS variables and display fonts (`app/s/[slug]/layout.tsx`).
+- Built storefront components (`Header`, `Hero`, `OccasionTiles`, `SignatureGrid`, `DealsAndApps`, `Footer`, `PausedBanner`, `ShapePlaceholder`, `ToastStack`).
+
+### Task 6: Shared Tray Store, Menu Filters & 4 Order Styles (`a1f7510`, `336b915`)
+- Added slug-scoped Zustand tray store (`lib/tray-store.ts`, `lib/tray-storage.ts`) and `/s/[slug]/menu`.
+- Implemented search and category/occasion/dietary filters (`MenuFilters`, `MenuProductGrid`, `ProductCard`), `ProductSheet` (`OptionGroupField`), `BoxBuilder` for mix-and-match boxes, `LeadTimeNote`, `TrayPanel`, and `MobileTrayBar`.
+
+### Task 7: 3-Step No-Account Checkout & `/order/[code]` UPI Page (`3b6e48c`, `e6d5e8a`)
+- Implemented `CheckoutModal` (`StepWho`, `StepHow`, `DeliveryFields`, `StepReview`, `OrderLinesReceipt`, `SuccessView`) with zone minimum guards, IST slot validation, WhatsApp handoff, and repository persistence.
+- Added `/s/[slug]/order/[code]` (`OrderStatusClient`, `OrderUpiPanel`) with QR code rendering, UPI deep link, and live status sync.
+
+### Task 8: Custom Cake Enquiry & Mobile-First Kitchen Board (`80a3eb7`, `efb2a75`)
+- Built `/s/[slug]/custom` (`EnquiryForm`, `EnquiryFulfilmentSection`, `PhotoUpload` with client-side canvas resizing in `lib/image-resize.ts`, `EnquirySuccessCard`).
+- Built `/s/[slug]/kitchen` (`KitchenShell`, `KitchenHeader`, `KitchenBoardView`, `ProofKpiStrip`, `OrderCard`, `OrderCardActions`, `EnquiryCard`, `QuoteForm`, `EnquiryConvertPanel`, and demo reset/seed helpers in `kitchen-demo.ts`) with error toast guards on mutations.
+
+### Task 9: Final Demo Verification & Documentation
+- Added `README.md` (local setup, demo URLs, `NEXT_PUBLIC_DATA_MODE` toggle, under-1-day onboarding guide, and go-live placeholder checklist), `CHANGELOG.md`, and ignored `tsconfig.tsbuildinfo` in `.gitignore`.
