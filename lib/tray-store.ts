@@ -1,0 +1,229 @@
+'use client';
+
+import { useStore } from 'zustand';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { calculateOptionLineUnitPaise } from '@/lib/pricing';
+import {
+  choicesEqual,
+  EMPTY_TRAY,
+  getSafeTrayStorage,
+  readTrayStorage,
+  trayStorageKey,
+  writeTrayStorage,
+  type PersistedTrayData,
+} from '@/lib/tray-storage';
+import type { Product, TrayLine } from '@/lib/types';
+
+export type { OpenBoxState } from '@/lib/tray-storage';
+
+export interface CheckoutCheck {
+  ok: boolean;
+  reason?: string;
+}
+
+export interface TrayStoreState extends PersistedTrayData {
+  addSimple: (product: Product) => void;
+  setSimpleQty: (productId: string, qty: number, unitPricePaise?: number) => void;
+  addOptionsLine: (product: Product, choices: Record<string, string | boolean>, qty?: number) => void;
+  startBox: (boxId: string, size: number) => void;
+  addToBox: (productId: string) => void;
+  removeBoxSlot: (slotIndex: number) => void;
+  fillBoxWith: (productId: string, size?: number) => void;
+  commitBox: (pricePaise: number) => void;
+  discardOpenBox: () => void;
+  removeLine: (lineIndex: number) => void;
+  clearTray: () => void;
+  canCheckout: () => CheckoutCheck;
+}
+
+const storeCache = new Map<string, StoreApi<TrayStoreState>>();
+const storageListeners = new Set<string>();
+
+function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
+  const initial = readTrayStorage(slug);
+
+  const store = createStore<TrayStoreState>((set, get) => {
+    const commitState = (updater: (state: TrayStoreState) => Partial<PersistedTrayData>) => {
+      set((state) => {
+        const nextSlice = updater(state);
+        const persisted: PersistedTrayData = {
+          lines: nextSlice.lines ?? state.lines,
+          openBox: nextSlice.openBox !== undefined ? nextSlice.openBox : state.openBox,
+        };
+        writeTrayStorage(slug, persisted);
+        return persisted;
+      });
+    };
+
+    return {
+      lines: initial.lines,
+      openBox: initial.openBox,
+
+      addSimple: (product) =>
+        commitState((state) => {
+          const idx = state.lines.findIndex((l) => l.type === 'simple' && l.productId === product.id);
+          if (idx === -1) {
+            return { lines: [...state.lines, { type: 'simple', productId: product.id, qty: 1, pricePaise: product.pricePaise }] };
+          }
+          const existing = state.lines[idx] as Extract<TrayLine, { type: 'simple' }>;
+          const nextQty = existing.qty + 1;
+          const nextLines = [...state.lines];
+          nextLines[idx] = { ...existing, qty: nextQty, pricePaise: product.pricePaise * nextQty };
+          return { lines: nextLines };
+        }),
+
+      setSimpleQty: (productId, qty, unitPricePaise) =>
+        commitState((state) => {
+          const idx = state.lines.findIndex((l) => l.type === 'simple' && l.productId === productId);
+          if (qty <= 0) return idx === -1 ? {} : { lines: state.lines.filter((_, i) => i !== idx) };
+          if (idx === -1) {
+            return unitPricePaise === undefined
+              ? {}
+              : { lines: [...state.lines, { type: 'simple', productId, qty, pricePaise: unitPricePaise * qty }] };
+          }
+          const existing = state.lines[idx] as Extract<TrayLine, { type: 'simple' }>;
+          const unit = unitPricePaise ?? Math.round(existing.pricePaise / existing.qty);
+          const nextLines = [...state.lines];
+          nextLines[idx] = { ...existing, qty, pricePaise: unit * qty };
+          return { lines: nextLines };
+        }),
+
+      addOptionsLine: (product, choices, qty = 1) => {
+        const safeQty = Math.max(1, Math.floor(qty));
+        const unitPaise = calculateOptionLineUnitPaise(product, choices);
+        const normalized: Record<string, string | boolean> = {};
+        for (const [k, v] of Object.entries(choices)) {
+          if (v !== undefined && v !== '') normalized[k] = v;
+        }
+        commitState((state) => {
+          const idx = state.lines.findIndex(
+            (l) => l.type === 'options' && l.productId === product.id && choicesEqual(l.choices, normalized),
+          );
+          if (idx === -1) {
+            return { lines: [...state.lines, { type: 'options', productId: product.id, choices: normalized, qty: safeQty, pricePaise: unitPaise * safeQty }] };
+          }
+          const existing = state.lines[idx] as Extract<TrayLine, { type: 'options' }>;
+          const nextQty = existing.qty + safeQty;
+          const nextLines = [...state.lines];
+          nextLines[idx] = { ...existing, qty: nextQty, pricePaise: unitPaise * nextQty };
+          return { lines: nextLines };
+        });
+      },
+
+      startBox: (boxId, size) =>
+        commitState((state) => {
+          const safeSize = Math.max(1, Math.floor(size));
+          if (state.openBox?.boxId === boxId) {
+            const filled = state.openBox.slots.filter((s): s is string => s !== null);
+            return { openBox: { boxId, size: safeSize, slots: Array.from({ length: safeSize }, (_, i) => filled[i] ?? null) } };
+          }
+          return { openBox: { boxId, size: safeSize, slots: Array.from({ length: safeSize }, () => null) } };
+        }),
+
+      addToBox: (productId) =>
+        commitState((state) => {
+          if (!state.openBox) return {};
+          const emptyIdx = state.openBox.slots.indexOf(null);
+          if (emptyIdx === -1) return {};
+          const nextSlots = [...state.openBox.slots];
+          nextSlots[emptyIdx] = productId;
+          return { openBox: { ...state.openBox, slots: nextSlots } };
+        }),
+
+      removeBoxSlot: (slotIndex) =>
+        commitState((state) => {
+          if (!state.openBox || slotIndex < 0 || slotIndex >= state.openBox.slots.length) return {};
+          const nextSlots = [...state.openBox.slots];
+          nextSlots[slotIndex] = null;
+          return { openBox: { ...state.openBox, slots: nextSlots } };
+        }),
+
+      fillBoxWith: (productId, size) =>
+        commitState((state) => {
+          if (!state.openBox) return {};
+          const targetSize = size !== undefined ? Math.max(1, Math.floor(size)) : state.openBox.size;
+          const base = Array.from({ length: targetSize }, (_, i) => state.openBox!.slots[i] ?? null);
+          return { openBox: { ...state.openBox, size: targetSize, slots: base.map((s) => s ?? productId) } };
+        }),
+
+      commitBox: (pricePaise) =>
+        commitState((state) => {
+          if (!state.openBox || state.openBox.slots.some((s) => s === null)) return {};
+          const counts = new Map<string, number>();
+          for (const id of state.openBox.slots) {
+            if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+          }
+          const items = Array.from(counts.entries()).map(([productId, qty]) => ({ productId, qty }));
+          return {
+            lines: [...state.lines, { type: 'box', boxId: state.openBox.boxId, size: state.openBox.size, items, pricePaise }],
+            openBox: null,
+          };
+        }),
+
+      discardOpenBox: () => commitState(() => ({ openBox: null })),
+      removeLine: (lineIndex) => commitState((state) => ({ lines: state.lines.filter((_, i) => i !== lineIndex) })),
+      clearTray: () => commitState(() => EMPTY_TRAY),
+
+      canCheckout: () => {
+        const { lines, openBox } = get();
+        if (openBox) {
+          const remaining = openBox.slots.filter((s) => s === null).length;
+          return remaining > 0
+            ? { ok: false, reason: `Your box needs ${remaining} more` }
+            : { ok: false, reason: 'Add your completed box to the tray' };
+        }
+        return lines.length === 0 ? { ok: false, reason: 'Your tray is empty' } : { ok: true };
+      },
+    };
+  });
+
+  if (typeof window !== 'undefined' && !storageListeners.has(slug)) {
+    storageListeners.add(slug);
+    window.addEventListener('storage', (event) => {
+      if (event.key === null || event.key === trayStorageKey(slug)) {
+        const synced = readTrayStorage(slug);
+        store.setState({ lines: synced.lines, openBox: synced.openBox });
+      }
+    });
+  }
+
+  return store;
+}
+
+function getOrCreateTrayStore(slug: string): StoreApi<TrayStoreState> {
+  let store = storeCache.get(slug);
+  if (!store) {
+    store = createSlugTrayStore(slug);
+    storeCache.set(slug, store);
+  } else {
+    const storage = getSafeTrayStorage();
+    if (storage && storage.getItem(trayStorageKey(slug)) === null) {
+      const current = store.getState();
+      if (current.lines.length > 0 || current.openBox !== null) {
+        store.setState(EMPTY_TRAY);
+      }
+    }
+  }
+  return store;
+}
+
+/** Returns the imperative Zustand state & actions API for a shop slug's tray. */
+export function getTrayApi(slug: string): TrayStoreState {
+  return getOrCreateTrayStore(slug).getState();
+}
+
+/** React hook subscribing to a shop slug's tray store. */
+export function useTrayStore(slug: string): TrayStoreState;
+export function useTrayStore<T>(slug: string, selector: (state: TrayStoreState) => T): T;
+export function useTrayStore<T>(
+  slug: string,
+  selector?: (state: TrayStoreState) => T,
+): TrayStoreState | T {
+  const store = getOrCreateTrayStore(slug);
+  return useStore(store, selector ?? ((state) => state as unknown as T));
+}
+
+/** Counts total items across tray lines (counting each committed box as 1 item). */
+export function countTrayItems(lines: TrayLine[]): number {
+  return lines.reduce((sum, line) => (line.type === 'box' ? sum + 1 : sum + Math.max(0, line.qty)), 0);
+}

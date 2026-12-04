@@ -4,32 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChefHat, Menu, ShoppingBag, X } from 'lucide-react';
+import { countTrayItems, useTrayStore } from '@/lib/tray-store';
 import type { ShopConfig } from '@/lib/types';
 
 interface HeaderProps {
   shop: ShopConfig;
-}
-
-function readTrayCount(slug: string): number {
-  if (typeof window === 'undefined') return 0;
-  try {
-    const raw = window.localStorage.getItem(`tray:${slug}`);
-    if (!raw) return 0;
-    const parsed = JSON.parse(raw) as unknown;
-    const lines = Array.isArray(parsed)
-      ? parsed
-      : parsed && typeof parsed === 'object' && 'lines' in parsed && Array.isArray((parsed as { lines: unknown[] }).lines)
-        ? (parsed as { lines: unknown[] }).lines
-        : [];
-    return lines.reduce<number>((sum, line) => {
-      if (line && typeof line === 'object' && 'qty' in line && typeof (line as { qty: unknown }).qty === 'number') {
-        return sum + Math.max(0, (line as { qty: number }).qty);
-      }
-      return sum + 1;
-    }, 0);
-  } catch {
-    return 0;
-  }
 }
 
 /**
@@ -37,20 +16,15 @@ function readTrayCount(slug: string): number {
  */
 export function Header({ shop }: HeaderProps) {
   const pathname = usePathname();
-  const [trayCount, setTrayCount] = useState(0);
+  const lines = useTrayStore(shop.slug, (state) => state.lines);
+  const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const refresh = () => setTrayCount(readTrayCount(shop.slug));
-    refresh();
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === `tray:${shop.slug}`) {
-        refresh();
-      }
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [shop.slug]);
+    setMounted(true);
+  }, []);
+
+  const trayCount = mounted ? countTrayItems(lines) : 0;
 
   const base = `/s/${shop.slug}`;
   const navLinks = [

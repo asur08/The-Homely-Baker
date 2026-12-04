@@ -1,0 +1,255 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { getTrayApi } from '@/lib/tray-store';
+import { formatInr } from '@/lib/format';
+import { config } from '@/tenants/eroor-demo/config';
+import { products } from '@/tenants/eroor-demo/products';
+import MenuPage from '@/app/s/[slug]/(site)/menu/page';
+import { Header } from '@/components/site/Header';
+import { MenuClient } from '@/components/menu/MenuClient';
+
+const mockNotFound = vi.fn(() => {
+  throw new Error('NEXT_NOT_FOUND');
+});
+
+vi.mock('next/navigation', () => ({
+  notFound: () => mockNotFound(),
+  usePathname: () => '/s/eroor-demo/menu',
+}));
+
+vi.mock('next/link', () => ({
+  default: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string;
+    children: React.ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+describe('TrayStore box validation and multi-shop keys', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('blocks checkout while a box is partially filled and allows once full', () => {
+    const store = getTrayApi('eroor-demo');
+    const boxDef = config.boxes[0];
+    const boxProd = products.find((p) => p.boxGroup === boxDef.group)!;
+
+    expect(store.canCheckout()).toEqual({ ok: false, reason: 'Your tray is empty' });
+
+    store.startBox(boxDef.id, boxDef.sizes[0].size);
+    store.addToBox(boxProd.id);
+    expect(store.canCheckout().ok).toBe(false);
+    expect(store.canCheckout().reason).toContain('more');
+
+    store.fillBoxWith(boxProd.id, boxDef.sizes[0].size);
+    store.commitBox(boxDef.sizes[0].pricePaise);
+    expect(store.canCheckout().ok).toBe(true);
+    expect(window.localStorage.getItem('tray:eroor-demo')).toBeTruthy();
+    expect(window.localStorage.getItem('tray:other-shop')).toBeNull();
+  });
+
+  it('supports simple, options, box slot removal, and per-slug isolation', () => {
+    const shopA = getTrayApi('eroor-demo');
+    const shopB = getTrayApi('other-shop');
+    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
+    const optionsProd = products.find((p) => p.orderStyle === 'options')!;
+    const boxDef = config.boxes[0];
+    const boxProd = products.find((p) => p.boxGroup === boxDef.group)!;
+
+    shopA.addSimple(simpleProd);
+    expect(getTrayApi('eroor-demo').lines).toHaveLength(1);
+    expect(getTrayApi('other-shop').lines).toHaveLength(0);
+
+    shopA.setSimpleQty(simpleProd.id, 3);
+    expect(getTrayApi('eroor-demo').lines[0]).toMatchObject({
+      type: 'simple',
+      productId: simpleProd.id,
+      qty: 3,
+      pricePaise: simpleProd.pricePaise * 3,
+    });
+
+    shopA.addOptionsLine(
+      optionsProd,
+      { weight: '1', flavour: 'biscoff', eggless: true, message: 'Happy Birthday!' },
+      1,
+    );
+    expect(getTrayApi('eroor-demo').lines).toHaveLength(2);
+    // 75000 base + 65000 (1kg) + 15000 (biscoff) + 8000 (eggless) = 163000 paise
+    expect(getTrayApi('eroor-demo').lines[1].pricePaise).toBe(163000);
+
+    shopA.startBox(boxDef.id, 4);
+    shopA.addToBox(boxProd.id);
+    shopA.addToBox(boxProd.id);
+    shopA.removeBoxSlot(0);
+    expect(getTrayApi('eroor-demo').openBox?.slots.filter(Boolean)).toHaveLength(1);
+    expect(getTrayApi('eroor-demo').canCheckout()).toEqual({
+      ok: false,
+      reason: 'Your box needs 3 more',
+    });
+
+    shopA.discardOpenBox();
+    expect(getTrayApi('eroor-demo').openBox).toBeNull();
+    expect(getTrayApi('eroor-demo').canCheckout().ok).toBe(true);
+  });
+});
+
+describe('/menu page & 4 order styles UI', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    mockNotFound.mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('awaits params and searchParams in MenuPage and calls notFound for unknown slug', async () => {
+    await expect(
+      MenuPage({
+        params: Promise.resolve({ slug: 'missing-shop' }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow('NEXT_NOT_FOUND');
+
+    const tree = await MenuPage({
+      params: Promise.resolve({ slug: 'eroor-demo' }),
+      searchParams: Promise.resolve({
+        occasion: 'gift-boxes',
+        box: 'tasting-box',
+        size: '6',
+      }),
+    });
+
+    render(tree);
+    expect(screen.getByText('6-item box builder')).toBeTruthy();
+    expect(screen.getByText('0 of 6')).toBeTruthy();
+  });
+
+  it('filters by category, occasion, and dietary quick toggles', () => {
+    const activeProducts = products.filter((p) => p.active);
+    render(<MenuClient shop={config} products={activeProducts} />);
+
+    // Same day filter should keep only leadHours === 0 items (Whole-Wheat Cinnamon Rolls)
+    fireEvent.click(screen.getByRole('button', { name: 'Same day' }));
+    expect(screen.getByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')).toBeTruthy();
+    expect(screen.queryByText('Signature Celebration Cake')).toBeNull();
+
+    // Toggle Same day off and select Celebration Cakes category
+    fireEvent.click(screen.getByRole('button', { name: 'Same day' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Celebration Cakes' }));
+    expect(screen.getByText('Signature Celebration Cake')).toBeTruthy();
+    expect(screen.queryByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')).toBeNull();
+
+    // Switch back to All and filter Eggless
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eggless' }));
+    const productGrid = screen.getByTestId('product-grid');
+    expect(within(productGrid).queryByText('Pistachio & Rose Macaron')).toBeNull();
+    expect(within(productGrid).getByText('Mini Speculoos Crunch Cheesecake')).toBeTruthy();
+  });
+
+  it('handles simple, options, box, and enquiry order styles and updates Header badge live', async () => {
+    const activeProducts = products.filter((p) => p.active);
+    render(
+      <>
+        <Header shop={config} />
+        <MenuClient shop={config} products={activeProducts} />
+      </>,
+    );
+
+    // 1. Simple item: Add + stepper + live Header badge sync
+    const simpleCard = screen
+      .getByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')
+      .closest('article')!;
+    fireEvent.click(within(simpleCard).getByRole('button', { name: 'Add' }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('View tray (1 items)')).toBeTruthy();
+    });
+
+    fireEvent.click(within(simpleCard).getByRole('button', { name: 'Increase quantity' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('View tray (2 items)')).toBeTruthy();
+    });
+
+    // 2. Options item: opens ProductSheet, live price + live plaque text preview
+    const optionsCard = screen.getByText('Signature Celebration Cake').closest('article')!;
+    fireEvent.click(within(optionsCard).getByRole('button', { name: 'Choose' }));
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: /1 kg/i }));
+    fireEvent.click(within(dialog).getByLabelText(/Make it 100% Eggless/i));
+    fireEvent.change(within(dialog).getByLabelText(/Message on cake plaque/i), {
+      target: { value: 'Happy 30th Maya' },
+    });
+
+    // Live plaque preview & live price: 75000 + 65000 + 8000 = 148000 (₹1,480)
+    expect(within(dialog).getByTestId('cake-plaque-preview').textContent).toContain(
+      'Happy 30th Maya',
+    );
+    expect(within(dialog).getByRole('button', { name: /Add to tray/i }).textContent).toContain(
+      formatInr(148000),
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Add to tray/i }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('View tray (3 items)')).toBeTruthy();
+    });
+
+    // 3. Box item: add to box blocks checkout until full, then commitBox unblocks
+    const macaronCard = screen
+      .getByRole('heading', { name: 'Pistachio & Rose Macaron' })
+      .closest('article')!;
+    fireEvent.click(within(macaronCard).getByRole('button', { name: 'Add to box' }));
+
+    expect(screen.getByText('1 of 4')).toBeTruthy();
+    const trayPanel = screen.getByTestId('tray-panel');
+    const checkoutBtn = within(trayPanel).getByRole('button', { name: 'Check out' });
+    expect((checkoutBtn as HTMLButtonElement).disabled).toBe(true);
+    expect(trayPanel.textContent).toContain('Your box needs 3 more');
+
+    const boxSection = screen.getByTestId('box-builder');
+    const fillButtons = within(boxSection).getAllByRole('button', { name: 'Fill box with this' });
+    fireEvent.click(fillButtons[0]);
+    expect(screen.getByText('4 of 4')).toBeTruthy();
+
+    fireEvent.click(within(boxSection).getByRole('button', { name: /Add box to tray/i }));
+    await waitFor(() => {
+      expect((within(trayPanel).getByRole('button', { name: 'Check out' }) as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    // 4. Enquiry item: links to /s/eroor-demo/custom
+    const enquiryCard = screen.getByText('Custom Tiered & Theme Cake').closest('article')!;
+    const enquireLink = within(enquiryCard).getByRole('link', { name: /Enquire/i });
+    expect(enquireLink.getAttribute('href')).toBe('/s/eroor-demo/custom');
+  });
+
+  it('disables checkout with paused reason when takingOrders is false', async () => {
+    window.localStorage.setItem(
+      'settings:eroor-demo',
+      JSON.stringify({ shopSlug: 'eroor-demo', takingOrders: false }),
+    );
+    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
+    getTrayApi('eroor-demo').addSimple(simpleProd);
+
+    render(<MenuClient shop={config} products={products.filter((p) => p.active)} />);
+
+    const trayPanel = screen.getByTestId('tray-panel');
+    await waitFor(() => {
+      const btn = within(trayPanel).getByRole('button', { name: 'Check out' }) as HTMLButtonElement;
+      expect(btn.disabled).toBe(true);
+      expect(trayPanel.textContent).toContain('paused');
+    });
+  });
+});

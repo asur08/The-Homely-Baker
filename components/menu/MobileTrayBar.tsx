@@ -1,0 +1,114 @@
+'use client';
+
+import { useState } from 'react';
+import { ChevronUp, ShoppingBag, X } from 'lucide-react';
+import { formatInr } from '@/lib/format';
+import { countTrayItems, type CheckoutCheck, type OpenBoxState } from '@/lib/tray-store';
+import type { Product, ShopConfig, TrayLine } from '@/lib/types';
+import { TrayContents } from '@/components/menu/TrayPanel';
+
+interface MobileTrayBarProps {
+  shop: ShopConfig;
+  products: Product[];
+  lines: TrayLine[];
+  openBox: OpenBoxState | null;
+  checkoutState: CheckoutCheck;
+  takingOrders: boolean;
+  onSetSimpleQty: (productId: string, qty: number) => void;
+  onRemoveLine: (index: number) => void;
+  onClearTray: () => void;
+  onCheckout: () => void;
+}
+
+/**
+ * Sticky 375px mobile bottom tray bar with expandable review sheet.
+ */
+export function MobileTrayBar(props: MobileTrayBarProps) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
+
+  if (lines.length === 0 && !openBox) return null;
+
+  const itemCount = countTrayItems(lines);
+  const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
+  const canSubmit = checkoutState.ok && takingOrders;
+
+  return (
+    <>
+      <div
+        data-testid="mobile-tray-bar"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-cream/95 px-4 py-3 shadow-[var(--shadow-warm)] backdrop-blur lg:hidden"
+      >
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+          >
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-ink">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-ink">
+                {itemCount} {itemCount === 1 ? 'item' : 'items'} · {formatInr(subtotalPaise)}
+              </p>
+              <p className="flex items-center gap-1 truncate text-[11px] text-ink/70">
+                <span>
+                  {!takingOrders
+                    ? 'Orders paused'
+                    : !checkoutState.ok
+                      ? checkoutState.reason
+                      : 'Review tray & lead time'}
+                </span>
+                <ChevronUp className="h-3 w-3 shrink-0" />
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            disabled={!canSubmit}
+            onClick={onCheckout}
+            className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Check out
+          </button>
+        </div>
+      </div>
+
+      {sheetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-ink/45 backdrop-blur-xs lg:hidden"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSheetOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Review tray"
+            className="max-h-[85vh] w-full overflow-y-auto rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
+          >
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSheetOpen(false)}
+                aria-label="Close tray review"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <TrayContents
+              {...props}
+              onCheckout={() => {
+                setSheetOpen(false);
+                onCheckout();
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
