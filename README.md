@@ -62,16 +62,16 @@ You can onboard a new bakery tenant on Stage 1 in under a day by following these
 1. **Copy the demo tenant folder:**
    Duplicate `tenants/eroor-demo/` to `tenants/<your-slug>/` (`config.ts`, `products.ts`, `copy.ts`).
 2. **Edit `tenants/<your-slug>/config.ts`:**
-   Update `id`, `slug`, `name`, `tagline`, `orderPrefix`, `themePreset` (`candy` | `heritage` | `fresh`, plus optional `themeOverrides`), `displayFont`, contact/payment details (`whatsapp`, `upiId`, `upiName`, `fssai`, `address`, `area`, `mapsUrl`, `hours`, `instagram`), `Asia/Kolkata` scheduling rules (`sameDayCutoff`, `closedDays`, `bookingWindowDays`, `customLeadDays`), `minDeliveryOrderPaise`, `deliveryZones`, `slots`, `occasions`, `categories`, and `boxes`.
+   Update `id`, `slug`, `name`, `tagline`, `orderPrefix`, `themePreset` (`candy` | `heritage` | `fresh`, plus optional `themeOverrides`), `displayFont`, contact/payment details (`whatsapp`, `upiId`, `upiName`, `fssai`, `address`, `area`, `mapsUrl`, `hours`, `instagram`, `swiggyUrl`, `zomatoUrl`), `Asia/Kolkata` scheduling rules (`sameDayCutoff`, `closedDays`, `bookingWindowDays`, `customLeadDays`), `minDeliveryOrderPaise`, `deliveryZones`, `slots`, `occasions`, `categories`, and `boxes`.
    *(All money fields use integer `*Paise` values, e.g. `₹650` = `65000`.)*
 3. **Edit `tenants/<your-slug>/products.ts`:**
-   Add the shop's catalogue using integer `pricePaise`, `orderStyle` (`box` | `customisable` | `pack` | `enquiry`), `leadHours`, `allergens`, `eggless`/`veg` flags, option groups, and `shape`/`bg` tokens.
+   Add the shop's catalogue using integer `pricePaise`, `orderStyle` (`box` | `options` | `simple` | `enquiry`), `leadHours`, `allergens`, `eggless`/`veg` flags, `options` / `boxGroup`, and `shape`/`bg` tokens.
 4. **Edit `tenants/<your-slug>/copy.ts`:**
    Update storefront hero copy, section headings, delivery-app fallback copy, custom cake page text, paused banner, and footer note.
 5. **Register the shop in `lib/repo/demo-shop.ts`:**
    Import `config`, `products`, and `copy` from `@/tenants/<your-slug>/*` and add a `<your-slug>` entry to the `TENANTS` map (validated at load via `ShopConfigSchema` and `ProductSchema`).
 6. **Verify locally:**
-   Run `npm test && npm run build` (and `npm run typecheck && npm run lint`).
+   Run `npm run typecheck && npm run lint && npm test && npm run build`.
 7. **Deploy:**
    Deploy the Next.js app (e.g., Vercel or `npm run build && npm run start`) with `NEXT_PUBLIC_DATA_MODE=demo` and share `/s/<your-slug>`.
 
