@@ -7,6 +7,7 @@
   --c-butter: #F1E6D6;
   --c-accent: #C2593F;
   --c-success: #2F7A54;
+  --font-display: var(--font-fraunces);
   --radius-card: 20px;
   --radius-modal: 28px;
   --radius-tile: 16px;
@@ -29,4 +30,13 @@ body {
   background-color: var(--c-cream);
   color: var(--c-ink);
   font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
