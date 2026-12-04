@@ -1,0 +1,215 @@
+'use client';
+
+import { useState } from 'react';
+import { Clock, Store, Truck } from 'lucide-react';
+import { formatInr } from '@/lib/format';
+import type { LeadTimeResult } from '@/lib/lead-time';
+import type { SlotAvailability } from '@/lib/slots';
+import type { FulfilmentMethod, ShopConfig } from '@/lib/types';
+import { DeliveryFields } from '@/components/checkout/DeliveryFields';
+
+export interface StepHowValues {
+  method: FulfilmentMethod;
+  zone: string;
+  address: string;
+  landmark: string;
+  fulfilDate: string;
+  slotId: string;
+}
+
+interface StepHowProps {
+  shop: ShopConfig;
+  subtotalPaise: number;
+  leadTime: LeadTimeResult;
+  slots: SlotAvailability[];
+  values: StepHowValues;
+  onChange: (patch: Partial<StepHowValues>) => void;
+  onNext: () => void;
+}
+
+/**
+ * Checkout Step 1: fulfilment method (pickup/delivery), zone & address, date, and slot picker.
+ */
+export function StepHow({
+  shop,
+  subtotalPaise,
+  leadTime,
+  slots,
+  values,
+  onChange,
+  onNext,
+}: StepHowProps) {
+  const [error, setError] = useState<string | null>(null);
+  const deliveryAllowed = subtotalPaise >= shop.minDeliveryOrderPaise;
+  const shortfallPaise = Math.max(0, shop.minDeliveryOrderPaise - subtotalPaise);
+  const minZoneFee = Math.min(...shop.deliveryZones.map((z) => z.feePaise));
+
+  const handleSelectMethod = (method: FulfilmentMethod) => {
+    if (method === 'delivery' && !deliveryAllowed) return;
+    setError(null);
+    onChange({
+      method,
+      zone: method === 'delivery' ? values.zone || shop.deliveryZones[0]?.id || '' : values.zone,
+    });
+  };
+
+  const handleContinue = () => {
+    if (!leadTime.days.some((d) => d.date === values.fulfilDate && d.enabled)) {
+      setError('Please pick an available fulfilment date.');
+      return;
+    }
+    if (!slots.some((s) => s.id === values.slotId && !s.full)) {
+      setError('Please pick an available time slot.');
+      return;
+    }
+    if (values.method === 'delivery') {
+      if (!values.zone) {
+        setError('Please select a delivery zone.');
+        return;
+      }
+      if (values.address.trim().length < 5) {
+        setError('Please enter your full delivery address (at least 5 characters).');
+        return;
+      }
+    }
+    setError(null);
+    onNext();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">
+          Pickup or delivery
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            aria-pressed={values.method === 'pickup'}
+            onClick={() => handleSelectMethod('pickup')}
+            className={`flex flex-col items-start gap-1 rounded-[var(--radius-tile)] border p-3 text-left transition-colors ${
+              values.method === 'pickup'
+                ? 'border-ink bg-primary/50 text-ink'
+                : 'border-ink/15 bg-cream text-ink/80 hover:bg-butter/40'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              <Store className="h-4 w-4 text-accent" />
+              Pickup
+            </span>
+            <span className="text-xs text-ink/70">Free · {shop.area}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!deliveryAllowed}
+            aria-pressed={values.method === 'delivery'}
+            onClick={() => handleSelectMethod('delivery')}
+            className={`flex flex-col items-start gap-1 rounded-[var(--radius-tile)] border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
+              values.method === 'delivery'
+                ? 'border-ink bg-primary/50 text-ink'
+                : 'border-ink/15 bg-cream text-ink/80 hover:bg-butter/40'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              <Truck className="h-4 w-4 text-accent" />
+              Delivery
+            </span>
+            <span className="text-xs text-ink/70">
+              {deliveryAllowed
+                ? `Zones from ${formatInr(minZoneFee)}`
+                : `Add ${formatInr(shortfallPaise)} more for delivery`}
+            </span>
+          </button>
+        </div>
+        {!deliveryAllowed && (
+          <p className="text-xs text-accent">
+            Add {formatInr(shortfallPaise)} more to unlock delivery (minimum{' '}
+            {formatInr(shop.minDeliveryOrderPaise)}). Pickup has no minimum.
+          </p>
+        )}
+      </div>
+
+      {values.method === 'delivery' && (
+        <DeliveryFields
+          zones={shop.deliveryZones}
+          zone={values.zone}
+          address={values.address}
+          landmark={values.landmark}
+          onChange={onChange}
+        />
+      )}
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Select date</p>
+          {leadTime.reasonItemName && leadTime.reasonHours > 0 && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-ink/70">
+              <Clock className="h-3 w-3 text-accent" />
+              {leadTime.reasonItemName} needs {leadTime.reasonHours}h
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {leadTime.days.slice(0, 9).map((day) => {
+            const active = values.fulfilDate === day.date && day.enabled;
+            return (
+              <button
+                key={day.date}
+                type="button"
+                disabled={!day.enabled}
+                aria-pressed={active}
+                onClick={() => onChange({ fulfilDate: day.date })}
+                className={`flex flex-col items-start rounded-[var(--radius-tile)] border px-3 py-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:bg-ink/5 disabled:opacity-55 ${
+                  active
+                    ? 'border-ink bg-ink text-cream'
+                    : 'border-ink/15 bg-cream text-ink hover:bg-butter/50'
+                }`}
+              >
+                <span className="font-semibold">{day.label}</span>
+                {!day.enabled && day.disabledReason && (
+                  <span className="text-[11px] text-accent">{day.disabledReason}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Select slot</p>
+        <div className="flex flex-wrap gap-2">
+          {slots.map((slot) => {
+            const active = values.slotId === slot.id && !slot.full;
+            return (
+              <button
+                key={slot.id}
+                type="button"
+                disabled={slot.full}
+                aria-pressed={active}
+                onClick={() => onChange({ slotId: slot.id })}
+                className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                  active
+                    ? 'border-ink bg-ink text-cream'
+                    : 'border-ink/20 bg-cream text-ink hover:bg-butter'
+                }`}
+              >
+                {slot.label} · {slot.full ? 'Full' : `${slot.remaining} left`}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {error && <p className="text-xs font-medium text-accent">{error}</p>}
+
+      <button
+        type="button"
+        onClick={handleContinue}
+        className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
+      >
+        Continue
+      </button>
+    </div>
+  );
+}

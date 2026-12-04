@@ -1,0 +1,230 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import { calculateEarliestDates } from '@/lib/lead-time';
+import { getOrderRepository } from '@/lib/repo';
+import { CheckoutInputSchema } from '@/lib/schemas';
+import { getSlotAvailability } from '@/lib/slots';
+import { normalizeIndianPhone } from '@/lib/tray-format';
+import type { Order, Product, ShopConfig, TrayLine } from '@/lib/types';
+import { StepHow, type StepHowValues } from '@/components/checkout/StepHow';
+import { StepReview } from '@/components/checkout/StepReview';
+import { StepWho, type StepWhoValues } from '@/components/checkout/StepWho';
+import { SuccessView } from '@/components/checkout/SuccessView';
+
+interface CheckoutModalProps {
+  open: boolean;
+  onClose: () => void;
+  shop: ShopConfig;
+  products: Product[];
+  lines: TrayLine[];
+  takingOrders: boolean;
+  onClearTray: () => void;
+}
+
+const STEP_TITLES = ['How & when', 'Your details', 'Review & place order'] as const;
+
+/**
+ * Esc-closable 3-step no-account checkout modal saving orders before WhatsApp confirmation.
+ */
+export function CheckoutModal({
+  open,
+  onClose,
+  shop,
+  products,
+  lines,
+  takingOrders,
+  onClearTray,
+}: CheckoutModalProps) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [how, setHow] = useState<StepHowValues>({
+    method: 'pickup',
+    zone: shop.deliveryZones[0]?.id ?? '',
+    address: '',
+    landmark: '',
+    fulfilDate: '',
+    slotId: shop.slots[0]?.id ?? '',
+  });
+  const [who, setWho] = useState<StepWhoValues>({
+    customerName: '',
+    whatsapp: '',
+    instagram: '',
+    note: '',
+  });
+
+  const subtotalPaise = useMemo(() => lines.reduce((sum, l) => sum + l.pricePaise, 0), [lines]);
+  const leadTime = useMemo(
+    () => calculateEarliestDates({ config: shop, products, lines }),
+    [shop, products, lines],
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setStep(1);
+    setCreatedOrder(null);
+    setSubmitting(false);
+    setSubmitError(null);
+    setHow((prev) => ({
+      ...prev,
+      method: 'pickup',
+      zone: prev.zone || shop.deliveryZones[0]?.id || '',
+      fulfilDate: leadTime.earliestDate ?? '',
+    }));
+  }, [open, shop.deliveryZones, leadTime.earliestDate]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    const repo = getOrderRepository();
+    const sync = () => {
+      repo.listOrders(shop.slug).then((list) => active && setOrders(list)).catch(() => {});
+    };
+    sync();
+    const unsubscribe = repo.subscribe(shop.slug, sync);
+    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, shop.slug, onClose]);
+
+  const effectiveDate = leadTime.days.some((d) => d.date === how.fulfilDate && d.enabled)
+    ? how.fulfilDate
+    : (leadTime.earliestDate ?? '');
+  const slots = useMemo(
+    () => (effectiveDate ? getSlotAvailability(shop, orders, effectiveDate) : []),
+    [shop, orders, effectiveDate],
+  );
+  const effectiveSlotId =
+    slots.find((s) => s.id === how.slotId && !s.full)?.id ?? slots.find((s) => !s.full)?.id ?? '';
+
+  const effectiveHow: StepHowValues = {
+    ...how,
+    method: subtotalPaise < shop.minDeliveryOrderPaise ? 'pickup' : how.method,
+    fulfilDate: effectiveDate,
+    slotId: effectiveSlotId,
+  };
+
+  if (!open) return null;
+
+  const handlePlaceOrder = async () => {
+    if (!takingOrders || submitting) return;
+    const parsed = CheckoutInputSchema.safeParse({
+      customerName: who.customerName,
+      whatsapp: normalizeIndianPhone(who.whatsapp),
+      instagram: who.instagram.trim() || undefined,
+      note: who.note.trim() || undefined,
+      method: effectiveHow.method,
+      zone: effectiveHow.method === 'delivery' ? effectiveHow.zone : undefined,
+      address: effectiveHow.method === 'delivery' ? effectiveHow.address : undefined,
+      landmark: effectiveHow.method === 'delivery' ? effectiveHow.landmark || undefined : undefined,
+      fulfilDate: effectiveHow.fulfilDate,
+      slotId: effectiveHow.slotId || null,
+      lines,
+    });
+    if (!parsed.success) {
+      setSubmitError(parsed.error.issues[0]?.message ?? 'Please check your order details.');
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const order = await getOrderRepository().createOrder(shop.slug, parsed.data);
+      setCreatedOrder(order);
+      onClearTray();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to place order right now.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const dateLabel =
+    leadTime.days.find((d) => d.date === effectiveHow.fulfilDate)?.label ?? effectiveHow.fulfilDate;
+  const slotLabel =
+    shop.slots.find((s) => s.id === effectiveHow.slotId)?.label ?? effectiveHow.slotId;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-modal-title"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="checkout-modal-title" className="font-display text-2xl font-semibold text-ink">
+              {createdOrder ? 'Order placed' : STEP_TITLES[step - 1]}
+            </h2>
+            {!createdOrder && <p className="mt-0.5 text-xs font-medium text-ink/65">Step {step} of 3</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close checkout"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink hover:bg-butter"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {!createdOrder && (
+          <div className="mt-3 grid grid-cols-3 gap-1.5" aria-hidden="true">
+            {[1, 2, 3].map((seg) => (
+              <div key={seg} className={`h-1.5 rounded-full ${seg <= step ? 'bg-accent' : 'bg-ink/15'}`} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-5">
+          {createdOrder ? (
+            <SuccessView shop={shop} products={products} order={createdOrder} onClose={onClose} />
+          ) : step === 1 ? (
+            <StepHow
+              shop={shop}
+              subtotalPaise={subtotalPaise}
+              leadTime={leadTime}
+              slots={slots}
+              values={effectiveHow}
+              onChange={(patch) => setHow((prev) => ({ ...prev, ...patch }))}
+              onNext={() => setStep(2)}
+            />
+          ) : step === 2 ? (
+            <StepWho
+              values={who}
+              onChange={(patch) => setWho((prev) => ({ ...prev, ...patch }))}
+              onBack={() => setStep(1)}
+              onNext={() => setStep(3)}
+            />
+          ) : (
+            <StepReview
+              shop={shop}
+              products={products}
+              lines={lines}
+              how={effectiveHow}
+              who={who}
+              dateLabel={dateLabel}
+              slotLabel={slotLabel}
+              takingOrders={takingOrders}
+              submitting={submitting}
+              submitError={submitError}
+              onBack={() => setStep(2)}
+              onPlaceOrder={handlePlaceOrder}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

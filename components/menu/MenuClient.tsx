@@ -6,7 +6,7 @@ import { useTrayStore } from '@/lib/tray-store';
 import type { Product, ShopConfig } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
 import { BoxBuilder } from '@/components/menu/BoxBuilder';
-import { CheckoutPlaceholderDialog } from '@/components/menu/CheckoutPlaceholderDialog';
+import { CheckoutModal } from '@/components/checkout/CheckoutModal';
 import { MenuFilters } from '@/components/menu/MenuFilters';
 import { MenuProductGrid } from '@/components/menu/MenuProductGrid';
 import { MobileTrayBar } from '@/components/menu/MobileTrayBar';
@@ -218,8 +218,15 @@ export function MenuClient({
         }}
       />
 
-      {/* Task 7 mounts CheckoutModal into this checkoutOpen slot */}
-      <CheckoutPlaceholderDialog open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        shop={shop}
+        products={products}
+        lines={displayLines}
+        takingOrders={takingOrders}
+        onClearTray={tray.clearTray}
+      />
     </div>
   );
 }

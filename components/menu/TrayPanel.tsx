@@ -2,6 +2,7 @@
 
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatInr } from '@/lib/format';
+import { summarizeOptionChoices } from '@/lib/tray-format';
 import type { CheckoutCheck, OpenBoxState } from '@/lib/tray-store';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { LeadTimeNote } from '@/components/menu/LeadTimeNote';
@@ -17,29 +18,6 @@ interface TrayContentsProps {
   onRemoveLine: (index: number) => void;
   onClearTray: () => void;
   onCheckout: () => void;
-}
-
-function summarizeOptionChoices(
-  product: Product | undefined,
-  choices: Record<string, string | boolean>,
-): string {
-  if (!product?.options) return '';
-  const parts: string[] = [];
-  for (const group of product.options) {
-    const val = choices[group.id];
-    if (val === undefined || val === false || val === '') continue;
-    if (group.type === 'single') {
-      const matched = group.choices.find((c) => c.id === val);
-      if (matched) parts.push(matched.label);
-    } else if (group.type === 'toggle' && val === true) {
-      parts.push(group.label);
-    } else if (group.type === 'text' && typeof val === 'string') {
-      parts.push(`"${val}"`);
-    } else if (group.type === 'photo' && typeof val === 'string') {
-      parts.push('Reference photo');
-    }
-  }
-  return parts.join(' · ');
 }
 
 /**
