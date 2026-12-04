@@ -68,6 +68,11 @@ function formatUtcDateString(utc: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Adds whole calendar days to a `YYYY-MM-DD` date string without timezone drift. */
+export function addDaysToDateString(dateStr: string, offsetDays: number): string {
+  return formatUtcDateString(toUtcMidnight(dateStr, offsetDays));
+}
+
 function formatIstDayLabel(utcMidnight: Date): string {
   // +6.5h puts UTC midnight at 12:00 IST on the exact same calendar day.
   return istLabelFormatter.format(new Date(utcMidnight.getTime() + 6.5 * 60 * 60 * 1000));

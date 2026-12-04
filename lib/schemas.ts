@@ -207,22 +207,28 @@ export const CheckoutInputSchema = z
     }
   });
 
-export const EnquiryInputSchema = z.object({
-  occasion: z.string().min(1),
-  neededDate: DateYYYYMMDD,
-  servings: z.number().int().positive().optional(),
-  weightKg: z.number().positive(),
-  budget: z.string().optional(),
-  flavour: z.string().min(1, 'Pick or type a flavour'),
-  eggless: z.boolean(),
-  notes: z.string().trim().max(600),
-  photoUrls: z.array(z.string()).max(3),
-  method: z.enum(['pickup', 'delivery']),
-  zone: z.string().optional(),
-  address: z.string().trim().optional(),
-  landmark: z.string().trim().optional(),
-  customerName: z.string().trim().min(2, 'Please enter your name'),
-  whatsapp: IndianPhoneSchema,
-  company: z.string().trim().optional(),
-  quantity: z.number().int().positive().optional(),
-});
+export const EnquiryInputSchema = z
+  .object({
+    occasion: z.string().min(1),
+    neededDate: DateYYYYMMDD,
+    servings: z.number().int().positive().optional(),
+    weightKg: z.number().positive(),
+    budget: z.string().optional(),
+    flavour: z.string().min(1, 'Pick or type a flavour'),
+    eggless: z.boolean(),
+    notes: z.string().trim().max(600),
+    photoUrls: z.array(z.string()).max(3),
+    method: z.enum(['pickup', 'delivery']),
+    zone: z.string().optional(),
+    address: z.string().trim().optional(),
+    landmark: z.string().trim().optional(),
+    customerName: z.string().trim().min(2, 'Please enter your name'),
+    whatsapp: IndianPhoneSchema,
+    company: z.string().trim().optional(),
+    quantity: z.number().int().positive().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.method === 'delivery' && !data.zone?.trim()) {
+      ctx.addIssue({ code: 'custom', path: ['zone'], message: 'Select a delivery zone' });
+    }
+  });
