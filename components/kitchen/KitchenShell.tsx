@@ -59,35 +59,43 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
 
   const orderById = useMemo(() => new Map(orders.map((o) => [o.id, o])), [orders]);
 
-  const handleToggleTakingOrders = async () => {
-    const next = await getOrderRepository().setTakingOrders(shop.slug, !takingOrders);
-    setTakingOrders(next.takingOrders);
-    pushToast(next.takingOrders ? 'Now taking pre-orders' : 'Storefront orders paused', 'info');
-  };
-
-  const handleSimulateOrder = async () => {
+  const runMutation = useCallback(async <T,>(fn: () => Promise<T>, fallbackMsg = 'Action failed') => {
     try {
+      return await fn();
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : fallbackMsg, 'accent');
+      return null;
+    }
+  }, []);
+
+  const handleToggleTakingOrders = () =>
+    void runMutation(async () => {
+      const next = await getOrderRepository().setTakingOrders(shop.slug, !takingOrders);
+      setTakingOrders(next.takingOrders);
+      pushToast(next.takingOrders ? 'Now taking pre-orders' : 'Storefront orders paused', 'info');
+    });
+
+  const handleSimulateOrder = () =>
+    void runMutation(async () => {
       const order = await getOrderRepository().createOrder(
         shop.slug,
         buildDemoOrderInput(shop, products, todayIst),
       );
       pushToast(`Simulated order ${order.code}`, 'success');
-    } catch (err) {
-      pushToast(err instanceof Error ? err.message : 'Unable to simulate order', 'accent');
-    }
-  };
+    }, 'Unable to simulate order');
 
-  const handleSimulateEnquiry = async () => {
-    const neededDate = addDaysToDateString(todayIst, shop.customLeadDays);
-    await getOrderRepository().createEnquiry(
-      shop.slug,
-      buildDemoEnquiryInput(shop, products, neededDate),
-    );
-    pushToast('Simulated custom cake enquiry', 'success');
-  };
+  const handleSimulateEnquiry = () =>
+    void runMutation(async () => {
+      const neededDate = addDaysToDateString(todayIst, shop.customLeadDays);
+      await getOrderRepository().createEnquiry(
+        shop.slug,
+        buildDemoEnquiryInput(shop, products, neededDate),
+      );
+      pushToast('Simulated custom cake enquiry', 'success');
+    });
 
   const handleUpdateStatus = async (orderId: string, status: OrderStatus) => {
-    await getOrderRepository().updateOrderStatus(shop.slug, orderId, status);
+    await runMutation(() => getOrderRepository().updateOrderStatus(shop.slug, orderId, status));
   };
 
   const handleUpdatePayment = async (
@@ -95,18 +103,20 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
     paymentStatus: PaymentStatus,
     paidPaise: number,
   ) => {
-    await getOrderRepository().updateOrderPayment(shop.slug, orderId, paymentStatus, paidPaise);
+    await runMutation(() =>
+      getOrderRepository().updateOrderPayment(shop.slug, orderId, paymentStatus, paidPaise),
+    );
   };
 
-  const handleSaveQuote = async (enquiryId: string, quote: SaveQuoteInput) => {
-    return getOrderRepository().saveQuote(shop.slug, enquiryId, quote);
-  };
+  const handleSaveQuote = (enquiryId: string, quote: SaveQuoteInput) =>
+    getOrderRepository().saveQuote(shop.slug, enquiryId, quote);
 
-  const handleConvertEnquiry = async (enquiryId: string, overrides?: ConvertEnquiryOverrides) => {
-    const order = await getOrderRepository().convertEnquiryToOrder(shop.slug, enquiryId, overrides);
-    pushToast(`Converted to order ${order.code}`, 'success');
-    return order;
-  };
+  const handleConvertEnquiry = (enquiryId: string, overrides?: ConvertEnquiryOverrides) =>
+    runMutation(async () => {
+      const order = await getOrderRepository().convertEnquiryToOrder(shop.slug, enquiryId, overrides);
+      pushToast(`Converted to order ${order.code}`, 'success');
+      return order;
+    });
 
   return (
     <div className="min-h-screen bg-cream pb-10">

@@ -12,6 +12,7 @@ import { products } from '@/tenants/eroor-demo/products';
 import CustomCakePage from '@/app/s/[slug]/(site)/custom/page';
 import KitchenPage from '@/app/s/[slug]/kitchen/page';
 import { KitchenShell } from '@/components/kitchen/KitchenShell';
+import { ToastStack, useToastStore } from '@/components/ui/ToastStack';
 
 const mockNotFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND');
@@ -291,6 +292,95 @@ describe('/s/[slug]/kitchen KitchenShell & Proof KPIs', () => {
     await waitFor(() => {
       expect(screen.getAllByRole('link', { name: /Order page/i }).length).toBeGreaterThanOrEqual(2);
     });
+  });
+
+  it('shows delivery zone/servings/budget on EnquiryCard, hides Override address for pickup, and toasts mutation errors', async () => {
+    const repo = getOrderRepository();
+    const pickupEnq = await repo.createEnquiry('eroor-demo', {
+      occasion: 'Birthday',
+      neededDate: '2026-12-10',
+      weightKg: 1,
+      flavour: 'Vanilla Bean',
+      eggless: true,
+      notes: 'Minimalist white',
+      photoUrls: [],
+      method: 'pickup',
+      customerName: 'Neha Jose',
+      whatsapp: '9847000011',
+    });
+    await repo.saveQuote('eroor-demo', pickupEnq.id, { quotePaise: 150000 });
+
+    const deliveryEnq = await repo.createEnquiry('eroor-demo', {
+      occasion: 'Wedding',
+      neededDate: '2026-12-12',
+      servings: 45,
+      weightKg: 3,
+      budget: '₹5,000',
+      flavour: 'Pistachio Rose',
+      eggless: false,
+      notes: 'Two-tier floral',
+      photoUrls: [],
+      method: 'delivery',
+      zone: config.deliveryZones[1].id,
+      customerName: 'Kiran Thomas',
+      whatsapp: '9847000022',
+    });
+    await repo.saveQuote('eroor-demo', deliveryEnq.id, { quotePaise: 480000 });
+
+    const order = await repo.createOrder('eroor-demo', {
+      customerName: 'Test Guest',
+      whatsapp: '9847000033',
+      method: 'pickup',
+      fulfilDate: '2026-12-06',
+      slotId: config.slots[0].id,
+      lines: [
+        {
+          type: 'simple',
+          productId: products.find((p) => p.orderStyle === 'simple')!.id,
+          qty: 1,
+          pricePaise: 38000,
+        },
+      ],
+    });
+    const statusSpy = vi
+      .spyOn(repo, 'updateOrderStatus')
+      .mockRejectedValueOnce(new Error('Kitchen sync failed'));
+
+    useToastStore.setState({ toasts: [] });
+    render(
+      <>
+        <KitchenShell shop={config} products={products.filter((p) => p.active)} />
+        <ToastStack />
+      </>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(order.code)).toBeTruthy();
+    });
+
+    // Rejected mutation surfaces error toast cleanly without unhandled rejection
+    fireEvent.click(screen.getByRole('button', { name: /Confirm order/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toContain('Kitchen sync failed');
+    });
+    statusSpy.mockRestore();
+
+    // Switch to Enquiries and verify method/zone, servings, budget, and delivery-only Override address
+    fireEvent.click(screen.getByRole('button', { name: /Enquiries/i }));
+    await waitFor(() => {
+      expect(screen.getByText(`Delivery · ${config.deliveryZones[1].label}`)).toBeTruthy();
+      expect(screen.getByText(`Pickup · ${config.area}`)).toBeTruthy();
+      expect(screen.getByText(/~45 servings/)).toBeTruthy();
+      expect(screen.getByText('₹5,000')).toBeTruthy();
+    });
+
+    const overrideToggles = screen.getAllByRole('button', { name: /Optional slot/i });
+    for (const toggle of overrideToggles) {
+      fireEvent.click(toggle);
+    }
+    // Only the delivery enquiry renders "Override address"
+    expect(screen.getAllByLabelText('Override address')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Override slot')).toHaveLength(2);
   });
 
   it('attaches and removes reference photos in /custom PhotoUpload', async () => {

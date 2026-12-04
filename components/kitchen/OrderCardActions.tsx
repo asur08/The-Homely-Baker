@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, MessageCircle } from 'lucide-react';
+import { pushToast } from '@/components/ui/ToastStack';
 import type { Order, OrderStatus, PaymentStatus } from '@/lib/types';
 
 interface OrderCardActionsProps {
@@ -45,6 +46,8 @@ export function OrderCardActions({
     setBusy(true);
     try {
       await fn();
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : 'Action failed', 'accent');
     } finally {
       setBusy(false);
     }
