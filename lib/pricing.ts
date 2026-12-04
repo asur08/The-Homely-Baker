@@ -24,6 +24,14 @@ function resolveDeliveryPaise(
   return zone.feePaise;
 }
 
+/** Returns true when a non-eggless product offers an optional eggless toggle. */
+export function hasEgglessOption(product: Product): boolean {
+  return (
+    !product.eggless &&
+    Boolean(product.options?.some((o) => o.id === 'eggless' && o.type === 'toggle'))
+  );
+}
+
 /**
  * Validates selected choices against a product's option groups and computes
  * the canonical unit price in integer paise.

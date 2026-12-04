@@ -187,7 +187,7 @@ export const products: Product[] = [
     ],
     tags: ['24h notice', 'Custom plaque'],
     allergens: ['Wheat', 'Dairy'],
-    eggless: true,
+    eggless: false,
     veg: true,
     leadHours: 24,
     shape: 'tall',

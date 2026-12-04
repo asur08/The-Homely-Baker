@@ -39,6 +39,7 @@ export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: Kitc
           type="button"
           role="switch"
           aria-checked={takingOrders}
+          aria-label="Taking orders"
           onClick={onToggleTakingOrders}
           className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
             takingOrders

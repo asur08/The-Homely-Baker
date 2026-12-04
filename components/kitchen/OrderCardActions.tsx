@@ -9,7 +9,7 @@ import type { Order, OrderStatus, PaymentStatus } from '@/lib/types';
 interface OrderCardActionsProps {
   shopSlug: string;
   order: Order;
-  onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<void>;
+  onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<boolean | void>;
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
 }
 
@@ -41,7 +41,7 @@ export function OrderCardActions({
   const nextStep = NEXT_STATUS[order.status];
   const canCancel = order.status !== 'cancelled' && order.status !== 'handed';
 
-  const runAction = async (fn: () => Promise<void>) => {
+  const runAction = async (fn: () => Promise<unknown>) => {
     if (busy) return;
     setBusy(true);
     try {
@@ -135,8 +135,10 @@ export function OrderCardActions({
               disabled={busy}
               onClick={() =>
                 void runAction(async () => {
-                  await onUpdateStatus(order.id, 'cancelled');
-                  setConfirmCancel(false);
+                  const ok = await onUpdateStatus(order.id, 'cancelled');
+                  if (ok !== false) {
+                    setConfirmCancel(false);
+                  }
                 })
               }
               className="rounded-full bg-accent px-3 py-1 font-semibold text-cream"

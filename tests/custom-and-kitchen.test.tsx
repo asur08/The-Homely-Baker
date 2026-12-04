@@ -267,13 +267,16 @@ describe('/s/[slug]/kitchen KitchenShell & Proof KPIs', () => {
       );
     });
 
-    // Toggle Taking orders switch updates repository settings
-    const toggleBtn = screen.getByRole('switch', { name: /Taking orders/i });
+    // Toggle Taking orders switch updates repository settings and keeps stable accessible name
+    const toggleBtn = screen.getByRole('switch', { name: 'Taking orders' });
     fireEvent.click(toggleBtn);
     await waitFor(async () => {
       const settings = await getOrderRepository().getSettings('eroor-demo');
       expect(settings.takingOrders).toBe(false);
     });
+    const pausedSwitch = screen.getByRole('switch', { name: 'Taking orders' });
+    expect(pausedSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(pausedSwitch.textContent).toContain('Paused');
 
     // Inline cancel confirmation on OrderCard cancels order and subtracts it from Confirmed Orders / Confirmed ₹
     const cancelButtons = screen.getAllByRole('button', { name: 'Cancel' });
@@ -363,6 +366,15 @@ describe('/s/[slug]/kitchen KitchenShell & Proof KPIs', () => {
     await waitFor(() => {
       expect(screen.getByRole('status').textContent).toContain('Kitchen sync failed');
     });
+
+    // Failed cancel keeps inline cancel confirmation open instead of dismissing it
+    statusSpy.mockRejectedValueOnce(new Error('Cancel sync failed'));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: /Yes, cancel/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Cancel sync failed')).toBeTruthy();
+    });
+    expect(screen.getByText(`Cancel order ${order.code}?`)).toBeTruthy();
     statusSpy.mockRestore();
 
     // Switch to Enquiries and verify method/zone, servings, budget, and delivery-only Override address

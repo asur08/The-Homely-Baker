@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { getOrderRepository } from '@/lib/repo';
+import { hasEgglessOption } from '@/lib/pricing';
 import { useTrayStore } from '@/lib/tray-store';
 import type { Product, ShopConfig } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
@@ -90,7 +91,7 @@ export function MenuClient({
           p.active &&
           (activeCategory === 'all' || p.category === activeCategory) &&
           (activeOccasion === 'all' || p.occasions.includes(activeOccasion)) &&
-          (!egglessOnly || p.eggless) &&
+          (!egglessOnly || p.eggless || hasEgglessOption(p)) &&
           (!vegOnly || p.veg) &&
           (!sameDayOnly || p.leadHours === 0),
       ),

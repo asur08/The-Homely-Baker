@@ -11,7 +11,7 @@ interface KitchenBoardViewProps {
   orders: Order[];
   dayFilter: DayFilter;
   onDayFilterChange: (filter: DayFilter) => void;
-  onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<void>;
+  onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<boolean | void>;
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
 }
 

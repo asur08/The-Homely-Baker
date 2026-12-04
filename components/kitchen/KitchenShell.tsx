@@ -94,8 +94,11 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
       pushToast('Simulated custom cake enquiry', 'success');
     });
 
-  const handleUpdateStatus = async (orderId: string, status: OrderStatus) => {
-    await runMutation(() => getOrderRepository().updateOrderStatus(shop.slug, orderId, status));
+  const handleUpdateStatus = async (orderId: string, status: OrderStatus): Promise<boolean> => {
+    const updated = await runMutation(() =>
+      getOrderRepository().updateOrderStatus(shop.slug, orderId, status),
+    );
+    return updated !== null;
   };
 
   const handleUpdatePayment = async (

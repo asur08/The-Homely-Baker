@@ -151,12 +151,17 @@ describe('/menu page & 4 order styles UI', () => {
     expect(screen.getByText('Signature Celebration Cake')).toBeTruthy();
     expect(screen.queryByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')).toBeNull();
 
-    // Switch back to All and filter Eggless
+    // Switch back to All and check Signature Celebration Cake badge + Eggless filter
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    const celebrationCard = screen.getByText('Signature Celebration Cake').closest('article')!;
+    expect(within(celebrationCard).queryByText('Eggless')).toBeNull();
+    expect(within(celebrationCard).getByText('Eggless option')).toBeTruthy();
+
     fireEvent.click(screen.getByRole('button', { name: 'Eggless' }));
     const productGrid = screen.getByTestId('product-grid');
     expect(within(productGrid).queryByText('Pistachio & Rose Macaron')).toBeNull();
     expect(within(productGrid).getByText('Mini Speculoos Crunch Cheesecake')).toBeTruthy();
+    expect(within(productGrid).getByText('Signature Celebration Cake')).toBeTruthy();
   });
 
   it('handles simple, options, box, and enquiry order styles and updates Header badge live', async () => {
@@ -192,6 +197,26 @@ describe('/menu page & 4 order styles UI', () => {
     fireEvent.click(within(dialog).getByLabelText(/Make it 100% Eggless/i));
     fireEvent.change(within(dialog).getByLabelText(/Message on cake plaque/i), {
       target: { value: 'Happy 30th Maya' },
+    });
+
+    // Reference photo upload uses resizeImageToDataUrl (validates MIME) and resets input value
+    const photoInput = within(dialog).getByLabelText(/Reference colour or sketch/i) as HTMLInputElement;
+    const invalidFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.change(photoInput, { target: { files: [invalidFile] } });
+    await waitFor(() => {
+      expect(within(dialog).getByText(/Please upload an image file/i)).toBeTruthy();
+    });
+
+    const refFile = new File(['pngbytes'], 'cake-ref.png', { type: 'image/png' });
+    fireEvent.change(photoInput, { target: { files: [refFile] } });
+    await waitFor(() => {
+      expect(within(dialog).getByText('Photo attached')).toBeTruthy();
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    expect(within(dialog).queryByText('Photo attached')).toBeNull();
+    fireEvent.change(photoInput, { target: { files: [refFile] } });
+    await waitFor(() => {
+      expect(within(dialog).getByText('Photo attached')).toBeTruthy();
     });
 
     // Live plaque preview & live price: 75000 + 65000 + 8000 = 148000 (₹1,480)

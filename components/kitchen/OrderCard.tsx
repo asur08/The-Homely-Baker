@@ -10,7 +10,7 @@ interface OrderCardProps {
   shop: ShopConfig;
   products: Product[];
   order: Order;
-  onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<void>;
+  onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<boolean | void>;
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
 }
 

@@ -2,24 +2,14 @@
 
 import { ImagePlus } from 'lucide-react';
 import { formatInr } from '@/lib/format';
+import { resizeImageToDataUrl } from '@/lib/image-resize';
 import type { OptionGroup } from '@/lib/types';
-
-const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 interface OptionGroupFieldProps {
   group: OptionGroup;
   value: string | boolean | undefined;
   onChange: (value: string | boolean) => void;
   onError: (message: string | null) => void;
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-    reader.onerror = () => reject(new Error('Failed to read image'));
-    reader.readAsDataURL(file);
-  });
 }
 
 /**
@@ -106,18 +96,17 @@ export function OptionGroupField({ group, value, onChange, onError }: OptionGrou
               accept="image/*"
               className="sr-only"
               onChange={async (e) => {
-                const file = e.target.files?.[0];
+                const input = e.currentTarget;
+                const file = input.files?.[0];
                 if (!file) return;
-                if (file.size > MAX_PHOTO_BYTES) {
-                  onError('Reference photo must be 2 MB or smaller');
-                  return;
-                }
                 try {
-                  const dataUrl = await readFileAsDataUrl(file);
+                  const dataUrl = await resizeImageToDataUrl(file, 1200);
                   onError(null);
                   onChange(dataUrl);
-                } catch {
-                  onError('Could not read the selected image');
+                } catch (err) {
+                  onError(err instanceof Error ? err.message : 'Could not read the selected image');
+                } finally {
+                  input.value = '';
                 }
               }}
             />

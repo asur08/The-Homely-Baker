@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { formatInr } from '@/lib/format';
+import { hasEgglessOption } from '@/lib/pricing';
 import type { Product } from '@/lib/types';
 import { ShapePlaceholder } from '@/components/ui/ShapePlaceholder';
 
@@ -28,6 +29,7 @@ export function ProductCard({
   onOpenOptions,
   onAddToBox,
 }: ProductCardProps) {
+  const egglessOption = hasEgglessOption(product);
   const priceText =
     product.orderStyle === 'enquiry'
       ? `From ${formatInr(product.pricePaise)}`
@@ -46,10 +48,14 @@ export function ProductCard({
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-              product.eggless ? 'bg-success/15 text-success' : 'bg-butter text-ink/80'
+              product.eggless
+                ? 'bg-success/15 text-success'
+                : egglessOption
+                  ? 'border border-success/30 bg-success/10 text-ink/80'
+                  : 'bg-butter text-ink/80'
             }`}
           >
-            {product.eggless ? 'Eggless' : 'Contains egg'}
+            {product.eggless ? 'Eggless' : egglessOption ? 'Eggless option' : 'Contains egg'}
           </span>
           <span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-[11px] font-medium text-ink/80">
             {product.veg ? 'Veg' : 'Non-veg'}
