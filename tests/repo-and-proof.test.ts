@@ -318,6 +318,64 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     unsubOther();
   });
 
+  it('does not double-fire same-tab subscribers when BroadcastChannel delivers across instances', async () => {
+    class SpecBroadcastChannel {
+      private static channels = new Map<string, Set<SpecBroadcastChannel>>();
+      readonly name: string;
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      private closed = false;
+
+      constructor(name: string) {
+        this.name = name;
+        let peers = SpecBroadcastChannel.channels.get(name);
+        if (!peers) {
+          peers = new Set();
+          SpecBroadcastChannel.channels.set(name, peers);
+        }
+        peers.add(this);
+      }
+
+      postMessage(data: unknown): void {
+        if (this.closed) return;
+        const peers = SpecBroadcastChannel.channels.get(this.name);
+        if (!peers) return;
+        for (const peer of peers) {
+          if (peer !== this && !peer.closed && peer.onmessage) {
+            peer.onmessage(new MessageEvent('message', { data }));
+          }
+        }
+      }
+
+      close(): void {
+        this.closed = true;
+        SpecBroadcastChannel.channels.get(this.name)?.delete(this);
+      }
+    }
+
+    vi.stubGlobal('BroadcastChannel', SpecBroadcastChannel);
+
+    const repo = createDemoOrderRepository();
+    const cb = vi.fn();
+    const unsub = repo.subscribe('eroor-demo', cb);
+
+    await repo.setTakingOrders('eroor-demo', false);
+    expect(cb).toHaveBeenCalledTimes(1);
+
+    // Cross-tab BroadcastChannel message for the same shop still notifies
+    const otherTabChannel = new SpecBroadcastChannel('platform-orders:eroor-demo');
+    otherTabChannel.postMessage({ type: 'sync', slug: 'eroor-demo', senderId: 'other-tab' });
+    expect(cb).toHaveBeenCalledTimes(2);
+    otherTabChannel.close();
+
+    // Cross-tab BroadcastChannel message for another shop stays isolated
+    const otherShopChannel = new SpecBroadcastChannel('platform-orders:other-shop');
+    otherShopChannel.postMessage({ type: 'sync', slug: 'other-shop', senderId: 'other-tab' });
+    expect(cb).toHaveBeenCalledTimes(2);
+    otherShopChannel.close();
+
+    unsub();
+  });
+
   it('handles SSR (no window / no BroadcastChannel) gracefully', async () => {
     vi.stubGlobal('window', undefined);
     vi.stubGlobal('BroadcastChannel', undefined);

@@ -42,6 +42,7 @@ export function generateId(): string {
  * Manages slug-scoped in-tab listeners, BroadcastChannel sync, and window storage events.
  */
 export function createSlugNotifier() {
+  const senderId = generateId();
   const listeners = new Map<string, Set<() => void>>();
 
   const notify = (slug: string): void => {
@@ -51,7 +52,7 @@ export function createSlugNotifier() {
     }
     try {
       const channel = new BroadcastChannel(channelName(slug));
-      channel.postMessage({ type: 'sync', slug });
+      channel.postMessage({ type: 'sync', slug, senderId });
       channel.close();
     } catch {
       // Ignore BroadcastChannel errors in restricted environments
@@ -81,7 +82,13 @@ export function createSlugNotifier() {
     if (typeof BroadcastChannel !== 'undefined') {
       try {
         channel = new BroadcastChannel(channelName(slug));
-        channel.onmessage = () => cb();
+        channel.onmessage = (event: MessageEvent) => {
+          const data = event.data as { senderId?: string } | null | undefined;
+          if (data?.senderId === senderId) {
+            return;
+          }
+          cb();
+        };
       } catch {
         channel = null;
       }
