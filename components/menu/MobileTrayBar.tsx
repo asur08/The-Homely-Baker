@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronUp, ShoppingBag, X } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { countTrayItems, type CheckoutCheck, type OpenBoxState } from '@/lib/tray-store';
@@ -26,6 +26,15 @@ interface MobileTrayBarProps {
 export function MobileTrayBar(props: MobileTrayBarProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSheetOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sheetOpen]);
 
   if (lines.length === 0 && !openBox) return null;
 

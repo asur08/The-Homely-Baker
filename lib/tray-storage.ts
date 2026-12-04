@@ -49,10 +49,15 @@ export function readTrayStorage(slug: string): PersistedTrayData {
   }
 }
 
-export function writeTrayStorage(slug: string, data: PersistedTrayData): void {
+export function writeTrayStorage(slug: string, data: PersistedTrayData): boolean {
   const storage = getSafeTrayStorage();
-  if (!storage) return;
-  storage.setItem(trayStorageKey(slug), JSON.stringify(data));
+  if (!storage) return false;
+  try {
+    storage.setItem(trayStorageKey(slug), JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function choicesEqual(

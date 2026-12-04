@@ -2,6 +2,7 @@
 
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import { pushToast } from '@/components/ui/ToastStack';
 import { calculateOptionLineUnitPaise } from '@/lib/pricing';
 import {
   choicesEqual,
@@ -38,9 +39,13 @@ export interface TrayStoreState extends PersistedTrayData {
 
 const storeCache = new Map<string, StoreApi<TrayStoreState>>();
 const storageListeners = new Set<string>();
+const lastWriteSucceeded = new Map<string, boolean>();
 
 function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
   const initial = readTrayStorage(slug);
+  if (initial.lines.length > 0 || initial.openBox !== null) {
+    lastWriteSucceeded.set(slug, true);
+  }
 
   const store = createStore<TrayStoreState>((set, get) => {
     const commitState = (updater: (state: TrayStoreState) => Partial<PersistedTrayData>) => {
@@ -50,7 +55,11 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
           lines: nextSlice.lines ?? state.lines,
           openBox: nextSlice.openBox !== undefined ? nextSlice.openBox : state.openBox,
         };
-        writeTrayStorage(slug, persisted);
+        const saved = writeTrayStorage(slug, persisted);
+        lastWriteSucceeded.set(slug, saved);
+        if (!saved && typeof window !== 'undefined') {
+          pushToast('Could not save tray to browser storage (quota exceeded).', 'accent');
+        }
         return persisted;
       });
     };
@@ -197,9 +206,14 @@ function getOrCreateTrayStore(slug: string): StoreApi<TrayStoreState> {
     storeCache.set(slug, store);
   } else {
     const storage = getSafeTrayStorage();
-    if (storage && storage.getItem(trayStorageKey(slug)) === null) {
+    if (
+      storage &&
+      lastWriteSucceeded.get(slug) === true &&
+      storage.getItem(trayStorageKey(slug)) === null
+    ) {
       const current = store.getState();
       if (current.lines.length > 0 || current.openBox !== null) {
+        lastWriteSucceeded.set(slug, false);
         store.setState(EMPTY_TRAY);
       }
     }

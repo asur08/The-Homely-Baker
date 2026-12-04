@@ -252,4 +252,42 @@ describe('/menu page & 4 order styles UI', () => {
       expect(trayPanel.textContent).toContain('paused');
     });
   });
+
+  it('closes MobileTrayBar review sheet on Escape and does not block checkout on size-pill preview', async () => {
+    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
+    getTrayApi('eroor-demo').addSimple(simpleProd);
+
+    render(<MenuClient shop={config} products={products.filter((p) => p.active)} />);
+
+    // Clicking box size pill before adding box items should only preview size, not block checkout
+    fireEvent.click(screen.getByRole('button', { name: /Box of 6/i }));
+    expect(screen.getByText('6-item box builder')).toBeTruthy();
+    expect(getTrayApi('eroor-demo').openBox).toBeNull();
+    expect(getTrayApi('eroor-demo').canCheckout()).toEqual({ ok: true });
+
+    // Open MobileTrayBar review sheet and verify Escape closes it
+    const mobileBar = screen.getByTestId('mobile-tray-bar');
+    fireEvent.click(within(mobileBar).getByText(/Review tray/i));
+    expect(screen.getByRole('dialog', { name: 'Review tray' })).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Review tray' })).toBeNull();
+    });
+  });
+
+  it('handles localStorage QuotaExceededError cleanly without crashing', () => {
+    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+
+    try {
+      const store = getTrayApi('eroor-demo');
+      expect(() => store.addSimple(simpleProd)).not.toThrow();
+      expect(getTrayApi('eroor-demo').lines).toHaveLength(1);
+    } finally {
+      setItemSpy.mockRestore();
+    }
+  });
 });

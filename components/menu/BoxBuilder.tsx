@@ -12,9 +12,9 @@ interface BoxBuilderProps {
   selectedBoxId: string;
   selectedSize: number;
   onSelectBoxSize: (boxId: string, size: number) => void;
-  onAddToBox: (productId: string) => void;
+  onAddToBox: (productId: string, boxId: string, size: number) => void;
   onRemoveSlot: (slotIndex: number) => void;
-  onFillBoxWith: (productId: string, size: number) => void;
+  onFillBoxWith: (productId: string, boxId: string, size: number) => void;
   onCommitBox: (pricePaise: number) => void;
   onDiscardBox: () => void;
 }
@@ -181,14 +181,14 @@ export function BoxBuilder({
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => onAddToBox(product.id)}
+                onClick={() => onAddToBox(product.id, activeBoxDef.id, sizeOption.size)}
                 className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-ink hover:text-cream"
               >
                 +1
               </button>
               <button
                 type="button"
-                onClick={() => onFillBoxWith(product.id, sizeOption.size)}
+                onClick={() => onFillBoxWith(product.id, activeBoxDef.id, sizeOption.size)}
                 className="rounded-full border border-ink/20 px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-butter"
               >
                 Fill box with this
