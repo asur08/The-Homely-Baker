@@ -50,10 +50,23 @@ export function ProductCard({
           shape={product.shape}
           bg={product.bg}
           image={product.image}
-          className="h-40 w-full"
+          className="h-40 w-full overflow-hidden"
+          imageClassName="transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3"
         />
 
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className={`inline-flex h-4 w-4 items-center justify-center rounded-[4px] border ${
+              product.veg ? 'border-success' : 'border-accent'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                product.veg ? 'bg-success' : 'bg-accent'
+              }`}
+            />
+          </span>
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
               product.eggless

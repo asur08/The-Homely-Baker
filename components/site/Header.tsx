@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChefHat, Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useTrayStore } from '@/lib/tray-store';
 import type { ShopConfig } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
@@ -52,7 +52,6 @@ export function Header({ shop }: HeaderProps) {
     { href: base, label: 'Home' },
     { href: `${base}/menu`, label: 'Menu' },
     ...(shop.occasions.length > 0 ? [{ href: `${base}/custom`, label: 'Custom cake' }] : []),
-    { href: `${base}/kitchen`, label: 'Kitchen' },
   ];
   const trayLabel = shop.boxes.length > 0 && shop.occasions.length === 0 ? 'Your box' : 'Your tray';
 
@@ -88,14 +87,6 @@ export function Header({ shop }: HeaderProps) {
         </TransitionLink>
 
         <div className="flex items-center gap-2">
-          <TransitionLink
-            href={`${base}/kitchen`}
-            className="hidden items-center gap-1.5 rounded-full border border-ink/15 bg-butter/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-butter sm:inline-flex md:hidden"
-          >
-            <ChefHat className="h-3.5 w-3.5 text-accent" />
-            <span>Kitchen</span>
-          </TransitionLink>
-
           <TransitionLink
             href={`${base}/menu`}
             aria-label={`View tray (${trayCount} items)`}

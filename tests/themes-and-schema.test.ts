@@ -4,6 +4,8 @@ import { THEME_PRESETS, contrastRatio, resolveThemeTokens } from '@/lib/themes';
 import { formatInr } from '@/lib/format';
 import { config as eroorConfig } from '@/tenants/eroor-demo/config';
 import { products as eroorProducts } from '@/tenants/eroor-demo/products';
+import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
+import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
 
 describe('theme presets and tenant config', () => {
   it('ensures >= 4.5:1 contrast between ink and cream/butter across all presets', () => {
@@ -19,6 +21,18 @@ describe('theme presets and tenant config', () => {
     const styles = new Set(parsedProducts.map((p) => p.orderStyle));
     expect(styles).toEqual(new Set(['box', 'options', 'simple', 'enquiry']));
     expect(resolveThemeTokens(parsedConfig).ink).toBeTruthy();
+  });
+
+  it('validates beurre-de-vanille config, 4 order styles, and Vanilla Butter contrast', () => {
+    const parsedConfig = ShopConfigSchema.parse(beurreConfig);
+    const parsedProducts = beurreProducts.map((p) => ProductSchema.parse(p));
+    expect(new Set(parsedProducts.map((p) => p.orderStyle))).toEqual(
+      new Set(['box', 'options', 'simple', 'enquiry']),
+    );
+    const tokens = resolveThemeTokens(parsedConfig);
+    expect(contrastRatio(tokens.ink, tokens.cream)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(tokens.ink, tokens.primary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(tokens.accent, tokens.cream)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('formats paise as rounded INR currency', () => {

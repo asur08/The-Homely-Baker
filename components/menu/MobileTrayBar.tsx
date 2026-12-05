@@ -61,16 +61,32 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
               <p className="truncate text-xs font-bold text-ink">
                 {itemCount} {itemCount === 1 ? 'item' : 'items'} · {formatInr(subtotalPaise)}
               </p>
-              <p className="flex items-center gap-1 truncate text-[11px] text-ink/70">
-                <span>
-                  {!takingOrders
-                    ? 'Orders paused'
-                    : !checkoutState.ok
-                      ? checkoutState.reason
-                      : 'Review tray & lead time'}
-                </span>
-                <ChevronUp className="h-3 w-3 shrink-0" />
-              </p>
+              {openBox ? (
+                <div className="mt-0.5 flex items-center gap-1" data-mobile-box-slot>
+                  {openBox.slots.map((slotId, idx) => (
+                    <span
+                      key={idx}
+                      className={`inline-block h-2.5 w-2.5 rounded-full border ${
+                        slotId ? 'border-ink bg-accent' : 'border-ink/30 bg-butter/80'
+                      }`}
+                    />
+                  ))}
+                  <span className="ml-1 truncate text-[10px] font-semibold text-ink/75">
+                    Box {openBox.slots.filter(Boolean).length}/{openBox.size}
+                  </span>
+                </div>
+              ) : (
+                <p className="flex items-center gap-1 truncate text-[11px] text-ink/70">
+                  <span>
+                    {!takingOrders
+                      ? 'Orders paused'
+                      : !checkoutState.ok
+                        ? checkoutState.reason
+                        : 'Review tray & lead time'}
+                  </span>
+                  <ChevronUp className="h-3 w-3 shrink-0" />
+                </p>
+              )}
             </div>
           </button>
 

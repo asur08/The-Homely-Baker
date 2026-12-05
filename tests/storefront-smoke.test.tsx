@@ -120,24 +120,26 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     expect(screen.getByText('From a tap on your phone to a box at your door.')).toBeTruthy();
   });
 
-  it('renders cookie-studio tenant with candy theme and hides occasions section when empty', async () => {
+  it('renders beurre-de-vanille tenant with Vanilla Butter & Caramel Rose theme and verified Eroor details', async () => {
     const pageTree = await StorefrontPage({
-      params: Promise.resolve({ slug: 'cookie-studio' }),
+      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
     });
     const siteTree = await ShopSiteLayout({
-      params: Promise.resolve({ slug: 'cookie-studio' }),
+      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
       children: pageTree,
     });
     const fullTree = await ShopLayout({
-      params: Promise.resolve({ slug: 'cookie-studio' }),
+      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
       children: siteTree,
     });
 
     const { container } = render(fullTree);
-    const wrapper = container.querySelector('[data-shop-slug="cookie-studio"]') as HTMLElement | null;
-    expect(wrapper?.style.getPropertyValue('--c-primary')).toBe('#F2C4DC');
-    expect(container.querySelectorAll('img[src*="/tenants/cookie-studio/images/"]').length).toBeGreaterThanOrEqual(1);
-    expect(screen.queryByText(/Baked for gifting/i)).toBeNull();
+    const wrapper = container.querySelector('[data-shop-slug="beurre-de-vanille"]') as HTMLElement | null;
+    expect(wrapper?.style.getPropertyValue('--c-primary')).toBe('#F4DCE2');
+    expect(wrapper?.style.getPropertyValue('--c-cream')).toBe('#FAF3E8');
+    expect(wrapper?.style.getPropertyValue('--c-ink')).toBe('#3B2118');
+    expect(container.querySelectorAll('img[src*="/tenants/beurre-de-vanille/images/"]').length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain('Eroor Rd, Opp. Apollo Pharmacy');
   });
 
   it('shows the paused banner when shop takingOrders setting is false', async () => {

@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowRight, MapPin, MessageCircle, Star } from 'lucide-react';
 import type { Product, ShopConfig } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -9,7 +9,7 @@ interface SocialMarqueeProps {
 }
 
 /**
- * Infinite product marquee, butter-tinted 3-column contact strip, and final Hungry yet CTA.
+ * Tilted Polaroid & review marquee strip, butter-tinted contact strip, and Hungry yet CTA.
  */
 export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
   const active = products.filter((p) => p.active);
@@ -20,32 +20,53 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
   return (
     <>
       {active.length > 0 && (
-        <section className="overflow-hidden py-10">
-          <div className="mx-auto mb-5 max-w-6xl px-4 text-center sm:px-6">
+        <section className="overflow-hidden py-12">
+          <div className="mx-auto mb-6 max-w-6xl px-4 text-center sm:px-6">
             <p className="text-[11px] font-bold tracking-[0.16em] text-accent uppercase">
-              Fresh from our kitchen
+              Fresh from our kitchen · {shop.area}
             </p>
-            <p className="font-display mt-1 text-xl font-bold text-ink">
+            <p className="font-display mt-1 text-2xl font-bold text-ink">
               {shop.instagram ?? shop.name}
             </p>
           </div>
-          <div className="flex w-max gap-4 animate-marquee hover:[animation-play-state:paused]">
-            {stripItems.map((product, i) => (
-              <div
-                key={`${product.id}-${i}`}
-                style={{ backgroundColor: product.bg }}
-                className="flex h-44 w-44 shrink-0 items-center justify-center rounded-[var(--radius-card)] p-4"
-              >
-                <ProductVisual
-                  name={product.name}
-                  shape={product.shape}
-                  bg="transparent"
-                  image={product.image}
-                  withShadow={false}
-                  className="h-full w-full"
-                />
-              </div>
-            ))}
+          <div className="flex w-max items-center gap-5 px-4 animate-marquee hover:[animation-play-state:paused]">
+            {stripItems.map((product, i) => {
+              const tiltClass = i % 2 === 0 ? '-rotate-2' : 'rotate-2';
+              return (
+                <div
+                  key={`${product.id}-${i}`}
+                  className={`flex w-52 shrink-0 flex-col rounded-[22px] border border-ink/10 bg-cream p-3 pb-4 shadow-[var(--shadow-warm)] transition-transform duration-300 hover:rotate-0 ${tiltClass}`}
+                >
+                  <div
+                    style={{ backgroundColor: product.bg }}
+                    className="flex h-36 w-full items-center justify-center rounded-2xl p-3"
+                  >
+                    <ProductVisual
+                      name={product.name}
+                      shape={product.shape}
+                      bg="transparent"
+                      image={product.image}
+                      withShadow={false}
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 px-1">
+                    <span className="truncate font-heading text-xs font-bold text-ink">
+                      {product.name}
+                    </span>
+                    {shop.googleRating && (
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-bold text-accent">
+                        <Star className="h-2.5 w-2.5 fill-current" />
+                        {shop.googleRating.value}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate px-1 text-[11px] text-ink/65">
+                    {product.tagline}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}

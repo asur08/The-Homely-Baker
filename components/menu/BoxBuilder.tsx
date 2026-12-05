@@ -1,6 +1,7 @@
 'use client';
 
-import { Sparkles, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Sparkles, Trash2, Wand2, X } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import type { OpenBoxState } from '@/lib/tray-store';
 import type { BoxDefinition, Product } from '@/lib/types';
@@ -12,16 +13,18 @@ interface BoxBuilderProps {
   openBox: OpenBoxState | null;
   selectedBoxId: string;
   selectedSize: number;
+  inFlightSlots?: number[];
   onSelectBoxSize: (boxId: string, size: number) => void;
   onAddToBox: (productId: string, boxId: string, size: number) => void;
   onRemoveSlot: (slotIndex: number) => void;
   onFillBoxWith: (productId: string, boxId: string, size: number) => void;
+  onFillAssortment?: (boxId: string, size: number) => void;
   onCommitBox: (pricePaise: number) => void;
   onDiscardBox: () => void;
 }
 
 /**
- * Interactive assortment box builder with size selector, SlotGrid, and fill-all shortcut.
+ * Left-docked tactile open pastry box canvas with compartment wells, quick flavour tray, and assortment auto-fill.
  */
 export function BoxBuilder({
   boxes,
@@ -29,13 +32,17 @@ export function BoxBuilder({
   openBox,
   selectedBoxId,
   selectedSize,
+  inFlightSlots = [],
   onSelectBoxSize,
   onAddToBox,
   onRemoveSlot,
   onFillBoxWith,
+  onFillAssortment,
   onCommitBox,
   onDiscardBox,
 }: BoxBuilderProps) {
+  const [quickListOpen, setQuickListOpen] = useState(true);
+
   const activeBoxDef =
     boxes.find((b) => b.id === (openBox?.boxId ?? selectedBoxId)) ?? boxes[0];
 
@@ -56,179 +63,239 @@ export function BoxBuilder({
   const boxProducts = products.filter(
     (p) => p.orderStyle === 'box' && p.boxGroup === activeBoxDef.group,
   );
-  const slotShapeClass = activeBoxDef.slotShape === 'circle' ? 'rounded-full' : 'rounded-xl';
+  const slotShapeClass = activeBoxDef.slotShape === 'circle' ? 'rounded-full' : 'rounded-2xl';
+  const gridColsClass =
+    sizeOption.size <= 4
+      ? 'grid-cols-2 max-w-[200px]'
+      : sizeOption.size <= 6
+        ? 'grid-cols-3 max-w-[260px]'
+        : 'grid-cols-4 max-w-[320px]';
 
   return (
     <section
       data-testid="box-builder"
-      className="rounded-[var(--radius-card)] border border-ink/15 bg-butter/40 p-5 shadow-sm"
+      className={`overflow-hidden rounded-[26px] border-2 bg-cream shadow-[var(--shadow-warm)] transition-colors duration-300 ${
+        remaining === 0 ? 'border-accent' : 'border-ink/20'
+      }`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-accent uppercase">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{activeBoxDef.name}</span>
-          </p>
-          <h2 className="mt-1 font-display text-xl font-semibold text-ink sm:text-2xl">
-            {sizeOption.size}-item box builder
-          </h2>
+      {/* Top folded box-lid header */}
+      <div className="border-b border-ink/10 bg-primary/55 px-4 py-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-accent uppercase">
+              <Sparkles className="h-3 w-3" />
+              <span>{activeBoxDef.name}</span>
+            </p>
+            <h2 className="mt-0.5 font-display text-lg font-bold leading-tight text-ink sm:text-xl">
+              {sizeOption.size}-item box builder
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-ink shadow-xs">
+              {filledCount} of {slots.length}
+            </span>
+            {openBox && (
+              <button
+                type="button"
+                onClick={onDiscardBox}
+                aria-label="Discard box in progress"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 bg-cream text-ink/75 hover:text-accent"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-cream px-3 py-1 text-xs font-bold text-ink">
-            {filledCount} of {slots.length}
-          </span>
-          {openBox && (
-            <button
-              type="button"
-              onClick={onDiscardBox}
-              aria-label="Discard box in progress"
-              className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-cream px-2.5 py-1 text-xs font-medium text-ink/75 hover:text-accent"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Discard</span>
-            </button>
-          )}
-        </div>
-      </div>
+        {boxes.length > 1 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {boxes.map((box) => (
+              <button
+                key={box.id}
+                type="button"
+                onClick={() => onSelectBoxSize(box.id, box.sizes[0].size)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  box.id === activeBoxDef.id
+                    ? 'bg-ink text-cream'
+                    : 'border border-ink/15 bg-cream text-ink hover:bg-butter'
+                }`}
+              >
+                {box.name}
+              </button>
+            ))}
+          </div>
+        )}
 
-      {boxes.length > 1 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {boxes.map((box) => (
-            <button
-              key={box.id}
-              type="button"
-              onClick={() => onSelectBoxSize(box.id, box.sizes[0].size)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                box.id === activeBoxDef.id
-                  ? 'bg-ink text-cream'
-                  : 'border border-ink/15 bg-cream text-ink hover:bg-primary/50'
-              }`}
-            >
-              {box.name}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {activeBoxDef.sizes.map((opt) => {
-          const isCurrent = opt.size === sizeOption.size;
-          return (
-            <button
-              key={opt.size}
-              type="button"
-              aria-pressed={isCurrent}
-              onClick={() => onSelectBoxSize(activeBoxDef.id, opt.size)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                isCurrent
-                  ? 'border-ink bg-ink text-cream'
-                  : 'border-ink/20 bg-cream text-ink hover:bg-primary/60'
-              }`}
-            >
-              {opt.label} · {formatInr(opt.pricePaise)}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        data-testid="slot-grid"
-        data-slot-shape={activeBoxDef.slotShape}
-        className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-6"
-      >
-        {(() => {
-          const firstEmptyIdx = slots.findIndex((s) => s === null);
-          return slots.map((productId, idx) => {
-            const item = productId ? productMap.get(productId) : null;
-            if (!item) {
-              return (
-                <div
-                  key={idx}
-                  data-tray-slot-empty={idx === firstEmptyIdx ? 'true' : undefined}
-                  className={`mx-auto flex aspect-square h-14 w-14 items-center justify-center border border-dashed border-ink/25 bg-cream/70 px-1 text-center text-[11px] font-medium text-ink/50 ${slotShapeClass}`}
-                >
-                  {idx + 1}
-                </div>
-              );
-            }
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {activeBoxDef.sizes.map((opt) => {
+            const isCurrent = opt.size === sizeOption.size;
             return (
               <button
-                key={idx}
+                key={opt.size}
                 type="button"
-                onClick={() => onRemoveSlot(idx)}
-                aria-label={`Remove ${item.name} from slot ${idx + 1}`}
-                style={{ backgroundColor: item.bg }}
-                className={`group relative mx-auto flex aspect-square h-14 w-14 items-center justify-center overflow-hidden border border-ink/20 p-1 text-center text-[11px] font-semibold text-ink transition-transform hover:scale-95 ${slotShapeClass}`}
+                aria-pressed={isCurrent}
+                onClick={() => onSelectBoxSize(activeBoxDef.id, opt.size)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-all ${
+                  isCurrent
+                    ? 'border-ink bg-ink text-cream shadow-xs'
+                    : 'border-ink/20 bg-cream text-ink hover:bg-butter'
+                }`}
               >
-                {item.image ? (
-                  <ProductVisual
-                    name={item.name}
-                    shape={item.shape}
-                    bg="transparent"
-                    image={item.image}
-                    withShadow={false}
-                    className="h-full w-full p-0"
-                  />
-                ) : (
-                  <span className="line-clamp-2 leading-tight">{item.name}</span>
-                )}
-                <span className="absolute top-0.5 right-0.5 z-20 inline-flex h-4 w-4 items-center justify-center rounded-full bg-ink text-cream">
-                  <X className="h-2.5 w-2.5" />
-                </span>
+                Box of {opt.size} · {formatInr(opt.pricePaise)}
               </button>
             );
-          });
-        })()}
+          })}
+        </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {boxProducts.map((product) => (
-          <div
-            key={product.id}
-            className="flex items-center justify-between gap-2 rounded-[var(--radius-tile)] border border-ink/10 bg-cream px-3 py-2"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-ink">{product.name}</p>
-              <p className="text-[11px] text-ink/60">
-                {product.eggless ? 'Eggless' : 'Contains egg'}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+      {/* Tactile open pastry tray interior */}
+      <div className="p-4">
+        <div className="rounded-[20px] border border-ink/15 bg-butter/45 p-3.5 shadow-inner">
+          <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-ink/70">
+            <span>Tap items on the right to roll them in</span>
+            {onFillAssortment && remaining > 0 && boxProducts.length > 1 && (
               <button
                 type="button"
-                onClick={() => onAddToBox(product.id, activeBoxDef.id, sizeOption.size)}
-                className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-ink hover:text-cream"
+                onClick={() => onFillAssortment(activeBoxDef.id, sizeOption.size)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cream px-2.5 py-0.5 font-semibold text-accent shadow-xs transition-colors hover:bg-ink hover:text-cream"
               >
-                +1
+                <Wand2 className="h-3 w-3" />
+                <span>Chef&apos;s mix</span>
               </button>
-              <button
-                type="button"
-                onClick={() => onFillBoxWith(product.id, activeBoxDef.id, sizeOption.size)}
-                className="rounded-full border border-ink/20 px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-butter"
-              >
-                Fill box with this
-              </button>
-            </div>
+            )}
           </div>
-        ))}
-      </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-4">
-        <p className="text-xs font-medium text-ink/75">
-          {remaining > 0
-            ? `Pick ${remaining} more ${remaining === 1 ? 'item' : 'items'} to complete your box.`
-            : 'Box is full and ready to add to your tray.'}
-        </p>
+          <div
+            data-testid="slot-grid"
+            data-slot-shape={activeBoxDef.slotShape}
+            className={`mx-auto grid gap-2.5 ${gridColsClass}`}
+          >
+            {(() => {
+              const firstEmptyIdx = slots.findIndex((s) => s === null);
+              return slots.map((productId, idx) => {
+                const isReceiving = inFlightSlots.includes(idx);
+                const item = productId && !isReceiving ? productMap.get(productId) : null;
 
-        <button
-          type="button"
-          disabled={remaining > 0}
-          onClick={() => onCommitBox(sizeOption.pricePaise)}
-          className="rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
-        >
-          Add box to tray · {formatInr(sizeOption.pricePaise)}
-        </button>
+                if (!item) {
+                  return (
+                    <div
+                      key={idx}
+                      data-box-slot-index={idx}
+                      data-tray-slot-empty={idx === firstEmptyIdx ? 'true' : undefined}
+                      data-slot-receiving={isReceiving ? 'true' : undefined}
+                      className={`mx-auto flex aspect-square w-full max-w-[68px] items-center justify-center border border-dashed bg-cream/75 text-center text-[11px] font-semibold shadow-inner transition-all ${slotShapeClass} ${
+                        isReceiving
+                          ? 'scale-105 border-accent bg-primary/40 text-accent'
+                          : 'border-ink/25 text-ink/45'
+                      }`}
+                    >
+                      {idx + 1}
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    data-box-slot-index={idx}
+                    onClick={() => onRemoveSlot(idx)}
+                    aria-label={`Remove ${item.name} from slot ${idx + 1}`}
+                    style={{ backgroundColor: item.bg }}
+                    className={`group relative mx-auto flex aspect-square w-full max-w-[68px] items-center justify-center overflow-hidden border border-ink/20 p-1 text-center text-[11px] font-semibold text-ink shadow-xs transition-transform hover:scale-95 ${slotShapeClass}`}
+                  >
+                    {item.image ? (
+                      <ProductVisual
+                        name={item.name}
+                        shape={item.shape}
+                        bg="transparent"
+                        image={item.image}
+                        withShadow={false}
+                        className="h-full w-full p-0"
+                      />
+                    ) : (
+                      <span className="line-clamp-2 leading-tight">{item.name}</span>
+                    )}
+                    <span className="absolute top-0.5 right-0.5 z-20 inline-flex h-4 w-4 items-center justify-center rounded-full bg-ink text-cream opacity-85 transition-opacity group-hover:opacity-100">
+                      <X className="h-2.5 w-2.5" />
+                    </span>
+                  </button>
+                );
+              });
+            })()}
+          </div>
+        </div>
+
+        {/* Collapsible quick flavour fill controls */}
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => setQuickListOpen((v) => !v)}
+            className="flex w-full items-center justify-between rounded-xl px-1.5 py-1 text-left text-[11px] font-semibold text-ink/70 hover:text-ink"
+          >
+            <span>Quick-pick box flavours ({boxProducts.length})</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${quickListOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {quickListOpen && (
+            <div className="mt-2 max-h-44 space-y-1.5 overflow-y-auto pr-1">
+              {boxProducts.map((product) => (
+                <div
+                  key={product.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-ink/10 bg-butter/30 px-2.5 py-1.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-ink">{product.name}</p>
+                    <p className="text-[10px] text-ink/60">
+                      {product.eggless ? 'Eggless' : 'Contains egg'}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onAddToBox(product.id, activeBoxDef.id, sizeOption.size)}
+                      className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-ink hover:bg-ink hover:text-cream"
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onFillBoxWith(product.id, activeBoxDef.id, sizeOption.size)}
+                      className="rounded-full border border-ink/20 bg-cream px-2 py-0.5 text-[10px] font-medium text-ink hover:bg-butter"
+                    >
+                      Fill box with this
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Status & commit footer */}
+        <div className="mt-4 space-y-2 border-t border-ink/10 pt-3">
+          <p className="text-center text-xs font-medium text-ink/75">
+            {remaining > 0
+              ? `Pick ${remaining} more ${remaining === 1 ? 'item' : 'items'} to complete your box.`
+              : 'Box is packed and ready to add to your tray.'}
+          </p>
+
+          <button
+            type="button"
+            disabled={remaining > 0}
+            onClick={() => onCommitBox(sizeOption.pricePaise)}
+            className={`w-full rounded-full px-4 py-2.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+              remaining === 0
+                ? 'bg-accent text-cream shadow-[var(--shadow-warm)] hover:-translate-y-0.5'
+                : 'bg-ink text-cream'
+            }`}
+          >
+            Add box to tray · {formatInr(sizeOption.pricePaise)}
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -1,9 +1,9 @@
 import type { ShopRepository } from '@/lib/repo/types';
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
-import { config as cookieStudioConfig } from '@/tenants/cookie-studio/config';
-import { copy as cookieStudioCopy } from '@/tenants/cookie-studio/copy';
-import { products as cookieStudioProducts } from '@/tenants/cookie-studio/products';
+import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
+import { copy as beurreCopy } from '@/tenants/beurre-de-vanille/copy';
+import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
 import { config as eroorDemoConfig } from '@/tenants/eroor-demo/config';
 import { copy as eroorDemoCopy } from '@/tenants/eroor-demo/copy';
 import { products as eroorDemoProducts } from '@/tenants/eroor-demo/products';
@@ -15,19 +15,19 @@ export interface TenantBundle {
 }
 
 const TENANTS: Record<string, TenantBundle> = {
+  'beurre-de-vanille': {
+    config: ShopConfigSchema.parse(beurreConfig),
+    products: beurreProducts
+      .map((product) => ProductSchema.parse(product))
+      .sort((a, b) => a.sort - b.sort),
+    copy: beurreCopy,
+  },
   'eroor-demo': {
     config: ShopConfigSchema.parse(eroorDemoConfig),
     products: eroorDemoProducts
       .map((product) => ProductSchema.parse(product))
       .sort((a, b) => a.sort - b.sort),
     copy: eroorDemoCopy,
-  },
-  'cookie-studio': {
-    config: ShopConfigSchema.parse(cookieStudioConfig),
-    products: cookieStudioProducts
-      .map((product) => ProductSchema.parse(product))
-      .sort((a, b) => a.sort - b.sort),
-    copy: cookieStudioCopy,
   },
 };
 

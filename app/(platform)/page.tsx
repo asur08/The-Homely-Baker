@@ -41,23 +41,23 @@ export default function PlatformPage() {
 
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <Link
+              href="/s/beurre-de-vanille"
+              className="inline-flex items-center gap-2 rounded-full border border-[#3B2118]/20 bg-[#F4DCE2] px-6 py-3 text-sm font-semibold text-[#3B2118] shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <Cookie className="h-4 w-4 text-[#A64467]" />
+              <span>Beurre de Vanille Showcase (Eroor)</span>
+            </Link>
+
+            <Link
               href="/s/eroor-demo"
               className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-cream shadow-[var(--shadow-warm)] transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <span>Eroor Café Demo (Fresh)</span>
+              <span>Eroor Café Template (Fresh)</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
 
             <Link
-              href="/s/cookie-studio"
-              className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-[#F2C4DC] px-6 py-3 text-sm font-semibold text-[#4A2C22] shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              <Cookie className="h-4 w-4" />
-              <span>Cookie Studio Demo (Candy)</span>
-            </Link>
-
-            <Link
-              href="/s/eroor-demo/kitchen"
+              href="/s/beurre-de-vanille/kitchen"
               className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-butter/70 px-6 py-3 text-sm font-medium text-ink transition-colors duration-200 hover:bg-butter"
             >
               <ChefHat className="h-4 w-4 text-accent" />
@@ -85,9 +85,9 @@ export default function PlatformPage() {
         </section>
 
         <footer className="border-t border-ink/10 pt-6 text-xs text-ink/65">
-          Try <code className="rounded bg-butter px-1.5 py-0.5">/s/eroor-demo</code> (Eroor destination
-          café) or <code className="rounded bg-butter px-1.5 py-0.5">/s/cookie-studio</code> (Candy pink
-          box studio). Both run from one codebase and config.
+          Try <code className="rounded bg-butter px-1.5 py-0.5">/s/beurre-de-vanille</code> (Beurre de
+          Vanille showcase) or <code className="rounded bg-butter px-1.5 py-0.5">/s/eroor-demo</code> (Fresh
+          Eroor café template). Both run from one codebase and config.
         </footer>
       </div>
     </main>
