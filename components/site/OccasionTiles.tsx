@@ -23,16 +23,19 @@ export function OccasionTiles({ shop, copy }: OccasionTilesProps) {
     () => {
       if (!ensureGsapRegistered() || reduced || shop.occasions.length === 0) return;
 
-      gsap.from('[data-occasion-tile]', {
-        y: 56,
-        autoAlpha: 0,
-        duration: 0.7,
-        stagger: 0.08,
-        ease: EASE_REVEAL,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 82%',
-          once: true,
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: 'top 92%',
+        once: true,
+        onEnter: () => {
+          gsap.from('[data-occasion-tile]', {
+            y: 36,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.07,
+            ease: EASE_REVEAL,
+            clearProps: 'transform,opacity',
+          });
         },
       });
       ScrollTrigger.refresh();

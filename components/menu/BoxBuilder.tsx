@@ -146,9 +146,9 @@ export function BoxBuilder({
                 <div
                   key={idx}
                   data-tray-slot-empty={idx === firstEmptyIdx ? 'true' : undefined}
-                  className={`flex h-16 items-center justify-center border border-dashed border-ink/25 bg-cream/70 px-2 text-center text-[11px] font-medium text-ink/50 ${slotShapeClass}`}
+                  className={`mx-auto flex aspect-square h-14 w-14 items-center justify-center border border-dashed border-ink/25 bg-cream/70 px-1 text-center text-[11px] font-medium text-ink/50 ${slotShapeClass}`}
                 >
-                  Slot {idx + 1}
+                  {idx + 1}
                 </div>
               );
             }
@@ -159,7 +159,7 @@ export function BoxBuilder({
                 onClick={() => onRemoveSlot(idx)}
                 aria-label={`Remove ${item.name} from slot ${idx + 1}`}
                 style={{ backgroundColor: item.bg }}
-                className={`group relative flex h-16 items-center justify-center overflow-hidden border border-ink/20 p-1 text-center text-[11px] font-semibold text-ink transition-transform hover:scale-95 ${slotShapeClass}`}
+                className={`group relative mx-auto flex aspect-square h-14 w-14 items-center justify-center overflow-hidden border border-ink/20 p-1 text-center text-[11px] font-semibold text-ink transition-transform hover:scale-95 ${slotShapeClass}`}
               >
                 {item.image ? (
                   <ProductVisual

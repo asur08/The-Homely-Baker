@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { EASE_REVEAL, ensureGsapRegistered, gsap, useGSAP } from '@/lib/anim/gsap';
+import { EASE_REVEAL, ensureGsapRegistered, gsap, ScrollTrigger, useGSAP } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 import { formatInr } from '@/lib/format';
 import type { Product, ShopConfig } from '@/lib/types';
@@ -26,23 +26,31 @@ export function BoxSizes({ shop, products }: BoxSizesProps) {
     () => {
       if (!ensureGsapRegistered() || reduced || shop.boxes.length === 0) return;
 
-      gsap.from('[data-box-numeral]', {
-        y: 60,
-        autoAlpha: 0,
-        duration: 0.75,
-        stagger: 0.12,
-        ease: EASE_REVEAL,
-        scrollTrigger: { trigger: sectionRef.current, start: 'top 80%', once: true },
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: 'top 92%',
+        once: true,
+        onEnter: () => {
+          gsap.from('[data-box-numeral]', {
+            y: 42,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: EASE_REVEAL,
+            clearProps: 'transform,opacity',
+          });
+          gsap.from('[data-box-photo]', {
+            y: 28,
+            rotation: -6,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: EASE_REVEAL,
+            clearProps: 'transform,opacity',
+          });
+        },
       });
-      gsap.from('[data-box-photo]', {
-        y: 36,
-        rotation: -6,
-        autoAlpha: 0,
-        duration: 0.85,
-        stagger: 0.12,
-        ease: EASE_REVEAL,
-        scrollTrigger: { trigger: sectionRef.current, start: 'top 80%', once: true },
-      });
+      ScrollTrigger.refresh();
     },
     { scope: sectionRef, dependencies: [reduced, shop.boxes.length] },
   );
