@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { formatInr } from '@/lib/format';
 import { describeTrayLine } from '@/lib/tray-format';
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
+import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OrderCardActions } from '@/components/kitchen/OrderCardActions';
 
 interface OrderCardProps {
@@ -44,8 +45,29 @@ export function OrderCard({
     ? (shop.deliveryZones.find((z) => z.id === order.zone)?.label ?? order.zone)
     : undefined;
 
+  const thumbs = useMemo(() => {
+    const list: Product[] = [];
+    for (const line of order.lines) {
+      if (line.type === 'box') {
+        for (const item of line.items) {
+          const prod = productMap.get(item.productId);
+          if (prod) {
+            for (let i = 0; i < Math.min(item.qty, 4); i += 1) list.push(prod);
+          }
+        }
+      } else {
+        const prod = productMap.get(line.productId);
+        if (prod) list.push(prod);
+      }
+    }
+    return list.slice(0, 8);
+  }, [order.lines, productMap]);
+
   return (
-    <article className="space-y-3 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4 shadow-sm">
+    <article
+      data-kitchen-order={order.id}
+      className="space-y-3 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4 shadow-sm"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -94,6 +116,27 @@ export function OrderCard({
           ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${order.address ? ` — ${order.address}` : ''}`
           : `Pickup · ${shop.area}`}
       </p>
+
+      {thumbs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5" aria-hidden="true">
+          {thumbs.map((prod, idx) => (
+            <div
+              key={`${prod.id}-${idx}`}
+              style={{ backgroundColor: prod.bg }}
+              className="h-9 w-9 overflow-hidden rounded-full border border-ink/10 p-0.5"
+            >
+              <ProductVisual
+                name={prod.name}
+                shape={prod.shape}
+                bg="transparent"
+                image={prod.image}
+                withShadow={false}
+                className="h-full w-full p-0"
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="space-y-1 text-xs text-ink/85">
         {order.lines.length > 0 ? (

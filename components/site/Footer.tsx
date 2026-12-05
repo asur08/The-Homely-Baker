@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
+import { Clock, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 
 interface FooterProps {
@@ -8,43 +8,51 @@ interface FooterProps {
 }
 
 /**
- * Config-driven storefront footer displaying address, hours, quick links, and FSSAI registration.
+ * Dark ink storefront footer with quick links, FSSAI details, Google rating, and clipped wordmark.
  */
 export function Footer({ shop, copy }: FooterProps) {
   const base = `/s/${shop.slug}`;
 
   return (
-    <footer className="border-t border-ink/10 bg-butter/45 text-ink">
+    <footer className="overflow-hidden bg-ink text-cream">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-12">
         <div className="space-y-3 md:col-span-5">
-          <p className="font-display text-xl font-semibold text-ink">{shop.name}</p>
-          <p className="max-w-sm text-sm leading-relaxed text-ink/75">{shop.tagline}</p>
-          <p className="text-xs font-medium text-ink/65">
-            UPI: <span className="font-semibold text-ink">{shop.upiId}</span>
+          <p className="font-display text-xl font-bold text-cream">{shop.name}</p>
+          <p className="max-w-sm text-sm leading-relaxed text-cream/75">{shop.tagline}</p>
+          <p className="text-xs font-medium text-cream/70">
+            UPI: <span className="font-semibold text-primary">{shop.upiId}</span>
           </p>
+          {shop.googleRating && (
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-primary">
+              <Star className="h-3.5 w-3.5 fill-current" />
+              <span>
+                {shop.googleRating.value} ({shop.googleRating.count} reviews)
+              </span>
+            </p>
+          )}
         </div>
 
         <div className="space-y-2.5 text-sm md:col-span-4">
-          <p className="font-heading text-xs font-bold tracking-wider text-ink/60 uppercase">
+          <p className="font-heading text-xs font-bold tracking-wider text-primary uppercase">
             Visit &amp; Hours
           </p>
-          <p className="flex items-start gap-2 text-ink/85">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <p className="flex items-start gap-2 text-cream/85">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <span>{shop.address}</span>
           </p>
-          <p className="flex items-center gap-2 text-ink/85">
-            <Clock className="h-4 w-4 shrink-0 text-accent" />
+          <p className="flex items-center gap-2 text-cream/85">
+            <Clock className="h-4 w-4 shrink-0 text-primary" />
             <span>{shop.hours}</span>
           </p>
-          <p className="flex items-center gap-2 text-ink/85">
-            <Phone className="h-4 w-4 shrink-0 text-accent" />
+          <p className="flex items-center gap-2 text-cream/85">
+            <Phone className="h-4 w-4 shrink-0 text-primary" />
             <span>+{shop.whatsapp.replace(/\D/g, '')}</span>
           </p>
           <a
             href={shop.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-accent hover:underline"
+            className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-primary hover:underline"
           >
             <span>Open in Google Maps</span>
             <ExternalLink className="h-3 w-3" />
@@ -52,45 +60,52 @@ export function Footer({ shop, copy }: FooterProps) {
         </div>
 
         <div className="space-y-2.5 text-sm md:col-span-3">
-          <p className="font-heading text-xs font-bold tracking-wider text-ink/60 uppercase">
+          <p className="font-heading text-xs font-bold tracking-wider text-primary uppercase">
             Quick Links
           </p>
-          <ul className="space-y-1.5 text-ink/85">
+          <ul className="space-y-1.5 text-cream/85">
             <li>
-              <Link href={base} className="hover:text-accent">
+              <Link href={base} className="hover:text-primary">
                 Storefront home
               </Link>
             </li>
             <li>
-              <Link href={`${base}/menu`} className="hover:text-accent">
+              <Link href={`${base}/menu`} className="hover:text-primary">
                 Pre-order menu
               </Link>
             </li>
             <li>
-              <Link href={`${base}/custom`} className="hover:text-accent">
+              <Link href={`${base}/custom`} className="hover:text-primary">
                 Custom cake enquiry
               </Link>
             </li>
             <li>
-              <Link href={`${base}/kitchen`} className="hover:text-accent">
+              <Link href={`${base}/kitchen`} className="hover:text-primary">
                 Kitchen board
               </Link>
             </li>
             <li>
-              <Link href="/" className="hover:text-accent">
-                {'{PLATFORM}'} overview
+              <Link href="/" className="hover:text-primary">
+                Made with {'{PLATFORM}'}
               </Link>
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-ink/10 bg-cream/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-4 text-xs text-ink/70 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="font-semibold text-ink/85">{shop.fssai}</p>
+      <div className="border-t border-cream/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-4 text-xs text-cream/70 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="font-semibold text-cream/90">{shop.fssai}</p>
           <p>{copy.footerNote}</p>
         </div>
       </div>
+
+      <p
+        aria-hidden="true"
+        className="font-display pointer-events-none mx-auto -mb-3 max-w-6xl truncate px-4 text-center text-[clamp(3rem,12vw,9rem)] leading-[0.82] font-extrabold tracking-tight text-cream/12 select-none sm:-mb-6"
+      >
+        {shop.name}
+      </p>
     </footer>
   );
 }

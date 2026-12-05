@@ -68,15 +68,30 @@ export interface BoxDefinition {
   sizes: BoxSizeOption[];
 }
 
+export interface DealRow {
+  title: string;
+  text: string;
+  href?: string;
+}
+
 export interface ShopConfig {
   id: string;
   slug: string;
   name: string;
+  monogram?: string;
+  since?: number;
+  cityCode?: string;
   tagline: string;
+  heroImage?: string;
   orderPrefix: string;
   themePreset: ThemePresetName;
   themeOverrides?: Partial<ThemeTokens>;
   displayFont: DisplayFontName;
+  preloader?: { enabled: boolean; bites: boolean };
+  transition?: 'box' | 'fade';
+  sections?: string[];
+  deals?: DealRow[];
+  googleRating?: { value: number; count: number };
   whatsapp: string;
   upiId: string;
   upiName: string;

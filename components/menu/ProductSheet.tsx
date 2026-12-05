@@ -5,7 +5,7 @@ import { Minus, Plus, X } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { calculateOptionLineUnitPaise } from '@/lib/pricing';
 import type { OptionGroup, Product } from '@/lib/types';
-import { ShapePlaceholder } from '@/components/ui/ShapePlaceholder';
+import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OptionGroupField } from '@/components/menu/OptionGroupField';
 
 interface ProductSheetProps {
@@ -111,7 +111,14 @@ export function ProductSheet({ product, onClose, onConfirm }: ProductSheetProps)
         </div>
 
         <div className="relative mt-4">
-          <ShapePlaceholder shape={product.shape} bg={product.bg} label={product.name} className="h-36 w-full" />
+          <ProductVisual
+            productId={product.id}
+            name={product.name}
+            shape={product.shape}
+            bg={product.bg}
+            image={product.image}
+            className="h-36 w-full"
+          />
           {textGroup && (
             <div
               data-testid="cake-plaque-preview"

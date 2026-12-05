@@ -45,7 +45,7 @@ export function ToastStack() {
 
   useEffect(() => {
     if (toasts.length === 0) return;
-    const timers = toasts.map((item) => setTimeout(() => dismiss(item.id), 4000));
+    const timers = toasts.map((item) => setTimeout(() => dismiss(item.id), 2600));
     return () => timers.forEach(clearTimeout);
   }, [toasts, dismiss]);
 
@@ -54,7 +54,7 @@ export function ToastStack() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2"
+      className="pointer-events-none fixed right-4 bottom-24 z-50 flex max-w-sm flex-col gap-2 lg:bottom-5"
     >
       {toasts.map((item) => {
         const toneClasses =

@@ -4,6 +4,9 @@ import { getShopRepository } from '@/lib/repo';
 import { Header } from '@/components/site/Header';
 import { PausedBanner } from '@/components/site/PausedBanner';
 import { Footer } from '@/components/site/Footer';
+import { SmoothScrollProvider } from '@/components/site/SmoothScrollProvider';
+import { PageTransitionProvider } from '@/components/site/PageTransition';
+import { Preloader } from '@/components/site/Preloader';
 
 interface ShopSiteLayoutProps {
   children: ReactNode;
@@ -11,7 +14,7 @@ interface ShopSiteLayoutProps {
 }
 
 /**
- * Customer-facing storefront shell with Header, live PausedBanner, and Footer.
+ * Customer-facing storefront shell with smooth scroll, first-visit Preloader, and Box-Fold transitions.
  */
 export default async function ShopSiteLayout({ children, params }: ShopSiteLayoutProps) {
   const { slug } = await params;
@@ -23,16 +26,26 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header shop={shop} />
-      <PausedBanner
-        slug={shop.slug}
-        message={copy.pausedBanner}
-        whatsapp={shop.whatsapp}
-        shopName={shop.name}
-      />
-      <main className="flex-1">{children}</main>
-      <Footer shop={shop} copy={copy} />
-    </div>
+    <SmoothScrollProvider>
+      <PageTransitionProvider
+        mode={shop.transition ?? 'box'}
+        monogram={shop.monogram ?? shop.orderPrefix}
+      >
+        <Preloader shop={shop} />
+        <div className="flex min-h-screen flex-col">
+          <Header shop={shop} />
+          <div className="pt-20">
+            <PausedBanner
+              slug={shop.slug}
+              message={copy.pausedBanner}
+              whatsapp={shop.whatsapp}
+              shopName={shop.name}
+            />
+          </div>
+          <main className="flex-1">{children}</main>
+          <Footer shop={shop} copy={copy} />
+        </div>
+      </PageTransitionProvider>
+    </SmoothScrollProvider>
   );
 }

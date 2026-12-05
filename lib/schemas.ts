@@ -37,11 +37,33 @@ export const ShopConfigSchema = z.object({
   id: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
+  monogram: z.string().min(1).max(6).optional(),
+  since: z.number().int().min(1900).max(2100).optional(),
+  cityCode: z.string().min(1).optional(),
   tagline: z.string().min(1),
+  heroImage: z.string().min(1).optional(),
   orderPrefix: z.string().regex(/^[A-Z]{2,4}$/),
   themePreset: ThemePresetSchema,
   themeOverrides: ThemeTokensSchema.partial().optional(),
   displayFont: z.enum(['Fraunces', 'Gluten']),
+  preloader: z.object({ enabled: z.boolean(), bites: z.boolean() }).optional(),
+  transition: z.enum(['box', 'fade']).optional(),
+  sections: z.array(z.string().min(1)).optional(),
+  deals: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        text: z.string().min(1),
+        href: z.string().optional(),
+      }),
+    )
+    .optional(),
+  googleRating: z
+    .object({
+      value: z.number().min(1).max(5),
+      count: z.number().int().nonnegative(),
+    })
+    .optional(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
   upiId: z.string().includes('@'),
   upiName: z.string().min(1),

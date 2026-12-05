@@ -32,12 +32,12 @@ export function ProofKpiStrip({ orders, enquiries }: ProofKpiStripProps) {
         </p>
       </div>
 
-      <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">
-        <p className="text-[11px] font-semibold text-ink/65">Confirmed ₹</p>
+      <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-primary p-3">
+        <p className="text-[11px] font-semibold text-ink/75">Confirmed ₹</p>
         <p data-testid="kpi-confirmed-paise" className="mt-1 font-display text-2xl font-bold text-ink">
           {formatInr(metrics.bookedPaise)}
         </p>
-        <p className="mt-0.5 text-[11px] text-ink/65">Booked value</p>
+        <p className="mt-0.5 text-[11px] text-ink/75">Booked value</p>
       </div>
 
       <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">

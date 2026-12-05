@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ChefHat, ShoppingBag, Sparkles, Store } from 'lucide-react';
+import { ArrowRight, ChefHat, Cookie, ShoppingBag, Sparkles, Store } from 'lucide-react';
 
 const HIGHLIGHTS = [
   {
@@ -15,7 +15,7 @@ const HIGHLIGHTS = [
   {
     icon: ChefHat,
     title: 'Live kitchen board',
-    description: 'Instant cross-tab order flow, UPI payment tracking, quote builder, and pause toggle.',
+    description: 'Cross-tab order flow, UPI payment tracking, quote-to-order conversion, and prep list.',
   },
 ];
 
@@ -26,7 +26,7 @@ export default function PlatformPage() {
         <header className="space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-primary/60 px-3.5 py-1.5 text-xs font-medium tracking-wide">
             <Sparkles className="h-3.5 w-3.5 text-accent" />
-            <span>{'{PLATFORM}'} • Stage 1 Interactive Demo</span>
+            <span>{'{PLATFORM}'} • Interactive Demo Showcase</span>
           </div>
 
           <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -34,18 +34,26 @@ export default function PlatformPage() {
           </h1>
 
           <p className="max-w-2xl text-base leading-relaxed text-ink/80 sm:text-lg">
-            One platform codebase powering distinct bakery storefronts—complete with IST lead-time
-            gates, build-your-own dessert boxes, WhatsApp + UPI confirmation, and a real-time
-            kitchen prep board.
+            One platform codebase powering distinct bakery storefronts—complete with GSAP scroll
+            choreography, studio cut-outs, IST lead-time gates, WhatsApp + UPI confirmation, and a
+            real-time kitchen prep board.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <Link
               href="/s/eroor-demo"
               className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-cream shadow-[var(--shadow-warm)] transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <span>Open Eroor Demo Storefront</span>
+              <span>Eroor Café Demo (Fresh)</span>
               <ArrowRight className="h-4 w-4" />
+            </Link>
+
+            <Link
+              href="/s/cookie-studio"
+              className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-[#F2C4DC] px-6 py-3 text-sm font-semibold text-[#4A2C22] shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <Cookie className="h-4 w-4" />
+              <span>Cookie Studio Demo (Candy)</span>
             </Link>
 
             <Link
@@ -77,8 +85,9 @@ export default function PlatformPage() {
         </section>
 
         <footer className="border-t border-ink/10 pt-6 text-xs text-ink/65">
-          Tip: Query links like <code className="rounded bg-butter px-1.5 py-0.5">/?shop=eroor-demo</code>{' '}
-          automatically redirect to <code className="rounded bg-butter px-1.5 py-0.5">/s/eroor-demo</code>.
+          Try <code className="rounded bg-butter px-1.5 py-0.5">/s/eroor-demo</code> (Eroor destination
+          café) or <code className="rounded bg-butter px-1.5 py-0.5">/s/cookie-studio</code> (Candy pink
+          box studio). Both run from one codebase and config.
         </footer>
       </div>
     </main>

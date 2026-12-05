@@ -180,7 +180,7 @@ describe('/s/[slug]/kitchen KitchenShell & Proof KPIs', () => {
     render(<KitchenShell shop={config} products={products.filter((p) => p.active)} />);
 
     await waitFor(() => {
-      expect(screen.getByText(config.name)).toBeTruthy();
+      expect(screen.getAllByText(config.name).length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.getByRole('link', { name: /Back to site/i }).getAttribute('href')).toBe(
       '/s/eroor-demo',

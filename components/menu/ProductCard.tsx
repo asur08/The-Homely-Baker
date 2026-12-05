@@ -5,16 +5,16 @@ import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
 import type { Product } from '@/lib/types';
-import { ShapePlaceholder } from '@/components/ui/ShapePlaceholder';
+import { ProductVisual } from '@/components/ui/ProductVisual';
 
 interface ProductCardProps {
   shopSlug: string;
   product: Product;
   simpleQty: number;
-  onAddSimple: (product: Product) => void;
+  onAddSimple: (product: Product, sourceEl?: HTMLElement | null) => void;
   onSetSimpleQty: (productId: string, qty: number) => void;
   onOpenOptions: (product: Product) => void;
-  onAddToBox: (product: Product) => void;
+  onAddToBox: (product: Product, sourceEl?: HTMLElement | null) => void;
 }
 
 /**
@@ -35,13 +35,21 @@ export function ProductCard({
       ? `From ${formatInr(product.pricePaise)}`
       : formatInr(product.pricePaise);
 
+  const findVisual = (target: EventTarget & HTMLElement) =>
+    target.closest('article')?.querySelector<HTMLElement>('[data-product-visual]') ?? null;
+
   return (
-    <article className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-ink/10 bg-cream p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-warm)]">
+    <article
+      data-menu-card={product.id}
+      className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-ink/10 bg-cream p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-warm)]"
+    >
       <div>
-        <ShapePlaceholder
+        <ProductVisual
+          productId={product.id}
+          name={product.name}
           shape={product.shape}
           bg={product.bg}
-          label={product.name}
+          image={product.image}
           className="h-40 w-full"
         />
 
@@ -108,7 +116,7 @@ export function ProductCard({
         ) : product.orderStyle === 'simple' ? (
           <button
             type="button"
-            onClick={() => onAddSimple(product)}
+            onClick={(e) => onAddSimple(product, findVisual(e.currentTarget))}
             className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -126,7 +134,7 @@ export function ProductCard({
         ) : product.orderStyle === 'box' ? (
           <button
             type="button"
-            onClick={() => onAddToBox(product)}
+            onClick={(e) => onAddToBox(product, findVisual(e.currentTarget))}
             className="inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
           >
             <Plus className="h-3.5 w-3.5" />

@@ -11,7 +11,7 @@
   --radius-card: 20px;
   --radius-modal: 28px;
   --radius-tile: 16px;
-  --shadow-warm: 0 20px 40px -20px rgb(36 51 44 / 0.22);
+  --shadow-warm: 0 20px 40px -20px rgb(36 51 44 / 0.25);
 }
 
 @theme inline {
@@ -30,6 +30,37 @@ body {
   background-color: var(--c-cream);
   color: var(--c-ink);
   font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+.animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.receipt-zigzag {
+  mask-image: linear-gradient(to bottom, black calc(100% - 8px), transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38,5 +69,6 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

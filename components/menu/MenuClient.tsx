@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ensureGsapRegistered, Flip } from '@/lib/anim/gsap';
+import { prefersReducedMotion } from '@/lib/anim/reduced-motion';
 import { getOrderRepository } from '@/lib/repo';
 import { hasEgglessOption } from '@/lib/pricing';
 import { useTrayStore } from '@/lib/tray-store';
@@ -8,6 +10,7 @@ import type { Product, ShopConfig } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
 import { BoxBuilder } from '@/components/menu/BoxBuilder';
 import { CheckoutModal } from '@/components/checkout/CheckoutModal';
+import { launchFlyToTray } from '@/components/menu/FlyToTray';
 import { MenuFilters } from '@/components/menu/MenuFilters';
 import { MenuProductGrid } from '@/components/menu/MenuProductGrid';
 import { MobileTrayBar } from '@/components/menu/MobileTrayBar';
@@ -107,14 +110,35 @@ export function MenuClient({
     action();
   };
 
-  const handleCardAddToBox = (product: Product) => {
+  const handleCardAddToBox = (product: Product, sourceEl?: HTMLElement | null) => {
     const matchingBox = shop.boxes.find((b) => b.group === product.boxGroup) ?? shop.boxes[0];
     if (!matchingBox) return;
     const sizeToStart = matchingBox.id === selectedBoxId ? selectedSize : (matchingBox.sizes[0]?.size ?? 4);
     setSelectedBoxId(matchingBox.id);
     setSelectedSize(sizeToStart);
+    launchFlyToTray(sourceEl ?? null, product, 'box');
     ensureBoxAndRun(matchingBox.id, sizeToStart, () => tray.addToBox(product.id));
     pushToast(`Added ${product.name} to box`, 'info');
+  };
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const runFilterWithFlip = (update: () => void) => {
+    if (prefersReducedMotion() || !gridRef.current || !ensureGsapRegistered()) {
+      update();
+      return;
+    }
+    const cards = gridRef.current.querySelectorAll('[data-menu-card]');
+    const state = cards.length > 0 ? Flip.getState(cards) : null;
+    update();
+    if (state) {
+      requestAnimationFrame(() => {
+        if (!gridRef.current) return;
+        const nextCards = gridRef.current.querySelectorAll('[data-menu-card]');
+        if (nextCards.length > 0) {
+          Flip.from(state, { duration: 0.35, ease: 'power2.out', absolute: false, simple: true });
+        }
+      });
+    }
   };
 
   const sharedTrayProps = {
@@ -149,15 +173,15 @@ export function MenuClient({
         egglessOnly={egglessOnly}
         vegOnly={vegOnly}
         sameDayOnly={sameDayOnly}
-        onCategoryChange={setActiveCategory}
-        onOccasionChange={setActiveOccasion}
-        onToggleEggless={() => setEgglessOnly((v) => !v)}
-        onToggleVeg={() => setVegOnly((v) => !v)}
-        onToggleSameDay={() => setSameDayOnly((v) => !v)}
+        onCategoryChange={(cat) => runFilterWithFlip(() => setActiveCategory(cat))}
+        onOccasionChange={(occ) => runFilterWithFlip(() => setActiveOccasion(occ))}
+        onToggleEggless={() => runFilterWithFlip(() => setEgglessOnly((v) => !v))}
+        onToggleVeg={() => runFilterWithFlip(() => setVegOnly((v) => !v))}
+        onToggleSameDay={() => runFilterWithFlip(() => setSameDayOnly((v) => !v))}
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-8 lg:col-span-8">
+        <div ref={gridRef} className="space-y-8 lg:order-2 lg:col-span-8">
           {showBoxBuilder && (
             <BoxBuilder
               boxes={shop.boxes}
@@ -185,7 +209,8 @@ export function MenuClient({
             shopSlug={shop.slug}
             products={filteredProducts}
             simpleQtyById={simpleQtyById}
-            onAddSimple={(item) => {
+            onAddSimple={(item, sourceEl) => {
+              launchFlyToTray(sourceEl ?? null, item, 'tray');
               tray.addSimple(item);
               pushToast(`Added ${item.name}`, 'success');
             }}
@@ -202,7 +227,7 @@ export function MenuClient({
           />
         </div>
 
-        <div className="lg:col-span-4">
+        <div className="lg:order-1 lg:col-span-4 lg:sticky lg:top-24">
           <TrayPanel {...sharedTrayProps} />
         </div>
       </div>

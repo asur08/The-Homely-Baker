@@ -1,16 +1,19 @@
 import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
-import { Hero } from '@/components/site/Hero';
-import { OccasionTiles } from '@/components/site/OccasionTiles';
-import { SignatureGrid } from '@/components/site/SignatureGrid';
+import { BoxSizes } from '@/components/site/BoxSizes';
 import { DealsAndApps } from '@/components/site/DealsAndApps';
+import { Hero } from '@/components/site/Hero';
+import { HowItWorks } from '@/components/site/HowItWorks';
+import { OccasionTiles } from '@/components/site/OccasionTiles';
+import { SignatureCarousel } from '@/components/site/SignatureCarousel';
+import { SocialMarquee } from '@/components/site/SocialMarquee';
 
 interface StorefrontPageProps {
   params: Promise<{ slug: string }>;
 }
 
 /**
- * Config-driven shop landing page rendered via ShopRepository.
+ * Config-driven storefront page composed from tenant sections order.
  */
 export default async function StorefrontPage({ params }: StorefrontPageProps) {
   const { slug } = await params;
@@ -28,13 +31,29 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
   const activeProducts = products.filter((p) => p.active);
   const featured = activeProducts.filter((p) => p.featured);
   const heroShowcase = featured.length > 0 ? featured : activeProducts;
+  const sections = shop.sections ?? [
+    'hero',
+    'deals',
+    'occasions',
+    'boxes',
+    'signatures',
+    'howItWorks',
+    'social',
+  ];
+
+  const has = (name: string) => sections.includes(name);
 
   return (
     <>
-      <Hero shop={shop} copy={copy} featuredProducts={heroShowcase} />
-      <OccasionTiles shop={shop} copy={copy} />
-      <SignatureGrid shop={shop} copy={copy} products={activeProducts} />
-      <DealsAndApps shop={shop} copy={copy} />
+      {has('hero') && <Hero shop={shop} copy={copy} featuredProducts={heroShowcase} />}
+      {(has('deals') || has('appLinks')) && <DealsAndApps shop={shop} copy={copy} />}
+      {has('occasions') && <OccasionTiles shop={shop} copy={copy} />}
+      {has('boxes') && <BoxSizes shop={shop} products={activeProducts} />}
+      {has('signatures') && (
+        <SignatureCarousel shop={shop} copy={copy} products={activeProducts} />
+      )}
+      {has('howItWorks') && <HowItWorks shop={shop} products={activeProducts} />}
+      {has('social') && <SocialMarquee shop={shop} products={activeProducts} />}
     </>
   );
 }

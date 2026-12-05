@@ -19,6 +19,7 @@ const mockNotFound = vi.fn(() => {
 vi.mock('next/navigation', () => ({
   notFound: () => mockNotFound(),
   usePathname: () => '/s/eroor-demo',
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock('next/link', () => ({
@@ -113,9 +114,30 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
       expect(occasionLink).not.toBeNull();
     }
 
-    const placeholders = container.querySelectorAll('[data-testid="shape-placeholder"]');
-    expect(placeholders.length).toBeGreaterThanOrEqual(1);
-    expect(container.querySelectorAll('img').length).toBe(0);
+    const cutoutImgs = container.querySelectorAll('img[src*="/tenants/eroor-demo/images/"]');
+    expect(cutoutImgs.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Pick your box size')).toBeTruthy();
+    expect(screen.getByText('From a tap on your phone to a box at your door.')).toBeTruthy();
+  });
+
+  it('renders cookie-studio tenant with candy theme and hides occasions section when empty', async () => {
+    const pageTree = await StorefrontPage({
+      params: Promise.resolve({ slug: 'cookie-studio' }),
+    });
+    const siteTree = await ShopSiteLayout({
+      params: Promise.resolve({ slug: 'cookie-studio' }),
+      children: pageTree,
+    });
+    const fullTree = await ShopLayout({
+      params: Promise.resolve({ slug: 'cookie-studio' }),
+      children: siteTree,
+    });
+
+    const { container } = render(fullTree);
+    const wrapper = container.querySelector('[data-shop-slug="cookie-studio"]') as HTMLElement | null;
+    expect(wrapper?.style.getPropertyValue('--c-primary')).toBe('#F2C4DC');
+    expect(container.querySelectorAll('img[src*="/tenants/cookie-studio/images/"]').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Baked for gifting/i)).toBeNull();
   });
 
   it('shows the paused banner when shop takingOrders setting is false', async () => {
@@ -137,7 +159,7 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
   });
 
   it('renders DealsAndApps area badge dynamically from shop.area without hard-coded Kochi', () => {
-    const customShop = { ...eroorConfig, area: 'Thrissur' };
+    const customShop = { ...eroorConfig, area: 'Thrissur', deals: [] };
     const { container } = render(<DealsAndApps shop={customShop} copy={eroorCopy} />);
 
     expect(screen.getByText('Thrissur pickup & scheduled delivery')).toBeTruthy();

@@ -1,7 +1,10 @@
-import Link from 'next/link';
-import { ExternalLink, MapPin, MessageCircle, Sparkles } from 'lucide-react';
+'use client';
+
+import { ArrowRight, ExternalLink, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
+import { RotatingBadge } from '@/components/site/RotatingBadge';
+import { TransitionLink } from '@/components/site/PageTransition';
 
 interface DealsAndAppsProps {
   shop: ShopConfig;
@@ -9,93 +12,136 @@ interface DealsAndAppsProps {
 }
 
 /**
- * Delivery zone summary, instant-delivery app links, and pre-order vs. custom CTA strip.
+ * Dark overlapping Deals panel with spinning corner badge, delivery zone rates, and Swiggy/Zomato links.
  */
 export function DealsAndApps({ shop, copy }: DealsAndAppsProps) {
   const waDigits = shop.whatsapp.replace(/\D/g, '');
-  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi ${shop.name}, I would like to ask about today's counter stock.`)}`;
+  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi ${shop.name}, I would like to ask about today's pre-order availability.`)}`;
+
+  const dealRows =
+    shop.deals && shop.deals.length > 0
+      ? shop.deals
+      : [
+          {
+            title: 'Counter pickup & local delivery',
+            text: `Collect at ${shop.area}, or schedule a delivery slot.`,
+          },
+          {
+            title: 'Rather WhatsApp?',
+            text: `Message ${shop.name} directly`,
+            href: 'wa',
+          },
+        ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="grid gap-8 rounded-[var(--radius-modal)] border border-ink/10 bg-primary/45 p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-4 lg:col-span-7">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1 text-xs font-semibold text-accent">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{shop.area} pickup &amp; scheduled delivery</span>
+    <section className="relative z-20 -mt-16 mx-auto max-w-6xl px-3 sm:-mt-20 sm:px-6">
+      <div className="relative rounded-[var(--radius-modal)] bg-ink px-6 py-10 text-cream shadow-[var(--shadow-warm)] sm:px-10 sm:py-12">
+        <RotatingBadge
+          monogram={shop.monogram ?? shop.orderPrefix}
+          city={shop.area}
+          since={shop.since}
+          className="absolute -top-12 right-5 sm:right-12"
+        />
+
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="space-y-4 lg:col-span-6">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-primary">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{shop.area} pickup &amp; scheduled delivery</span>
+            </div>
+
+            <h2 className="font-display text-3xl leading-tight font-bold tracking-tight text-cream sm:text-4xl">
+              {copy.dealsTitle}
+            </h2>
+            <p className="max-w-lg text-sm leading-relaxed text-cream/80 sm:text-base">
+              {copy.dealsSubtitle}
+            </p>
+
+            {shop.deliveryZones.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {shop.deliveryZones.map((zone) => (
+                  <span
+                    key={zone.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-cream/10 px-3 py-1 text-xs font-medium text-cream"
+                  >
+                    <MapPin className="h-3 w-3 text-primary" />
+                    <span>
+                      {zone.label} · {formatInr(zone.feePaise)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            {copy.dealsTitle}
-          </h2>
-          <p className="max-w-xl text-sm leading-relaxed text-ink/80 sm:text-base">
-            {copy.dealsSubtitle}
-          </p>
-
-          <div className="flex flex-wrap gap-2.5 pt-1">
-            {shop.deliveryZones.map((zone) => (
-              <span
-                key={zone.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-cream px-3 py-1 text-xs font-medium text-ink"
-              >
-                <MapPin className="h-3 w-3 text-accent" />
-                <span>
-                  {zone.label} · {formatInr(zone.feePaise)}
-                </span>
-              </span>
+          <div className="divide-y divide-cream/15 lg:col-span-6">
+            {dealRows.map((row) => (
+              <div key={row.title} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                <div>
+                  <h3 className="font-heading text-sm font-semibold text-primary sm:text-base">
+                    {row.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-cream/80 sm:text-sm">
+                    {row.text}
+                  </p>
+                </div>
+                {row.href === 'wa' ? (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={row.title}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream/10 text-cream transition-colors hover:bg-primary hover:text-ink"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                  </a>
+                ) : row.href === 'custom' ? (
+                  <TransitionLink
+                    href={`/s/${shop.slug}/custom`}
+                    aria-label={row.title}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream/10 text-cream transition-colors hover:bg-primary hover:text-ink"
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </TransitionLink>
+                ) : null}
+              </div>
             ))}
           </div>
-
-          <p className="text-xs text-ink/70">
-            Delivery minimum: {formatInr(shop.minDeliveryOrderPaise)} · Counter pickup has no minimum.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-ink/10 bg-cream p-5 lg:col-span-5">
-          <Link
-            href={`/s/${shop.slug}/menu`}
-            className="inline-flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-200 hover:-translate-y-0.5"
-          >
-            Pre-order for pickup or delivery
-          </Link>
-
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 bg-butter/60 px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-butter"
-          >
-            <MessageCircle className="h-4 w-4 text-accent" />
-            <span>Ask counter on WhatsApp</span>
-          </a>
-
-          {(shop.swiggyUrl || shop.zomatoUrl) && (
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-2 text-xs font-semibold text-ink/75">
-              {shop.swiggyUrl && (
-                <a
-                  href={shop.swiggyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-accent"
-                >
-                  <span>Swiggy</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
-              {shop.zomatoUrl && (
-                <a
-                  href={shop.zomatoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-accent"
-                >
-                  <span>Zomato</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
-            </div>
-          )}
         </div>
       </div>
+
+      {(shop.swiggyUrl || shop.zomatoUrl) && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-butter/50 px-5 py-3 text-xs text-ink/80">
+          <span>
+            Want something in 30 minutes? Order quick treats on delivery apps. Planning ahead?
+            Pre-order commission-free here.
+          </span>
+          <div className="flex items-center gap-3 font-semibold text-ink">
+            {shop.swiggyUrl && (
+              <a
+                href={shop.swiggyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1 hover:text-accent"
+              >
+                <span>Swiggy</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+            {shop.zomatoUrl && (
+              <a
+                href={shop.zomatoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1 hover:text-accent"
+              >
+                <span>Zomato</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -7,10 +7,10 @@ interface MenuProductGridProps {
   shopSlug: string;
   products: Product[];
   simpleQtyById: Map<string, number>;
-  onAddSimple: (product: Product) => void;
+  onAddSimple: (product: Product, sourceEl?: HTMLElement | null) => void;
   onSetSimpleQty: (productId: string, qty: number, unitPricePaise: number) => void;
   onOpenOptions: (product: Product) => void;
-  onAddToBox: (product: Product) => void;
+  onAddToBox: (product: Product, sourceEl?: HTMLElement | null) => void;
   onResetFilters: () => void;
 }
 

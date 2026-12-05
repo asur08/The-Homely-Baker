@@ -4,6 +4,7 @@ import { Sparkles, Trash2, X } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import type { OpenBoxState } from '@/lib/tray-store';
 import type { BoxDefinition, Product } from '@/lib/types';
+import { ProductVisual } from '@/components/ui/ProductVisual';
 
 interface BoxBuilderProps {
   boxes: BoxDefinition[];
@@ -136,34 +137,49 @@ export function BoxBuilder({
         data-slot-shape={activeBoxDef.slotShape}
         className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-6"
       >
-        {slots.map((productId, idx) => {
-          const item = productId ? productMap.get(productId) : null;
-          if (!item) {
+        {(() => {
+          const firstEmptyIdx = slots.findIndex((s) => s === null);
+          return slots.map((productId, idx) => {
+            const item = productId ? productMap.get(productId) : null;
+            if (!item) {
+              return (
+                <div
+                  key={idx}
+                  data-tray-slot-empty={idx === firstEmptyIdx ? 'true' : undefined}
+                  className={`flex h-16 items-center justify-center border border-dashed border-ink/25 bg-cream/70 px-2 text-center text-[11px] font-medium text-ink/50 ${slotShapeClass}`}
+                >
+                  Slot {idx + 1}
+                </div>
+              );
+            }
             return (
-              <div
+              <button
                 key={idx}
-                className={`flex h-16 items-center justify-center border border-dashed border-ink/25 bg-cream/60 px-2 text-center text-[11px] font-medium text-ink/50 ${slotShapeClass}`}
+                type="button"
+                onClick={() => onRemoveSlot(idx)}
+                aria-label={`Remove ${item.name} from slot ${idx + 1}`}
+                style={{ backgroundColor: item.bg }}
+                className={`group relative flex h-16 items-center justify-center overflow-hidden border border-ink/20 p-1 text-center text-[11px] font-semibold text-ink transition-transform hover:scale-95 ${slotShapeClass}`}
               >
-                Slot {idx + 1}
-              </div>
+                {item.image ? (
+                  <ProductVisual
+                    name={item.name}
+                    shape={item.shape}
+                    bg="transparent"
+                    image={item.image}
+                    withShadow={false}
+                    className="h-full w-full p-0"
+                  />
+                ) : (
+                  <span className="line-clamp-2 leading-tight">{item.name}</span>
+                )}
+                <span className="absolute top-0.5 right-0.5 z-20 inline-flex h-4 w-4 items-center justify-center rounded-full bg-ink text-cream">
+                  <X className="h-2.5 w-2.5" />
+                </span>
+              </button>
             );
-          }
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => onRemoveSlot(idx)}
-              aria-label={`Remove ${item.name} from slot ${idx + 1}`}
-              style={{ backgroundColor: item.bg }}
-              className={`group relative flex h-16 items-center justify-center border border-ink/20 px-2 text-center text-[11px] font-semibold text-ink transition-transform hover:scale-95 ${slotShapeClass}`}
-            >
-              <span className="line-clamp-2 leading-tight">{item.name}</span>
-              <span className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-ink text-cream">
-                <X className="h-2.5 w-2.5" />
-              </span>
-            </button>
-          );
-        })}
+          });
+        })()}
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
