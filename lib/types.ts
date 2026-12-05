@@ -92,6 +92,8 @@ export interface ShopConfig {
   sections?: string[];
   deals?: DealRow[];
   googleRating?: { value: number; count: number };
+  googlePlaceId?: string;
+  googleReviewUrl?: string;
   whatsapp: string;
   upiId: string;
   upiName: string;
@@ -101,8 +103,10 @@ export interface ShopConfig {
   mapsUrl: string;
   hours: string;
   instagram?: string;
+  instagramUrl?: string;
   swiggyUrl?: string;
   zomatoUrl?: string;
+  defaultOffers?: DefaultOfferSeed[];
   sameDayCutoff: string;
   closedDays: number[];
   bookingWindowDays: number;
@@ -252,6 +256,38 @@ export interface Enquiry {
   orderId?: string;
   createdAt: string;
   quotedAt?: string;
+}
+
+export type OfferBadgeType = 'fresh-batch' | 'limited' | 'combo' | 'festive' | 'promo';
+
+export interface DefaultOfferSeed {
+  id: string;
+  title: string;
+  badge: OfferBadgeType;
+  ctaLabel: string;
+  targetPath: string;
+  promoCode?: string;
+  active: boolean;
+  showInHero: boolean;
+  expiresAt?: string;
+}
+
+export interface ShopOffer extends DefaultOfferSeed {
+  shopSlug: string;
+  createdAt: string;
+}
+
+export interface OrderFeedback {
+  id: string;
+  shopSlug: string;
+  orderId: string;
+  orderCode: string;
+  customerName: string;
+  rating: number;
+  tags: string[];
+  comment: string;
+  googleClicked?: boolean;
+  createdAt: string;
 }
 
 export interface ShopSettings {

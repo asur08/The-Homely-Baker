@@ -6,8 +6,9 @@ import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { getOrderRepository } from '@/lib/repo';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
-import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
+import type { Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
+import { OrderFeedbackCard } from '@/components/order/OrderFeedbackCard';
 import { OrderUpiPanel } from '@/components/order/OrderUpiPanel';
 
 interface OrderStatusClientProps {
@@ -37,14 +38,21 @@ const UPI_ELIGIBLE_STATUSES = new Set<OrderStatus>(['confirmed', 'preparing', 'r
  */
 export function OrderStatusClient({ shop, products, code }: OrderStatusClientProps) {
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
+  const [existingFeedback, setExistingFeedback] = useState<OrderFeedback | null>(null);
 
   useEffect(() => {
     let active = true;
     const repo = getOrderRepository();
     const sync = () => {
-      repo
-        .getOrderByCode(shop.slug, code)
-        .then((found) => active && setOrder(found))
+      Promise.all([
+        repo.getOrderByCode(shop.slug, code),
+        repo.getFeedbackForOrder(shop.slug, code),
+      ])
+        .then(([found, fb]) => {
+          if (!active) return;
+          setOrder(found);
+          setExistingFeedback(fb);
+        })
         .catch(() => active && setOrder(null));
     };
     sync();
@@ -186,6 +194,8 @@ export function OrderStatusClient({ shop, products, code }: OrderStatusClientPro
           />
         </div>
       </div>
+
+      <OrderFeedbackCard shop={shop} order={order} existingFeedback={existingFeedback} />
 
       <div className="text-center">
         <Link

@@ -7,6 +7,7 @@ import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 import { formatInr } from '@/lib/format';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
+import { HeroOffersMarquee } from '@/components/site/HeroOffersMarquee';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 
 interface HeroProps {
@@ -63,8 +64,10 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative overflow-hidden bg-primary/85 pt-10 pb-24 sm:pt-14 sm:pb-32"
+      className="relative overflow-hidden bg-primary/85 pt-3 pb-24 sm:pt-4 sm:pb-32"
     >
+      <HeroOffersMarquee shop={shop} />
+
       {/* Subtle floating crumb motes */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <span className="absolute top-28 left-[12%] h-2.5 w-2.5 rotate-12 rounded-sm bg-ink/20" />

@@ -1,4 +1,6 @@
-import { ArrowRight, MapPin, MessageCircle, Star } from 'lucide-react';
+import { ArrowRight, ExternalLink, MapPin, MessageCircle, Star } from 'lucide-react';
+import { InstagramIcon } from '@/components/ui/BrandIcons';
+import { getInstagramUrl } from '@/lib/google-reviews';
 import type { Product, ShopConfig } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -16,6 +18,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
   const stripItems = [...active, ...active];
   const waDigits = shop.whatsapp.replace(/\D/g, '');
   const waHref = `https://wa.me/${waDigits}`;
+  const igHref = getInstagramUrl(shop);
 
   return (
     <>
@@ -91,9 +94,22 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
             <p className="text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
               Follow the bakes
             </p>
-            <p className="mt-1 font-heading text-base font-bold text-ink">
-              {shop.instagram ?? shop.name}
-            </p>
+            {igHref ? (
+              <a
+                href={igHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex items-center gap-1.5 font-heading text-base font-bold text-ink hover:text-accent"
+              >
+                <InstagramIcon className="h-4 w-4 text-accent" />
+                <span>{shop.instagram ?? shop.name}</span>
+                <ExternalLink className="h-3 w-3 opacity-60" />
+              </a>
+            ) : (
+              <p className="mt-1 font-heading text-base font-bold text-ink">
+                {shop.instagram ?? shop.name}
+              </p>
+            )}
           </div>
           <div>
             <p className="text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">

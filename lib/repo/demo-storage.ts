@@ -1,6 +1,8 @@
 export const ordersKey = (slug: string) => `orders:${slug}`;
 export const enquiriesKey = (slug: string) => `enquiries:${slug}`;
 export const settingsKey = (slug: string) => `settings:${slug}`;
+export const offersKey = (slug: string) => `offers:${slug}`;
+export const feedbackKey = (slug: string) => `feedback:${slug}`;
 export const channelName = (slug: string) => `platform-orders:${slug}`;
 
 function getStorage(): Storage | null {
@@ -70,7 +72,13 @@ export function createSlugNotifier() {
     }
     slugListeners.add(cb);
 
-    const watchedKeys = new Set([ordersKey(slug), enquiriesKey(slug), settingsKey(slug)]);
+    const watchedKeys = new Set([
+      ordersKey(slug),
+      enquiriesKey(slug),
+      settingsKey(slug),
+      offersKey(slug),
+      feedbackKey(slug),
+    ]);
     const handleStorage = (event: StorageEvent) => {
       if (event.key === null || watchedKeys.has(event.key)) {
         cb();

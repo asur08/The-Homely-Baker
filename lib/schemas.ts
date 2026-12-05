@@ -33,6 +33,37 @@ export const BoxDefinitionSchema = z.object({
     .min(1),
 });
 
+export const OfferBadgeSchema = z.enum(['fresh-batch', 'limited', 'combo', 'festive', 'promo']);
+
+export const DefaultOfferSeedSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(4, 'Headline must be at least 4 characters').max(64, 'Keep marquee headline under 64 characters'),
+  badge: OfferBadgeSchema,
+  ctaLabel: z.string().trim().min(2).max(24),
+  targetPath: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((val) => !val.startsWith('http') && !val.startsWith('//'), 'Use a relative storefront path'),
+  promoCode: z.string().trim().max(18).optional(),
+  active: z.boolean(),
+  showInHero: z.boolean(),
+  expiresAt: DateYYYYMMDD.optional(),
+});
+
+export const ShopOfferInputSchema = DefaultOfferSeedSchema.omit({ id: true }).extend({
+  id: z.string().min(1).optional(),
+});
+
+export const OrderFeedbackInputSchema = z.object({
+  orderId: z.string().min(1),
+  orderCode: z.string().min(1),
+  customerName: z.string().trim().min(1),
+  rating: z.number().int().min(1).max(5),
+  tags: z.array(z.string().trim().min(1).max(32)).max(5),
+  comment: z.string().trim().max(400).default(''),
+});
+
 export const ShopConfigSchema = z.object({
   id: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -64,6 +95,8 @@ export const ShopConfigSchema = z.object({
       count: z.number().int().nonnegative(),
     })
     .optional(),
+  googlePlaceId: z.string().min(1).optional(),
+  googleReviewUrl: z.string().url().optional(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
   upiId: z.string().includes('@'),
   upiName: z.string().min(1),
@@ -73,8 +106,10 @@ export const ShopConfigSchema = z.object({
   mapsUrl: z.string().url(),
   hours: z.string().min(1),
   instagram: z.string().optional(),
+  instagramUrl: z.string().url().optional(),
   swiggyUrl: z.string().url().optional(),
   zomatoUrl: z.string().url().optional(),
+  defaultOffers: z.array(DefaultOfferSeedSchema).optional(),
   sameDayCutoff: TimeHHMM,
   closedDays: z.array(z.number().int().min(0).max(6)),
   bookingWindowDays: z.number().int().positive(),

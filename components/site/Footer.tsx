@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { Clock, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
+import { InstagramIcon } from '@/components/ui/BrandIcons';
+import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 
 interface FooterProps {
@@ -12,6 +14,12 @@ interface FooterProps {
  */
 export function Footer({ shop, copy }: FooterProps) {
   const base = `/s/${shop.slug}`;
+  const igHref = getInstagramUrl(shop);
+  const waDigits = shop.whatsapp.replace(/\D/g, '');
+  const displayPhone =
+    waDigits.length === 12 && waDigits.startsWith('91')
+      ? `+91 ${waDigits.slice(2, 7)} ${waDigits.slice(7)}`
+      : `+${waDigits}`;
 
   return (
     <footer className="overflow-hidden bg-ink text-cream">
@@ -46,8 +54,29 @@ export function Footer({ shop, copy }: FooterProps) {
           </p>
           <p className="flex items-center gap-2 text-cream/85">
             <Phone className="h-4 w-4 shrink-0 text-primary" />
-            <span>+{shop.whatsapp.replace(/\D/g, '')}</span>
+            <a
+              href={`https://wa.me/${waDigits}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-primary"
+            >
+              {displayPhone}
+            </a>
           </p>
+          {igHref && shop.instagram && (
+            <p className="flex items-center gap-2 text-cream/85">
+              <InstagramIcon className="h-4 w-4 shrink-0 text-primary" />
+              <a
+                href={igHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-primary"
+              >
+                <span>{shop.instagram}</span>
+                <ExternalLink className="h-3 w-3 opacity-60" />
+              </a>
+            </p>
+          )}
           <a
             href={shop.mapsUrl}
             target="_blank"

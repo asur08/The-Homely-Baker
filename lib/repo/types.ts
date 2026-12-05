@@ -1,15 +1,39 @@
 import type {
   Enquiry,
   FulfilmentMethod,
+  OfferBadgeType,
   Order,
+  OrderFeedback,
   OrderStatus,
   PaymentStatus,
   Product,
   ShopConfig,
   ShopCopy,
+  ShopOffer,
   ShopSettings,
   TrayLine,
 } from '@/lib/types';
+
+export interface CreateOfferInput {
+  id?: string;
+  title: string;
+  badge: OfferBadgeType;
+  ctaLabel: string;
+  targetPath: string;
+  promoCode?: string;
+  active: boolean;
+  showInHero: boolean;
+  expiresAt?: string;
+}
+
+export interface SubmitFeedbackInput {
+  orderId: string;
+  orderCode: string;
+  customerName: string;
+  rating: number;
+  tags: string[];
+  comment: string;
+}
 
 export interface CreateOrderInput {
   customerName: string;
@@ -88,5 +112,13 @@ export interface OrderRepository {
   ): Promise<Order>;
   getSettings(slug: string): Promise<ShopSettings>;
   setTakingOrders(slug: string, takingOrders: boolean): Promise<ShopSettings>;
+  listOffers(slug: string): Promise<ShopOffer[]>;
+  upsertOffer(slug: string, input: CreateOfferInput): Promise<ShopOffer>;
+  toggleOffer(slug: string, offerId: string, active: boolean): Promise<ShopOffer>;
+  deleteOffer(slug: string, offerId: string): Promise<void>;
+  listFeedback(slug: string): Promise<OrderFeedback[]>;
+  getFeedbackForOrder(slug: string, orderCode: string): Promise<OrderFeedback | null>;
+  submitFeedback(slug: string, input: SubmitFeedbackInput): Promise<OrderFeedback>;
+  markFeedbackGoogleClicked(slug: string, feedbackId: string): Promise<void>;
   subscribe(slug: string, cb: () => void): () => void;
 }

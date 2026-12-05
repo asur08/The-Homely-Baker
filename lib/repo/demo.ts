@@ -1,10 +1,13 @@
 import { generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
+import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
 import {
   createSlugNotifier,
   enquiriesKey,
+  feedbackKey,
   generateId,
+  offersKey,
   ordersKey,
   readStorage,
   settingsKey,
@@ -13,16 +16,20 @@ import {
 import type {
   ConvertEnquiryOverrides,
   CreateEnquiryInput,
+  CreateOfferInput,
   CreateOrderInput,
   OrderRepository,
   SaveQuoteInput,
   ShopRepository,
+  SubmitFeedbackInput,
 } from '@/lib/repo/types';
 import type {
   Enquiry,
   Order,
+  OrderFeedback,
   OrderStatus,
   PaymentStatus,
+  ShopOffer,
   ShopSettings,
 } from '@/lib/types';
 
@@ -267,6 +274,103 @@ export function createDemoOrderRepository(
       writeStorage(settingsKey(slug), next);
       notify(slug);
       return next;
+    },
+
+    async listOffers(slug) {
+      const stored = readStorage<ShopOffer[] | null>(offersKey(slug), null);
+      if (stored !== null) return stored;
+      const shop = await shopRepo.getShopBySlug(slug);
+      const now = new Date().toISOString();
+      return (shop?.defaultOffers ?? []).map((seed) => ({
+        ...seed,
+        shopSlug: slug,
+        createdAt: now,
+      }));
+    },
+
+    async upsertOffer(slug, input: CreateOfferInput) {
+      const parsed = ShopOfferInputSchema.parse(input);
+      const current = await this.listOffers(slug);
+      const now = new Date().toISOString();
+      const idx = parsed.id ? current.findIndex((o) => o.id === parsed.id) : -1;
+      const offer: ShopOffer = {
+        ...parsed,
+        id: parsed.id ?? generateId(),
+        shopSlug: slug,
+        createdAt: idx >= 0 ? current[idx].createdAt : now,
+      };
+      const next =
+        idx >= 0 ? current.map((o, i) => (i === idx ? offer : o)) : [offer, ...current];
+      writeStorage(offersKey(slug), next);
+      notify(slug);
+      return offer;
+    },
+
+    async toggleOffer(slug, offerId, active) {
+      const current = await this.listOffers(slug);
+      const idx = current.findIndex((o) => o.id === offerId);
+      if (idx === -1) {
+        throw new Error(`Offer not found: ${offerId}`);
+      }
+      const updated: ShopOffer = { ...current[idx], active };
+      const next = current.map((o, i) => (i === idx ? updated : o));
+      writeStorage(offersKey(slug), next);
+      notify(slug);
+      return updated;
+    },
+
+    async deleteOffer(slug, offerId) {
+      const current = await this.listOffers(slug);
+      const next = current.filter((o) => o.id !== offerId);
+      writeStorage(offersKey(slug), next);
+      notify(slug);
+    },
+
+    async listFeedback(slug) {
+      return readStorage<OrderFeedback[]>(feedbackKey(slug), []);
+    },
+
+    async getFeedbackForOrder(slug, orderCode) {
+      const target = orderCode.trim().toUpperCase();
+      if (!target) return null;
+      const items = readStorage<OrderFeedback[]>(feedbackKey(slug), []);
+      return items.find((f) => f.orderCode.toUpperCase() === target) ?? null;
+    },
+
+    async submitFeedback(slug, input: SubmitFeedbackInput) {
+      const parsed = OrderFeedbackInputSchema.parse(input);
+      const items = readStorage<OrderFeedback[]>(feedbackKey(slug), []);
+      const existingIdx = items.findIndex(
+        (f) => f.orderCode.toUpperCase() === parsed.orderCode.toUpperCase(),
+      );
+      const entry: OrderFeedback = {
+        id: existingIdx >= 0 ? items[existingIdx].id : generateId(),
+        shopSlug: slug,
+        orderId: parsed.orderId,
+        orderCode: parsed.orderCode,
+        customerName: parsed.customerName,
+        rating: parsed.rating,
+        tags: parsed.tags,
+        comment: parsed.comment,
+        googleClicked: existingIdx >= 0 ? items[existingIdx].googleClicked : false,
+        createdAt: new Date().toISOString(),
+      };
+      const next =
+        existingIdx >= 0
+          ? items.map((item, idx) => (idx === existingIdx ? entry : item))
+          : [entry, ...items];
+      writeStorage(feedbackKey(slug), next);
+      notify(slug);
+      return entry;
+    },
+
+    async markFeedbackGoogleClicked(slug, feedbackId) {
+      const items = readStorage<OrderFeedback[]>(feedbackKey(slug), []);
+      const next = items.map((item) =>
+        item.id === feedbackId ? { ...item, googleClicked: true } : item,
+      );
+      writeStorage(feedbackKey(slug), next);
+      notify(slug);
     },
 
     subscribe,
