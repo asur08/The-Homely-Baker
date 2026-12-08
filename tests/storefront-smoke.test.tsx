@@ -120,26 +120,27 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     expect(screen.getByText('From a tap on your phone to a box at your door.')).toBeTruthy();
   });
 
-  it('renders beurre-de-vanille tenant with Vanilla Butter & Caramel Rose theme and verified Eroor details', async () => {
+  it('renders the your-bakery template with Vanilla Butter & Caramel Rose theme and placeholder contact details only', async () => {
     const pageTree = await StorefrontPage({
-      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
+      params: Promise.resolve({ slug: 'your-bakery' }),
     });
     const siteTree = await ShopSiteLayout({
-      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
+      params: Promise.resolve({ slug: 'your-bakery' }),
       children: pageTree,
     });
     const fullTree = await ShopLayout({
-      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
+      params: Promise.resolve({ slug: 'your-bakery' }),
       children: siteTree,
     });
 
     const { container } = render(fullTree);
-    const wrapper = container.querySelector('[data-shop-slug="beurre-de-vanille"]') as HTMLElement | null;
+    const wrapper = container.querySelector('[data-shop-slug="your-bakery"]') as HTMLElement | null;
     expect(wrapper?.style.getPropertyValue('--c-primary')).toBe('#F4DCE2');
     expect(wrapper?.style.getPropertyValue('--c-cream')).toBe('#FAF3E8');
     expect(wrapper?.style.getPropertyValue('--c-ink')).toBe('#3B2118');
-    expect(container.querySelectorAll('img[src*="/tenants/beurre-de-vanille/images/"]').length).toBeGreaterThanOrEqual(1);
-    expect(container.textContent).toContain('Eroor Rd, Opp. Apollo Pharmacy');
+    expect(container.querySelectorAll('img[src*="/tenants/your-bakery/images/"]').length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain('Your Bakery');
+    expect(container.textContent).not.toMatch(/Beurre|Vanille|Apollo Pharmacy|9995098302/);
   });
 
   it('shows the paused banner when shop takingOrders setting is false', async () => {

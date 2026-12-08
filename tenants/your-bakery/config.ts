@@ -1,14 +1,21 @@
 import type { ShopConfig } from '@/lib/types';
 
+/**
+ * Pitch template: "Your Bakery" (candy look, patisserie menu).
+ *
+ * Every value marked REPLACE is a placeholder. When a baker signs up, copy this folder to
+ * `tenants/<their-slug>/` and fill in their real details. The menu in `products.ts` is sample
+ * data that shows off all 4 order styles; swap it for the baker's real menu and prices.
+ */
 export const config: ShopConfig = {
-  id: 'shop-beurre-de-vanille',
-  slug: 'beurre-de-vanille',
-  name: 'Beurre de Vanille',
-  monogram: 'BV',
-  since: 2021,
-  cityCode: 'EROOR · KOCHI',
-  tagline: 'Boutique macarons, Milo Biscoff cheesecakes, cinnamon rolls & custom cakes on Eroor Rd',
-  orderPrefix: 'BV',
+  id: 'shop-your-bakery', // REPLACE: `shop-<slug>`
+  slug: 'your-bakery', // REPLACE: lowercase web address name, e.g. `rosies-cakes`
+  name: 'Your Bakery', // REPLACE: bakery name
+  monogram: 'YB', // REPLACE: 2–3 letters shown in the badge and preloader
+  since: 2021, // REPLACE: year the bakery started (or delete the line)
+  cityCode: 'KOCHI · IN', // REPLACE: area shown in the preloader
+  tagline: 'Boutique macarons, cheesecakes, cinnamon rolls & custom cakes, baked to order in Kochi', // REPLACE
+  orderPrefix: 'YB', // REPLACE: 2–4 capital letters at the start of order codes
   themePreset: 'candy',
   themeOverrides: {
     primary: '#F4DCE2',
@@ -37,11 +44,11 @@ export const config: ShopConfig = {
   deals: [
     {
       title: 'Assorted Box of 6 · ₹720*',
-      text: 'Mix Milo Biscoff mini cheesecakes, macarons & blondies—reserve before driving to Eroor.',
+      text: 'Mix Milo Biscoff mini cheesecakes, macarons & blondies—reserve before you head over.',
     },
     {
-      title: 'Pickup at Eroor Rd or Kochi delivery',
-      text: 'Collect Opp. Apollo Pharmacy, Eroor South, or book a scheduled slot across Kochi.',
+      title: 'Pickup from our kitchen or Kochi delivery',
+      text: 'Collect from our counter, or book a scheduled delivery slot across Kochi.',
     },
     {
       title: 'Custom celebration cakes',
@@ -49,20 +56,19 @@ export const config: ShopConfig = {
       href: 'custom',
     },
   ],
-  googleRating: { value: 4.7, count: 480 },
-  googleReviewUrl: 'https://maps.google.com/?q=Beurre+de+Vanille+Eroor+Thrippunithura+Kochi',
-  whatsapp: '919995098302',
-  upiId: 'beurredevanille.demo@upi',
-  upiName: 'Beurre de Vanille (Demo Preview)',
-  fssai: 'FSSAI Reg. (Demo Placeholder — Confirm on Onboarding)',
-  address: 'Eroor Rd, Opp. Apollo Pharmacy, Eroor South, Thrippunithura, Kochi, Kerala 682306',
-  area: 'Eroor South, Thrippunithura',
-  mapsUrl: 'https://maps.google.com/?q=Beurre+de+Vanille+Eroor+Thrippunithura+Kochi',
-  hours: 'Every day, 10:30 AM – 8:00 PM',
-  instagram: '@beurredevanille',
-  instagramUrl: 'https://www.instagram.com/beurredevanille/?hl=en',
-  swiggyUrl: 'https://www.swiggy.com',
-  zomatoUrl: 'https://www.zomato.com',
+  // REPLACE: add `googleRating: { value, count }` and `googlePlaceId` from the baker's real
+  // Google listing. Left out here so the template never shows made-up reviews.
+  whatsapp: '919000000002', // REPLACE: WhatsApp Business number, `91` + 10 digits
+  upiId: 'yourbakery.demo@upi', // REPLACE: the baker's UPI ID
+  upiName: 'Your Bakery (Demo)', // REPLACE: name shown in UPI apps
+  fssai: 'FSSAI Reg. (Demo Placeholder — Add on Onboarding)', // REPLACE: FSSAI number
+  address: 'Shop address goes here, Kochi, Kerala', // REPLACE: full pickup address
+  area: 'Kochi', // REPLACE: neighbourhood, e.g. `Panampilly Nagar`
+  mapsUrl: 'https://maps.google.com/?q=Kochi', // REPLACE: Google Maps link to the shop
+  hours: 'Every day, 10:30 AM – 8:00 PM', // REPLACE
+  instagram: '@yourbakery.demo', // REPLACE: Instagram handle
+  swiggyUrl: 'https://www.swiggy.com', // REPLACE or delete: Swiggy listing
+  zomatoUrl: 'https://www.zomato.com', // REPLACE or delete: Zomato listing
   defaultOffers: [
     {
       id: 'offer-cinnamon-batch',
@@ -93,15 +99,17 @@ export const config: ShopConfig = {
       showInHero: true,
     },
   ],
+  // REPLACE: the baker's own rules. Times are in IST; money is in paise (₹500 = 50000).
   sameDayCutoff: '11:00',
   closedDays: [],
   bookingWindowDays: 14,
   customLeadDays: 3,
   minDeliveryOrderPaise: 50000,
+  // REPLACE: distance bands work for any baker; swap for neighbourhood names if they prefer.
   deliveryZones: [
-    { id: 'eroor-tripunithura', label: 'Eroor & Thrippunithura', feePaise: 4000 },
-    { id: 'vyttila-maradu', label: 'Vyttila & Maradu', feePaise: 7000 },
-    { id: 'kakkanad-panampilly', label: 'Kakkanad & Panampilly Nagar', feePaise: 9500 },
+    { id: 'within-5km', label: 'Within 5 km', feePaise: 4000 },
+    { id: '5-to-10km', label: '5–10 km', feePaise: 7000 },
+    { id: '10-to-15km', label: '10–15 km', feePaise: 9500 },
   ],
   slots: [
     { id: 'morning', label: '11:00 AM – 1:30 PM', capacity: 8 },

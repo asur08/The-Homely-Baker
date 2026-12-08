@@ -33,6 +33,7 @@ npm run build       # next build
 | `/` | `{PLATFORM}` landing page with quick links to the demo storefront and kitchen board |
 | `/?shop=eroor-demo` | Query-param redirect via `middleware.ts` to `/s/eroor-demo` |
 | `/s/eroor-demo` | Eroor Demo Storefront (`Eroor Crumb & Whisk`, `fresh` theme preset) |
+| `/s/your-bakery` | Patisserie pitch template (`Your Bakery`, `candy` look, GSAP motion, rolling box builder). All contact details are placeholders marked `REPLACE` in `tenants/your-bakery/config.ts`. |
 | `/s/eroor-demo/menu` | Full catalogue with filters, 4 native order styles, `BoxBuilder`, and persistent tray |
 | `/s/eroor-demo/custom` | Custom cake enquiry form with compressed photo upload & WhatsApp summary |
 | `/s/eroor-demo/order/[code]` | Customer order status & UPI QR / deep-link payment page (generated after checkout, e.g. `/s/eroor-demo/order/ED-...`) |
@@ -59,8 +60,8 @@ npm run build       # next build
 
 You can onboard a new bakery tenant on Stage 1 in under a day by following these 7 steps:
 
-1. **Copy the demo tenant folder:**
-   Duplicate `tenants/eroor-demo/` to `tenants/<your-slug>/` (`config.ts`, `products.ts`, `copy.ts`).
+1. **Copy a template tenant folder:**
+   Duplicate `tenants/your-bakery/` (patisserie look) or `tenants/eroor-demo/` (café look) to `tenants/<your-slug>/` (`config.ts`, `products.ts`, `copy.ts`), plus its images folder under `public/tenants/`. In `your-bakery`, every field to change is marked `REPLACE`.
 2. **Edit `tenants/<your-slug>/config.ts`:**
    Update `id`, `slug`, `name`, `tagline`, `orderPrefix`, `themePreset` (`candy` | `heritage` | `fresh`, plus optional `themeOverrides`), `displayFont`, contact/payment details (`whatsapp`, `upiId`, `upiName`, `fssai`, `address`, `area`, `mapsUrl`, `hours`, `instagram`, `swiggyUrl`, `zomatoUrl`), `Asia/Kolkata` scheduling rules (`sameDayCutoff`, `closedDays`, `bookingWindowDays`, `customLeadDays`), `minDeliveryOrderPaise`, `deliveryZones`, `slots`, `occasions`, `categories`, and `boxes`.
    *(All money fields use integer `*Paise` values, e.g. `₹650` = `65000`.)*

@@ -7,8 +7,8 @@ import { PrepListView } from '@/components/kitchen/PrepListView';
 import { MenuClient } from '@/components/menu/MenuClient';
 import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
-import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
-import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
+import { config as templateConfig } from '@/tenants/your-bakery/config';
+import { products as templateProducts } from '@/tenants/your-bakery/products';
 import type { Order } from '@/lib/types';
 
 describe('motion safety, ProductVisual fallback, and PrepListView aggregation', () => {
@@ -105,10 +105,10 @@ describe('motion safety, ProductVisual fallback, and PrepListView aggregation', 
     expect(view.textContent).not.toContain('7');
   });
 
-  it('renders left-docked box slots and supports Chef mix assortment fill for beurre-de-vanille', () => {
+  it('renders left-docked box slots and supports Chef mix assortment fill for the your-bakery template', () => {
     window.localStorage.clear();
     const { container } = render(
-      <MenuClient shop={beurreConfig} products={beurreProducts.filter((p) => p.active)} />,
+      <MenuClient shop={templateConfig} products={templateProducts.filter((p) => p.active)} />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Box of 6/i }));

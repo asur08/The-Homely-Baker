@@ -5,14 +5,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { buildGoogleReviewUrl, filterHeroActiveOffers, getInstagramUrl } from '@/lib/google-reviews';
 import { getOrderRepository } from '@/lib/repo';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
-import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
-import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
+import { config as templateConfig } from '@/tenants/your-bakery/config';
+import { products as templateProducts } from '@/tenants/your-bakery/products';
 import { KitchenShell } from '@/components/kitchen/KitchenShell';
 import { OrderStatusClient } from '@/components/order/OrderStatusClient';
 import { HeroOffersMarquee } from '@/components/site/HeroOffersMarquee';
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/s/beurre-de-vanille',
+  usePathname: () => '/s/your-bakery',
 }));
 
 vi.mock('next/link', () => ({
@@ -76,17 +76,17 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     ).toBe(false);
 
     expect(
-      buildGoogleReviewUrl({ ...beurreConfig, googlePlaceId: 'ChIJ_EROOR_TEST_123' }),
+      buildGoogleReviewUrl({ ...templateConfig, googlePlaceId: 'ChIJ_EROOR_TEST_123' }),
     ).toBe('https://search.google.com/local/writereview?placeid=ChIJ_EROOR_TEST_123');
-    expect(buildGoogleReviewUrl(beurreConfig)).toBe(beurreConfig.googleReviewUrl);
-    expect(getInstagramUrl(beurreConfig)).toBe('https://www.instagram.com/beurredevanille/?hl=en');
+    expect(buildGoogleReviewUrl(templateConfig)).toBe(templateConfig.mapsUrl);
+    expect(getInstagramUrl(templateConfig)).toBe('https://www.instagram.com/yourbakery.demo/');
   });
 
   it('creates/toggles offers in KitchenShell and reflects changes live in HeroOffersMarquee', async () => {
     const { rerender } = render(
       <>
-        <HeroOffersMarquee shop={beurreConfig} />
-        <KitchenShell shop={beurreConfig} products={beurreProducts} />
+        <HeroOffersMarquee shop={templateConfig} />
+        <KitchenShell shop={templateConfig} products={templateProducts} />
       </>,
     );
 
@@ -127,7 +127,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
       [
         {
           id: 'exp-1',
-          shopSlug: beurreConfig.slug,
+          shopSlug: templateConfig.slug,
           title: 'Yesterday batch',
           badge: 'limited',
           ctaLabel: 'Go',
@@ -142,7 +142,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     );
     expect(activeFiltered).toHaveLength(0);
 
-    rerender(<HeroOffersMarquee shop={beurreConfig} />);
+    rerender(<HeroOffersMarquee shop={templateConfig} />);
   });
 
   it('captures post-purchase feedback, hands off to Google Review, and surfaces ratings in Kitchen Feedback tab', async () => {
@@ -154,12 +154,12 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     });
 
     const repo = getOrderRepository();
-    const order = await repo.createOrder(beurreConfig.slug, {
+    const order = await repo.createOrder(templateConfig.slug, {
       customerName: 'Divya Menon',
       whatsapp: '9847001122',
       method: 'pickup',
       fulfilDate: '2026-12-10',
-      slotId: beurreConfig.slots[0].id,
+      slotId: templateConfig.slots[0].id,
       lines: [
         {
           type: 'simple',
@@ -170,7 +170,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
       ],
     });
 
-    render(<OrderStatusClient shop={beurreConfig} products={beurreProducts} code={order.code} />);
+    render(<OrderStatusClient shop={templateConfig} products={templateProducts} code={order.code} />);
 
     // Option A: expandable early prompt available on /order/[code]
     await waitFor(() => {
@@ -193,7 +193,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     await waitFor(() => {
       expect(writeTextSpy).toHaveBeenCalledWith('Blueberry cinnamon rolls were heavenly!');
       expect(openSpy).toHaveBeenCalledWith(
-        beurreConfig.googleReviewUrl,
+        templateConfig.mapsUrl,
         '_blank',
         'noopener,noreferrer',
       );
@@ -201,7 +201,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
 
     // Verify feedback appears inside KitchenShell Feedback tab
     cleanup();
-    render(<KitchenShell shop={beurreConfig} products={beurreProducts} />);
+    render(<KitchenShell shop={templateConfig} products={templateProducts} />);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Feedback \(1\)/i })).toBeTruthy();
     });

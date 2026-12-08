@@ -1,9 +1,9 @@
 import type { ShopRepository } from '@/lib/repo/types';
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
-import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
-import { copy as beurreCopy } from '@/tenants/beurre-de-vanille/copy';
-import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
+import { config as templateConfig } from '@/tenants/your-bakery/config';
+import { copy as templateCopy } from '@/tenants/your-bakery/copy';
+import { products as templateProducts } from '@/tenants/your-bakery/products';
 import { config as eroorDemoConfig } from '@/tenants/eroor-demo/config';
 import { copy as eroorDemoCopy } from '@/tenants/eroor-demo/copy';
 import { products as eroorDemoProducts } from '@/tenants/eroor-demo/products';
@@ -15,12 +15,12 @@ export interface TenantBundle {
 }
 
 const TENANTS: Record<string, TenantBundle> = {
-  'beurre-de-vanille': {
-    config: ShopConfigSchema.parse(beurreConfig),
-    products: beurreProducts
+  'your-bakery': {
+    config: ShopConfigSchema.parse(templateConfig),
+    products: templateProducts
       .map((product) => ProductSchema.parse(product))
       .sort((a, b) => a.sort - b.sort),
-    copy: beurreCopy,
+    copy: templateCopy,
   },
   'eroor-demo': {
     config: ShopConfigSchema.parse(eroorDemoConfig),
