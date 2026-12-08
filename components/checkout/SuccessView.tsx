@@ -6,6 +6,7 @@ import { CheckCircle2, MessageCircle, QrCode } from 'lucide-react';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
+import { SprinkleBurst } from '@/components/ui/SprinkleBurst';
 
 interface SuccessViewProps {
   shop: ShopConfig;
@@ -29,8 +30,9 @@ export function SuccessView({ shop, products, order, onClose }: SuccessViewProps
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col items-center rounded-[var(--radius-tile)] border border-success/30 bg-primary/40 px-4 py-4 text-center">
-        <CheckCircle2 className="h-8 w-8 text-success" />
+      <div className="relative flex flex-col items-center rounded-[var(--radius-tile)] border border-success/30 bg-primary/40 px-4 py-4 text-center">
+        <SprinkleBurst />
+        <CheckCircle2 className="animate-pop-in h-8 w-8 text-success" />
         <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
           Order saved · Awaiting confirmation
         </p>

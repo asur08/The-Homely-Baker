@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { ArrowRight, Clock, Sparkles } from 'lucide-react';
 import { EASE_REVEAL, ensureGsapRegistered, gsap, useGSAP } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
@@ -10,6 +10,16 @@ import { TransitionLink } from '@/components/site/PageTransition';
 import { HeroOffersMarquee } from '@/components/site/HeroOffersMarquee';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 
+// Positions and colours use theme tokens only, so every shop's sprinkles match its palette.
+const HERO_SPRINKLES = [
+  { position: 'top-24 left-[6%] sm:left-[12%]', size: 'h-1.5 w-4', colour: 'bg-accent/70', rotate: 28, duration: 6.5 },
+  { position: 'top-44 left-[3%] sm:left-[18%]', size: 'h-2.5 w-2.5', colour: 'bg-butter', rotate: 0, duration: 7.5 },
+  { position: 'top-72 left-[8%] hidden sm:block', size: 'h-1.5 w-3.5', colour: 'bg-success/60', rotate: -35, duration: 5.8 },
+  { position: 'top-28 right-[5%] sm:right-[14%]', size: 'h-2 w-2', colour: 'bg-accent/55', rotate: 0, duration: 6.8 },
+  { position: 'top-52 right-[4%] sm:right-[10%]', size: 'h-1.5 w-4', colour: 'bg-butter', rotate: -20, duration: 7.2 },
+  { position: 'top-80 right-[16%] hidden sm:block', size: 'h-1.5 w-3', colour: 'bg-ink/45', rotate: 62, duration: 6.2 },
+] as const;
+
 interface HeroProps {
   shop: ShopConfig;
   copy: ShopCopy;
@@ -17,7 +27,7 @@ interface HeroProps {
 }
 
 /**
- * Editorial full-bleed hero with masked headline reveal, floating crumbs, and elliptical hero plate.
+ * Editorial full-bleed hero with masked headline reveal, floating sprinkles, and elliptical hero plate.
  */
 export function Hero({ shop, copy, featuredProducts }: HeroProps) {
   const containerRef = useRef<HTMLElement>(null);
@@ -68,11 +78,16 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
     >
       <HeroOffersMarquee shop={shop} />
 
-      {/* Subtle floating crumb motes */}
+      {/* Warm sprinkles that bob gently around the headline (kept to the edges on phones) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="absolute top-28 left-[12%] h-2.5 w-2.5 rotate-12 rounded-sm bg-ink/20" />
-        <span className="absolute top-40 right-[14%] h-2 w-2 rounded-full bg-accent/40" />
-        <span className="absolute top-64 left-[20%] h-1.5 w-1.5 rounded-full bg-ink/25" />
+        {HERO_SPRINKLES.map((s, i) => (
+          <span
+            key={i}
+            data-hero-sprinkle
+            style={{ '--r': `${s.rotate}deg`, '--d': `${s.duration}s` } as CSSProperties}
+            className={`animate-sprinkle-float absolute rounded-full ring-1 ring-ink/10 ${s.position} ${s.size} ${s.colour}`}
+          />
+        ))}
       </div>
 
       <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">

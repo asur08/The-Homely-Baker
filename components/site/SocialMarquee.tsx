@@ -23,7 +23,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
   return (
     <>
       {active.length > 0 && (
-        <section className="overflow-hidden py-12">
+        <section className="marquee-pause overflow-hidden py-12">
           <div className="mx-auto mb-6 max-w-6xl px-4 text-center sm:px-6">
             <p className="text-[11px] font-bold tracking-[0.16em] text-accent uppercase">
               Fresh from our kitchen · {shop.area}
@@ -32,7 +32,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
               {shop.instagram ?? shop.name}
             </p>
           </div>
-          <div className="flex w-max items-center gap-5 px-4 animate-marquee hover:[animation-play-state:paused]">
+          <div className="flex w-max items-center gap-5 px-4 animate-marquee motion-reduce:animate-none">
             {stripItems.map((product, i) => {
               const tiltClass = i % 2 === 0 ? '-rotate-2' : 'rotate-2';
               return (

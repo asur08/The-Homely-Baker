@@ -59,6 +59,94 @@ body {
   animation: marquee-scroll 28s linear infinite;
 }
 
+/* Offers ribbon: a touch slower so pills are easy to read and tap. */
+.animate-marquee-slow {
+  animation: marquee-scroll 44s linear infinite;
+}
+
+/* Pause a marquee while it is hovered, pressed (touch), or has keyboard focus. */
+.marquee-pause:hover .animate-marquee,
+.marquee-pause:hover .animate-marquee-slow,
+.marquee-pause:active .animate-marquee,
+.marquee-pause:active .animate-marquee-slow,
+.marquee-pause:focus-within .animate-marquee,
+.marquee-pause:focus-within .animate-marquee-slow {
+  animation-play-state: paused;
+}
+
+/* Hero sprinkles: slow, gentle bob so they feel alive, not busy. */
+@keyframes sprinkle-float {
+  from {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  to {
+    transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 14deg));
+  }
+}
+
+.animate-sprinkle-float {
+  animation: sprinkle-float var(--d, 6s) ease-in-out infinite alternate;
+}
+
+/* Order placed: sprinkles pop out from the centre, then fall and fade. */
+@keyframes sprinkle-burst {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 34px))
+      rotate(calc(var(--r) + 90deg)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+.animate-sprinkle-burst {
+  animation: sprinkle-burst 1.15s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay, 0ms) both;
+}
+
+/* Bouncy pop for the success tick. */
+@keyframes pop-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Soft breathing ring on the current order step. */
+@keyframes step-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-step-pulse {
+  animation: step-pulse 1.6s ease-out infinite;
+}
+
 .receipt-zigzag {
   mask-image: linear-gradient(to bottom, black calc(100% - 8px), transparent 100%);
 }

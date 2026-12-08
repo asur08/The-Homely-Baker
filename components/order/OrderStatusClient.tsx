@@ -9,6 +9,7 @@ import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 import { OrderFeedbackCard } from '@/components/order/OrderFeedbackCard';
+import { OrderProgress } from '@/components/order/OrderProgress';
 import { OrderUpiPanel } from '@/components/order/OrderUpiPanel';
 
 interface OrderStatusClientProps {
@@ -16,14 +17,6 @@ interface OrderStatusClientProps {
   products: Product[];
   code: string;
 }
-
-const PROGRESS_STEPS: { id: OrderStatus; label: string }[] = [
-  { id: 'new', label: 'Placed' },
-  { id: 'confirmed', label: 'Confirmed' },
-  { id: 'preparing', label: 'Baking' },
-  { id: 'ready', label: 'Ready' },
-  { id: 'handed', label: 'Handed over' },
-];
 
 const PAYMENT_LABELS: Record<PaymentStatus, string> = {
   unpaid: 'Unpaid',
@@ -90,7 +83,6 @@ export function OrderStatusClient({ shop, products, code }: OrderStatusClientPro
     );
   }
 
-  const stepIndex = PROGRESS_STEPS.findIndex((s) => s.id === order.status);
   const slotLabel =
     order.slotId === null
       ? 'To be confirmed'
@@ -121,19 +113,7 @@ export function OrderStatusClient({ shop, products, code }: OrderStatusClientPro
             This order was cancelled. Message {shop.name} on WhatsApp for help.
           </div>
         ) : (
-          <ol className="mt-5 grid grid-cols-5 gap-1.5">
-            {PROGRESS_STEPS.map((step, idx) => {
-              const reached = stepIndex >= idx;
-              return (
-                <li key={step.id} className="space-y-1 text-center">
-                  <div className={`h-1.5 rounded-full ${reached ? 'bg-success' : 'bg-ink/15'}`} />
-                  <span className={`block text-[11px] font-medium ${reached ? 'text-ink' : 'text-ink/45'}`}>
-                    {step.label}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+          <OrderProgress status={order.status} />
         )}
       </div>
 

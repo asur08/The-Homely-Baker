@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { EASE_TRANSITION, ensureGsapRegistered, gsap } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 import type { ShopConfig } from '@/lib/types';
@@ -11,19 +12,31 @@ interface PreloaderProps {
 
 const STATUS_STEPS = ['preheating the oven', 'taking a bite', 'fresh out'] as const;
 
+/** Kept short: most visitors arrive from an Instagram link on a phone and won't wait long. */
+export const PRELOADER_TIMING = { minMs: 750, maxMs: 1200, curtainInS: 0.3, curtainOutS: 0.35 } as const;
+
+/** The preloader greets people on the shop's home page only, never on a direct menu or order link. */
+export function shouldShowPreloader(pathname: string | null, slug: string): boolean {
+  if (!pathname) return false;
+  return pathname.replace(/\/+$/, '') === `/s/${slug}`;
+}
+
 /**
- * First-visit session preloader with rolling counter, SVG bite marks, crumbs, and clip-path wipe.
+ * First-visit session preloader (home page only) with rolling counter, SVG bite marks, crumbs,
+ * and clip-path wipe. Capped at about 1.2 seconds so it never holds customers up.
  */
 export function Preloader({ shop }: PreloaderProps) {
   const maskId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
+  const pathname = usePathname();
+  const onHome = shouldShowPreloader(pathname, shop.slug);
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (!shop.preloader?.enabled || reduced || !ensureGsapRegistered()) return;
+    if (!shop.preloader?.enabled || reduced || !onHome || !ensureGsapRegistered()) return;
     if (window.sessionStorage.getItem(`preloaderSeen:${shop.slug}`) === '1') return;
 
     setVisible(true);
@@ -31,8 +44,8 @@ export function Preloader({ shop }: PreloaderProps) {
     let raf = 0;
     let finished = false;
     const start = performance.now();
-    const minDuration = 1750;
-    const maxDuration = 3400;
+    const minDuration = PRELOADER_TIMING.minMs;
+    const maxDuration = PRELOADER_TIMING.maxMs;
     let assetsReady = false;
 
     const preloadPromise = Promise.all([
@@ -64,10 +77,10 @@ export function Preloader({ shop }: PreloaderProps) {
       tl.fromTo(
         curtainRef.current,
         { clipPath: 'inset(100% 0% 0% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: EASE_TRANSITION },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: PRELOADER_TIMING.curtainInS, ease: EASE_TRANSITION },
       ).to(rootRef.current, {
         clipPath: 'inset(0% 0% 100% 0%)',
-        duration: 0.45,
+        duration: PRELOADER_TIMING.curtainOutS,
         ease: EASE_TRANSITION,
       });
     };
@@ -82,7 +95,7 @@ export function Preloader({ shop }: PreloaderProps) {
 
       if ((assetsReady && elapsed >= minDuration) || elapsed >= maxDuration) {
         setProgress(100);
-        setTimeout(finish, 180);
+        setTimeout(finish, 120);
         return;
       }
       raf = window.requestAnimationFrame(tick);
@@ -90,7 +103,7 @@ export function Preloader({ shop }: PreloaderProps) {
 
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [shop.preloader?.enabled, shop.slug, shop.heroImage, reduced]);
+  }, [shop.preloader?.enabled, shop.slug, shop.heroImage, reduced, onHome]);
 
   if (!visible) return null;
 

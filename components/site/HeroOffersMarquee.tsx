@@ -53,7 +53,8 @@ export function HeroOffersMarquee({ shop }: HeroOffersMarqueeProps) {
   const visibleOffers = filterHeroActiveOffers(offers);
   if (visibleOffers.length === 0) return null;
 
-  const track = [...visibleOffers, ...visibleOffers, ...visibleOffers];
+  // Four copies: the track scrolls by half its width, so it must hold an even number of copies to loop seamlessly.
+  const track = [...visibleOffers, ...visibleOffers, ...visibleOffers, ...visibleOffers];
 
   const renderPill = (offer: ShopOffer, key: string) => {
     const badge = BADGE_CONFIG[offer.badge];
@@ -87,10 +88,11 @@ export function HeroOffersMarquee({ shop }: HeroOffersMarqueeProps) {
     <div
       data-testid="hero-offers-marquee"
       aria-label="Current shop offers"
-      className="relative mb-6 w-full overflow-hidden border-y border-ink/15 bg-ink py-2 text-cream sm:mb-8"
+      onTouchStart={() => {}}
+      className="marquee-pause relative mb-6 w-full overflow-hidden border-y border-ink/15 bg-ink py-2 text-cream sm:mb-8"
     >
-      {/* Interactive CSS marquee on motion-enabled devices; scrollable static strip for reduced motion */}
-      <div className="flex w-max items-center gap-3 px-4 animate-marquee hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none motion-reduce:overflow-x-auto">
+      {/* Slow CSS marquee that pauses on hover, touch, or keyboard focus; static scrollable strip for reduced motion */}
+      <div className="flex w-max items-center gap-3 px-4 animate-marquee-slow motion-reduce:w-full motion-reduce:animate-none motion-reduce:overflow-x-auto">
         {track.map((offer, idx) => renderPill(offer, `${offer.id}-${idx}`))}
       </div>
     </div>

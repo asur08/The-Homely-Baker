@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import type { ProductShape } from '@/lib/types';
 import { ShapePlaceholder } from '@/components/ui/ShapePlaceholder';
 
@@ -16,7 +17,8 @@ interface ProductVisualProps {
 }
 
 /**
- * Displays a studio cut-out product image with soft ellipse shadow, falling back to ShapePlaceholder.
+ * Displays a studio cut-out product image with soft ellipse shadow that fades in once loaded,
+ * falling back to ShapePlaceholder.
  */
 export function ProductVisual({
   productId,
@@ -29,6 +31,12 @@ export function ProductVisual({
   withShadow = true,
   priority = false,
 }: ProductVisualProps) {
+  const [loaded, setLoaded] = useState(false);
+  // A cached photo can finish loading before React attaches onLoad, so also check on mount.
+  const imgRef = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete && node.naturalWidth > 0) setLoaded(true);
+  }, []);
+
   if (!image) {
     return <ShapePlaceholder shape={shape} bg={bg} label={name} className={className} />;
   }
@@ -45,13 +53,24 @@ export function ProductVisual({
           className="pointer-events-none absolute bottom-2.5 left-1/2 h-4 w-3/5 -translate-x-1/2 rounded-full bg-ink/20 blur-md"
         />
       )}
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3 animate-pulse rounded-[var(--radius-tile)] bg-cream/35"
+        />
+      )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={imgRef}
         src={image}
         alt={name}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        className={`relative z-10 drop-shadow-[0_12px_20px_rgba(36,51,44,0.16)] transition-transform duration-300 ${imageClassName}`}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`relative z-10 drop-shadow-[0_12px_20px_rgba(36,51,44,0.16)] transition-[opacity,translate,scale,transform] duration-500 ease-out ${
+          loaded ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
+        } ${imageClassName}`}
       />
     </div>
   );
