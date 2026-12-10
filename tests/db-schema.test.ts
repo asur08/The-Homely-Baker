@@ -10,7 +10,7 @@ function orderJson(code: string, overrides: Record<string, unknown> = {}) {
   return {
     code,
     access_token: `tok-${code}`,
-    status: 'pending',
+    status: 'new',
     payment_status: 'unpaid',
     paid_paise: 0,
     deposit_paise: 0,
@@ -40,7 +40,7 @@ async function seed(db: PGlite): Promise<Seed> {
   await db.query(`insert into staff (shop_id, user_id) values ($1, $2)`, [shopA, STAFF_A]);
   const insertOrder = `insert into orders (shop_id, code, access_token, status, payment_status, fulfil_date,
       subtotal_paise, delivery_paise, total_paise, source, details)
-    values ($1, $2, $3, 'pending', 'unpaid', '2026-12-20', 65000, 0, 65000, 'web', '{}') returning id`;
+    values ($1, $2, $3, 'new', 'unpaid', '2026-12-20', 65000, 0, 65000, 'web', '{}') returning id`;
   const a = await db.query<{ id: string }>(insertOrder, [shopA, 'ED-AAAA', 'token-a']);
   const b = await db.query<{ id: string }>(insertOrder, [shopB, 'ED-BBBB', 'token-b']);
   for (const [shop, order, code] of [
@@ -156,7 +156,7 @@ describe('database schema and RLS', () => {
     await db.query(
       `insert into orders (shop_id, code, access_token, status, payment_status, fulfil_date,
          subtotal_paise, delivery_paise, total_paise, source, details)
-       values ($1, 'ED-OLD1', '', 'pending', 'unpaid', '2026-12-20', 0, 0, 0, 'web', '{}')`,
+       values ($1, 'ED-OLD1', '', 'new', 'unpaid', '2026-12-20', 0, 0, 0, 'web', '{}')`,
       [s.shopA],
     );
     expect(await lookup('eroor-demo', 'ED-OLD1', '')).toBeNull();
