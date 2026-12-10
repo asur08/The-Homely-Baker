@@ -22,8 +22,8 @@ export interface HostRouteInput {
 /** Subdomains that belong to the platform, never to a shop (demo shops do get personal links). */
 const PLATFORM_LABELS = new Set(RESERVED_SLUGS.filter((s) => !s.endsWith('-demo')));
 const LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
-/** Pages that need the baker's login, which lives on the main site. */
-const ACCOUNT_PATH = /^\/(?:login|logout|signup)(?:\/|$)/;
+/** Pages that live on the main site: the baker's login and sign-up, and the Terms and Privacy pages. */
+const ACCOUNT_PATH = /^\/(?:login|logout|signup|terms|privacy)(?:\/|$)/;
 const KITCHEN_PATH = /^\/kitchen(?:\/|$)/;
 const ALWAYS_PASS = /^\/(?:api|_next)(?:\/|$)/;
 const STATIC_FILE = /\/[^/]+\.[a-z0-9]+$/i;

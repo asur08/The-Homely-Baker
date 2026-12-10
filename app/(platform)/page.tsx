@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LegalLinks } from '@/components/legal/LegalPage';
 import { ArrowRight, ChefHat, Cookie, ShoppingBag, Sparkles, Store } from 'lucide-react';
 
 const HIGHLIGHTS = [
@@ -99,6 +100,7 @@ export default function PlatformPage() {
           Try <code className="rounded bg-butter px-1.5 py-0.5">/s/candy-demo</code> (Candy Crumb
           Studio showcase) or <code className="rounded bg-butter px-1.5 py-0.5">/s/eroor-demo</code> (Fresh
           Eroor café template). Both run from one codebase and config.
+          <LegalLinks lead="Read our" className="mt-2" />
         </footer>
       </div>
     </main>

@@ -8,6 +8,7 @@ import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 import type { StepHowValues } from '@/components/checkout/StepHow';
 import type { StepWhoValues } from '@/components/checkout/StepWho';
+import { LegalLinks } from '@/components/legal/LegalPage';
 
 interface StepReviewProps {
   shop: ShopConfig;
@@ -147,6 +148,8 @@ export function StepReview({
       )}
 
       {submitError && <p className="text-xs font-medium text-accent">{submitError}</p>}
+
+      <LegalLinks lead="By placing this order you agree to the" className="text-[11px] text-ink/70" />
 
       <div className="flex items-center gap-3 pt-1">
         <button
