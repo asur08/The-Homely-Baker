@@ -52,6 +52,16 @@ describe('theme presets and tenant config', () => {
     expect(await createDemoShopRepository().getShopBySlug(legacySlug)).toBeNull();
   });
 
+  it('candy-demo copy matches its box price and avoids real-location wording', async () => {
+    const box6 = candyConfig.boxes.flatMap((b) => b.sizes).find((s) => s.size === 6)!;
+    const copy = await createDemoShopRepository().getCopy('candy-demo');
+    expect(copy?.dealsTitle).toContain(formatInr(box6.pricePaise));
+    const text = JSON.stringify([copy, candyProducts]);
+    for (const phrase of ['Eroor Rd', 'Eroor counter', 'the Eroor icon', 'Eroor morning', 'Eroor kitchen']) {
+      expect(text).not.toContain(phrase);
+    }
+  });
+
   it('formats paise as rounded INR currency', () => {
     expect(formatInr(65000)).toBe('₹650');
     expect(formatInr(125000)).toBe('₹1,250');

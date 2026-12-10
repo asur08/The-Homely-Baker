@@ -10,12 +10,12 @@ export const copy: ShopCopy = {
   occasionsHeading: 'Baked for every table in Kochi',
   signatureHeading: 'Eroor Signatures',
   signatureSubtitle: 'Scroll through our crowd favourites—pick a flavour and watch it roll straight into your box.',
-  dealsTitle: 'Box of 6 for ₹720*',
-  dealsSubtitle: 'Reserve before you drive to Eroor Rd, or book a scheduled Kochi delivery slot.',
+  dealsTitle: 'Box of 6 for ₹700*',
+  dealsSubtitle: 'Reserve for counter pickup, or book a scheduled Kochi delivery slot.',
   customPageTitle: 'Custom designer celebration cakes',
   customPageSubtitle:
     'Share your occasion, inspiration photos & flavour preference—the kitchen replies on WhatsApp with a tailored quote.',
   footerNote:
     '*Sample demo prices shown for preview — exact café prices & FSSAI registration confirmed upon onboarding.',
-  pausedBanner: 'Pre-orders are temporarily paused while today’s Eroor counter batch sells out.',
+  pausedBanner: 'Pre-orders are temporarily paused while today’s demo batch sells out.',
 };

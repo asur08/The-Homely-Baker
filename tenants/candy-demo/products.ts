@@ -4,7 +4,7 @@ export const products: Product[] = [
   {
     id: 'malt-biscuit-cheesecake',
     name: 'Malt Biscuit Cheesecake',
-    tagline: 'the Eroor icon',
+    tagline: 'the demo signature',
     description: 'Velvety baked cheesecake layered with malted cream and crushed spiced cookie crumble.',
     category: 'boxes',
     occasions: ['gift-boxes', 'birthday', 'tea-time'],
@@ -136,7 +136,7 @@ export const products: Product[] = [
   {
     id: 'blueberry-cinnamon-roll',
     name: 'Blueberry Cinnamon Rolls (Box of 2)',
-    tagline: 'warm Eroor morning bake',
+    tagline: 'warm morning bake',
     description: 'Soft, light wheat-style cinnamon rolls glazed with vanilla cream cheese and blueberry compote.',
     category: 'rolls',
     occasions: ['tea-time', 'gift-boxes'],
@@ -235,7 +235,7 @@ export const products: Product[] = [
     id: 'custom-designer-cake',
     name: 'Custom Designer Celebration Cake',
     tagline: 'crafted for your milestone',
-    description: 'Bespoke themed, wedding, baptism, and birthday cakes designed with Gouri & the Eroor kitchen.',
+    description: 'Bespoke themed, wedding, baptism, and birthday cakes designed with the demo kitchen.',
     category: 'custom',
     occasions: ['custom-cake', 'birthday'],
     orderStyle: 'enquiry',
