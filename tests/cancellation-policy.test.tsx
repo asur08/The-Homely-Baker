@@ -10,6 +10,7 @@ import type { Order, ShopConfig, TrayLine } from '@/lib/types';
 import { StepReview } from '@/components/checkout/StepReview';
 import { OrderStatusClient } from '@/components/order/OrderStatusClient';
 import { buildSiteOrder } from '@/lib/build-order';
+import { buildDemoOrderInput } from '@/components/kitchen/kitchen-demo';
 import { config as baseConfig } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
 
@@ -138,5 +139,11 @@ describe('cancellation policy agreement', () => {
     render(<OrderStatusClient shop={config} products={products} code="ED-4242" accessToken={'a'.repeat(32)} />);
     await waitFor(() => expect(screen.getByText('Cancellation policy you agreed to')).toBeTruthy());
     expect(screen.getByText(POLICY)).toBeTruthy();
+  });
+
+  it('the kitchen sample order agrees to the policy, so it is not refused', () => {
+    const sample = buildDemoOrderInput(config, products, '2026-12-16');
+    expect(sample.policyAccepted).toBe(true);
+    expect(buildDemoOrderInput(baseConfig, products, '2026-12-16').policyAccepted).toBeUndefined();
   });
 });

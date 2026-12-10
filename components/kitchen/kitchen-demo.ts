@@ -60,6 +60,8 @@ export function buildDemoOrderInput(
     slotId: shop.slots[0]?.id ?? null,
     lines: [buildSampleLine(shop, products)],
     note: `Demo order at ${shop.area}`,
+    // A sample order stands in for a customer who ticked the shop's cancellation policy.
+    ...(shop.policies?.cancellation ? { policyAccepted: true } : {}),
   };
 }
 
