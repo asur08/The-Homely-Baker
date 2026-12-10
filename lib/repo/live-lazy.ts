@@ -7,8 +7,14 @@ type LiveRepos = { shop: ShopRepository; order: OrderRepository };
 type AnyMethod = (...args: unknown[]) => unknown;
 
 let loading: Promise<LiveRepos> | null = null;
+/** A failed load (offline, chunk error) is not cached: the next call tries again. */
 const loadLive = (): Promise<LiveRepos> =>
-  (loading ??= import('@/lib/repo/supabase').then((m) => m.createLiveRepositories()));
+  (loading ??= import('@/lib/repo/supabase')
+    .then((m) => m.createLiveRepositories())
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    }));
 
 /** subscribe must answer synchronously: connect once loaded, and cope with an early unsubscribe. */
 function lazySubscribe(slug: string, cb: () => void): () => void {
