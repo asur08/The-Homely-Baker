@@ -1,10 +1,10 @@
 import { formatInr } from '@/lib/format';
+import { toWhatsAppNumber } from '@/lib/phone';
 import { calculateEnquiryTotalPaise } from '@/lib/pricing';
 import type { BoxDefinition, Enquiry, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
 
 function normalizeWhatsAppPhone(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  return digits.length === 10 ? `91${digits}` : digits;
+  return toWhatsAppNumber(phone);
 }
 
 function buildWaUrl(phone: string, text: string): string {

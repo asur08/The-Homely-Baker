@@ -65,9 +65,4 @@ export function describeTrayLine(
   };
 }
 
-/**
- * Normalizes an Indian mobile input by stripping spaces, hyphens, and leading +91.
- */
-export function normalizeIndianPhone(raw: string): string {
-  return raw.trim().replace(/[\s-]/g, '').replace(/^\+91/, '');
-}
+export { normalizeIndianPhone } from '@/lib/phone';
