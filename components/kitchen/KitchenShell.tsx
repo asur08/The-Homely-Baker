@@ -17,6 +17,8 @@ import { SettingsView } from '@/components/kitchen/SettingsView';
 import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
+import { AlertsToggle } from '@/components/kitchen/AlertsToggle';
+import { useOrderAlerts } from '@/components/kitchen/useOrderAlerts';
 import { buildDemoEnquiryInput, buildDemoOrderInput } from '@/components/kitchen/kitchen-demo';
 
 interface KitchenShellProps {
@@ -44,6 +46,9 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
   const [admin, setAdmin] = useState<ShopAdminRepository | null>(null);
   const [liveShop, setLiveShop] = useState(shop);
   const [dayFilter, setDayFilter] = useState<DayFilter>('all');
+  const [loaded, setLoaded] = useState(false);
+
+  useOrderAlerts(orders, { chime, shopName: shop.name, ready: loaded });
 
   const todayIst = toIstDateString(new Date());
   const tomorrowIst = addDaysToDateString(todayIst, 1);
@@ -63,6 +68,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
     setFeedback(nextFeedback);
     setTakingOrders(settings.takingOrders);
     setChime(settings.chime ?? true);
+    setLoaded(true);
   }, [shop.slug]);
 
   useEffect(() => {
@@ -249,6 +255,9 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
         </div>
 
         <main className="mx-auto max-w-5xl space-y-4 px-4 pt-4 lg:p-8">
+          <div className="flex justify-end print:hidden">
+            <AlertsToggle />
+          </div>
           <ProofKpiStrip orders={orders} enquiries={enquiries} />
 
           <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">

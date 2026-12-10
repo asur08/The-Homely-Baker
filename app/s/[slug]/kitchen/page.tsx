@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getShopRepository, isLiveMode } from '@/lib/repo';
 import { resolveKitchenAccess } from '@/lib/auth/access';
@@ -6,8 +7,14 @@ import { NoAccess } from '@/components/kitchen/NoAccess';
 import { WelcomeBanner } from '@/components/kitchen/WelcomeBanner';
 import { toIstDateString } from '@/lib/lead-time';
 
-/** Private pages: keep them out of search results. */
-export const metadata = { robots: { index: false, follow: false } };
+/** Private page (kept out of search results) that bakers can add to their home screen. */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    robots: { index: false, follow: false },
+    manifest: `/s/${slug}/kitchen/manifest.webmanifest`,
+  };
+}
 
 interface KitchenPageProps {
   params: Promise<{ slug: string }>;
