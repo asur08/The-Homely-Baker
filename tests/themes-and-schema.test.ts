@@ -24,7 +24,7 @@ describe('theme presets and tenant config', () => {
     expect(resolveThemeTokens(parsedConfig).ink).toBeTruthy();
   });
 
-  it('validates candy-demo config, 4 order styles, and Vanilla Butter contrast', () => {
+  it('validates candy-demo config, 4 order styles, and candy theme contrast', () => {
     const parsedConfig = ShopConfigSchema.parse(candyConfig);
     const parsedProducts = candyProducts.map((p) => ProductSchema.parse(p));
     expect(new Set(parsedProducts.map((p) => p.orderStyle))).toEqual(
@@ -41,6 +41,8 @@ describe('theme presets and tenant config', () => {
     expect(shop?.name).toMatch(/demo/i);
     expect(shop?.orderPrefix).toBe('CD');
     expect(shop?.whatsapp).toBe('919000000002');
+    expect(shop?.upiId).toBe('candycrumb.demo@upi');
+    expect(shop?.address).toBe('Demo Plot 7, Near Eroor South Junction, Tripunithura, Kochi 682306');
     expect(shop?.googleRating).toBeUndefined();
     expect(shop?.instagramUrl).toBeUndefined();
     const products = await createDemoShopRepository().listProducts('candy-demo');

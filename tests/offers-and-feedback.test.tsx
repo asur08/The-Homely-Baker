@@ -67,7 +67,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     expect(
       OrderFeedbackInputSchema.safeParse({
         orderId: 'o-1',
-        orderCode: 'BV-1001',
+        orderCode: 'CD-1001',
         customerName: 'Meera',
         rating: 6,
         tags: [],

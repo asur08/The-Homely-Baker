@@ -35,7 +35,7 @@ export const config: ShopConfig = {
   ],
   deals: [
     {
-      title: 'Assorted Box of 6 · ₹720*',
+      title: 'Assorted Box of 6 · ₹700*',
       text: 'Mix malt biscuit mini cheesecakes, macarons & blondies—reserve ahead of your visit.',
     },
     {
@@ -73,7 +73,7 @@ export const config: ShopConfig = {
     },
     {
       id: 'offer-box-six',
-      title: 'Assorted Box of 6 · Malt Biscuit & Macarons ₹720*',
+      title: 'Assorted Box of 6 · Malt Biscuit & Macarons ₹700*',
       badge: 'combo',
       ctaLabel: 'Build box',
       targetPath: 'menu?box=treat-box&size=6',
@@ -124,9 +124,9 @@ export const config: ShopConfig = {
       group: 'treat-box',
       slotShape: 'circle',
       sizes: [
-        { size: 4, label: 'The little box · 4', pricePaise: 52000 },
-        { size: 6, label: 'The everyday box · 6', pricePaise: 72000 },
-        { size: 12, label: 'The celebration box · 12', pricePaise: 138000 },
+        { size: 4, label: 'The little box · 4', pricePaise: 50000 },
+        { size: 6, label: 'The everyday box · 6', pricePaise: 70000 },
+        { size: 12, label: 'The celebration box · 12', pricePaise: 140000 },
       ],
     },
   ],
