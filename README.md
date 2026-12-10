@@ -57,10 +57,13 @@ npm run build       # next build
 ### Live mode
 
 1. Create a Supabase project.
-2. `npx supabase db push`
-3. Fill `.env.local` (copy `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
-4. `npm run seed`
-5. `NEXT_PUBLIC_DATA_MODE=live npm run dev`
+2. `npx supabase link --project-ref <your-project-ref>`
+3. `npx supabase db push`
+4. Fill `.env.local` (copy `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+5. `npm run seed`
+6. `NEXT_PUBLIC_DATA_MODE=live npm run dev`
+
+> **Before any pilot:** the live path must pass the manual live check in `docs/superpowers/plans/2026-12-10-home-bakers-plan1-foundation.md` (Task 8, Step 5): place a pickup order, confirm the `orders` row and its total, open the success screen's `?k=` link, and check that a changed `k` shows "not found".
 
 ---
 

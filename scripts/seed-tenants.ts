@@ -5,8 +5,9 @@
  *   npm run seed
  *
  * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (from .env.local or the shell).
- * Safe to run twice: shops upsert on slug, products on (shop_id, product_id); existing settings
- * and offers are left alone so staff edits survive a re-seed.
+ * Safe to run twice, but a re-run OVERWRITES each shop's config, copy and active flag (upsert on
+ * slug) and its products (upsert on (shop_id, product_id)) with the tenant files. Existing
+ * shop_settings and offers are kept, so those staff edits survive a re-seed.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_TENANTS, type TenantBundle } from '@/lib/repo/demo-shop';
