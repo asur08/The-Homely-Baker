@@ -1,3 +1,5 @@
+import { newUuid } from '@/lib/uuid';
+
 export const ordersKey = (slug: string) => `orders:${slug}`;
 export const enquiriesKey = (slug: string) => `enquiries:${slug}`;
 export const settingsKey = (slug: string) => `settings:${slug}`;
@@ -37,15 +39,7 @@ export function writeStorage<T>(key: string, value: T): void {
   }
 }
 
-export function generateId(): string {
-  if (
-    typeof globalThis.crypto !== 'undefined' &&
-    typeof globalThis.crypto.randomUUID === 'function'
-  ) {
-    return globalThis.crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
+export const generateId = newUuid;
 
 /**
  * Manages slug-scoped in-tab listeners, BroadcastChannel sync, and window storage events.

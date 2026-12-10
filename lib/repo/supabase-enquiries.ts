@@ -12,6 +12,7 @@ import { postToApi } from '@/lib/repo/supabase-orders';
 import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { OrderRepository } from '@/lib/repo/types';
 import type { Enquiry, Order } from '@/lib/types';
+import { newUuid } from '@/lib/uuid';
 
 type EnquiryMethods = Pick<OrderRepository, 'listEnquiries' | 'createEnquiry' | 'saveQuote' | 'convertEnquiryToOrder'>;
 
@@ -117,7 +118,7 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
         overrides?.zone ?? enquiry.zone,
       );
       const base = {
-        id: globalThis.crypto.randomUUID(),
+        id: newUuid(),
         accessToken: generateAccessToken(),
         enquiry,
         overrides,

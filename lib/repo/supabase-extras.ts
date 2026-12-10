@@ -9,6 +9,7 @@ import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { OrderRepository } from '@/lib/repo/types';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import type { ShopSettings } from '@/lib/types';
+import { newUuid } from '@/lib/uuid';
 
 type ExtraMethods = Pick<
   OrderRepository,
@@ -80,7 +81,7 @@ export function createExtraMethods({ client, lookup, notify }: LiveContext): Ext
         await client
           .from('offers')
           .upsert(
-            { ...offerToRow({ ...parsed, id: parsed.id ?? globalThis.crypto.randomUUID() }), shop_id: shopId },
+            { ...offerToRow({ ...parsed, id: parsed.id ?? newUuid() }), shop_id: shopId },
             { onConflict: 'shop_id,offer_id' },
           )
           .select(OFFER_COLUMNS)

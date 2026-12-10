@@ -5,6 +5,7 @@ import { createOrderMethods } from '@/lib/repo/supabase-orders';
 import { createShopLookup, createSupabaseShopRepository, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { OrderRepository, ShopRepository } from '@/lib/repo/types';
 import { getSupabaseClient } from '@/lib/supabase-client';
+import { newUuid } from '@/lib/uuid';
 
 // Live (NEXT_PUBLIC_DATA_MODE=live) repositories on the anon key. Never import lib/server/* here:
 // the service-role key must stay on the server.
@@ -37,7 +38,7 @@ export function createSupabaseOrderRepository(client: SupabaseClient): OrderRepo
           if (closed || !shopId) return;
           const filter = `shop_id=eq.${shopId}`;
           channel = client
-            .channel(`shop-changes:${slug}:${globalThis.crypto.randomUUID()}`)
+            .channel(`shop-changes:${slug}:${newUuid()}`)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter }, () => cb())
             .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries', filter }, () => cb())
             .subscribe();
