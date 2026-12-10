@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Tag } from 'lucide-react';
+import { BookOpen, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Share2, Tag } from 'lucide-react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { getOrderRepository, getShopAdminRepository, type ShopAdminRepository } from '@/lib/repo';
 import type { ConvertEnquiryOverrides, CreateOfferInput, SaveQuoteInput } from '@/lib/repo/types';
@@ -17,6 +17,7 @@ import { SettingsView } from '@/components/kitchen/SettingsView';
 import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
+import { ShareKitView } from '@/components/kitchen/ShareKitView';
 import { AlertsToggle } from '@/components/kitchen/AlertsToggle';
 import { useOrderAlerts } from '@/components/kitchen/useOrderAlerts';
 import { buildDemoEnquiryInput, buildDemoOrderInput } from '@/components/kitchen/kitchen-demo';
@@ -30,7 +31,7 @@ interface KitchenShellProps {
   soldOutToday?: string[];
 }
 
-type KitchenTab = 'board' | 'enquiries' | 'prep' | 'offers' | 'feedback' | 'menu' | 'settings';
+type KitchenTab = 'board' | 'enquiries' | 'prep' | 'offers' | 'feedback' | 'menu' | 'share' | 'settings';
 
 /**
  * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
@@ -100,6 +101,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
     { id: 'offers', label: 'Offers', Icon: Tag, count: offers.filter((o) => o.active).length },
     { id: 'feedback', label: 'Feedback', Icon: MessageSquareHeart, count: feedback.length },
     { id: 'menu', label: 'Menu', Icon: BookOpen },
+    { id: 'share', label: 'Share', Icon: Share2 },
     { id: 'settings', label: 'Settings', Icon: Settings },
   ];
 
@@ -246,7 +248,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
       </aside>
 
       <div className="min-w-0 flex-1">
-        <div className="lg:hidden">
+        <div className="lg:hidden print:hidden">
           <KitchenHeader
             shop={shop}
             takingOrders={takingOrders}
@@ -258,7 +260,9 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
           <div className="flex justify-end print:hidden">
             <AlertsToggle />
           </div>
-          <ProofKpiStrip orders={orders} enquiries={enquiries} />
+          <div className="print:hidden">
+            <ProofKpiStrip orders={orders} enquiries={enquiries} />
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
             <div className="inline-flex flex-wrap rounded-full border border-ink/15 bg-butter/50 p-1">
@@ -321,6 +325,8 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
             <FeedbackListView shop={shop} feedback={feedback} orders={orders} />
           ) : tab === 'menu' ? (
             admin && <MenuView shop={liveShop} repo={admin} soldOutToday={soldOutToday} />
+          ) : tab === 'share' ? (
+            <ShareKitView shop={liveShop} />
           ) : tab === 'settings' ? (
             admin &&
             (copy ? (
