@@ -11,7 +11,9 @@ import {
 import type { EnquiryDeps } from '@/lib/server/create-enquiry';
 import type { OrderDeps } from '@/lib/server/create-order';
 import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
+import { PHOTO_BUCKET } from '@/lib/photos';
 import type { HitRateLimit } from '@/lib/server/rate-limit';
+import type { UploadDeps } from '@/lib/server/uploads';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
 
 // SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
@@ -21,7 +23,7 @@ function fail(what: string, error: { message: string }): never {
   throw new Error(`${what} failed: ${error.message}`);
 }
 
-function adminClient(): SupabaseClient {
+function adminClient(): { db: SupabaseClient; url: string } {
   if (typeof window !== 'undefined') {
     throw new Error('lib/server/supabase-admin must only run on the server');
   }
@@ -30,17 +32,21 @@ function adminClient(): SupabaseClient {
   if (!url || !serviceKey) {
     throw new NotConfiguredError('NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set');
   }
-  return createClient(url, serviceKey, {
+  const db = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
+  return { db, url };
 }
 
 /**
  * Service-role dependencies for the order and enquiry handlers. Reads env vars only when
  * called (never at import), so builds work without them; throws NotConfiguredError if unset.
  */
-export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps & { hitRateLimit: HitRateLimit } {
-  const db = adminClient();
+export function createAdminDeps(): OrderDeps &
+  EnquiryDeps &
+  SignupDeps &
+  Omit<UploadDeps, 'isStaff'> & { hitRateLimit: HitRateLimit } {
+  const { db, url } = adminClient();
 
   return {
     async getShop(slug) {
@@ -130,6 +136,14 @@ export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps & { hitR
       if (error) fail('hitRateLimit', error);
       return data === true;
     },
+
+    async createSignedUpload(path) {
+      const { data, error } = await db.storage.from(PHOTO_BUCKET).createSignedUploadUrl(path);
+      if (error) fail('createSignedUpload', error);
+      return { uploadUrl: data.signedUrl };
+    },
+
+    supabaseUrl: url,
 
     now: () => new Date(),
   };

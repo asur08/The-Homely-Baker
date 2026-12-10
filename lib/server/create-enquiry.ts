@@ -2,12 +2,15 @@ import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { OrderRejection } from '@/lib/order-validation';
 import { EnquiryInputSchema } from '@/lib/schemas';
 import { parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { badPhoto, enquiryPhotosOk } from '@/lib/server/photo-check';
 import type { Enquiry, ShopSettings } from '@/lib/types';
 
 export interface EnquiryDeps {
   getShop(slug: string): Promise<ShopBundle | null>;
   getSettings(shopId: string, slug: string): Promise<ShopSettings>;
   insertEnquiry(shopId: string, enquiry: Enquiry): Promise<void>;
+  /** The Supabase project address; photo links must point into its storage. */
+  supabaseUrl: string;
   now(): Date;
 }
 
@@ -19,6 +22,7 @@ export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body:
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  if (!enquiryPhotosOk(input.photoUrls, deps.supabaseUrl, shop.id)) return badPhoto();
   const settings = await deps.getSettings(shop.id, slug);
   if (!settings.takingOrders) {
     return rejected(new OrderRejection('paused', 'Sorry, we are not taking orders right now.'));
