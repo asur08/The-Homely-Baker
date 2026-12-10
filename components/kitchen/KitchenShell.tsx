@@ -2,16 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Tag } from 'lucide-react';
+import { BookOpen, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Tag } from 'lucide-react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
-import { getOrderRepository } from '@/lib/repo';
+import { getOrderRepository, getShopAdminRepository, type ShopAdminRepository } from '@/lib/repo';
 import type { ConvertEnquiryOverrides, CreateOfferInput, SaveQuoteInput } from '@/lib/repo/types';
-import type { Enquiry, Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig, ShopOffer } from '@/lib/types';
+import type { Enquiry, Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig, ShopCopy, ShopOffer } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
 import { EnquiryCard } from '@/components/kitchen/EnquiryCard';
 import { FeedbackListView } from '@/components/kitchen/FeedbackListView';
 import { KitchenBoardView, type DayFilter } from '@/components/kitchen/KitchenBoardView';
 import { KitchenHeader } from '@/components/kitchen/KitchenHeader';
+import { MenuView } from '@/components/kitchen/MenuView';
+import { SettingsView } from '@/components/kitchen/SettingsView';
 import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
@@ -20,18 +22,27 @@ import { buildDemoEnquiryInput, buildDemoOrderInput } from '@/components/kitchen
 interface KitchenShellProps {
   shop: ShopConfig;
   products: Product[];
+  /** Page copy, for the pause message in Settings. */
+  copy?: ShopCopy | null;
+  /** Product ids marked sold out today (IST). */
+  soldOutToday?: string[];
 }
+
+type KitchenTab = 'board' | 'enquiries' | 'prep' | 'offers' | 'feedback' | 'menu' | 'settings';
 
 /**
  * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
  */
-export function KitchenShell({ shop, products }: KitchenShellProps) {
+export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }: KitchenShellProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [offers, setOffers] = useState<ShopOffer[]>([]);
   const [feedback, setFeedback] = useState<OrderFeedback[]>([]);
   const [takingOrders, setTakingOrders] = useState(true);
-  const [tab, setTab] = useState<'board' | 'enquiries' | 'prep' | 'offers' | 'feedback'>('board');
+  const [tab, setTab] = useState<KitchenTab>('board');
+  const [chime, setChime] = useState(true);
+  const [admin, setAdmin] = useState<ShopAdminRepository | null>(null);
+  const [liveShop, setLiveShop] = useState(shop);
   const [dayFilter, setDayFilter] = useState<DayFilter>('all');
 
   const todayIst = toIstDateString(new Date());
@@ -51,7 +62,14 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
     setOffers(nextOffers);
     setFeedback(nextFeedback);
     setTakingOrders(settings.takingOrders);
+    setChime(settings.chime ?? true);
   }, [shop.slug]);
+
+  useEffect(() => {
+    getShopAdminRepository()
+      .then(setAdmin)
+      .catch(() => pushToast("Couldn't load menu editing", 'accent'));
+  }, []);
 
   useEffect(() => {
     const repo = getOrderRepository();
@@ -68,6 +86,16 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
   }, [orders, dayFilter, todayIst, tomorrowIst]);
 
   const orderById = useMemo(() => new Map(orders.map((o) => [o.id, o])), [orders]);
+
+  const tabs: { id: KitchenTab; label: string; Icon: typeof LayoutGrid; count?: number }[] = [
+    { id: 'board', label: 'Board', Icon: LayoutGrid, count: orders.length },
+    { id: 'enquiries', label: 'Enquiries', Icon: MessageSquareMore, count: enquiries.length },
+    { id: 'prep', label: 'Bake list', Icon: ClipboardList },
+    { id: 'offers', label: 'Offers', Icon: Tag, count: offers.filter((o) => o.active).length },
+    { id: 'feedback', label: 'Feedback', Icon: MessageSquareHeart, count: feedback.length },
+    { id: 'menu', label: 'Menu', Icon: BookOpen },
+    { id: 'settings', label: 'Settings', Icon: Settings },
+  ];
 
   const runMutation = useCallback(async <T,>(fn: () => Promise<T>, fallbackMsg = 'Action failed') => {
     try {
@@ -162,73 +190,23 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
           </div>
 
           <nav aria-label="Kitchen views" role="menu" className="space-y-1.5">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => setTab('board')}
-              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                tab === 'board' ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <LayoutGrid className="h-4 w-4" />
-                Board
-              </span>
-              <span>{orders.length}</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => setTab('enquiries')}
-              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                tab === 'enquiries' ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <MessageSquareMore className="h-4 w-4" />
-                Enquiries
-              </span>
-              <span>{enquiries.length}</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => setTab('prep')}
-              className={`flex w-full items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                tab === 'prep' ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
-              }`}
-            >
-              <ClipboardList className="h-4 w-4" />
-              <span>Bake list</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => setTab('offers')}
-              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                tab === 'offers' ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Tag className="h-4 w-4" />
-                Offers
-              </span>
-              <span>{offers.filter((o) => o.active).length}</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => setTab('feedback')}
-              className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                tab === 'feedback' ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <MessageSquareHeart className="h-4 w-4" />
-                Feedback
-              </span>
-              <span>{feedback.length}</span>
-            </button>
+            {tabs.map(({ id, label, Icon, count }) => (
+              <button
+                key={id}
+                type="button"
+                role="menuitem"
+                onClick={() => setTab(id)}
+                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                  tab === id ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </span>
+                {count !== undefined && <span>{count}</span>}
+              </button>
+            ))}
           </nav>
         </div>
 
@@ -275,56 +253,19 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
             <div className="inline-flex flex-wrap rounded-full border border-ink/15 bg-butter/50 p-1">
-              <button
-                type="button"
-                aria-pressed={tab === 'board'}
-                onClick={() => setTab('board')}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'board' ? 'bg-ink text-cream' : 'text-ink/80'
-                }`}
-              >
-                Board ({orders.length})
-              </button>
-              <button
-                type="button"
-                aria-pressed={tab === 'enquiries'}
-                onClick={() => setTab('enquiries')}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'enquiries' ? 'bg-ink text-cream' : 'text-ink/80'
-                }`}
-              >
-                Enquiries ({enquiries.length})
-              </button>
-              <button
-                type="button"
-                aria-pressed={tab === 'prep'}
-                onClick={() => setTab('prep')}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'prep' ? 'bg-ink text-cream' : 'text-ink/80'
-                }`}
-              >
-                Bake list
-              </button>
-              <button
-                type="button"
-                aria-pressed={tab === 'offers'}
-                onClick={() => setTab('offers')}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'offers' ? 'bg-ink text-cream' : 'text-ink/80'
-                }`}
-              >
-                Offers ({offers.filter((o) => o.active).length})
-              </button>
-              <button
-                type="button"
-                aria-pressed={tab === 'feedback'}
-                onClick={() => setTab('feedback')}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === 'feedback' ? 'bg-ink text-cream' : 'text-ink/80'
-                }`}
-              >
-                Feedback ({feedback.length})
-              </button>
+              {tabs.map(({ id, label, count }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tab === id}
+                  onClick={() => setTab(id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    tab === id ? 'bg-ink text-cream' : 'text-ink/80'
+                  }`}
+                >
+                  {count !== undefined ? `${label} (${count})` : label}
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -369,6 +310,15 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
             />
           ) : tab === 'feedback' ? (
             <FeedbackListView shop={shop} feedback={feedback} orders={orders} />
+          ) : tab === 'menu' ? (
+            admin && <MenuView shop={liveShop} repo={admin} soldOutToday={soldOutToday} />
+          ) : tab === 'settings' ? (
+            admin &&
+            (copy ? (
+              <SettingsView key={String(chime)} shop={liveShop} copy={copy} chime={chime} repo={admin} onSaved={setLiveShop} />
+            ) : (
+              <p className="text-sm">Settings are not available for this shop yet.</p>
+            ))
           ) : enquiries.length === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
               No custom cake enquiries yet. Submit one on /custom or tap + Simulate enquiry.
