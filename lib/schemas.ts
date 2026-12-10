@@ -17,7 +17,18 @@ const DateYYYYMMDD = z
   .refine(isCalendarDate, 'Enter a real calendar date');
 const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
 
-export const ThemePresetSchema = z.enum(['candy', 'heritage', 'fresh']);
+export const ThemePresetSchema = z.enum([
+  'heritage',
+  'ganache',
+  'atelier',
+  'spice',
+  'fresh',
+  'coastal',
+  'kaapi',
+  'candy',
+  'pistachio',
+  'sunday',
+]);
 
 export const ThemeTokensSchema = z.object({
   primary: HexColorSchema,

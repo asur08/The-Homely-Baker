@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { getShopRepository } from '@/lib/repo';
-import { resolveThemeTokens } from '@/lib/themes';
+import { getShopRepository, isLiveMode } from '@/lib/repo';
+import { designFor, themeStyle } from '@/lib/themes';
+import { PREVIEW_THEME_COOKIE, previewTheme } from '@/lib/theme-preview';
+import type { ThemePresetName } from '@/lib/types';
 import { ToastStack } from '@/components/ui/ToastStack';
+import { ThemePreviewBar } from '@/components/themes/ThemePreviewBar';
 
 interface ShopLayoutProps {
   children: ReactNode;
@@ -26,8 +30,18 @@ export async function generateMetadata({
   };
 }
 
+/** A design picked on the /themes gallery (demo mode only); null outside a request. */
+async function readPreview(): Promise<ThemePresetName | null> {
+  try {
+    return previewTheme((await cookies()).get(PREVIEW_THEME_COOKIE)?.value, { live: isLiveMode() });
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Resolves the shop tenant by slug, triggers 404 when unknown, and injects shop theme CSS variables.
+ * Resolves the shop tenant by slug, triggers 404 when unknown, and applies the shop's design
+ * (colours, fonts, corner shapes and shadow; see lib/themes.ts).
  */
 export default async function ShopLayout({ children, params }: ShopLayoutProps) {
   const { slug } = await params;
@@ -36,24 +50,18 @@ export default async function ShopLayout({ children, params }: ShopLayoutProps) 
     notFound();
   }
 
-  const tokens = resolveThemeTokens(shop);
-  const themeStyle = {
-    '--c-primary': tokens.primary,
-    '--c-ink': tokens.ink,
-    '--c-cream': tokens.cream,
-    '--c-butter': tokens.butter,
-    '--c-accent': tokens.accent,
-    '--c-success': tokens.success,
-    '--font-display':
-      shop.displayFont === 'Gluten' ? 'var(--font-gluten)' : 'var(--font-fraunces)',
-  } as CSSProperties;
+  const preview = await readPreview();
+  const design = preview ? designFor({ themePreset: preview }) : designFor(shop);
 
   return (
     <div
       data-shop-slug={shop.slug}
-      style={themeStyle}
-      className="min-h-screen bg-cream text-ink antialiased"
+      data-theme={design.id}
+      data-display-weight={design.displayWeight ? '' : undefined}
+      style={themeStyle(design)}
+      className="min-h-screen bg-cream font-sans text-ink antialiased"
     >
+      {preview && <ThemePreviewBar name={design.name} />}
       {children}
       <ToastStack />
     </div>
