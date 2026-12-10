@@ -24,7 +24,7 @@ function formatOptionChoices(product: Product | undefined, choices: Record<strin
     } else if (group.type === 'text' && typeof val === 'string') {
       parts.push(`"${val}"`);
     } else if (group.type === 'photo' && typeof val === 'string') {
-      parts.push('Reference photo attached');
+      parts.push("Reference photo: I'll share it in this chat");
     }
   }
   return parts.join(', ');
@@ -142,6 +142,9 @@ export function buildWhatsAppEnquiryUrl(config: ShopConfig, enquiry: Enquiry): s
     ...(enquiry.budget ? [`Budget: ${enquiry.budget}`] : []),
     `Method: ${methodLine}`,
     ...(enquiry.notes ? [`Notes: ${enquiry.notes}`] : []),
+    ...(enquiry.photoUrls.length > 0
+      ? [`Reference photos (${enquiry.photoUrls.length}): I'll share them in this chat`]
+      : []),
   ];
 
   return buildWaUrl(config.whatsapp, parts.join('\n'));

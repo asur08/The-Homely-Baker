@@ -308,4 +308,69 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
     expect(decodedQuote).toContain(code);
     expect(decodedQuote).toContain('3,240');
   });
+
+  it('order message never claims a photo was attached', () => {
+    const optProd = products.find((p) => p.options?.some((o) => o.type === 'photo'))!;
+    const url = buildWhatsAppOrderUrl(
+      config,
+      {
+        id: '2',
+        shopSlug: config.slug,
+        code: 'ED-1234',
+        status: 'new',
+        paymentStatus: 'unpaid',
+        paidPaise: 0,
+        depositPaise: 0,
+        customerName: 'Meera',
+        whatsapp: '9876543210',
+        method: 'pickup',
+        fulfilDate: '2026-12-10',
+        slotId: null,
+        lines: [
+          {
+            type: 'options',
+            productId: optProd.id,
+            choices: { photo: 'data:image/jpeg;base64,AAA' },
+            qty: 1,
+            pricePaise: 100000,
+          },
+        ],
+        subtotalPaise: 100000,
+        deliveryPaise: 0,
+        totalPaise: 100000,
+        source: 'site',
+        createdAt: new Date().toISOString(),
+        statusChangedAt: new Date().toISOString(),
+      },
+      products,
+    );
+    const decoded = decodeURIComponent(url);
+    expect(decoded).not.toContain('attached');
+    expect(decoded).toContain("Reference photo: I'll share it in this chat");
+  });
+
+  it('enquiry message mentions reference photos', () => {
+    const base: Enquiry = {
+      id: 'enq-2',
+      shopSlug: config.slug,
+      status: 'new',
+      occasion: 'Birthday',
+      neededDate: '2026-12-15',
+      weightKg: 2,
+      flavour: 'Belgian Chocolate',
+      eggless: true,
+      notes: 'Pastel floral theme',
+      photoUrls: ['a', 'b'],
+      method: 'pickup',
+      customerName: 'Arjun',
+      whatsapp: '9876543210',
+      createdAt: new Date().toISOString(),
+    };
+    expect(decodeURIComponent(buildWhatsAppEnquiryUrl(config, base))).toContain(
+      "Reference photos (2): I'll share them in this chat",
+    );
+    expect(
+      decodeURIComponent(buildWhatsAppEnquiryUrl(config, { ...base, photoUrls: [] })),
+    ).not.toContain('Reference photo');
+  });
 });

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computeProofMetrics } from '@/lib/proof';
+import { writeStorage } from '@/lib/repo/demo-storage';
 import { createDemoOrderRepository, createDemoShopRepository } from '@/lib/repo/demo';
 import { getOrderRepository, getShopRepository } from '@/lib/repo';
 import { config } from '@/tenants/eroor-demo/config';
@@ -399,5 +400,20 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     process.env.NEXT_PUBLIC_DATA_MODE = 'live';
     expect(() => getShopRepository()).toThrow(/live/i);
     expect(() => getOrderRepository()).toThrow(/live/i);
+  });
+});
+
+describe('writeStorage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reports a full browser storage clearly', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(() => writeStorage('k', 1)).toThrow(
+      'Your browser storage is full. Remove a photo or try a smaller one.',
+    );
   });
 });

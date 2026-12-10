@@ -27,7 +27,14 @@ export function readStorage<T>(key: string, fallback: T): T {
 export function writeStorage<T>(key: string, value: T): void {
   const storage = getStorage();
   if (!storage) return;
-  storage.setItem(key, JSON.stringify(value));
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+      throw new Error('Your browser storage is full. Remove a photo or try a smaller one.');
+    }
+    throw error;
+  }
 }
 
 export function generateId(): string {
