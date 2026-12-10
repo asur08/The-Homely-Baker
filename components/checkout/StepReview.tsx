@@ -111,7 +111,7 @@ export function StepReview({
           />
         </div>
       ) : (
-        <div className="rounded-[var(--radius-tile)] border border-accent/40 bg-accent/10 p-3 text-xs text-accent">
+        <div className="rounded-[var(--radius-tile)] border border-accent/40 bg-accent/10 p-3 text-xs text-accent-ink">
           {totals.message}
         </div>
       )}
@@ -141,7 +141,7 @@ export function StepReview({
       )}
 
       {!takingOrders && (
-        <div className="flex items-start gap-2 rounded-[var(--radius-tile)] border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs font-medium text-accent">
+        <div className="flex items-start gap-2 rounded-[var(--radius-tile)] border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs font-medium text-accent-ink">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>Orders are currently paused by the kitchen. Please check back soon or message us on WhatsApp.</p>
         </div>

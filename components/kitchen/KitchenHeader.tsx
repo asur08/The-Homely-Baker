@@ -57,8 +57,8 @@ export function KitchenHeader({
             onClick={onToggleTakingOrders}
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
               takingOrders
-                ? "border-success/30 bg-success/15 text-success"
-                : "border-accent/35 bg-accent/15 text-accent"
+                ? "border-success/30 bg-success/15 text-success-ink"
+                : "border-accent/35 bg-accent/15 text-accent-ink"
             }`}
           >
             <span

@@ -65,6 +65,8 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
   const [loaded, setLoaded] = useState(false);
 
   const book = useBusinessBook(shop.slug);
+  // Practice buttons make sample orders: fine in the demo, never in a real shop's books.
+  const practice = process.env.NEXT_PUBLIC_DATA_MODE !== 'live';
 
   useOrderAlerts(orders, { chime, shopName: shop.name, ready: loaded });
 
@@ -251,13 +253,15 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
               {takingOrders ? 'Taking orders' : 'Paused'}
             </span>
           </button>
-          <button
-            type="button"
-            onClick={() => void handleSimulateOrder()}
-            className="w-full rounded-full bg-primary px-4 py-2 text-xs font-bold text-ink hover:opacity-90"
-          >
-            + Quick demo order
-          </button>
+          {practice && (
+            <button
+              type="button"
+              onClick={() => void handleSimulateOrder()}
+              className="w-full rounded-full bg-primary px-4 py-2 text-xs font-bold text-ink hover:opacity-90"
+            >
+              + Quick demo order
+            </button>
+          )}
           <Link
             href={`/s/${shop.slug}`}
             className="block pt-1 text-center text-xs text-cream/70 hover:text-primary"
@@ -301,24 +305,26 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleSimulateOrder()}
-                className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
-              >
-                <Plus className="h-3.5 w-3.5 text-accent" />
-                Simulate order
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleSimulateEnquiry()}
-                className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
-              >
-                <Plus className="h-3.5 w-3.5 text-accent" />
-                Simulate enquiry
-              </button>
-            </div>
+            {practice && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleSimulateOrder()}
+                  className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+                >
+                  <Plus className="h-3.5 w-3.5 text-accent" />
+                  Simulate order
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSimulateEnquiry()}
+                  className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+                >
+                  <Plus className="h-3.5 w-3.5 text-accent" />
+                  Simulate enquiry
+                </button>
+              </div>
+            )}
           </div>
 
           {tab === 'board' ? (
@@ -362,7 +368,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
             ))
           ) : enquiries.length === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
-              No custom cake enquiries yet. Submit one on /custom or tap + Simulate enquiry.
+              No custom cake enquiries yet.{practice ? ' Submit one on /custom or tap + Simulate enquiry.' : ' They appear here when a customer asks for a custom cake.'}
             </div>
           ) : (
             <div className="space-y-3">

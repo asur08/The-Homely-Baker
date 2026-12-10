@@ -25,8 +25,8 @@ export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
         </p>
         <header className="space-y-2">
           <h1 className="font-display text-3xl font-semibold">{title}</h1>
-          <p className="text-xs text-ink/65">Last updated {updated}</p>
-          <p className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-medium text-accent">
+          <p className="text-xs text-ink/75">Last updated {updated}</p>
+          <p className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-medium text-accent-ink">
             Draft for the pilot. A lawyer should check this page before public launch.
           </p>
         </header>

@@ -110,7 +110,7 @@ export function BoxSizes({ shop, products }: BoxSizesProps) {
               <p className="mt-1 text-sm font-semibold text-accent">
                 {sizeOpt.size} treats for {formatInr(sizeOpt.pricePaise)}
               </p>
-              <span className="mt-2 text-xs font-medium text-ink/60 group-hover:text-ink">
+              <span className="mt-2 text-xs font-medium text-ink/75 group-hover:text-ink">
                 Build this box →
               </span>
             </TransitionLink>

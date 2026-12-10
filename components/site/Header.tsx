@@ -86,7 +86,7 @@ export function Header({ shop }: HeaderProps) {
           <span className="font-display text-base font-bold tracking-tight text-ink transition-colors group-hover:text-accent sm:text-xl">
             {shop.name}
           </span>
-          <span className="text-[11px] text-ink/60 md:hidden">{shop.area}</span>
+          <span className="text-[11px] text-ink/75 md:hidden">{shop.area}</span>
         </TransitionLink>
 
         <div className="flex items-center gap-2">

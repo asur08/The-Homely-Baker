@@ -106,7 +106,7 @@ export function MenuView({ shop, repo, soldOutToday }: MenuViewProps) {
                   aria-label={`Sold out today: ${p.name}`}
                   disabled={readOnly}
                   onClick={() => toggleSoldOut(p.id)}
-                  className={`${pill} ${isSoldOut ? 'bg-accent/15 text-accent' : ''}`}
+                  className={`${pill} ${isSoldOut ? 'bg-accent/15 text-accent-ink' : ''}`}
                 >
                   {isSoldOut ? 'Sold out today' : 'Available today'}
                 </button>

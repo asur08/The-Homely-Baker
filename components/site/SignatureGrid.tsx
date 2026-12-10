@@ -68,7 +68,7 @@ export function SignatureGrid({ shop, copy, products }: SignatureGridProps) {
 
                   <div className="mt-4 flex flex-wrap items-center gap-1.5">
                     {product.eggless && (
-                      <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+                      <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success-ink">
                         Eggless
                       </span>
                     )}
@@ -91,7 +91,7 @@ export function SignatureGrid({ shop, copy, products }: SignatureGridProps) {
                 <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-3.5">
                   <div>
                     <p className="text-base font-bold text-ink">{priceLabel}</p>
-                    <p className="text-[11px] text-ink/60">{product.unit}</p>
+                    <p className="text-[11px] text-ink/75">{product.unit}</p>
                   </div>
 
                   <Link

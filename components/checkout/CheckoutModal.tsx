@@ -197,7 +197,7 @@ export function CheckoutModal({
             <h2 id="checkout-modal-title" className="font-display text-2xl font-semibold text-ink">
               {createdOrder ? 'Order placed' : t(STEP_TITLES[step - 1])}
             </h2>
-            {!createdOrder && <p className="mt-0.5 text-xs font-medium text-ink/65">Step {step} of 3</p>}
+            {!createdOrder && <p className="mt-0.5 text-xs font-medium text-ink/75">Step {step} of 3</p>}
           </div>
           <button
             type="button"

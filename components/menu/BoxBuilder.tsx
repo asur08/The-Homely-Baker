@@ -82,7 +82,7 @@ export function BoxBuilder({
       <div className="border-b border-ink/10 bg-primary/55 px-4 py-3.5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-accent uppercase">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-accent-ink uppercase">
               <Sparkles className="h-3 w-3" />
               <span>{activeBoxDef.name}</span>
             </p>
@@ -249,7 +249,7 @@ export function BoxBuilder({
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-ink">{product.name}</p>
-                    <p className="text-[10px] text-ink/60">
+                    <p className="text-[10px] text-ink/75">
                       {product.eggless ? 'Eggless' : 'Contains egg'}
                     </p>
                   </div>

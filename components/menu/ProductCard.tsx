@@ -86,7 +86,7 @@ export function ProductCard({
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
               product.eggless
-                ? 'bg-success/15 text-success'
+                ? 'bg-success/15 text-success-ink'
                 : egglessOption
                   ? 'border border-success/30 bg-success/10 text-ink/80'
                   : 'bg-butter text-ink/80'
@@ -98,7 +98,7 @@ export function ProductCard({
             {product.veg ? t('veg') : t('nonVeg')}
           </span>
           {product.leadHours > 24 && (
-            <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+            <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
               {product.leadHours}h notice
             </span>
           )}
@@ -110,7 +110,7 @@ export function ProductCard({
         <p className="mt-1 text-sm leading-relaxed text-ink/75">{product.tagline}</p>
 
         {product.allergens && product.allergens.length > 0 && (
-          <p className="mt-2 text-[11px] text-ink/60">
+          <p className="mt-2 text-[11px] text-ink/75">
             Contains: {product.allergens.join(', ')}
           </p>
         )}
@@ -119,7 +119,7 @@ export function ProductCard({
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
         <div>
           <p className="text-base font-bold text-ink">{priceText}</p>
-          <p className="text-[11px] text-ink/60">{product.unit}</p>
+          <p className="text-[11px] text-ink/75">{product.unit}</p>
         </div>
 
         {product.orderStyle === 'simple' && simpleQty > 0 ? (

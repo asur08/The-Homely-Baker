@@ -208,8 +208,23 @@ export function themeStyle(design: ThemeDesign): CSSProperties {
     '--radius-modal': `${radius.modal}px`,
     '--radius-button': `${radius.button}px`,
     '--shadow-warm': design.shadow,
+    // Dark designs only take a hint of an item's own colour on big panels, so light text stays readable.
+    '--product-tint': isDarkDesign(design) ? '14%' : '100%',
     ...(design.displayWeight ? { '--display-weight': String(design.displayWeight) } : {}),
   } as CSSProperties;
+}
+
+/** True when the page background is darker than the text (Ganache). */
+export function isDarkDesign(design: Pick<ThemeDesign, 'tokens'>): boolean {
+  return relativeLuminance(design.tokens.cream) < relativeLuminance(design.tokens.ink);
+}
+
+/**
+ * Background for a large panel in an item's own colour (`product.bg`) with page text on top.
+ * Light designs show the colour as is; dark designs blend it into the page (see --product-tint).
+ */
+export function productPanelBackground(bg: string): string {
+  return `color-mix(in oklab, ${bg} var(--product-tint, 100%), var(--c-cream))`;
 }
 
 function relativeLuminance(hex: string): number {

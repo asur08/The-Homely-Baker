@@ -55,7 +55,7 @@ export function KitchenBoardView({
 
       {orders.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
-          No orders for this view yet. Place an order on the storefront or tap + Simulate order.
+          No orders for this view yet.{process.env.NEXT_PUBLIC_DATA_MODE === 'live' ? ' New orders from your shop page show up here.' : ' Place an order on the storefront or tap + Simulate order.'}
         </div>
       ) : (
         <div className="space-y-3">

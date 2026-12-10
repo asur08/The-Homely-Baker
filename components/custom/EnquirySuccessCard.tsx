@@ -20,7 +20,7 @@ export function EnquirySuccessCard({ shop, enquiry, onReset }: EnquirySuccessCar
   return (
     <div className="space-y-5 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-6 shadow-[var(--shadow-warm)]">
       <div className="flex items-start gap-3">
-        <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+        <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success-ink">
           <CheckCircle2 className="h-5 w-5" />
         </div>
         <div>
@@ -34,21 +34,21 @@ export function EnquirySuccessCard({ shop, enquiry, onReset }: EnquirySuccessCar
 
       <dl className="grid grid-cols-2 gap-3 rounded-[var(--radius-tile)] border border-ink/10 bg-butter/40 p-4 text-xs">
         <div>
-          <dt className="text-ink/65">Occasion</dt>
+          <dt className="text-ink/75">Occasion</dt>
           <dd className="font-semibold text-ink">{enquiry.occasion}</dd>
         </div>
         <div>
-          <dt className="text-ink/65">Needed on</dt>
+          <dt className="text-ink/75">Needed on</dt>
           <dd className="font-semibold text-ink">{enquiry.neededDate}</dd>
         </div>
         <div>
-          <dt className="text-ink/65">Weight & diet</dt>
+          <dt className="text-ink/75">Weight & diet</dt>
           <dd className="font-semibold text-ink">
             {enquiry.weightKg} kg · {enquiry.eggless ? 'Eggless' : 'Regular'}
           </dd>
         </div>
         <div>
-          <dt className="text-ink/65">Flavour</dt>
+          <dt className="text-ink/75">Flavour</dt>
           <dd className="font-semibold text-ink">{enquiry.flavour}</dd>
         </div>
       </dl>

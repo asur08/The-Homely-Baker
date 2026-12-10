@@ -53,7 +53,7 @@ export function PhotoUpload({ shopSlug, photos, maxPhotos = 3, onChange }: Photo
         <span className="text-xs font-semibold text-ink">
           Reference photos (optional, up to {maxPhotos})
         </span>
-        <span className="text-[11px] text-ink/60">
+        <span className="text-[11px] text-ink/75">
           {photos.length}/{maxPhotos} attached
         </span>
       </div>

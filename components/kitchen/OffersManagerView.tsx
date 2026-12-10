@@ -348,11 +348,11 @@ export function OffersManagerView({
                     </span>
                   )}
                   {offer.expiresAt && (
-                    <span className="text-[10px] text-ink/60">Ends {offer.expiresAt}</span>
+                    <span className="text-[10px] text-ink/75">Ends {offer.expiresAt}</span>
                   )}
                 </div>
                 <p className="text-sm font-semibold text-ink">{offer.title}</p>
-                <p className="text-[11px] text-ink/65">
+                <p className="text-[11px] text-ink/75">
                   Links to <span className="font-mono">/{offer.targetPath}</span> · CTA &ldquo;{offer.ctaLabel}&rdquo;
                 </p>
               </div>
@@ -364,7 +364,7 @@ export function OffersManagerView({
                   aria-label={offer.active ? `Pause ${offer.title}` : `Activate ${offer.title}`}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     offer.active
-                      ? 'border-success/30 bg-success/15 text-success'
+                      ? 'border-success/30 bg-success/15 text-success-ink'
                       : 'border-ink/20 bg-butter text-ink/70'
                   }`}
                 >
@@ -375,7 +375,7 @@ export function OffersManagerView({
                   type="button"
                   onClick={() => void onDeleteOffer(offer.id)}
                   aria-label={`Delete ${offer.title}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/60 hover:border-accent hover:text-accent"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink/75 hover:border-accent hover:text-accent"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

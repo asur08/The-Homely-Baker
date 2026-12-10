@@ -45,7 +45,7 @@ export function ShareKitView({ shop }: { shop: ShopConfig }) {
       <div className="space-y-3 print:hidden">
         <CopyRow title="Your shop link" text={link} button="Copy shop link" />
         <CopyRow title="Instagram bio" text={instagramBioText(link)} button="Copy Instagram bio" />
-        <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-ink/65">WhatsApp quick replies</p>
+        <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-ink/75">WhatsApp quick replies</p>
         {replies.map((r) => (
           <CopyRow key={r.label} title={r.label} text={r.text} button={`Copy “${r.label}”`} />
         ))}

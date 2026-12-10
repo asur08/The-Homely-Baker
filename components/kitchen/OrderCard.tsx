@@ -81,10 +81,10 @@ export function OrderCard({
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 order.status === 'cancelled'
-                  ? 'bg-accent/15 text-accent'
+                  ? 'bg-accent/15 text-accent-ink'
                   : order.status === 'new'
                     ? 'bg-butter text-ink'
-                    : 'bg-success/15 text-success'
+                    : 'bg-success/15 text-success-ink'
               }`}
             >
               {STATUS_LABEL[order.status]}

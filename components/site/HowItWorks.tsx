@@ -74,7 +74,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
           <div ref={trackRef} className="grid gap-4 sm:grid-cols-2 lg:flex lg:w-max lg:gap-5">
             {/* Card 01 */}
             <div className="flex flex-col justify-between rounded-[24px] bg-primary p-6 text-ink lg:w-[300px]">
-              <span className="text-xs font-bold text-ink/60">01</span>
+              <span className="text-xs font-bold text-ink/85">01</span>
               <div className="my-5 flex items-center justify-center gap-2">
                 {sampleProducts.map((p) => (
                   <div key={p.id} className="h-16 w-16">
@@ -91,7 +91,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
               </div>
               <div>
                 <h3 className="font-heading text-lg font-bold">Pick your treats</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/75">
+                <p className="mt-1 text-xs leading-relaxed text-ink/85">
                   Mix macarons, mini cheesecakes, cakes, and cinnamon rolls into one tray.
                 </p>
               </div>
@@ -99,7 +99,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
 
             {/* Card 02: Receipt + NEW stamp */}
             <div className="flex flex-col justify-between rounded-[24px] bg-butter p-6 text-ink lg:w-[300px]">
-              <span className="text-xs font-bold text-ink/60">02</span>
+              <span className="text-xs font-bold text-ink/85">02</span>
               <div className="receipt-zigzag relative my-4 rounded-xl bg-cream p-3.5 text-[11px] shadow-sm">
                 <div className="flex items-center justify-between font-bold">
                   <span>{shop.orderPrefix}-4F88</span>
@@ -112,7 +112,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
               </div>
               <div>
                 <h3 className="font-heading text-lg font-bold">Lands on the kitchen board</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/75">
+                <p className="mt-1 text-xs leading-relaxed text-ink/85">
                   The moment you confirm, your order appears live with its due slot and notes.
                 </p>
               </div>
@@ -120,7 +120,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
 
             {/* Card 03: Day ring */}
             <div className="flex flex-col justify-between rounded-[24px] bg-cream p-6 text-ink lg:w-[300px]">
-              <span className="text-xs font-bold text-ink/60">03</span>
+              <span className="text-xs font-bold text-ink/85">03</span>
               <div className="my-5 flex flex-wrap justify-center gap-1.5">
                 {['Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => (
                   <span
@@ -135,7 +135,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
               </div>
               <div>
                 <h3 className="font-heading text-lg font-bold">Baked on the day you pick</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/75">
+                <p className="mt-1 text-xs leading-relaxed text-ink/85">
                   Nothing sits on a shelf. Lead times ensure your batch is freshly finished.
                 </p>
               </div>
@@ -143,7 +143,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
 
             {/* Card 04: Sealed box */}
             <div className="flex flex-col justify-between rounded-[24px] bg-primary/90 p-6 text-ink lg:w-[300px]">
-              <span className="text-xs font-bold text-ink/60">04</span>
+              <span className="text-xs font-bold text-ink/85">04</span>
               <div className="my-5 flex justify-center">
                 <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-cream shadow-md">
                   <span className="absolute inset-y-0 left-1/2 w-px bg-ink/15" />
@@ -154,7 +154,7 @@ export function HowItWorks({ shop, products }: HowItWorksProps) {
               </div>
               <div>
                 <h3 className="font-heading text-lg font-bold">Packed by hand</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/75">
+                <p className="mt-1 text-xs leading-relaxed text-ink/85">
                   Sealed for counter pickup in {shop.area} or scheduled delivery.
                 </p>
               </div>

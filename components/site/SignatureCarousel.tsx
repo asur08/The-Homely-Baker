@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { ensureGsapRegistered, gsap, ScrollTrigger, useGSAP } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 import { formatInr } from '@/lib/format';
+import { productPanelBackground } from '@/lib/themes';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -68,16 +69,8 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
               slides.length - 1,
               Math.max(0, Math.round(self.progress * (slides.length - 1))),
             );
-            setActiveIndex((prev) => {
-              if (prev !== idx && bgRef.current) {
-                gsap.to(bgRef.current, {
-                  backgroundColor: slides[idx].bg,
-                  duration: 0.55,
-                  ease: 'power2.out',
-                });
-              }
-              return idx;
-            });
+            // The panel colour follows activeIndex; its CSS transition does the fade.
+            setActiveIndex(idx);
           },
         });
 
@@ -131,11 +124,11 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
       >
         <div
           ref={bgRef}
-          style={{ backgroundColor: current.bg }}
-          className="relative flex min-h-screen flex-col justify-between px-10 py-24 text-ink transition-colors duration-500 lg:px-16"
+          style={{ backgroundColor: productPanelBackground(current.bg) }}
+          className="relative flex min-h-screen flex-col justify-between px-10 py-24 text-ink transition-colors duration-500 motion-reduce:transition-none lg:px-16"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold tracking-[0.18em] text-ink/70 uppercase">
+            <span className="text-xs font-bold tracking-[0.18em] text-ink/80 uppercase">
               {copy.signatureHeading}
             </span>
             <TransitionLink
@@ -153,7 +146,7 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
               </h2>
               <div className="flex flex-wrap gap-1.5">
                 {current.eggless && (
-                  <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">
+                  <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success-ink">
                     Eggless
                   </span>
                 )}
@@ -223,9 +216,9 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
           <div className="flex items-end justify-between">
             <div className="font-display text-3xl font-extrabold text-ink">
               <span>{String(activeIndex + 1).padStart(2, '0')}</span>
-              <span className="ml-1 text-base font-semibold text-ink/55">/{totalLabel}</span>
+              <span className="ml-1 text-base font-semibold text-ink/75">/{totalLabel}</span>
             </div>
-            <span className="text-xs font-medium text-ink/60">Scroll or click dots</span>
+            <span className="text-xs font-medium text-ink/75">Scroll or click dots</span>
           </div>
         </div>
       </div>
@@ -235,10 +228,10 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
         {slides.map((slide, idx) => (
           <article
             key={slide.id}
-            style={{ backgroundColor: slide.bg }}
+            style={{ backgroundColor: productPanelBackground(slide.bg) }}
             className="flex min-h-[78vh] flex-col justify-between px-5 py-10 text-ink"
           >
-            <div className="flex items-center justify-between text-xs font-bold text-ink/70">
+            <div className="flex items-center justify-between text-xs font-bold text-ink/80">
               <span>
                 {String(idx + 1).padStart(2, '0')} / {totalLabel}
               </span>

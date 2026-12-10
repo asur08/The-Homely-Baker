@@ -110,7 +110,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             WhatsApp.
           </p>
           {process.env.NEXT_PUBLIC_DATA_MODE !== 'live' && (
-            <p className="mt-1 text-xs text-ink/65">
+            <p className="mt-1 text-xs text-ink/75">
               In demo mode, orders are stored in your current browser on this device.
             </p>
           )}
@@ -140,7 +140,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
       <div className="rounded-[var(--radius-card)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink/65">{t('orderCode')}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">{t('orderCode')}</p>
             <h1 className="font-display text-3xl font-bold tracking-wide text-ink">{order.code}</h1>
             <p className="mt-1 text-xs text-ink/75">
               {order.fulfilDate} · {slotLabel}
@@ -152,7 +152,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         </div>
 
         {order.status === 'cancelled' ? (
-          <div className="mt-4 rounded-[var(--radius-tile)] border border-accent/35 bg-accent/10 px-4 py-3 text-xs font-semibold text-accent">
+          <div className="mt-4 rounded-[var(--radius-tile)] border border-accent/35 bg-accent/10 px-4 py-3 text-xs font-semibold text-accent-ink">
             This order was cancelled. Message {shop.name} on WhatsApp for help.
           </div>
         ) : (

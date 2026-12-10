@@ -61,7 +61,7 @@ export function TrayContents({
           <button
             type="button"
             onClick={onClearTray}
-            className="text-xs font-medium text-ink/65 underline-offset-2 hover:text-accent hover:underline"
+            className="text-xs font-medium text-ink/75 underline-offset-2 hover:text-accent hover:underline"
           >
             Clear
           </button>
@@ -82,7 +82,7 @@ export function TrayContents({
       )}
 
       {lines.length === 0 ? (
-        <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/15 bg-cream/60 px-3.5 py-5 text-center text-xs text-ink/65">
+        <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/15 bg-cream/60 px-3.5 py-5 text-center text-xs text-ink/75">
           {t('trayEmpty')}
         </p>
       ) : (
