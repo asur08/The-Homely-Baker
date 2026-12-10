@@ -48,14 +48,14 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     cleanup();
   });
 
-  it('redirects ?shop=<slug> to /s/<slug> and leaves /s/[slug] untouched in middleware', () => {
+  it('redirects ?shop=<slug> to /s/<slug> and leaves /s/[slug] untouched in middleware', async () => {
     const queryReq = new NextRequest('https://example.com/?shop=eroor-demo');
-    const queryRes = middleware(queryReq);
+    const queryRes = await middleware(queryReq);
     expect(queryRes.status).toBe(307);
     expect(queryRes.headers.get('location')).toBe('https://example.com/s/eroor-demo');
 
     const directReq = new NextRequest('https://example.com/s/eroor-demo/menu');
-    const directRes = middleware(directReq);
+    const directRes = await middleware(directReq);
     expect(directRes.headers.get('location')).toBeNull();
   });
 

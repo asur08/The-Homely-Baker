@@ -13,7 +13,7 @@ const repos: Record<DataMode, { shop: ShopRepository | null; order: OrderReposit
 };
 
 /** NEXT_PUBLIC_DATA_MODE: 'demo' (default, browser storage) or 'live' (Supabase). */
-function dataMode(): DataMode {
+export function dataMode(): DataMode {
   const mode = process.env.NEXT_PUBLIC_DATA_MODE || 'demo';
   if (mode !== 'demo' && mode !== 'live') {
     throw new Error(`Unsupported NEXT_PUBLIC_DATA_MODE: ${mode}`);
@@ -36,4 +36,9 @@ export function getOrderRepository(): OrderRepository {
   const cache = repos[mode];
   cache.order ??= mode === 'live' ? createLazyLiveOrderRepository() : createDemoOrderRepository(getShopRepository());
   return cache.order;
+}
+
+/** True when NEXT_PUBLIC_DATA_MODE is 'live' (Supabase, baker login required). */
+export function isLiveMode(): boolean {
+  return dataMode() === 'live';
 }
