@@ -93,7 +93,11 @@ export interface ShopRepository {
 
 export interface OrderRepository {
   listOrders(slug: string): Promise<Order[]>;
-  getOrderByCode(slug: string, code: string): Promise<Order | null>;
+  /**
+   * With `accessToken` (customer lookup) it must match the order's token, else null.
+   * Without it, this is a staff lookup.
+   */
+  getOrderByCode(slug: string, code: string, accessToken?: string): Promise<Order | null>;
   createOrder(slug: string, input: CreateOrderInput): Promise<Order>;
   updateOrderStatus(slug: string, orderId: string, status: OrderStatus): Promise<Order>;
   updateOrderPayment(

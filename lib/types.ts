@@ -205,6 +205,8 @@ export interface Order {
   id: string;
   shopSlug: string;
   code: string;
+  /** Secret token required in customer order links (`?k=`). Empty for legacy stored orders. */
+  accessToken: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paidPaise: number;

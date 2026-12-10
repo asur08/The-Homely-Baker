@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, MessageCircle } from 'lucide-react';
 import { pushToast } from '@/components/ui/ToastStack';
+import { orderStatusPath } from '@/lib/order-links';
 import { toWhatsAppNumber } from '@/lib/phone';
 import type { Order, OrderStatus, PaymentStatus } from '@/lib/types';
 
@@ -107,7 +108,7 @@ export function OrderCardActions({
         </a>
 
         <Link
-          href={`/s/${shopSlug}/order/${order.code}`}
+          href={orderStatusPath(shopSlug, order)}
           className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-xs font-medium text-ink hover:bg-butter"
         >
           <ExternalLink className="h-3.5 w-3.5" />

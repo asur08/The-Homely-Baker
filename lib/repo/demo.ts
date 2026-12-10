@@ -1,4 +1,4 @@
-import { generateOrderCode } from '@/lib/order-code';
+import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
@@ -68,10 +68,15 @@ export function createDemoOrderRepository(
       return readOrders(slug);
     },
 
-    async getOrderByCode(slug, code) {
+    async getOrderByCode(slug, code, accessToken) {
       const target = code.trim().toUpperCase();
       if (!target) return null;
-      return readOrders(slug).find((o) => o.code.toUpperCase() === target) ?? null;
+      const order = readOrders(slug).find((o) => o.code.toUpperCase() === target);
+      if (!order) return null;
+      if (accessToken === undefined) return order; // staff lookup
+      // Legacy orders stored without a token can never match a customer lookup.
+      if (!order.accessToken || order.accessToken !== accessToken) return null;
+      return order;
     },
 
     async createOrder(slug, input: CreateOrderInput) {
@@ -97,6 +102,7 @@ export function createDemoOrderRepository(
         id: generateId(),
         shopSlug: slug,
         code,
+        accessToken: generateAccessToken(),
         status: 'new',
         paymentStatus: 'unpaid',
         paidPaise: 0,
@@ -232,6 +238,7 @@ export function createDemoOrderRepository(
         id: generateId(),
         shopSlug: slug,
         code,
+        accessToken: generateAccessToken(),
         status: 'confirmed',
         paymentStatus: 'unpaid',
         paidPaise: 0,

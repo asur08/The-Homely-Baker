@@ -15,6 +15,8 @@ interface OrderStatusClientProps {
   shop: ShopConfig;
   products: Product[];
   code: string;
+  /** Customer secret from `?k=`. Omit only for staff views. */
+  accessToken?: string;
 }
 
 const PROGRESS_STEPS: { id: OrderStatus; label: string }[] = [
@@ -36,7 +38,7 @@ const UPI_ELIGIBLE_STATUSES = new Set<OrderStatus>(['confirmed', 'preparing', 'r
 /**
  * Live order tracking & UPI QR/deep-link payment view backed by OrderRepository subscriptions.
  */
-export function OrderStatusClient({ shop, products, code }: OrderStatusClientProps) {
+export function OrderStatusClient({ shop, products, code, accessToken }: OrderStatusClientProps) {
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [existingFeedback, setExistingFeedback] = useState<OrderFeedback | null>(null);
 
@@ -45,7 +47,7 @@ export function OrderStatusClient({ shop, products, code }: OrderStatusClientPro
     const repo = getOrderRepository();
     const sync = () => {
       Promise.all([
-        repo.getOrderByCode(shop.slug, code),
+        repo.getOrderByCode(shop.slug, code, accessToken),
         repo.getFeedbackForOrder(shop.slug, code),
       ])
         .then(([found, fb]) => {
@@ -61,7 +63,7 @@ export function OrderStatusClient({ shop, products, code }: OrderStatusClientPro
       active = false;
       unsubscribe();
     };
-  }, [shop.slug, code]);
+  }, [shop.slug, code, accessToken]);
 
   if (order === undefined) {
     return (

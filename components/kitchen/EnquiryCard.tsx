@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { orderStatusPath } from '@/lib/order-links';
 import { formatInr } from '@/lib/format';
 import type { ConvertEnquiryOverrides, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, ShopConfig } from '@/lib/types';
@@ -125,7 +126,7 @@ export function EnquiryCard({
       {enquiry.status === 'won' && linkedOrder && (
         <div className="flex items-center justify-between rounded-[var(--radius-tile)] bg-success/10 px-3 py-2 text-xs font-semibold text-success">
           <span>Order {linkedOrder.code} created</span>
-          <Link href={`/s/${shop.slug}/order/${linkedOrder.code}`} className="underline">
+          <Link href={orderStatusPath(shop.slug, linkedOrder)} className="underline">
             View order
           </Link>
         </div>

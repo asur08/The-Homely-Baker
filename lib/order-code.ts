@@ -35,3 +35,15 @@ export function generateOrderCode(prefix: string, existingCodes?: Set<string>): 
 
   throw new Error('Failed to generate a unique order code');
 }
+
+/**
+ * Generates a secret order access token: 24 random bytes as 32 base64url chars.
+ * Customer order links carry it as `?k=<token>`.
+ */
+export function generateAccessToken(): string {
+  const bytes = new Uint8Array(24);
+  globalThis.crypto.getRandomValues(bytes);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+}

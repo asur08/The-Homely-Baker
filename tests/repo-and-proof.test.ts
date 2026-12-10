@@ -200,6 +200,37 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     expect(afterConfirmMetrics.bookedPaise).toBe(converted.totalPaise + newOrder.totalPaise);
   });
 
+  it('demo getOrderByCode requires the matching token', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+    const input = {
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+      method: 'pickup' as const,
+      fulfilDate: '2026-12-10',
+      slotId: config.slots[0].id,
+      lines: [{ type: 'simple' as const, productId: simple.id, qty: 1, pricePaise: 0 }],
+    };
+    const first = await repo.createOrder('eroor-demo', input);
+    const second = await repo.createOrder('eroor-demo', input);
+    expect(first.accessToken).toMatch(/^[A-Za-z0-9_-]{32}$/);
+
+    expect((await repo.getOrderByCode('eroor-demo', first.code, first.accessToken))?.id).toBe(first.id);
+    expect(await repo.getOrderByCode('eroor-demo', first.code, 'wrong')).toBeNull();
+    expect(await repo.getOrderByCode('eroor-demo', second.code, first.accessToken)).toBeNull();
+    expect((await repo.getOrderByCode('eroor-demo', first.code))?.id).toBe(first.id);
+  });
+
+  it('treats legacy orders without a token as staff-only', async () => {
+    const repo = createDemoOrderRepository();
+    writeStorage('orders:eroor-demo', [
+      { id: 'old', shopSlug: 'eroor-demo', code: 'ED-2222', lines: [] },
+    ]);
+    expect(await repo.getOrderByCode('eroor-demo', 'ED-2222', '')).toBeNull();
+    expect(await repo.getOrderByCode('eroor-demo', 'ED-2222', 'anything')).toBeNull();
+    expect((await repo.getOrderByCode('eroor-demo', 'ED-2222'))?.id).toBe('old');
+  });
+
   it('excludes cancelled orders from bookedPaise and collectedPaise in computeProofMetrics', () => {
     const baseOrder: Order = {
       id: 'ord-1',
@@ -219,6 +250,7 @@ describe('demo OrderRepository isolation and proof tracking', () => {
       deliveryPaise: 0,
       totalPaise: 50000,
       source: 'site',
+      accessToken: 'tok-1',
       createdAt: '2026-12-04T10:00:00Z',
       confirmedAt: '2026-12-04T10:05:00Z',
       statusChangedAt: '2026-12-04T12:00:00Z',

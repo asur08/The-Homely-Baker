@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, MessageCircle, QrCode } from 'lucide-react';
+import { orderStatusPath } from '@/lib/order-links';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
@@ -63,7 +64,7 @@ export function SuccessView({ shop, products, order, onClose }: SuccessViewProps
         </a>
 
         <Link
-          href={`/s/${shop.slug}/order/${order.code}`}
+          href={orderStatusPath(shop.slug, order)}
           className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/20 bg-butter/60 px-5 py-3 text-sm font-semibold text-ink hover:bg-butter"
         >
           <QrCode className="h-4 w-4 text-accent" />

@@ -171,7 +171,7 @@ describe('3-step no-account checkout flow', () => {
       expect(decodeURIComponent(waLink.getAttribute('href')!)).toContain(saved.code);
 
       const trackLink = within(dialog).getByRole('link', { name: /Track & Pay via UPI/i });
-      expect(trackLink.getAttribute('href')).toBe(`/s/eroor-demo/order/${saved.code}`);
+      expect(trackLink.getAttribute('href')).toBe(`/s/eroor-demo/order/${saved.code}?k=${saved.accessToken}`);
     } finally {
       createSpy.mockRestore();
     }
@@ -332,8 +332,29 @@ describe('/s/[slug]/order/[code] UPI & live status page', () => {
 
   it('calls notFound for unknown shop slug', async () => {
     await expect(
-      OrderStatusPage({ params: Promise.resolve({ slug: 'missing-shop', code: 'ED-2345' }) }),
+      OrderStatusPage({ params: Promise.resolve({ slug: 'missing-shop', code: 'ED-2345' }), searchParams: Promise.resolve({}) }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
+  });
+
+  it('shows not-found state when the order link has no or a wrong token', async () => {
+    const repo = getOrderRepository();
+    const order = await repo.createOrder('eroor-demo', {
+      customerName: 'Meera Pillai',
+      whatsapp: '9847012345',
+      method: 'pickup',
+      fulfilDate: '2026-12-06',
+      slotId: 'morning',
+      lines: [{ type: 'simple', productId: simpleProduct.id, qty: 1, pricePaise: simpleProduct.pricePaise }],
+    });
+    for (const searchParams of [{}, { k: 'wrong' }]) {
+      const tree = await OrderStatusPage({
+        params: Promise.resolve({ slug: 'eroor-demo', code: order.code }),
+        searchParams: Promise.resolve(searchParams),
+      });
+      const { unmount } = render(tree);
+      await waitFor(() => expect(screen.getByText(`Order ${order.code} not found`)).toBeTruthy());
+      unmount();
+    }
   });
 
   it('shows WhatsApp link while status is new, then switches live to UPI deposit-first link and QR when confirmed', async () => {
@@ -349,6 +370,7 @@ describe('/s/[slug]/order/[code] UPI & live status page', () => {
 
     const tree = await OrderStatusPage({
       params: Promise.resolve({ slug: 'eroor-demo', code: order.code }),
+      searchParams: Promise.resolve({ k: order.accessToken }),
     });
     render(tree);
 

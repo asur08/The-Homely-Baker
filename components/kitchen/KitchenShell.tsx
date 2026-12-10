@@ -368,7 +368,7 @@ export function KitchenShell({ shop, products }: KitchenShellProps) {
               onDeleteOffer={handleDeleteOffer}
             />
           ) : tab === 'feedback' ? (
-            <FeedbackListView shop={shop} feedback={feedback} />
+            <FeedbackListView shop={shop} feedback={feedback} orders={orders} />
           ) : enquiries.length === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
               No custom cake enquiries yet. Submit one on /custom or tap + Simulate enquiry.
