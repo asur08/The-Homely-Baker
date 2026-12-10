@@ -242,7 +242,7 @@ export const TrayLineSchema = z.discriminatedUnion('type', [
     type: z.literal('options'),
     productId: z.string().min(1),
     name: z.string().max(120).optional(),
-    choices: z.record(z.union([z.string(), z.boolean()])),
+    choices: z.record(z.string(), z.union([z.string(), z.boolean()])),
     qty: z.number().int().positive(),
     pricePaise: IntPaiseSchema,
   }),

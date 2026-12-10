@@ -1,3 +1,4 @@
+import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
   enquiryToRow,
@@ -13,7 +14,7 @@ import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
 
 // SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
-// The `server-only` package is not installed, so a runtime guard stops browser use instead.
+// `server-only` makes the build fail if browser code ever imports this file.
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`${what} failed: ${error.message}`);

@@ -14,6 +14,15 @@ const eslintConfig = [
   {
     ignores: ['.next/**', 'out/**', 'build/**', 'next-env.d.ts'],
   },
+  {
+    rules: {
+      // `const { secret: _drop, ...rest } = obj` is how we leave a field out on purpose.
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;

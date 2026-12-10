@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': rootDir,
+      'server-only': path.join(rootDir, 'tests/stubs/server-only.ts'),
     },
   },
   test: {

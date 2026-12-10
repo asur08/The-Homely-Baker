@@ -26,6 +26,8 @@ export function QrCard({ shopName, link }: { shopName: string; link: string }) {
       >
         <p className="font-display text-xl font-bold text-ink">{shopName}</p>
         <p className="mt-1 text-xs text-ink/75">Scan to see the menu and order</p>
+        {/* A generated data-URL QR code: next/image adds nothing here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         {qr && <img src={qr} alt={`QR code for ${link}`} className="mx-auto mt-3 h-48 w-48" />}
         <p className="mt-3 break-all text-xs font-semibold text-ink">{link}</p>
       </div>
