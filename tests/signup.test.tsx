@@ -107,7 +107,7 @@ const type = (label: RegExp, value: string) => fireEvent.change(screen.getByLabe
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 describe('SignupWizard', () => {
-  it('walks five screens, shows the price and finishes once', async () => {
+  it('walks six screens, shows the price and finishes once', async () => {
     const fetchMock = stubFetch();
     render(<SignupWizard />);
 
@@ -133,7 +133,13 @@ describe('SignupWizard', () => {
     type(/price/i, '650');
     next();
 
+    // Choose a look: Garden is picked to start with.
+    expect((screen.getByRole('radio', { name: /Garden/ }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: /Atelier/ }));
+    next();
+
     expect(screen.getByText('₹650')).toBeTruthy();
+    expect(screen.getByText('Atelier')).toBeTruthy();
     const finish = screen.getByRole('button', { name: 'Finish' });
     await act(async () => {
       fireEvent.click(finish);
@@ -143,7 +149,7 @@ describe('SignupWizard', () => {
     const posts = fetchMock.mock.calls.filter(([url]) => url === '/api/signup');
     expect(posts).toHaveLength(1);
     const body = JSON.parse(String(posts[0][1]?.body));
-    expect(body).toMatchObject({ shopName: 'Amma Cakes', slug: 'amma-cakes', products: [{ name: 'Plum Cake', pricePaise: 65000 }] });
+    expect(body).toMatchObject({ shopName: 'Amma Cakes', slug: 'amma-cakes', themePreset: 'atelier', products: [{ name: 'Plum Cake', pricePaise: 65000 }] });
   });
 
   it('a trailing space in the shop name does not leave the link stuck on checking', async () => {

@@ -1,4 +1,14 @@
-export type ThemePresetName = 'candy' | 'heritage' | 'fresh';
+export type ThemePresetName =
+  | 'heritage'
+  | 'ganache'
+  | 'atelier'
+  | 'spice'
+  | 'fresh'
+  | 'coastal'
+  | 'kaapi'
+  | 'candy'
+  | 'pistachio'
+  | 'sunday';
 
 export type DisplayFontName = 'Fraunces' | 'Gluten';
 

@@ -1,30 +1,84 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Fraunces, Gluten, Outfit } from 'next/font/google';
+import {
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  Cormorant_Garamond,
+  DM_Serif_Display,
+  Fraunces,
+  Fredoka,
+  Gloock,
+  Gluten,
+  Jost,
+  Manrope,
+  Outfit,
+  Rozha_One,
+  Young_Serif,
+} from 'next/font/google';
 import './globals.css';
 
-const outfit = Outfit({
+// Outfit, Bricolage and Fraunces are used on most pages. The rest belong to shop designs
+// (lib/themes.ts): preload is off, so a page only downloads the faces its design uses.
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' });
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' });
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' });
+const gluten = Gluten({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-gluten' });
+const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
-  variable: '--font-body',
   display: 'swap',
+  preload: false,
+  weight: ['500', '600', '700'],
+  variable: '--font-cormorant',
 });
+const gloock = Gloock({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  weight: '400',
+  variable: '--font-gloock',
+});
+const bodoni = Bodoni_Moda({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-bodoni' });
+const rozha = Rozha_One({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  weight: '400',
+  variable: '--font-rozha',
+});
+const dmSerif = DM_Serif_Display({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  weight: '400',
+  variable: '--font-dmserif',
+});
+const youngSerif = Young_Serif({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  weight: '400',
+  variable: '--font-youngserif',
+});
+const fredoka = Fredoka({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-fredoka' });
+const jost = Jost({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-jost' });
+const manrope = Manrope({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-manrope' });
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
-  variable: '--font-heading',
-  display: 'swap',
-});
-
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-fraunces',
-  display: 'swap',
-});
-
-const gluten = Gluten({
-  subsets: ['latin'],
-  variable: '--font-gluten',
-  display: 'swap',
-});
+const fontVariables = [
+  outfit,
+  bricolage,
+  fraunces,
+  gluten,
+  cormorant,
+  gloock,
+  bodoni,
+  rozha,
+  dmSerif,
+  youngSerif,
+  fredoka,
+  jost,
+  manrope,
+]
+  .map((f) => f.variable)
+  .join(' ');
 
 export const metadata: Metadata = {
   title: '{PLATFORM} — Kochi Bakery Pre-Order Platform',
@@ -37,10 +91,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${outfit.variable} ${bricolage.variable} ${fraunces.variable} ${gluten.variable}`}
-    >
+    <html lang="en" className={fontVariables}>
       <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
     </html>
   );

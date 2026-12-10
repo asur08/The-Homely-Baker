@@ -8,6 +8,7 @@ import { PolicyPicker } from '@/components/signup/PolicyPicker';
 import { SlotsEditor, ZonesEditor } from '@/components/kitchen/SettingsLists';
 import { formFromShop, shopFromForm, type SettingsForm } from '@/components/kitchen/settings-form';
 import { pushToast } from '@/components/ui/ToastStack';
+import { ThemePicker } from '@/components/themes/ThemePicker';
 
 interface SettingsViewProps {
   shop: ShopConfig;
@@ -21,7 +22,7 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const field = 'w-full rounded-xl border border-ink/20 bg-white px-3 py-2.5 text-base disabled:opacity-60';
 const label = 'block space-y-1 text-sm font-medium';
 
-/** The kitchen Settings tab: rules, times, delivery, pause message, cancellation policy and chime. */
+/** The kitchen Settings tab: rules, times, delivery, pause message, cancellation policy, design and chime. */
 export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewProps) {
   const [form, setForm] = useState<SettingsForm>(() => formFromShop(shop, copy.pausedBanner, chime));
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +94,13 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           custom={form.customPolicy}
           onChange={(policyChoice, customPolicy) => set({ policyChoice, customPolicy })}
         />
+        <section className="space-y-2" aria-labelledby="settings-design">
+          <h3 id="settings-design" className="text-sm font-medium">
+            Shop design
+          </h3>
+          <p className="text-xs text-ink/70">Changes the colours, typefaces and shapes of your shop page.</p>
+          <ThemePicker name="settings-theme" value={form.themePreset} onChange={(themePreset) => set({ themePreset })} />
+        </section>
         <label className="inline-flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={form.chime} onChange={(e) => set({ chime: e.target.checked })} />
           Play a sound for new orders

@@ -90,6 +90,10 @@ Bakers log in with a one-time code at `/login`, set up their shop at `/signup` (
 5. **Malayalam:** the customer pages have an English / മലയാളം switch. The Malayalam words are a first draft: ask a native speaker to check `lib/i18n/dictionary.ts` before the pilot.
 6. Manual check: set a cancellation policy in Settings and confirm checkout needs the tick; fill a slot and confirm checkout greys it out; change an order's status in the kitchen and watch the customer page update within 30 seconds.
 
+### Shop designs
+
+Ten designs live in `lib/themes.ts` (colours, typefaces, corner shapes and shadow). Bakers pick one at sign-up and can change it in the kitchen Settings tab. `/themes` shows all ten; in demo mode "Try it" opens the demo shop in that design until "Stop preview".
+
 ### Stage C: photos and safety
 
 1. Run `npx supabase db push` to add:

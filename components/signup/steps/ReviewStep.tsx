@@ -1,4 +1,5 @@
 import { formatInr } from '@/lib/format';
+import { THEME_DESIGNS } from '@/lib/themes';
 import type { SignupInput } from '@/lib/schemas';
 import { LegalLinks } from '@/components/legal/LegalPage';
 
@@ -22,6 +23,7 @@ export function ReviewStep({ input }: { input: SignupInput }) {
       input.deliveryZones.length ? input.deliveryZones.map((z) => `${z.label} ${formatInr(z.feePaise)}`).join(', ') : 'Pickup only',
     ],
     ['Cancellation', input.policy ?? 'No policy'],
+    ['Design', THEME_DESIGNS[input.themePreset].name],
   ];
   return (
     <div className="space-y-4">

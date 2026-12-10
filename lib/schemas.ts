@@ -34,7 +34,18 @@ const FulfilmentFields = {
   landmark: z.string().trim().max(120).optional(),
 };
 
-export const ThemePresetSchema = z.enum(['candy', 'heritage', 'fresh']);
+export const ThemePresetSchema = z.enum([
+  'heritage',
+  'ganache',
+  'atelier',
+  'spice',
+  'fresh',
+  'coastal',
+  'kaapi',
+  'candy',
+  'pistachio',
+  'sunday',
+]);
 
 export const ThemeTokensSchema = z.object({
   primary: HexColorSchema,
