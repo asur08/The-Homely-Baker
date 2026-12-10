@@ -2,6 +2,15 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## [Stage C: photos and safety] — 2026-12-10
+
+- GitHub Actions gate on every push and PR: tests, type check, lint (zero warnings) and build.
+- zod 4, `server-only`, PostCSS fix inside Next.js; removed unused `react-hook-form` packages; browser safety headers; page transition uses theme colours.
+- 64 KB request cap, at most 50 of one item and 30 lines per order, length limits on every customer text field.
+- Rate limits in Postgres (`0007`), money and status checks (`0008`), `photos` storage bucket (`0009`).
+- Real photo uploads for reference photos and menu items; kitchen cards show reference photos; orders accept only own-storage photo links.
+- Terms and Privacy pages, linked from checkout, sign-up and the landing page.
+
 ## [Stage 1 Demo] — 2026-12-04
 
 ### Task 1: Workspace, Schemas, Themes & Demo Tenant (`1b54c15`)
