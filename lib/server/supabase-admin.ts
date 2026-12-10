@@ -11,6 +11,7 @@ import {
 import type { EnquiryDeps } from '@/lib/server/create-enquiry';
 import type { OrderDeps } from '@/lib/server/create-order';
 import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
+import type { HitRateLimit } from '@/lib/server/rate-limit';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
 
 // SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
@@ -38,7 +39,7 @@ function adminClient(): SupabaseClient {
  * Service-role dependencies for the order and enquiry handlers. Reads env vars only when
  * called (never at import), so builds work without them; throws NotConfiguredError if unset.
  */
-export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps {
+export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps & { hitRateLimit: HitRateLimit } {
   const db = adminClient();
 
   return {
@@ -118,6 +119,16 @@ export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps {
         fail('createShop', error);
       }
       return { shopId: data as string };
+    },
+
+    async hitRateLimit(key, limit, windowSeconds) {
+      const { data, error } = await db.rpc('hit_rate_limit', {
+        p_key: key,
+        p_limit: limit,
+        p_window_seconds: windowSeconds,
+      });
+      if (error) fail('hitRateLimit', error);
+      return data === true;
     },
 
     now: () => new Date(),

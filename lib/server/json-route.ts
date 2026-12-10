@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { NotConfiguredError } from '@/lib/server/errors';
 import type { HandlerResult } from '@/lib/server/handler-utils';
+import { clientIp, isRateLimited, rateLimited, type RateRule } from '@/lib/server/rate-limit';
 import { createAdminDeps } from '@/lib/server/supabase-admin';
 
 type Deps = ReturnType<typeof createAdminDeps>;
@@ -34,12 +35,14 @@ async function readCappedText(request: Request): Promise<string | null> {
 
 /**
  * Shared body of the POST route files: cap the size (413), parse JSON (400 if invalid), build the service-role
- * deps (503 if Supabase is not configured), run the handler and return its JSON result.
+ * deps (503 if Supabase is not configured), apply the rate `rules` (429), run the handler and
+ * return its JSON result.
  */
 export async function runJsonRoute(
   request: Request,
   slug: string,
   handler: (deps: Deps, slug: string, body: unknown) => Promise<HandlerResult>,
+  rules: readonly RateRule[] = [],
 ): Promise<NextResponse> {
   const text = await readCappedText(request);
   if (text === null) return tooLarge();
@@ -62,6 +65,10 @@ export async function runJsonRoute(
   }
 
   try {
+    if (rules.length > 0 && (await isRateLimited(deps.hitRateLimit, rules, clientIp(request), slug))) {
+      const limited = rateLimited();
+      return NextResponse.json(limited.body, { status: limited.status, headers: { 'Retry-After': '600' } });
+    }
     const result = await handler(deps, slug, body);
     return NextResponse.json(result.body, { status: result.status });
   } catch (e) {
