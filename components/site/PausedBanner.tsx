@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MessageCircle, PauseCircle } from 'lucide-react';
+import { toWhatsAppNumber } from '@/lib/phone';
 import { getOrderRepository } from '@/lib/repo';
 
 interface PausedBannerProps {
@@ -42,8 +43,7 @@ export function PausedBanner({ slug, message, whatsapp, shopName }: PausedBanner
 
   if (takingOrders) return null;
 
-  const digits = whatsapp.replace(/\D/g, '');
-  const waHref = `https://wa.me/${digits}?text=${encodeURIComponent(`Hi ${shopName}, checking when pre-orders reopen!`)}`;
+  const waHref = `https://wa.me/${toWhatsAppNumber(whatsapp)}?text=${encodeURIComponent(`Hi ${shopName}, checking when pre-orders reopen!`)}`;
 
   return (
     <div

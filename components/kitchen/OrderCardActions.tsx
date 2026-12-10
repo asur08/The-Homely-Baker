@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, MessageCircle } from 'lucide-react';
 import { pushToast } from '@/components/ui/ToastStack';
+import { toWhatsAppNumber } from '@/lib/phone';
 import type { Order, OrderStatus, PaymentStatus } from '@/lib/types';
 
 interface OrderCardActionsProps {
@@ -21,9 +22,7 @@ const NEXT_STATUS: Partial<Record<OrderStatus, { next: OrderStatus; label: strin
 };
 
 function customerWhatsAppUrl(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const normalized = digits.length === 10 ? `91${digits}` : digits;
-  return `https://wa.me/${normalized}`;
+  return `https://wa.me/${toWhatsAppNumber(phone)}`;
 }
 
 /**
