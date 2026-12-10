@@ -146,6 +146,16 @@ describe('SignupWizard', () => {
     expect(body).toMatchObject({ shopName: 'Amma Cakes', slug: 'amma-cakes', products: [{ name: 'Plum Cake', pricePaise: 65000 }] });
   });
 
+  it('a trailing space in the shop name does not leave the link stuck on checking', async () => {
+    stubFetch();
+    render(<SignupWizard />);
+    type(/shop name/i, 'Amma Cakes');
+    await waitFor(() => expect(screen.getByText(/is free/i)).toBeTruthy(), { timeout: 2000 });
+    type(/shop name/i, 'Amma Cakes ');
+    expect(screen.getByText(/is free/i)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('keeps Next disabled for a reserved link', async () => {
     stubFetch();
     render(<SignupWizard />);

@@ -6,6 +6,12 @@ import { fieldClass, hintClass, labelClass, type StepProps } from '@/components/
 
 const CHECK_DELAY_MS = 400;
 
+/** A new link name needs a fresh check; the same name (e.g. after a trailing space) keeps its result. */
+function linkPatch(current: string, typed: string) {
+  const slug = normalizeSlug(typed);
+  return slug === current ? {} : { slug, slugStatus: 'checking' as const };
+}
+
 /** Screen 1: shop name and link name, with a live "is it free?" check. */
 export function ShopStep({ state, update }: StepProps) {
   const problem = state.slug ? slugProblem(state.slug) : null;
@@ -39,7 +45,8 @@ export function ShopStep({ state, update }: StepProps) {
           value={state.shopName}
           onChange={(e) => {
             const shopName = e.target.value;
-            update(state.slugEdited ? { shopName } : { shopName, slug: normalizeSlug(shopName), slugStatus: 'checking' });
+            if (state.slugEdited) return update({ shopName });
+            update({ shopName, ...linkPatch(state.slug, shopName) });
           }}
         />
       </label>
@@ -48,7 +55,7 @@ export function ShopStep({ state, update }: StepProps) {
         <input
           className={fieldClass}
           value={state.slug}
-          onChange={(e) => update({ slug: normalizeSlug(e.target.value), slugEdited: true, slugStatus: 'checking' })}
+          onChange={(e) => update({ slugEdited: true, ...linkPatch(state.slug, e.target.value) })}
         />
       </label>
       <p className={hintClass} aria-live="polite">
