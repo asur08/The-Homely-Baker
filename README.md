@@ -78,6 +78,18 @@ Bakers log in with a one-time code at `/login`, set up their shop at `/signup` (
    - log in with another number and open the first shop's kitchen: you see "no access";
    - mark an item "Sold out today" in the Menu tab: today greys out for that item in checkout.
 
+### Stage B: customer order link
+
+1. Run `npx supabase db push` to add `0006_slot_availability.sql` (checkout reads how full each slot is, as counts only).
+2. Set `NEXT_PUBLIC_SITE_URL` to the deployed address (used by the sitemap and the kitchen's Share tab).
+3. **Personal links** (optional, e.g. `amma.example.com`):
+   - add the domain to the Vercel project, plus the wildcard `*.example.com` (Vercel asks for its nameservers for wildcard domains);
+   - set `NEXT_PUBLIC_ROOT_DOMAIN=example.com` and redeploy;
+   - customer pages then live on `<shop>.example.com`; login, sign-up and the kitchen stay on `example.com`. Without the setting everything keeps working on `/s/<shop>`.
+4. **Order alerts:** in the kitchen tap "Turn on order alerts" once per phone. Alerts and the chime work while the kitchen page is open; "Add to Home screen" makes it open like an app.
+5. **Malayalam:** the customer pages have an English / മലയാളം switch. The Malayalam words are a first draft: ask a native speaker to check `lib/i18n/dictionary.ts` before the pilot.
+6. Manual check: set a cancellation policy in Settings and confirm checkout needs the tick; fill a slot and confirm checkout greys it out; change an order's status in the kitchen and watch the customer page update within 30 seconds.
+
 ---
 
 ## Under-1-Day New Shop Onboarding Checklist
