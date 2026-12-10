@@ -1,14 +1,13 @@
 import type { ShopConfig } from '@/lib/types';
 
 export const config: ShopConfig = {
-  id: 'shop-beurre-de-vanille',
-  slug: 'beurre-de-vanille',
-  name: 'Beurre de Vanille',
-  monogram: 'BV',
-  since: 2021,
+  id: 'shop-candy-demo',
+  slug: 'candy-demo',
+  name: 'Candy Crumb Studio (Demo)',
+  monogram: 'CC',
   cityCode: 'EROOR · KOCHI',
-  tagline: 'Boutique macarons, Milo Biscoff cheesecakes, cinnamon rolls & custom cakes on Eroor Rd',
-  orderPrefix: 'BV',
+  tagline: 'Demo studio: macarons, malt biscuit cheesecakes, cinnamon rolls & custom cakes',
+  orderPrefix: 'CD',
   themePreset: 'candy',
   themeOverrides: {
     primary: '#F4DCE2',
@@ -37,11 +36,11 @@ export const config: ShopConfig = {
   deals: [
     {
       title: 'Assorted Box of 6 · ₹720*',
-      text: 'Mix Milo Biscoff mini cheesecakes, macarons & blondies—reserve before driving to Eroor.',
+      text: 'Mix malt biscuit mini cheesecakes, macarons & blondies—reserve ahead of your visit.',
     },
     {
-      title: 'Pickup at Eroor Rd or Kochi delivery',
-      text: 'Collect Opp. Apollo Pharmacy, Eroor South, or book a scheduled slot across Kochi.',
+      title: 'Pickup or Kochi delivery',
+      text: 'Collect from the demo studio, or book a scheduled slot across Kochi.',
     },
     {
       title: 'Custom celebration cakes',
@@ -49,18 +48,16 @@ export const config: ShopConfig = {
       href: 'custom',
     },
   ],
-  googleRating: { value: 4.7, count: 480 },
-  googleReviewUrl: 'https://maps.google.com/?q=Beurre+de+Vanille+Eroor+Thrippunithura+Kochi',
-  whatsapp: '919995098302',
-  upiId: 'beurredevanille.demo@upi',
-  upiName: 'Beurre de Vanille (Demo Preview)',
+  googleReviewUrl: 'https://maps.google.com/?q=Eroor+South+Kochi',
+  whatsapp: '919000000002',
+  upiId: 'candycrumb.demo@upi',
+  upiName: 'Candy Crumb Studio (Demo)',
   fssai: 'FSSAI Reg. (Demo Placeholder — Confirm on Onboarding)',
-  address: 'Eroor Rd, Opp. Apollo Pharmacy, Eroor South, Thrippunithura, Kochi, Kerala 682306',
+  address: 'Demo Plot 7, Near Eroor South Junction, Tripunithura, Kochi 682306',
   area: 'Eroor South, Thrippunithura',
-  mapsUrl: 'https://maps.google.com/?q=Beurre+de+Vanille+Eroor+Thrippunithura+Kochi',
+  mapsUrl: 'https://maps.google.com/?q=Eroor+South+Kochi',
   hours: 'Every day, 10:30 AM – 8:00 PM',
-  instagram: '@beurredevanille',
-  instagramUrl: 'https://www.instagram.com/beurredevanille/?hl=en',
+  instagram: '@candycrumb.demo',
   swiggyUrl: 'https://www.swiggy.com',
   zomatoUrl: 'https://www.zomato.com',
   defaultOffers: [
@@ -76,7 +73,7 @@ export const config: ShopConfig = {
     },
     {
       id: 'offer-box-six',
-      title: 'Assorted Box of 6 · Milo Biscoff & Macarons ₹720*',
+      title: 'Assorted Box of 6 · Malt Biscuit & Macarons ₹720*',
       badge: 'combo',
       ctaLabel: 'Build box',
       targetPath: 'menu?box=treat-box&size=6',
@@ -109,7 +106,7 @@ export const config: ShopConfig = {
     { id: 'evening', label: '5:00 PM – 7:45 PM', capacity: 10 },
   ],
   occasions: [
-    { id: 'birthday', label: 'Birthday', description: 'Milo Biscoff mousse cakes & designer bakes' },
+    { id: 'birthday', label: 'Birthday', description: 'Malt biscuit mousse cakes & designer bakes' },
     { id: 'tea-time', label: 'Tea-time', description: 'Blueberry cinnamon rolls & specialty pairings' },
     { id: 'gift-boxes', label: 'Gift boxes', description: 'Build a custom cheesecake & macaron box' },
     { id: 'custom-cake', label: 'Custom cake', description: 'Weddings, baptisms & bespoke celebrations' },

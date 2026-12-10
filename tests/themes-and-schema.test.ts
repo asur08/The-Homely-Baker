@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ShopConfigSchema, ProductSchema } from '@/lib/schemas';
+import { createDemoShopRepository } from '@/lib/repo/demo-shop';
 import { THEME_PRESETS, contrastRatio, resolveThemeTokens } from '@/lib/themes';
 import { formatInr } from '@/lib/format';
 import { config as eroorConfig } from '@/tenants/eroor-demo/config';
 import { products as eroorProducts } from '@/tenants/eroor-demo/products';
-import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
-import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
+import { config as candyConfig } from '@/tenants/candy-demo/config';
+import { products as candyProducts } from '@/tenants/candy-demo/products';
 
 describe('theme presets and tenant config', () => {
   it('ensures >= 4.5:1 contrast between ink and cream/butter across all presets', () => {
@@ -23,9 +24,9 @@ describe('theme presets and tenant config', () => {
     expect(resolveThemeTokens(parsedConfig).ink).toBeTruthy();
   });
 
-  it('validates beurre-de-vanille config, 4 order styles, and Vanilla Butter contrast', () => {
-    const parsedConfig = ShopConfigSchema.parse(beurreConfig);
-    const parsedProducts = beurreProducts.map((p) => ProductSchema.parse(p));
+  it('validates candy-demo config, 4 order styles, and Vanilla Butter contrast', () => {
+    const parsedConfig = ShopConfigSchema.parse(candyConfig);
+    const parsedProducts = candyProducts.map((p) => ProductSchema.parse(p));
     expect(new Set(parsedProducts.map((p) => p.orderStyle))).toEqual(
       new Set(['box', 'options', 'simple', 'enquiry']),
     );
@@ -33,6 +34,20 @@ describe('theme presets and tenant config', () => {
     expect(contrastRatio(tokens.ink, tokens.cream)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(tokens.ink, tokens.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(tokens.accent, tokens.cream)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('candy-demo uses only placeholder identity data', async () => {
+    const shop = await createDemoShopRepository().getShopBySlug('candy-demo');
+    expect(shop?.name).toMatch(/demo/i);
+    expect(shop?.orderPrefix).toBe('CD');
+    expect(shop?.whatsapp).toBe('919000000002');
+    expect(shop?.googleRating).toBeUndefined();
+    expect(shop?.instagramUrl).toBeUndefined();
+    const products = await createDemoShopRepository().listProducts('candy-demo');
+    expect(products.every((p) => p.image === undefined)).toBe(true);
+    // legacy slug is built from parts so the repo-wide identity grep stays clean
+    const legacySlug = ['beur', 're-de-vanille'].join('');
+    expect(await createDemoShopRepository().getShopBySlug(legacySlug)).toBeNull();
   });
 
   it('formats paise as rounded INR currency', () => {

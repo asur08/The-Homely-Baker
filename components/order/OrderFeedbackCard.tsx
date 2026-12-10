@@ -243,7 +243,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback }: OrderFeedba
               maxLength={400}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Loved the Milo Biscoff cheesecake & warm cinnamon rolls..."
+              placeholder="Loved the malt biscuit cheesecake & warm cinnamon rolls..."
               className="w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3 py-2 text-xs text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none"
             />
           </div>

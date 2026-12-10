@@ -4,7 +4,7 @@ export const copy: ShopCopy = {
   heroEyebrow: 'Eroor South, Thrippunithura · Freshly Baked Daily',
   heroTitle: 'Velvet butter,\nFrench soul.',
   heroSubtitle:
-    'Milo Biscoff cheesecakes, crisp macarons & warm cinnamon rolls baked on Eroor Rd. Build your box in three taps—confirmed on WhatsApp.',
+    'Malt biscuit cheesecakes, crisp macarons & warm cinnamon rolls. Build your box in three taps—confirmed on WhatsApp.',
   heroPrimaryCta: 'Build your box',
   heroSecondaryCta: 'Custom designer cakes',
   occasionsHeading: 'Baked for every table in Kochi',
@@ -14,7 +14,7 @@ export const copy: ShopCopy = {
   dealsSubtitle: 'Reserve before you drive to Eroor Rd, or book a scheduled Kochi delivery slot.',
   customPageTitle: 'Custom designer celebration cakes',
   customPageSubtitle:
-    'Share your occasion, inspiration photos & flavour preference—Beurre de Vanille replies on WhatsApp with a tailored quote.',
+    'Share your occasion, inspiration photos & flavour preference—the kitchen replies on WhatsApp with a tailored quote.',
   footerNote:
     '*Sample demo prices shown for preview — exact café prices & FSSAI registration confirmed upon onboarding.',
   pausedBanner: 'Pre-orders are temporarily paused while today’s Eroor counter batch sells out.',
