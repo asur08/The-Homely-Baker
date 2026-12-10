@@ -8,9 +8,10 @@ import { ContactStep } from '@/components/signup/steps/ContactStep';
 import { FssaiStep } from '@/components/signup/steps/FssaiStep';
 import { RulesStep } from '@/components/signup/steps/RulesStep';
 import { ProductsStep } from '@/components/signup/steps/ProductsStep';
+import { LookStep } from '@/components/signup/steps/LookStep';
 import { ReviewStep } from '@/components/signup/steps/ReviewStep';
 
-const STEPS = [ShopStep, ContactStep, FssaiStep, RulesStep, ProductsStep];
+const STEPS = [ShopStep, ContactStep, FssaiStep, RulesStep, ProductsStep, LookStep];
 const REVIEW = STEPS.length;
 const primary = 'rounded-full bg-ink px-6 py-3 font-semibold text-cream disabled:opacity-40';
 

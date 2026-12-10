@@ -34,7 +34,7 @@ export const initialWizardState = (): WizardState => ({
   upiId: '',
   fssai: '',
   area: '',
-  themePreset: 'candy',
+  themePreset: 'fresh',
   customLeadDays: 1,
   closedDays: [],
   sameDayCutoff: '12:00',
@@ -48,7 +48,14 @@ export const initialWizardState = (): WizardState => ({
   products: [emptyProductDraft()],
 });
 
-export const STEP_TITLES = ['Your shop', 'Contact and payment', 'Food licence', 'Rules and delivery', 'Your menu'] as const;
+export const STEP_TITLES = [
+  'Your shop',
+  'Contact and payment',
+  'Food licence',
+  'Rules and delivery',
+  'Your menu',
+  'Your look',
+] as const;
 
 /** Builds the request body, or the first problem in plain words. */
 export function toSignupInput(s: WizardState): { input: SignupInput } | { error: string } {

@@ -74,6 +74,10 @@ export default function PlatformPage() {
             <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
               Baker login
             </Link>
+
+            <Link href="/themes" className="text-sm font-semibold underline underline-offset-4">
+              See the 10 shop designs
+            </Link>
           </div>
         </header>
 

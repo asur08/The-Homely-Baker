@@ -1,6 +1,6 @@
 import { feeToPaise } from '@/lib/money-input';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
-import type { ShopConfig } from '@/lib/types';
+import type { ShopConfig, ThemePresetName } from '@/lib/types';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
 import type { SlotRow, ZoneRow } from '@/components/kitchen/SettingsLists';
 
@@ -15,6 +15,7 @@ export interface SettingsForm {
   policyChoice: PolicyChoice;
   customPolicy: string;
   chime: boolean;
+  themePreset: ThemePresetName;
 }
 
 export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: boolean): SettingsForm {
@@ -31,6 +32,7 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
     policyChoice: preset >= 0 ? preset : policy ? 'custom' : 'none',
     customPolicy: preset >= 0 ? '' : (policy ?? ''),
     chime,
+    themePreset: shop.themePreset,
   };
 }
 
@@ -64,6 +66,7 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     slots: f.slots.map((s) => ({ id: s.id, label: s.label.trim(), capacity: s.capacity })),
     deliveryZones: zones,
     minDeliveryOrderPaise: min.paise,
+    themePreset: f.themePreset,
     ...(cancellation ? { policies: { cancellation } } : {}),
   };
   const parsed = ShopConfigSchema.safeParse(next);
