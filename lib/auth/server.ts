@@ -1,4 +1,5 @@
 // Server only: reads request cookies through next/headers.
+import 'server-only';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';

@@ -1,22 +1,54 @@
 import { NextResponse } from 'next/server';
 import { NotConfiguredError } from '@/lib/server/errors';
 import type { HandlerResult } from '@/lib/server/handler-utils';
+import { clientIp, isRateLimited, rateLimited, type RateRule } from '@/lib/server/rate-limit';
 import { createAdminDeps } from '@/lib/server/supabase-admin';
 
 type Deps = ReturnType<typeof createAdminDeps>;
 
+/** Largest JSON body we read. Photos travel as links now, so real requests are a few KB. */
+export const MAX_JSON_BODY_BYTES = 64 * 1024;
+
+const tooLarge = () =>
+  NextResponse.json({ code: 'too_large', message: 'That request is too big. Please try again.' }, { status: 413 });
+
+/** Reads the body as text, refusing anything over MAX_JSON_BODY_BYTES (null = too large). */
+async function readCappedText(request: Request): Promise<string | null> {
+  const declared = Number(request.headers.get('content-length') ?? '');
+  if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_JSON_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
 /**
- * Shared body of the POST route files: parse JSON (400 if invalid), build the service-role
- * deps (503 if Supabase is not configured), run the handler and return its JSON result.
+ * Shared body of the POST route files: cap the size (413), parse JSON (400 if invalid), build the service-role
+ * deps (503 if Supabase is not configured), apply the rate `rules` (429), run the handler and
+ * return its JSON result.
  */
 export async function runJsonRoute(
   request: Request,
   slug: string,
   handler: (deps: Deps, slug: string, body: unknown) => Promise<HandlerResult>,
+  rules: readonly RateRule[] = [],
 ): Promise<NextResponse> {
+  const text = await readCappedText(request);
+  if (text === null) return tooLarge();
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json({ code: 'bad_request', message: 'Request body must be valid JSON.' }, { status: 400 });
   }
@@ -33,6 +65,10 @@ export async function runJsonRoute(
   }
 
   try {
+    if (rules.length > 0 && (await isRateLimited(deps.hitRateLimit, rules, clientIp(request), slug))) {
+      const limited = rateLimited();
+      return NextResponse.json(limited.body, { status: limited.status, headers: { 'Retry-After': '600' } });
+    }
     const result = await handler(deps, slug, body);
     return NextResponse.json(result.body, { status: result.status });
   } catch (e) {

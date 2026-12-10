@@ -2,18 +2,20 @@
 
 import { useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
-import { resizeImageToDataUrl } from '@/lib/image-resize';
+import { uploadPhoto } from '@/lib/photo-upload';
 
 interface PhotoUploadProps {
+  shopSlug: string;
   photos: string[];
   maxPhotos?: number;
   onChange: (photos: string[]) => void;
 }
 
 /**
- * Multi-photo reference uploader (up to 3 images) with client-side resizing.
+ * Multi-photo reference uploader (up to 3 images): shrinks each photo, then stores it
+ * (our photo storage in live mode, browser storage in demo mode).
  */
-export function PhotoUpload({ photos, maxPhotos = 3, onChange }: PhotoUploadProps) {
+export function PhotoUpload({ shopSlug, photos, maxPhotos = 3, onChange }: PhotoUploadProps) {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -31,16 +33,16 @@ export function PhotoUpload({ photos, maxPhotos = 3, onChange }: PhotoUploadProp
     try {
       const slice = Array.from(files).slice(0, remaining);
       for (const file of slice) {
-        const dataUrl = await resizeImageToDataUrl(file, 1200);
-        next.push(dataUrl);
+        next.push(await uploadPhoto(shopSlug, file, 'reference'));
       }
       if (files.length > remaining) {
         setError(`Only ${maxPhotos} photos max; extra files were skipped.`);
       }
-      onChange(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to process image.');
     } finally {
+      // Keep the photos that made it, even if a later one failed.
+      if (next.length > photos.length) onChange(next);
       setUploading(false);
     }
   };
@@ -85,7 +87,7 @@ export function PhotoUpload({ photos, maxPhotos = 3, onChange }: PhotoUploadProp
       {photos.length < maxPhotos && (
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink/20 bg-butter/60 px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-butter">
           <ImagePlus className="h-4 w-4 text-accent" />
-          <span>{uploading ? 'Processing photo…' : 'Add reference photo'}</span>
+          <span>{uploading ? 'Uploading photo…' : 'Add reference photo'}</span>
           <input
             type="file"
             accept="image/*"

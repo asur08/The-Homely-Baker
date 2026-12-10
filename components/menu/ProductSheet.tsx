@@ -9,6 +9,7 @@ import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OptionGroupField } from '@/components/menu/OptionGroupField';
 
 interface ProductSheetProps {
+  shopSlug: string;
   product: Product | null;
   onClose: () => void;
   onConfirm: (product: Product, choices: Record<string, string | boolean>, qty: number) => void;
@@ -29,7 +30,7 @@ function buildInitialChoices(product: Product): Record<string, string | boolean>
 /**
  * Accessible options modal sheet with live price calculation, cake plaque preview, and photo upload.
  */
-export function ProductSheet({ product, onClose, onConfirm }: ProductSheetProps) {
+export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductSheetProps) {
   const [choices, setChoices] = useState<Record<string, string | boolean>>({});
   const [qty, setQty] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -133,6 +134,7 @@ export function ProductSheet({ product, onClose, onConfirm }: ProductSheetProps)
           {(product.options ?? []).map((group) => (
             <OptionGroupField
               key={group.id}
+              shopSlug={shopSlug}
               group={group}
               value={choices[group.id]}
               onChange={(val) => setChoices((prev) => ({ ...prev, [group.id]: val }))}

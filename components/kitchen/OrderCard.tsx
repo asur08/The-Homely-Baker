@@ -2,10 +2,11 @@
 
 import { useMemo } from 'react';
 import { formatInr } from '@/lib/format';
-import { describeTrayLine } from '@/lib/tray-format';
+import { describeTrayLine, linePhotoUrls } from '@/lib/tray-format';
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OrderCardActions } from '@/components/kitchen/OrderCardActions';
+import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
 
 interface OrderCardProps {
   shop: ShopConfig;
@@ -158,6 +159,7 @@ export function OrderCard({
         {order.lines.length > 0 && order.note && (
           <p className="text-ink/70">Note: {order.note}</p>
         )}
+        <ReferencePhotos urls={order.lines.flatMap((line) => linePhotoUrls(line, productMap))} label="Order reference photo" />
       </div>
 
       <OrderCardActions

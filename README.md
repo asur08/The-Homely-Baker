@@ -94,6 +94,18 @@ Bakers log in with a one-time code at `/login`, set up their shop at `/signup` (
 
 Ten designs live in `lib/themes.ts` (colours, typefaces, corner shapes and shadow). Bakers pick one at sign-up and can change it in the kitchen Settings tab. `/themes` shows all ten; in demo mode "Try it" opens the demo shop in that design until "Stop preview".
 
+### Stage C: photos and safety
+
+1. Run `npx supabase db push` to add:
+   - `0007_rate_limits.sql`: per-address and per-shop limits (10 orders per address per 10 minutes, 300 per shop per hour; enquiries, uploads and sign-ups too). Addresses are stored only as a short hash.
+   - `0008_money_checks.sql`: the database refuses unknown statuses, negative money and a deposit above the total or quote.
+   - `0009_photo_storage.sql`: the public `photos` storage bucket (2 MB, JPEG/PNG/WebP). On a project without Storage the migration does nothing; then create the bucket by hand with those settings.
+2. Photos: customers' reference photos and bakers' menu photos are shrunk on the phone, then uploaded with a one-time link from `POST /api/shops/<slug>/uploads`. Orders only accept photo links into that shop's own storage folder.
+3. Safety headers (frame blocking, no-referrer on order pages and more) live in `lib/security-headers.ts`.
+4. Every push and pull request runs `npm test`, `npm run typecheck`, `npm run lint` (no warnings allowed) and `npm run build` on GitHub Actions (`.github/workflows/ci.yml`).
+5. Terms and Privacy pages are at `/terms` and `/privacy`. They are plain-language drafts: replace `{SUPPORT_CONTACT}` and have a lawyer check them before public launch.
+6. Manual check: attach a reference photo to a custom-cake request and see it on the kitchen card; place 11 orders quickly from one phone and see the 11th refused with "Too many tries".
+
 ---
 
 ## Under-1-Day New Shop Onboarding Checklist

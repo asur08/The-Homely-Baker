@@ -77,3 +77,24 @@ describe('order and enquiry routes', () => {
     }
   });
 });
+
+describe('request size cap', () => {
+  it('answers 413 too_large for a body over 64 KB, before anything else', async () => {
+    const big = JSON.stringify({ note: 'x'.repeat(70 * 1024) });
+    for (const handler of [postOrder, postEnquiry]) {
+      const res = await handler(post(big), ctx);
+      expect(res.status).toBe(413);
+      expect(await res.json()).toMatchObject({ code: 'too_large' });
+    }
+  });
+
+  it('trusts a too-large Content-Length without reading the body', async () => {
+    const req = new Request('http://localhost/api/shops/eroor-demo/orders', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': String(5 * 1024 * 1024) },
+      body: '{}',
+    });
+    const res = await postOrder(req, ctx);
+    expect(res.status).toBe(413);
+  });
+});

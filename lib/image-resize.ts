@@ -1,4 +1,5 @@
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Largest photo we accept before shrinking (phone cameras often make 5–12 MB photos). */
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -25,7 +26,7 @@ function loadImage(dataUrl: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Validates image MIME and <= 5 MB file size, reads as a data URL, and downscales on canvas
+ * Validates image MIME and <= 15 MB file size, reads as a data URL, and downscales on canvas
  * to fit within `maxDim`. Falls back cleanly to the raw FileReader data URL when canvas 2D
  * is unavailable (e.g. jsdom).
  */
@@ -34,7 +35,7 @@ export async function resizeImageToDataUrl(file: File, maxDim = 1200): Promise<s
     throw new Error('Please upload an image file (JPG, PNG, or WebP).');
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    throw new Error('Image must be 5 MB or smaller.');
+    throw new Error('Image must be 15 MB or smaller.');
   }
 
   const rawDataUrl = await readFileAsDataUrl(file);

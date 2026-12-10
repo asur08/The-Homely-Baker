@@ -1,6 +1,7 @@
 import { formatInr } from '@/lib/format';
 import { THEME_DESIGNS } from '@/lib/themes';
 import type { SignupInput } from '@/lib/schemas';
+import { LegalLinks } from '@/components/legal/LegalPage';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -42,6 +43,7 @@ export function ReviewStep({ input }: { input: SignupInput }) {
           </li>
         ))}
       </ul>
+      <LegalLinks lead="By tapping Finish you agree to our" className="text-xs text-ink/75" />
     </div>
   );
 }

@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { formatInr } from '@/lib/format';
-import { resizeImageToDataUrl } from '@/lib/image-resize';
+import { uploadPhoto } from '@/lib/photo-upload';
 import type { OptionGroup } from '@/lib/types';
 
 interface OptionGroupFieldProps {
+  shopSlug: string;
   group: OptionGroup;
   value: string | boolean | undefined;
   onChange: (value: string | boolean) => void;
@@ -15,8 +17,9 @@ interface OptionGroupFieldProps {
 /**
  * Renders a single OptionGroup control (single choice, toggle, plaque text, or photo upload).
  */
-export function OptionGroupField({ group, value, onChange, onError }: OptionGroupFieldProps) {
+export function OptionGroupField({ shopSlug, group, value, onChange, onError }: OptionGroupFieldProps) {
   const textValue = typeof value === 'string' ? value : '';
+  const [uploading, setUploading] = useState(false);
 
   return (
     <div className="space-y-2">
@@ -89,23 +92,26 @@ export function OptionGroupField({ group, value, onChange, onError }: OptionGrou
         <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink/20 bg-butter/60 px-3.5 py-2 text-xs font-semibold text-ink hover:bg-butter">
             <ImagePlus className="h-3.5 w-3.5 text-accent" />
-            <span>Upload reference photo</span>
+            <span>{uploading ? 'Uploading photo…' : 'Upload reference photo'}</span>
             <input
               id={`opt-${group.id}`}
               type="file"
               accept="image/*"
               className="sr-only"
+              disabled={uploading}
               onChange={async (e) => {
                 const input = e.currentTarget;
                 const file = input.files?.[0];
                 if (!file) return;
+                setUploading(true);
                 try {
-                  const dataUrl = await resizeImageToDataUrl(file, 1200);
+                  const photo = await uploadPhoto(shopSlug, file, 'reference');
                   onError(null);
-                  onChange(dataUrl);
+                  onChange(photo);
                 } catch (err) {
                   onError(err instanceof Error ? err.message : 'Could not read the selected image');
                 } finally {
+                  setUploading(false);
                   input.value = '';
                 }
               }}

@@ -128,9 +128,9 @@ export function PageTransitionProvider({
         >
           <div
             ref={leftFlapRef}
-            className="relative h-full w-1/2 border-r border-[#3B2118]/50 bg-gradient-to-r from-[#5A372B] to-[#6E4836] shadow-2xl"
+            className="relative h-full w-1/2 border-r border-ink/50 bg-gradient-to-r from-ink to-ink/85 shadow-2xl"
           >
-            <div className="mx-auto mt-3 h-4 w-16 rounded-b-xl bg-[#3D231A]/75" />
+            <div className="mx-auto mt-3 h-4 w-16 rounded-b-xl bg-accent/60" />
             <div
               ref={leftHalfRef}
               style={{ clipPath: 'inset(0 50% 0 0)' }}
@@ -142,9 +142,9 @@ export function PageTransitionProvider({
 
           <div
             ref={rightFlapRef}
-            className="relative h-full w-1/2 border-l border-[#3B2118]/50 bg-gradient-to-l from-[#5A372B] to-[#6E4836] shadow-2xl"
+            className="relative h-full w-1/2 border-l border-ink/50 bg-gradient-to-l from-ink to-ink/85 shadow-2xl"
           >
-            <div className="mx-auto mt-3 h-4 w-16 rounded-b-xl bg-[#3D231A]/75" />
+            <div className="mx-auto mt-3 h-4 w-16 rounded-b-xl bg-accent/60" />
             <div
               ref={rightHalfRef}
               style={{ clipPath: 'inset(0 0 0 50%)' }}

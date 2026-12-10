@@ -388,6 +388,7 @@ export function MenuClient({
       <MobileTrayBar {...sharedTrayProps} />
 
       <ProductSheet
+        shopSlug={shop.slug}
         product={sheetProduct}
         onClose={() => setSheetProduct(null)}
         onConfirm={(product, choices, qty) => {

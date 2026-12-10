@@ -76,6 +76,7 @@ describe('cancellation policy agreement', () => {
       listOrdersForDate: async () => [],
       listSoldOut: async () => [],
       placeOrder,
+      supabaseUrl: 'https://test.supabase.co',
       now: () => NOW,
     };
     const body = { ...input({ whatsapp: '9000000002' }) };

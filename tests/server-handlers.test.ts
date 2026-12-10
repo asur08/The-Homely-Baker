@@ -53,6 +53,7 @@ function fakeDeps(settings: ShopSettings = { shopSlug: 'eroor-demo', takingOrder
     listSoldOut: async () => [],
     placeOrder,
     insertEnquiry,
+    supabaseUrl: 'https://test.supabase.co',
     now: () => NOW,
   };
   const stored = (call = 0): Order => placeOrder.mock.calls[call][1];

@@ -5,6 +5,7 @@ import type { CreateOrderInput } from '@/lib/repo/types';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { OrderCodeConflict, UnknownShopError } from '@/lib/server/errors';
 import { parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { badPhoto, orderPhotosOk } from '@/lib/server/photo-check';
 import { DEFAULT_SLOT_CAPACITY } from '@/lib/slots';
 import type { Order, ShopSettings } from '@/lib/types';
 
@@ -21,6 +22,8 @@ export interface OrderDeps {
    * OrderCodeConflict on a duplicate code and UnknownShopError on 'shop_not_found'.
    */
   placeOrder(shopId: string, order: Order, slotCapacity: number): Promise<void>;
+  /** The Supabase project address; photo links must point into its storage. */
+  supabaseUrl: string;
   now(): Date;
 }
 
@@ -38,6 +41,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  if (!orderPhotosOk(input.lines, shop.products, deps.supabaseUrl, shop.id)) return badPhoto();
   const [settings, existingOrders, soldOut] = await Promise.all([
     deps.getSettings(shop.id, slug),
     deps.listOrdersForDate(shop.id, slug, input.fulfilDate),
