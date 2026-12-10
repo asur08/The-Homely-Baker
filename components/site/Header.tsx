@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
+import { LanguageToggle } from '@/components/i18n/LanguageToggle';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X } from 'lucide-react';
@@ -15,6 +17,7 @@ interface HeaderProps {
  * Floating pill navigation bar that hides on scroll down, returns on scroll up, and shows live tray count.
  */
 export function Header({ shop }: HeaderProps) {
+  const t = useT();
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -49,11 +52,11 @@ export function Header({ shop }: HeaderProps) {
 
   const base = `/s/${shop.slug}`;
   const navLinks = [
-    { href: base, label: 'Home' },
-    { href: `${base}/menu`, label: 'Menu' },
-    ...(shop.occasions.length > 0 ? [{ href: `${base}/custom`, label: 'Custom cake' }] : []),
+    { href: base, label: t('home') },
+    { href: `${base}/menu`, label: t('menu') },
+    ...(shop.occasions.length > 0 ? [{ href: `${base}/custom`, label: t('customCake') }] : []),
   ];
-  const trayLabel = shop.boxes.length > 0 && shop.occasions.length === 0 ? 'Your box' : 'Your tray';
+  const trayLabel = shop.boxes.length > 0 && shop.occasions.length === 0 ? t('yourBox') : t('yourTray');
 
   return (
     <header
@@ -87,6 +90,7 @@ export function Header({ shop }: HeaderProps) {
         </TransitionLink>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle className="hidden sm:inline-flex" />
           <TransitionLink
             href={`${base}/menu`}
             aria-label={`View tray (${trayCount} items)`}

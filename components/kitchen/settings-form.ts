@@ -1,0 +1,75 @@
+import { feeToPaise } from '@/lib/money-input';
+import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
+import type { ShopConfig, ThemePresetName } from '@/lib/types';
+import type { PolicyChoice } from '@/components/signup/PolicyPicker';
+import type { SlotRow, ZoneRow } from '@/components/kitchen/SettingsLists';
+
+export interface SettingsForm {
+  customLeadDays: number;
+  closedDays: number[];
+  sameDayCutoff: string;
+  slots: SlotRow[];
+  zones: ZoneRow[];
+  minDeliveryText: string;
+  pausedBanner: string;
+  policyChoice: PolicyChoice;
+  customPolicy: string;
+  chime: boolean;
+  themePreset: ThemePresetName;
+}
+
+export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: boolean): SettingsForm {
+  const policy = shop.policies?.cancellation;
+  const preset = policy ? POLICY_PRESETS.indexOf(policy) : -1;
+  return {
+    customLeadDays: shop.customLeadDays,
+    closedDays: [...shop.closedDays],
+    sameDayCutoff: shop.sameDayCutoff,
+    slots: shop.slots.map((s) => ({ id: s.id, label: s.label, capacity: s.capacity ?? 10 })),
+    zones: shop.deliveryZones.map((z) => ({ id: z.id, label: z.label, feeText: String(z.feePaise / 100) })),
+    minDeliveryText: String(shop.minDeliveryOrderPaise / 100),
+    pausedBanner,
+    policyChoice: preset >= 0 ? preset : policy ? 'custom' : 'none',
+    customPolicy: preset >= 0 ? '' : (policy ?? ''),
+    chime,
+    themePreset: shop.themePreset,
+  };
+}
+
+/** The updated shop config, or the first problem in plain words. */
+export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopConfig } | { error: string } {
+  if (f.slots.some((s) => !s.label.trim())) return { error: 'Name each time slot' };
+  if (f.slots.some((s) => !Number.isInteger(s.capacity) || s.capacity < 1 || s.capacity > 100))
+    return { error: 'Each time slot takes between 1 and 100 orders' };
+  if (!Number.isInteger(f.customLeadDays) || f.customLeadDays < 0 || f.customLeadDays > 30)
+    return { error: 'Notice must be between 0 and 30 days' };
+  const zones: ShopConfig['deliveryZones'] = [];
+  for (const z of f.zones) {
+    if (!z.label.trim()) return { error: 'Name each delivery area' };
+    const fee = feeToPaise(z.feeText);
+    if ('error' in fee) return { error: `${z.label}: ${fee.error}` };
+    zones.push({ id: z.id, label: z.label.trim(), feePaise: fee.paise });
+  }
+  const min = feeToPaise(f.minDeliveryText);
+  if ('error' in min) return { error: `Minimum delivery order: ${min.error}` };
+  if (!f.pausedBanner.trim()) return { error: 'Write a pause message' };
+  if (f.policyChoice === 'custom' && !f.customPolicy.trim()) return { error: 'Write your cancellation policy' };
+
+  const cancellation =
+    f.policyChoice === 'none' ? undefined : f.policyChoice === 'custom' ? f.customPolicy.trim() : POLICY_PRESETS[f.policyChoice];
+  const { policies: _old, ...rest } = shop;
+  const next: ShopConfig = {
+    ...rest,
+    customLeadDays: f.customLeadDays,
+    closedDays: [...f.closedDays].sort(),
+    sameDayCutoff: f.sameDayCutoff,
+    slots: f.slots.map((s) => ({ id: s.id, label: s.label.trim(), capacity: s.capacity })),
+    deliveryZones: zones,
+    minDeliveryOrderPaise: min.paise,
+    themePreset: f.themePreset,
+    ...(cancellation ? { policies: { cancellation } } : {}),
+  };
+  const parsed = ShopConfigSchema.safeParse(next);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Please check your settings' };
+  return { config: parsed.data as ShopConfig };
+}

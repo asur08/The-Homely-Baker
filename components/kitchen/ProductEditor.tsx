@@ -1,0 +1,102 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { productFromInput, productIdFor } from '@/lib/shop-builder';
+import type { Product, ShopConfig } from '@/lib/types';
+import { SimpleProductFields, draftToInput, emptyProductDraft, type ProductDraft } from '@/components/signup/SimpleProductFields';
+
+interface ProductEditorProps {
+  shop: ShopConfig;
+  /** The item to edit, or undefined to add a new one. */
+  product?: Product;
+  takenIds: Set<string>;
+  nextSort: number;
+  disabled: boolean;
+  onSave: (product: Product) => Promise<boolean>;
+  onCancel: () => void;
+}
+
+const draftOf = (p: Product): ProductDraft => ({
+  name: p.name,
+  description: p.description ?? '',
+  priceText: String(p.pricePaise / 100),
+  category: p.category,
+  shape: p.shape,
+  bg: p.bg,
+  eggless: p.eggless,
+  veg: p.veg,
+  orderStyle: p.orderStyle === 'enquiry' ? 'enquiry' : 'simple',
+});
+
+/** Add or edit one menu item. Items with option groups or boxes keep those parts as they are. */
+export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onSave, onCancel }: ProductEditorProps) {
+  const limited = product !== undefined && (product.orderStyle === 'options' || product.orderStyle === 'box');
+  const [draft, setDraft] = useState<ProductDraft>(() => (product ? draftOf(product) : emptyProductDraft()));
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const r = draftToInput(draft);
+    if ('error' in r) return setError(r.error);
+    const { input } = r;
+    let next: Product;
+    if (!product) {
+      next = productFromInput(input, productIdFor(input.name, takenIds), nextSort, shop.customLeadDays * 24);
+    } else if (limited) {
+      next = { ...product, name: input.name, pricePaise: input.pricePaise, description: input.description };
+      if (!input.description) delete next.description;
+    } else {
+      const { description: _old, ...rest } = product;
+      next = {
+        ...rest,
+        ...(input.description ? { description: input.description, tagline: input.description } : {}),
+        name: input.name,
+        pricePaise: input.pricePaise,
+        category: input.category,
+        shape: input.shape,
+        bg: input.bg,
+        eggless: input.eggless,
+        veg: input.veg,
+        orderStyle: input.orderStyle,
+      };
+    }
+    setSaving(true);
+    setError(null);
+    const ok = await onSave(next);
+    setSaving(false);
+    if (!ok) setError("Couldn't save. Check your connection and try again.");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-ink/15 bg-butter/40 p-4">
+      <h3 className="text-sm font-semibold">{product ? `Edit ${product.name}` : 'New item'}</h3>
+      <SimpleProductFields
+        value={draft}
+        onChange={setDraft}
+        categories={shop.categories.length ? shop.categories : [{ id: draft.category, label: draft.category }]}
+        limited={limited}
+      />
+      {limited && product?.options && (
+        <div className="rounded-xl bg-cream p-3 text-xs">
+          <p className="font-semibold">Options: {product.options.map((o) => o.label).join(', ')}</p>
+          <p className="text-ink/70">Ask us to change options.</p>
+        </div>
+      )}
+      {limited && product?.orderStyle === 'box' && <p className="text-xs text-ink/70">Box sizes stay as they are. Ask us to change options.</p>}
+      {error && (
+        <p role="alert" className="text-sm font-medium text-accent">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-3">
+        <button type="submit" disabled={disabled || saving} className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-cream disabled:opacity-40">
+          Save item
+        </button>
+        <button type="button" onClick={onCancel} className="text-sm underline">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

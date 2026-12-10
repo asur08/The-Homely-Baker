@@ -1,0 +1,129 @@
+'use client';
+
+import { rupeesToPaise } from '@/lib/money-input';
+import type { SimpleProductInput } from '@/lib/schemas';
+
+export interface ProductDraft {
+  name: string;
+  description: string;
+  priceText: string;
+  category: string;
+  shape: SimpleProductInput['shape'];
+  bg: string;
+  eggless: boolean;
+  veg: boolean;
+  orderStyle: SimpleProductInput['orderStyle'];
+}
+
+export const emptyProductDraft = (): ProductDraft => ({
+  name: '',
+  description: '',
+  priceText: '',
+  category: 'cakes',
+  shape: 'round',
+  bg: '#F4DCE2',
+  eggless: false,
+  veg: false,
+  orderStyle: 'simple',
+});
+
+/** A typed item as SimpleProductInput, or the first plain-words problem. */
+export function draftToInput(d: ProductDraft): { input: SimpleProductInput } | { error: string } {
+  if (!d.name.trim()) return { error: 'Give the item a name' };
+  const price = rupeesToPaise(d.priceText);
+  if ('error' in price) return { error: price.error };
+  const description = d.description.trim();
+  return {
+    input: {
+      name: d.name.trim(),
+      ...(description ? { description } : {}),
+      pricePaise: price.paise,
+      category: d.category,
+      shape: d.shape,
+      bg: d.bg.toUpperCase(),
+      eggless: d.eggless,
+      veg: d.veg,
+      orderStyle: d.orderStyle,
+    },
+  };
+}
+
+interface SimpleProductFieldsProps {
+  value: ProductDraft;
+  onChange: (next: ProductDraft) => void;
+  categories: { id: string; label: string }[];
+  /** Fields locked for products with option groups or boxes. */
+  limited?: boolean;
+}
+
+const input = 'w-full rounded-xl border border-ink/20 bg-white px-3 py-2.5 text-base';
+const label = 'block space-y-1 text-sm font-medium';
+
+/** The fields for one simple menu item; used at sign-up and in the kitchen Menu tab. */
+export function SimpleProductFields({ value, onChange, categories, limited = false }: SimpleProductFieldsProps) {
+  const set = <K extends keyof ProductDraft>(key: K, v: ProductDraft[K]) => onChange({ ...value, [key]: v });
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className={label}>
+        <span>Item name</span>
+        <input className={input} value={value.name} onChange={(e) => set('name', e.target.value)} />
+      </label>
+      <label className={label}>
+        <span>Price (₹)</span>
+        <input className={input} inputMode="numeric" value={value.priceText} onChange={(e) => set('priceText', e.target.value)} />
+      </label>
+      <label className={`${label} sm:col-span-2`}>
+        <span>Short description (optional)</span>
+        <input className={input} value={value.description} onChange={(e) => set('description', e.target.value)} />
+      </label>
+      {!limited && (
+        <>
+          <label className={label}>
+            <span>Section</span>
+            <select className={input} value={value.category} onChange={(e) => set('category', e.target.value)}>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={label}>
+            <span>How customers order it</span>
+            <select
+              className={input}
+              value={value.orderStyle}
+              onChange={(e) => set('orderStyle', e.target.value as ProductDraft['orderStyle'])}
+            >
+              <option value="simple">Add to tray at this price</option>
+              <option value="enquiry">Ask for a quote (custom)</option>
+            </select>
+          </label>
+          <label className={label}>
+            <span>Picture shape</span>
+            <select className={input} value={value.shape} onChange={(e) => set('shape', e.target.value as ProductDraft['shape'])}>
+              <option value="round">Round</option>
+              <option value="square">Square</option>
+              <option value="tall">Tall</option>
+              <option value="wide">Wide</option>
+            </select>
+          </label>
+          <label className={label}>
+            <span>Picture colour</span>
+            <input type="color" className="h-11 w-full rounded-xl border border-ink/20" value={value.bg} onChange={(e) => set('bg', e.target.value)} />
+          </label>
+          <div className="flex gap-5 text-sm sm:col-span-2">
+            <label className="inline-flex items-center gap-2">
+              <input type="checkbox" checked={value.eggless} onChange={(e) => set('eggless', e.target.checked)} />
+              Eggless
+            </label>
+            <label className="inline-flex items-center gap-2">
+              <input type="checkbox" checked={value.veg} onChange={(e) => set('veg', e.target.checked)} />
+              Vegetarian
+            </label>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

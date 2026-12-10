@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
 import { useState } from 'react';
 import { Clock, Store, Truck } from 'lucide-react';
 import { formatInr } from '@/lib/format';
@@ -39,6 +40,7 @@ export function StepHow({
   onChange,
   onNext,
 }: StepHowProps) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const hasZones = shop.deliveryZones.length > 0;
   const deliveryAllowed = hasZones && subtotalPaise >= shop.minDeliveryOrderPaise;
@@ -96,7 +98,7 @@ export function StepHow({
           >
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
               <Store className="h-4 w-4 text-accent" />
-              Pickup
+              {t('pickup')}
             </span>
             <span className="text-xs text-ink/70">Free · {shop.area}</span>
           </button>
@@ -114,7 +116,7 @@ export function StepHow({
           >
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
               <Truck className="h-4 w-4 text-accent" />
-              Delivery
+              {t('delivery')}
             </span>
             <span className="text-xs text-ink/70">
               {!hasZones

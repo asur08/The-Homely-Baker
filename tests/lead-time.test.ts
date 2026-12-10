@@ -167,6 +167,7 @@ describe('getSlotAvailability', () => {
       id: 'ord-1',
       shopSlug: 'eroor-demo',
       code: 'ED-101',
+      accessToken: 'tok',
       status: 'confirmed',
       paymentStatus: 'unpaid',
       paidPaise: 0,

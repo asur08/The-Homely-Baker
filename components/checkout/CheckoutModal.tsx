@@ -1,11 +1,12 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { CheckoutInputSchema } from '@/lib/schemas';
-import { getSlotAvailability } from '@/lib/slots';
+import { slotsFromCounts } from '@/lib/slots';
 import { normalizeIndianPhone } from '@/lib/tray-format';
 import type { Order, Product, ShopConfig, TrayLine } from '@/lib/types';
 import { StepHow, type StepHowValues } from '@/components/checkout/StepHow';
@@ -21,9 +22,11 @@ interface CheckoutModalProps {
   lines: TrayLine[];
   takingOrders: boolean;
   onClearTray: () => void;
+  /** Products the baker marked sold out, by IST date. */
+  soldOutProductIdsByDay?: Record<string, string[]>;
 }
 
-const STEP_TITLES = ['How & when', 'Your details', 'Review & place order'] as const;
+const STEP_TITLES = ['stepHow', 'stepWho', 'stepReview'] as const;
 
 /**
  * Esc-closable 3-step no-account checkout modal saving orders before WhatsApp confirmation.
@@ -36,12 +39,16 @@ export function CheckoutModal({
   lines,
   takingOrders,
   onClearTray,
+  soldOutProductIdsByDay,
 }: CheckoutModalProps) {
+  const t = useT();
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [orders, setOrders] = useState<Order[]>([]);
+  /** Booked places per slot, for the date they were fetched for. */
+  const [booked, setBooked] = useState<{ date: string; bySlot: Record<string, number> } | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [policyAccepted, setPolicyAccepted] = useState(false);
   const [how, setHow] = useState<StepHowValues>({
     method: 'pickup',
     zone: shop.deliveryZones[0]?.id ?? '',
@@ -59,8 +66,8 @@ export function CheckoutModal({
 
   const subtotalPaise = useMemo(() => lines.reduce((sum, l) => sum + l.pricePaise, 0), [lines]);
   const leadTime = useMemo(
-    () => calculateEarliestDates({ config: shop, products, lines }),
-    [shop, products, lines],
+    () => calculateEarliestDates({ config: shop, products, lines, soldOutProductIdsByDay }),
+    [shop, products, lines, soldOutProductIdsByDay],
   );
 
   const wasOpenRef = useRef(false);
@@ -83,28 +90,40 @@ export function CheckoutModal({
 
   useEffect(() => {
     if (!open) return;
-    let active = true;
-    const repo = getOrderRepository();
-    const sync = () => {
-      repo.listOrders(shop.slug).then((list) => active && setOrders(list)).catch(() => {});
-    };
-    sync();
-    const unsubscribe = repo.subscribe(shop.slug, sync);
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      active = false;
-      unsubscribe();
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, shop.slug, onClose]);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   const effectiveDate = leadTime.days.some((d) => d.date === how.fulfilDate && d.enabled)
     ? how.fulfilDate
     : (leadTime.earliestDate ?? '');
+
+  // Counts only: in live mode customers cannot read the shop's orders.
+  useEffect(() => {
+    if (!open || !effectiveDate) return;
+    let active = true;
+    const repo = getOrderRepository();
+    const sync = () => {
+      repo
+        .getAvailability(shop.slug, effectiveDate)
+        .then((a) => active && setBooked({ date: effectiveDate, bySlot: a.bookedBySlot }))
+        .catch(() => {});
+    };
+    sync();
+    const unsubscribe = repo.subscribe(shop.slug, sync);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [open, shop.slug, effectiveDate]);
+
   const slots = useMemo(
-    () => (effectiveDate ? getSlotAvailability(shop, orders, effectiveDate) : []),
-    [shop, orders, effectiveDate],
+    () =>
+      effectiveDate
+        ? slotsFromCounts(shop, booked?.date === effectiveDate ? booked.bySlot : {})
+        : [],
+    [shop, booked, effectiveDate],
   );
   const effectiveSlotId =
     slots.find((s) => s.id === how.slotId && !s.full)?.id ?? slots.find((s) => !s.full)?.id ?? '';
@@ -135,6 +154,7 @@ export function CheckoutModal({
       fulfilDate: effectiveHow.fulfilDate,
       slotId: effectiveHow.slotId || null,
       lines,
+      policyAccepted: shop.policies?.cancellation ? policyAccepted : undefined,
     });
     if (!parsed.success) {
       setSubmitError(parsed.error.issues[0]?.message ?? 'Please check your order details.');
@@ -172,7 +192,7 @@ export function CheckoutModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="checkout-modal-title" className="font-display text-2xl font-semibold text-ink">
-              {createdOrder ? 'Order placed' : STEP_TITLES[step - 1]}
+              {createdOrder ? 'Order placed' : t(STEP_TITLES[step - 1])}
             </h2>
             {!createdOrder && <p className="mt-0.5 text-xs font-medium text-ink/65">Step {step} of 3</p>}
           </div>
@@ -227,6 +247,8 @@ export function CheckoutModal({
               submitting={submitting}
               submitError={submitError}
               onBack={() => setStep(2)}
+              policyAccepted={policyAccepted}
+              onPolicyChange={setPolicyAccepted}
               onPlaceOrder={handlePlaceOrder}
             />
           )}

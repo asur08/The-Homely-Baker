@@ -1,14 +1,21 @@
 import { formatInr } from '@/lib/format';
+import { orderStatusPath } from '@/lib/order-links';
+import { toWhatsAppNumber } from '@/lib/phone';
 import { calculateEnquiryTotalPaise } from '@/lib/pricing';
 import type { BoxDefinition, Enquiry, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
+import { itemName } from '@/lib/tray-format';
 
 function normalizeWhatsAppPhone(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  return digits.length === 10 ? `91${digits}` : digits;
+  return toWhatsAppNumber(phone);
 }
 
 function buildWaUrl(phone: string, text: string): string {
   return `https://wa.me/${normalizeWhatsAppPhone(phone)}?text=${encodeURIComponent(text)}`;
+}
+
+/** `Track & pay: <origin>/s/<slug>/order/<code>?k=<token>`: the customer's only way back to their order. */
+function trackAndPayLine(shopSlug: string, order: Pick<Order, 'code' | 'accessToken'>, origin: string): string {
+  return `Track & pay: ${origin}${orderStatusPath(shopSlug, order)}`;
 }
 
 function formatOptionChoices(product: Product | undefined, choices: Record<string, string | boolean>): string {
@@ -24,7 +31,7 @@ function formatOptionChoices(product: Product | undefined, choices: Record<strin
     } else if (group.type === 'text' && typeof val === 'string') {
       parts.push(`"${val}"`);
     } else if (group.type === 'photo' && typeof val === 'string') {
-      parts.push('Reference photo attached');
+      parts.push("Reference photo: I'll share it in this chat");
     }
   }
   return parts.join(', ');
@@ -36,19 +43,19 @@ function formatOrderLine(
   boxMap: Map<string, BoxDefinition>,
 ): string {
   if (line.type === 'simple') {
-    const name = productMap.get(line.productId)?.name ?? line.productId;
+    const name = itemName(line.productId, line.name, productMap);
     return `• ${line.qty}x ${name} — ${formatInr(line.pricePaise)}`;
   }
   if (line.type === 'options') {
     const product = productMap.get(line.productId);
-    const name = product?.name ?? line.productId;
+    const name = itemName(line.productId, line.name, productMap);
     const summary = formatOptionChoices(product, line.choices);
     const suffix = summary ? ` (${summary})` : '';
     return `• ${line.qty}x ${name}${suffix} — ${formatInr(line.pricePaise)}`;
   }
-  const boxName = boxMap.get(line.boxId)?.name ?? line.boxId;
+  const boxName = line.name ?? boxMap.get(line.boxId)?.name ?? line.boxId;
   const itemsText = line.items
-    .map((item) => `${item.qty}x ${productMap.get(item.productId)?.name ?? item.productId}`)
+    .map((item) => `${item.qty}x ${itemName(item.productId, item.name, productMap)}`)
     .join(', ');
   return `• ${boxName} (${line.size} pcs: ${itemsText}) — ${formatInr(line.pricePaise)}`;
 }
@@ -75,11 +82,13 @@ function formatFulfilmentMethod(
 
 /**
  * Builds a pre-filled WhatsApp URL addressed to the shop with the full order summary.
+ * `origin` (e.g. `window.location.origin`) makes the Track & pay link absolute.
  */
 export function buildWhatsAppOrderUrl(
   config: ShopConfig,
   order: Order,
   products: Product[],
+  origin: string,
 ): string {
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(config.boxes.map((b) => [b.id, b]));
@@ -114,9 +123,22 @@ export function buildWhatsAppOrderUrl(
     `Total: ${formatInr(order.totalPaise)}`,
     ...(order.depositPaise > 0 ? [`Deposit: ${formatInr(order.depositPaise)}`] : []),
     ...(order.note ? [`Note: ${order.note}`] : []),
+    '',
+    trackAndPayLine(config.slug, order, origin),
   ];
 
   return buildWaUrl(config.whatsapp, messageParts.join('\n'));
+}
+
+/**
+ * Builds a pre-filled WhatsApp URL from the shop to the customer with their Track & pay link.
+ */
+export function buildWhatsAppCustomerOrderUrl(config: ShopConfig, order: Order, origin: string): string {
+  const parts = [
+    `Hi ${order.customerName}, this is ${config.name} about your order ${order.code}.`,
+    trackAndPayLine(config.slug, order, origin),
+  ];
+  return buildWaUrl(order.whatsapp, parts.join('\n'));
 }
 
 /**
@@ -142,6 +164,9 @@ export function buildWhatsAppEnquiryUrl(config: ShopConfig, enquiry: Enquiry): s
     ...(enquiry.budget ? [`Budget: ${enquiry.budget}`] : []),
     `Method: ${methodLine}`,
     ...(enquiry.notes ? [`Notes: ${enquiry.notes}`] : []),
+    ...(enquiry.photoUrls.length > 0
+      ? [`Reference photos (${enquiry.photoUrls.length}): I'll share them in this chat`]
+      : []),
   ];
 
   return buildWaUrl(config.whatsapp, parts.join('\n'));
@@ -149,11 +174,12 @@ export function buildWhatsAppEnquiryUrl(config: ShopConfig, enquiry: Enquiry): s
 
 /**
  * Builds a pre-filled WhatsApp URL addressed to the customer with the shop's quote.
+ * Once the enquiry is converted, pass the order (and site origin) to add its code and Track & pay link.
  */
 export function buildWhatsAppQuoteUrl(
   config: ShopConfig,
   enquiry: Enquiry,
-  orderCode?: string,
+  link?: { order: Pick<Order, 'code' | 'accessToken'>; origin: string },
 ): string {
   const quotePaise = enquiry.quotePaise ?? 0;
   let totalPaise = quotePaise;
@@ -171,7 +197,7 @@ export function buildWhatsAppQuoteUrl(
 
   const parts = [
     `Hi ${enquiry.customerName}, here is your quote from ${config.name}!`,
-    ...(orderCode ? [`Order code: ${orderCode}`] : []),
+    ...(link ? [`Order code: ${link.order.code}`] : []),
     `For: ${enquiry.occasion} (${enquiry.weightKg} kg ${enquiry.flavour}${enquiry.eggless ? ', Eggless' : ''}) on ${enquiry.neededDate}`,
     `Cake quote: ${formatInr(quotePaise)}`,
     ...(deliveryPaise > 0 ? [`Delivery: ${formatInr(deliveryPaise)}`] : []),
@@ -180,6 +206,7 @@ export function buildWhatsAppQuoteUrl(
       ? [`Advance deposit to confirm: ${formatInr(enquiry.depositPaise)}`]
       : []),
     ...(enquiry.quoteNote ? [`Note: ${enquiry.quoteNote}`] : []),
+    ...(link ? [trackAndPayLine(config.slug, link.order, link.origin)] : []),
   ];
 
   return buildWaUrl(enquiry.whatsapp, parts.join('\n'));

@@ -7,6 +7,9 @@ import { HowItWorks } from '@/components/site/HowItWorks';
 import { OccasionTiles } from '@/components/site/OccasionTiles';
 import { SignatureCarousel } from '@/components/site/SignatureCarousel';
 import { SocialMarquee } from '@/components/site/SocialMarquee';
+import { LiteHome } from '@/components/site/LiteHome';
+import { isLightPlan } from '@/lib/shop-plan';
+import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 
 interface StorefrontPageProps {
   params: Promise<{ slug: string }>;
@@ -29,6 +32,13 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
   }
 
   const activeProducts = products.filter((p) => p.active);
+
+  if (isLightPlan(shop)) {
+    const today = toIstDateString(new Date());
+    const soldOut = await repo.listSoldOut(slug, today, addDaysToDateString(today, shop.bookingWindowDays));
+    return <LiteHome shop={shop} copy={copy} products={activeProducts} soldOutProductIdsByDay={soldOut} />;
+  }
+
   const featured = activeProducts.filter((p) => p.featured);
   const heroShowcase = featured.length > 0 ? featured : activeProducts;
   const sections = shop.sections ?? [

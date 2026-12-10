@@ -48,14 +48,14 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     cleanup();
   });
 
-  it('redirects ?shop=<slug> to /s/<slug> and leaves /s/[slug] untouched in middleware', () => {
+  it('redirects ?shop=<slug> to /s/<slug> and leaves /s/[slug] untouched in middleware', async () => {
     const queryReq = new NextRequest('https://example.com/?shop=eroor-demo');
-    const queryRes = middleware(queryReq);
+    const queryRes = await middleware(queryReq);
     expect(queryRes.status).toBe(307);
     expect(queryRes.headers.get('location')).toBe('https://example.com/s/eroor-demo');
 
     const directReq = new NextRequest('https://example.com/s/eroor-demo/menu');
-    const directRes = middleware(directReq);
+    const directRes = await middleware(directReq);
     expect(directRes.headers.get('location')).toBeNull();
   });
 
@@ -120,26 +120,26 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     expect(screen.getByText('From a tap on your phone to a box at your door.')).toBeTruthy();
   });
 
-  it('renders beurre-de-vanille tenant with Vanilla Butter & Caramel Rose theme and verified Eroor details', async () => {
+  it('renders candy-demo tenant with candy theme and placeholder demo details', async () => {
     const pageTree = await StorefrontPage({
-      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
+      params: Promise.resolve({ slug: 'candy-demo' }),
     });
     const siteTree = await ShopSiteLayout({
-      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
+      params: Promise.resolve({ slug: 'candy-demo' }),
       children: pageTree,
     });
     const fullTree = await ShopLayout({
-      params: Promise.resolve({ slug: 'beurre-de-vanille' }),
+      params: Promise.resolve({ slug: 'candy-demo' }),
       children: siteTree,
     });
 
     const { container } = render(fullTree);
-    const wrapper = container.querySelector('[data-shop-slug="beurre-de-vanille"]') as HTMLElement | null;
+    const wrapper = container.querySelector('[data-shop-slug="candy-demo"]') as HTMLElement | null;
     expect(wrapper?.style.getPropertyValue('--c-primary')).toBe('#F4DCE2');
     expect(wrapper?.style.getPropertyValue('--c-cream')).toBe('#FAF3E8');
     expect(wrapper?.style.getPropertyValue('--c-ink')).toBe('#3B2118');
-    expect(container.querySelectorAll('img[src*="/tenants/beurre-de-vanille/images/"]').length).toBeGreaterThanOrEqual(1);
-    expect(container.textContent).toContain('Eroor Rd, Opp. Apollo Pharmacy');
+    expect(container.querySelectorAll('img[src*="/tenants/candy-demo/"]').length).toBe(0);
+    expect(container.textContent).toContain('Demo Plot 7, Near Eroor South Junction');
   });
 
   it('shows the paused banner when shop takingOrders setting is false', async () => {

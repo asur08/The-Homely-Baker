@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
 import type { CategoryDef, OccasionDef } from '@/lib/types';
 
 interface MenuFiltersProps {
@@ -34,10 +35,11 @@ export function MenuFilters({
   onToggleVeg,
   onToggleSameDay,
 }: MenuFiltersProps) {
+  const t = useT();
   const quickChips = [
-    { label: 'Eggless', active: egglessOnly, toggle: onToggleEggless },
-    { label: 'Veg', active: vegOnly, toggle: onToggleVeg },
-    { label: 'Same day', active: sameDayOnly, toggle: onToggleSameDay },
+    { label: t('eggless'), active: egglessOnly, toggle: onToggleEggless },
+    { label: t('veg'), active: vegOnly, toggle: onToggleVeg },
+    { label: t('sameDay'), active: sameDayOnly, toggle: onToggleSameDay },
   ];
 
   return (

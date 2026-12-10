@@ -1,3 +1,5 @@
+import { newUuid } from '@/lib/uuid';
+
 export const ordersKey = (slug: string) => `orders:${slug}`;
 export const enquiriesKey = (slug: string) => `enquiries:${slug}`;
 export const settingsKey = (slug: string) => `settings:${slug}`;
@@ -27,18 +29,17 @@ export function readStorage<T>(key: string, fallback: T): T {
 export function writeStorage<T>(key: string, value: T): void {
   const storage = getStorage();
   if (!storage) return;
-  storage.setItem(key, JSON.stringify(value));
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+      throw new Error('Your browser storage is full. Remove a photo or try a smaller one.');
+    }
+    throw error;
+  }
 }
 
-export function generateId(): string {
-  if (
-    typeof globalThis.crypto !== 'undefined' &&
-    typeof globalThis.crypto.randomUUID === 'function'
-  ) {
-    return globalThis.crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
+export const generateId = newUuid;
 
 /**
  * Manages slug-scoped in-tab listeners, BroadcastChannel sync, and window storage events.

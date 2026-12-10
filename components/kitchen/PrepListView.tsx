@@ -18,6 +18,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
 
   const { counts, customLines } = useMemo(() => {
     const map = new Map<string, number>();
+    const names = new Map<string, string>();
     const cakes: { code: string; name: string; note: string; qty: number }[] = [];
 
     for (const order of orders) {
@@ -35,14 +36,16 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
         if (line.type === 'box') {
           for (const item of line.items) {
             map.set(item.productId, (map.get(item.productId) ?? 0) + item.qty);
+            if (item.name) names.set(item.productId, item.name);
           }
         } else if (line.type === 'simple') {
           map.set(line.productId, (map.get(line.productId) ?? 0) + line.qty);
+          if (line.name) names.set(line.productId, line.name);
         } else {
           const prod = productMap.get(line.productId);
           cakes.push({
             code: order.code,
-            name: prod?.name ?? line.productId,
+            name: line.name ?? prod?.name ?? line.productId,
             note: order.note ?? Object.values(line.choices).filter(Boolean).join(' · '),
             qty: line.qty,
           });
@@ -55,6 +58,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
         productId,
         qty,
         product: productMap.get(productId),
+        name: productMap.get(productId)?.name ?? names.get(productId) ?? productId,
       }))
       .sort((a, b) => b.qty - a.qty);
 
@@ -91,7 +95,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
         </p>
       ) : (
         <div className="space-y-3">
-          {counts.map(({ productId, qty, product }) => {
+          {counts.map(({ productId, qty, product, name }) => {
             const pct = Math.max(10, Math.round((qty / maxQty) * 100));
             return (
               <div key={productId} className="grid grid-cols-12 items-center gap-3">
@@ -110,7 +114,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-ink">
-                      {product?.name ?? productId}
+                      {name}
                     </p>
                     <p className="truncate text-[10px] text-ink/60">{product?.unit ?? 'units'}</p>
                   </div>

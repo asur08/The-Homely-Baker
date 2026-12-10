@@ -1,9 +1,9 @@
 import type { ShopRepository } from '@/lib/repo/types';
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
-import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
-import { copy as beurreCopy } from '@/tenants/beurre-de-vanille/copy';
-import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
+import { config as candyConfig } from '@/tenants/candy-demo/config';
+import { copy as candyCopy } from '@/tenants/candy-demo/copy';
+import { products as candyProducts } from '@/tenants/candy-demo/products';
 import { config as eroorDemoConfig } from '@/tenants/eroor-demo/config';
 import { copy as eroorDemoCopy } from '@/tenants/eroor-demo/copy';
 import { products as eroorDemoProducts } from '@/tenants/eroor-demo/products';
@@ -14,13 +14,14 @@ export interface TenantBundle {
   copy: ShopCopy;
 }
 
-const TENANTS: Record<string, TenantBundle> = {
-  'beurre-de-vanille': {
-    config: ShopConfigSchema.parse(beurreConfig),
-    products: beurreProducts
+/** Every demo tenant, validated. Also the source for `npm run seed` (live mode). */
+export const DEMO_TENANTS: Record<string, TenantBundle> = {
+  'candy-demo': {
+    config: ShopConfigSchema.parse(candyConfig),
+    products: candyProducts
       .map((product) => ProductSchema.parse(product))
       .sort((a, b) => a.sort - b.sort),
-    copy: beurreCopy,
+    copy: candyCopy,
   },
   'eroor-demo': {
     config: ShopConfigSchema.parse(eroorDemoConfig),
@@ -33,7 +34,7 @@ const TENANTS: Record<string, TenantBundle> = {
 
 /** Creates a ShopRepository backed by Zod-validated tenant config and product files. */
 export function createDemoShopRepository(
-  tenants: Record<string, TenantBundle> = TENANTS,
+  tenants: Record<string, TenantBundle> = DEMO_TENANTS,
 ): ShopRepository {
   return {
     async getShopBySlug(slug) {
@@ -44,6 +45,12 @@ export function createDemoShopRepository(
     },
     async getCopy(slug) {
       return tenants[slug]?.copy ?? null;
+    },
+    async getShopByDomain() {
+      return null;
+    },
+    async listSoldOut() {
+      return {};
     },
   };
 }

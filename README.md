@@ -49,9 +49,50 @@ npm run build       # next build
 - **`demo` (default / Stage 1 active):**
   - `getShopRepository()` loads Zod-validated tenant configs, products, and copy from `lib/repo/demo-shop.ts`.
   - `getOrderRepository()` stores orders, enquiries, and shop settings in `localStorage` scoped by shop slug (`orders:<slug>`, `enquiries:<slug>`, `settings:<slug>`) and syncs across tabs via `BroadcastChannel`. Tray state is stored in `tray:<slug>`.
-- **`live` (Stage 2 Supabase — not yet implemented):**
-  - Setting `NEXT_PUBLIC_DATA_MODE=live` currently throws an explicit Stage 2 error in `lib/repo/index.ts` (`Live Supabase repositories are not implemented yet (Stage 2). Set NEXT_PUBLIC_DATA_MODE=demo.`).
-  - Stage 2 will swap in Supabase implementations behind the same `ShopRepository` and `OrderRepository` interfaces in `lib/repo/types.ts`.
+- **`live` (Supabase):**
+  - `lib/repo/supabase.ts` implements the same `ShopRepository` and `OrderRepository` interfaces (`lib/repo/types.ts`) on the public anon key (`lib/supabase-client.ts`); row-level security in `supabase/migrations/` protects every shop's data.
+  - Customers place orders and enquiries through the server routes `/api/shops/<slug>/orders|enquiries` (service role, server only). Customer order and feedback lookups need the order link's `?k=` token.
+  - If `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` is missing, `lib/repo/index.ts` throws `Live mode needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. See .env.example.`
+
+### Live mode
+
+1. Create a Supabase project.
+2. `npx supabase link --project-ref <your-project-ref>`
+3. `npx supabase db push`
+4. Fill `.env.local` (copy `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+5. `npm run seed`
+6. `NEXT_PUBLIC_DATA_MODE=live npm run dev`
+
+> **Before any pilot:** the live path must pass the manual live check in `docs/superpowers/plans/2026-12-10-home-bakers-plan1-foundation.md` (Task 8, Step 5): place a pickup order, confirm the `orders` row and its total, open the success screen's `?k=` link, and check that a changed `k` shows "not found".
+
+### Live mode: baker login
+
+Bakers log in with a one-time code at `/login`, set up their shop at `/signup` (five short screens) and then run it from `/s/<their-link>/kitchen`, which only their own login can open. In demo mode none of this is needed: the kitchen opens without login and the Menu and Settings tabs are read-only.
+
+1. In Supabase → **Authentication → Sign In / Providers**, turn on **Phone** and connect an SMS provider. Indian SMS needs DLT-registered templates, so start that registration early.
+2. Turn on **Email** and edit the "Magic Link" email template so it shows the code: include `{{ .Token }}`. This is the fallback until SMS is ready.
+3. In **Authentication → URL Configuration**, set the Site URL to the deployed domain.
+4. Run `npx supabase db push` to add migrations `0004_accounts_menu.sql` (shop creation, sold-out days) and `0005_order_edit_safety.sql` (safe order edits).
+5. Manual check:
+   - sign up on phone A, then log in on phone B with the same number: you see the kitchen;
+   - log in with another number and open the first shop's kitchen: you see "no access";
+   - mark an item "Sold out today" in the Menu tab: today greys out for that item in checkout.
+
+### Stage B: customer order link
+
+1. Run `npx supabase db push` to add `0006_slot_availability.sql` (checkout reads how full each slot is, as counts only).
+2. Set `NEXT_PUBLIC_SITE_URL` to the deployed address (used by the sitemap and the kitchen's Share tab).
+3. **Personal links** (optional, e.g. `amma.example.com`):
+   - add the domain to the Vercel project, plus the wildcard `*.example.com` (Vercel asks for its nameservers for wildcard domains);
+   - set `NEXT_PUBLIC_ROOT_DOMAIN=example.com` and redeploy;
+   - customer pages then live on `<shop>.example.com`; login, sign-up and the kitchen stay on `example.com`. Without the setting everything keeps working on `/s/<shop>`.
+4. **Order alerts:** in the kitchen tap "Turn on order alerts" once per phone. Alerts and the chime work while the kitchen page is open; "Add to Home screen" makes it open like an app.
+5. **Malayalam:** the customer pages have an English / മലയാളം switch. The Malayalam words are a first draft: ask a native speaker to check `lib/i18n/dictionary.ts` before the pilot.
+6. Manual check: set a cancellation policy in Settings and confirm checkout needs the tick; fill a slot and confirm checkout greys it out; change an order's status in the kitchen and watch the customer page update within 30 seconds.
+
+### Shop designs
+
+Ten designs live in `lib/themes.ts` (colours, typefaces, corner shapes and shadow). Bakers pick one at sign-up and can change it in the kitchen Settings tab. `/themes` shows all ten; in demo mode "Try it" opens the demo shop in that design until "Stop preview".
 
 ---
 

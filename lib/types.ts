@@ -1,4 +1,14 @@
-export type ThemePresetName = 'candy' | 'heritage' | 'fresh';
+export type ThemePresetName =
+  | 'heritage'
+  | 'ganache'
+  | 'atelier'
+  | 'spice'
+  | 'fresh'
+  | 'coastal'
+  | 'kaapi'
+  | 'candy'
+  | 'pistachio'
+  | 'sunday';
 
 export type DisplayFontName = 'Fraunces' | 'Gluten';
 
@@ -117,6 +127,8 @@ export interface ShopConfig {
   occasions: OccasionDef[];
   categories: CategoryDef[];
   boxes: BoxDefinition[];
+  policies?: { cancellation: string };
+  plan?: 'free' | 'baker' | 'pro';
 }
 
 export type OptionGroup =
@@ -183,12 +195,15 @@ export type TrayLine =
   | {
       type: 'simple';
       productId: string;
+      /** Item name when ordered (set by the server), so receipts survive a hidden or renamed item. */
+      name?: string;
       qty: number;
       pricePaise: number;
     }
   | {
       type: 'options';
       productId: string;
+      name?: string;
       choices: Record<string, string | boolean>;
       qty: number;
       pricePaise: number;
@@ -196,8 +211,9 @@ export type TrayLine =
   | {
       type: 'box';
       boxId: string;
+      name?: string;
       size: number;
-      items: { productId: string; qty: number }[];
+      items: { productId: string; qty: number; name?: string }[];
       pricePaise: number;
     };
 
@@ -205,6 +221,8 @@ export interface Order {
   id: string;
   shopSlug: string;
   code: string;
+  /** Secret token required in customer order links (`?k=`). Empty for legacy stored orders. */
+  accessToken: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paidPaise: number;
@@ -224,6 +242,8 @@ export interface Order {
   deliveryPaise: number;
   totalPaise: number;
   source: OrderSource;
+  /** The cancellation policy wording the customer agreed to when ordering. */
+  policyText?: string;
   createdAt: string;
   confirmedAt?: string;
   statusChangedAt: string;

@@ -3,17 +3,21 @@
 import Link from 'next/link';
 import { ExternalLink, MessageSquareHeart, Star } from 'lucide-react';
 import { buildGoogleReviewUrl } from '@/lib/google-reviews';
-import type { OrderFeedback, ShopConfig } from '@/lib/types';
+import { orderStatusPath } from '@/lib/order-links';
+import type { Order, OrderFeedback, ShopConfig } from '@/lib/types';
 
 interface FeedbackListViewProps {
   shop: ShopConfig;
   feedback: OrderFeedback[];
+  /** Used to build order links that carry each order's secret token. */
+  orders: Order[];
 }
 
 /**
  * Kitchen Feedback & Reviews dashboard aggregating customer star ratings, tags, and Google handoff metrics.
  */
-export function FeedbackListView({ shop, feedback }: FeedbackListViewProps) {
+export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewProps) {
+  const orderByCode = new Map(orders.map((o) => [o.code.toUpperCase(), o]));
   const avgRating =
     feedback.length > 0
       ? (feedback.reduce((sum, item) => sum + item.rating, 0) / feedback.length).toFixed(1)
@@ -120,7 +124,10 @@ export function FeedbackListView({ shop, feedback }: FeedbackListViewProps) {
                     </span>
                   )}
                   <Link
-                    href={`/s/${shop.slug}/order/${entry.orderCode}`}
+                    href={orderStatusPath(shop.slug, {
+                      code: entry.orderCode,
+                      accessToken: orderByCode.get(entry.orderCode.toUpperCase())?.accessToken ?? '',
+                    })}
                     className="font-mono font-semibold text-accent hover:underline"
                   >
                     {entry.orderCode}

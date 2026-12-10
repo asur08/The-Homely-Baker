@@ -47,6 +47,8 @@ export interface CreateOrderInput {
   fulfilDate: string;
   slotId: string | null;
   lines: TrayLine[];
+  /** The customer ticked the shop's cancellation policy. */
+  policyAccepted?: boolean;
 }
 
 export interface CreateEnquiryInput {
@@ -89,11 +91,27 @@ export interface ShopRepository {
   getShopBySlug(slug: string): Promise<ShopConfig | null>;
   listProducts(slug: string): Promise<Product[]>;
   getCopy(slug: string): Promise<ShopCopy | null>;
+  /** The active shop serving `host` as its custom domain (always null in demo mode). */
+  getShopByDomain(host: string): Promise<ShopConfig | null>;
+  /** Sold-out product ids by IST date, for days from..to inclusive (always {} in demo mode). */
+  listSoldOut(slug: string, fromDay: string, toDay: string): Promise<Record<string, string[]>>;
+}
+
+/** How full a day is, as customers may see it: counts per slot and that day's sold-out products. */
+export interface DayAvailability {
+  bookedBySlot: Record<string, number>;
+  soldOutProductIds: string[];
 }
 
 export interface OrderRepository {
   listOrders(slug: string): Promise<Order[]>;
-  getOrderByCode(slug: string, code: string): Promise<Order | null>;
+  /** Public: booked counts per slot and sold-out products for one IST date. */
+  getAvailability(slug: string, date: string): Promise<DayAvailability>;
+  /**
+   * With `accessToken` (customer lookup) it must match the order's token, else null.
+   * Without it, this is a staff lookup.
+   */
+  getOrderByCode(slug: string, code: string, accessToken?: string): Promise<Order | null>;
   createOrder(slug: string, input: CreateOrderInput): Promise<Order>;
   updateOrderStatus(slug: string, orderId: string, status: OrderStatus): Promise<Order>;
   updateOrderPayment(
@@ -117,8 +135,15 @@ export interface OrderRepository {
   toggleOffer(slug: string, offerId: string, active: boolean): Promise<ShopOffer>;
   deleteOffer(slug: string, offerId: string): Promise<void>;
   listFeedback(slug: string): Promise<OrderFeedback[]>;
-  getFeedbackForOrder(slug: string, orderCode: string): Promise<OrderFeedback | null>;
-  submitFeedback(slug: string, input: SubmitFeedbackInput): Promise<OrderFeedback>;
-  markFeedbackGoogleClicked(slug: string, feedbackId: string): Promise<void>;
+  /**
+   * Feedback for one order. Customers pass the order's `accessToken` (from `?k=`): in live mode
+   * the token must match the order, so an order code alone reads nothing. Without a token this
+   * is a staff lookup. The three feedback methods ignore the token in demo mode.
+   */
+  getFeedbackForOrder(slug: string, orderCode: string, accessToken?: string): Promise<OrderFeedback | null>;
+  /** Customer feedback; live mode requires the order's `accessToken`. */
+  submitFeedback(slug: string, input: SubmitFeedbackInput, accessToken?: string): Promise<OrderFeedback>;
+  /** With `accessToken` (customer) it must match the feedback's order; without it, staff only. */
+  markFeedbackGoogleClicked(slug: string, feedbackId: string, accessToken?: string): Promise<void>;
   subscribe(slug: string, cb: () => void): () => void;
 }

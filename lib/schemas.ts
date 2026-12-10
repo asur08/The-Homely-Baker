@@ -1,12 +1,34 @@
 import { z } from 'zod';
+import { normalizeIndianPhone } from '@/lib/phone';
 
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected 6-digit hex color');
 const IntPaiseSchema = z.number().int().nonnegative();
 const TimeHHMM = z.string().regex(/^\d{2}:\d{2}$/, 'Expected HH:mm time');
-const DateYYYYMMDD = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date');
+/** True when a YYYY-MM-DD string names a real calendar day (rejects 2026-02-30, 2026-13-45). */
+function isCalendarDate(value: string): boolean {
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+const DateYYYYMMDD = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date')
+  .refine(isCalendarDate, 'Enter a real calendar date');
 const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
 
-export const ThemePresetSchema = z.enum(['candy', 'heritage', 'fresh']);
+export const ThemePresetSchema = z.enum([
+  'heritage',
+  'ganache',
+  'atelier',
+  'spice',
+  'fresh',
+  'coastal',
+  'kaapi',
+  'candy',
+  'pistachio',
+  'sunday',
+]);
 
 export const ThemeTokensSchema = z.object({
   primary: HexColorSchema,
@@ -145,6 +167,9 @@ export const ShopConfigSchema = z.object({
     }),
   ),
   boxes: z.array(BoxDefinitionSchema),
+  policies: z.object({ cancellation: z.string().trim().min(1).max(600) }).optional(),
+  /** Always taken from the shops.plan column in live mode, never from what staff save. */
+  plan: z.enum(['free', 'baker', 'pro']).optional(),
 });
 
 export const OptionGroupSchema = z.discriminatedUnion('type', [
@@ -220,12 +245,14 @@ export const TrayLineSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('simple'),
     productId: z.string().min(1),
+    name: z.string().max(120).optional(),
     qty: z.number().int().positive(),
     pricePaise: IntPaiseSchema,
   }),
   z.object({
     type: z.literal('options'),
     productId: z.string().min(1),
+    name: z.string().max(120).optional(),
     choices: z.record(z.union([z.string(), z.boolean()])),
     qty: z.number().int().positive(),
     pricePaise: IntPaiseSchema,
@@ -233,8 +260,11 @@ export const TrayLineSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('box'),
     boxId: z.string().min(1),
+    name: z.string().max(120).optional(),
     size: z.number().int().positive(),
-    items: z.array(z.object({ productId: z.string().min(1), qty: z.number().int().positive() })),
+    items: z.array(
+      z.object({ productId: z.string().min(1), qty: z.number().int().positive(), name: z.string().max(120).optional() }),
+    ),
     pricePaise: IntPaiseSchema,
   }),
 ]);
@@ -252,6 +282,8 @@ export const CheckoutInputSchema = z
     fulfilDate: DateYYYYMMDD,
     slotId: z.string().nullable(),
     lines: z.array(TrayLineSchema).min(1, 'Your tray is empty'),
+    /** The customer ticked the shop's cancellation policy (required when the shop has one). */
+    policyAccepted: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.method === 'delivery') {
@@ -289,3 +321,51 @@ export const EnquiryInputSchema = z
       ctx.addIssue({ code: 'custom', path: ['zone'], message: 'Select a delivery zone' });
     }
   });
+
+/** Cancellation and refund wording a baker can pick at sign-up or in Settings. */
+export const POLICY_PRESETS: readonly string[] = [
+  'Advance is non-refundable once your order is confirmed.',
+  'Cancel at least 2 days before for a full refund of the advance. After that the advance is non-refundable.',
+  'Custom cakes: advance is non-refundable. Other items: cancel by the day before for a full refund.',
+];
+
+/** One menu item as a baker types it at sign-up or in the kitchen Menu tab. */
+export const SimpleProductInputSchema = z.object({
+  name: z.string().trim().min(1, 'Give the item a name').max(60, 'Keep the name under 60 characters'),
+  description: z.string().trim().max(300).optional(),
+  pricePaise: z.number().int().min(100, 'Enter a price of at least ₹1').max(10_000_000, 'Enter a price up to ₹1,00,000'),
+  category: z.string().min(1),
+  shape: z.enum(['round', 'square', 'tall', 'wide']),
+  bg: HexColorSchema,
+  eggless: z.boolean(),
+  veg: z.boolean(),
+  orderStyle: z.enum(['simple', 'enquiry']),
+});
+
+/** Everything the five sign-up screens collect, checked once on the server. */
+export const SignupInputSchema = z.object({
+  shopName: z.string().trim().min(2, 'Enter your shop name').max(60),
+  slug: z.string().trim().min(1, 'Choose a link name'),
+  whatsapp: z
+    .string()
+    .refine((v) => /^[6-9]\d{9}$/.test(normalizeIndianPhone(v)), 'Enter a valid 10-digit WhatsApp number'),
+  upiId: z.string().trim().regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, 'Enter a UPI ID like name@bank'),
+  fssai: z.string().trim().regex(/^\d{14}$/, 'FSSAI number has 14 digits'),
+  area: z.string().trim().min(2, 'Enter your area').max(60),
+  themePreset: ThemePresetSchema,
+  customLeadDays: z.number().int().min(0).max(30),
+  closedDays: z.array(z.number().int().min(0).max(6)),
+  sameDayCutoff: TimeHHMM,
+  slots: z
+    .array(z.object({ label: z.string().trim().min(1, 'Name each time slot'), capacity: z.number().int().min(1).max(100) }))
+    .min(1, 'Add at least one time slot')
+    .max(6),
+  deliveryZones: z
+    .array(z.object({ label: z.string().trim().min(1, 'Name each delivery area'), feePaise: IntPaiseSchema }))
+    .max(10),
+  products: z.array(SimpleProductInputSchema).min(1, 'Add at least one item').max(10, 'Add up to 10 items for now'),
+  policy: z.string().trim().min(1).max(600).optional(),
+});
+
+export type SimpleProductInput = z.infer<typeof SimpleProductInputSchema>;
+export type SignupInput = z.infer<typeof SignupInputSchema>;

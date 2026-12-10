@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computeProofMetrics } from '@/lib/proof';
+import { writeStorage } from '@/lib/repo/demo-storage';
 import { createDemoOrderRepository, createDemoShopRepository } from '@/lib/repo/demo';
 import { getOrderRepository, getShopRepository } from '@/lib/repo';
 import { config } from '@/tenants/eroor-demo/config';
@@ -199,6 +200,37 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     expect(afterConfirmMetrics.bookedPaise).toBe(converted.totalPaise + newOrder.totalPaise);
   });
 
+  it('demo getOrderByCode requires the matching token', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+    const input = {
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+      method: 'pickup' as const,
+      fulfilDate: '2026-12-10',
+      slotId: config.slots[0].id,
+      lines: [{ type: 'simple' as const, productId: simple.id, qty: 1, pricePaise: 0 }],
+    };
+    const first = await repo.createOrder('eroor-demo', input);
+    const second = await repo.createOrder('eroor-demo', input);
+    expect(first.accessToken).toMatch(/^[A-Za-z0-9_-]{32}$/);
+
+    expect((await repo.getOrderByCode('eroor-demo', first.code, first.accessToken))?.id).toBe(first.id);
+    expect(await repo.getOrderByCode('eroor-demo', first.code, 'wrong')).toBeNull();
+    expect(await repo.getOrderByCode('eroor-demo', second.code, first.accessToken)).toBeNull();
+    expect((await repo.getOrderByCode('eroor-demo', first.code))?.id).toBe(first.id);
+  });
+
+  it('treats legacy orders without a token as staff-only', async () => {
+    const repo = createDemoOrderRepository();
+    writeStorage('orders:eroor-demo', [
+      { id: 'old', shopSlug: 'eroor-demo', code: 'ED-2222', lines: [] },
+    ]);
+    expect(await repo.getOrderByCode('eroor-demo', 'ED-2222', '')).toBeNull();
+    expect(await repo.getOrderByCode('eroor-demo', 'ED-2222', 'anything')).toBeNull();
+    expect((await repo.getOrderByCode('eroor-demo', 'ED-2222'))?.id).toBe('old');
+  });
+
   it('excludes cancelled orders from bookedPaise and collectedPaise in computeProofMetrics', () => {
     const baseOrder: Order = {
       id: 'ord-1',
@@ -218,6 +250,7 @@ describe('demo OrderRepository isolation and proof tracking', () => {
       deliveryPaise: 0,
       totalPaise: 50000,
       source: 'site',
+      accessToken: 'tok-1',
       createdAt: '2026-12-04T10:00:00Z',
       confirmedAt: '2026-12-04T10:05:00Z',
       statusChangedAt: '2026-12-04T12:00:00Z',
@@ -392,12 +425,82 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     expect(() => unsub()).not.toThrow();
   });
 
-  it('factory returns demo repos by default and throws a clear error for live mode', () => {
+  it('factory returns demo repos by default', async () => {
     expect(getShopRepository()).toBeDefined();
     expect(getOrderRepository()).toBeDefined();
+    expect(await getShopRepository().getShopByDomain('cakes.example.com')).toBeNull();
+  });
 
+  it('live mode without env explains what is missing', () => {
+    const saved = {
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    };
     process.env.NEXT_PUBLIC_DATA_MODE = 'live';
-    expect(() => getShopRepository()).toThrow(/live/i);
-    expect(() => getOrderRepository()).toThrow(/live/i);
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
+    try {
+      const message =
+        'Live mode needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. See .env.example.';
+      expect(() => getShopRepository()).toThrow(message);
+      expect(() => getOrderRepository()).toThrow(message);
+    } finally {
+      if (saved.url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = saved.url;
+      if (saved.key === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = saved.key;
+    }
+  });
+
+  it('live mode with env returns live repositories without loading Supabase up front', () => {
+    process.env.NEXT_PUBLIC_DATA_MODE = 'live';
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:54321');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon-key');
+    try {
+      const shopRepo = getShopRepository();
+      const orderRepo = getOrderRepository();
+      expect(shopRepo).not.toBe(createDemoShopRepository());
+      expect(typeof shopRepo.getShopByDomain).toBe('function');
+      expect((shopRepo as unknown as { then?: unknown }).then).toBeUndefined();
+      const unsubscribe = orderRepo.subscribe('eroor-demo', () => {});
+      expect(typeof unsubscribe).toBe('function');
+      unsubscribe();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('rejects a paid amount above the order total', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+    const order = await repo.createOrder('eroor-demo', {
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+      method: 'pickup',
+      fulfilDate: '2026-12-10',
+      slotId: config.slots[0].id,
+      lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: 0 }],
+    });
+    await expect(
+      repo.updateOrderPayment('eroor-demo', order.id, 'paid', order.totalPaise + 1),
+    ).rejects.toThrow('Paid amount cannot be more than the order total');
+    expect((await repo.updateOrderPayment('eroor-demo', order.id, 'paid', order.totalPaise)).paidPaise).toBe(
+      order.totalPaise,
+    );
+  });
+});
+
+describe('writeStorage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reports a full browser storage clearly', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(() => writeStorage('k', 1)).toThrow(
+      'Your browser storage is full. Remove a photo or try a smaller one.',
+    );
   });
 });

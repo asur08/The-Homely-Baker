@@ -7,8 +7,8 @@ import { PrepListView } from '@/components/kitchen/PrepListView';
 import { MenuClient } from '@/components/menu/MenuClient';
 import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
-import { config as beurreConfig } from '@/tenants/beurre-de-vanille/config';
-import { products as beurreProducts } from '@/tenants/beurre-de-vanille/products';
+import { config as candyConfig } from '@/tenants/candy-demo/config';
+import { products as candyProducts } from '@/tenants/candy-demo/products';
 import type { Order } from '@/lib/types';
 
 describe('motion safety, ProductVisual fallback, and PrepListView aggregation', () => {
@@ -47,6 +47,7 @@ describe('motion safety, ProductVisual fallback, and PrepListView aggregation', 
         id: '1',
         shopSlug: config.slug,
         code: 'ED-1111',
+        accessToken: 'tok',
         status: 'preparing',
         paymentStatus: 'unpaid',
         paidPaise: 0,
@@ -77,6 +78,7 @@ describe('motion safety, ProductVisual fallback, and PrepListView aggregation', 
         id: '2',
         shopSlug: config.slug,
         code: 'ED-2222',
+        accessToken: 'tok',
         status: 'handed',
         paymentStatus: 'paid',
         paidPaise: 38000,
@@ -105,10 +107,10 @@ describe('motion safety, ProductVisual fallback, and PrepListView aggregation', 
     expect(view.textContent).not.toContain('7');
   });
 
-  it('renders left-docked box slots and supports Chef mix assortment fill for beurre-de-vanille', () => {
+  it('renders left-docked box slots and supports Chef mix assortment fill for candy-demo', () => {
     window.localStorage.clear();
     const { container } = render(
-      <MenuClient shop={beurreConfig} products={beurreProducts.filter((p) => p.active)} />,
+      <MenuClient shop={candyConfig} products={candyProducts.filter((p) => p.active)} />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Box of 6/i }));

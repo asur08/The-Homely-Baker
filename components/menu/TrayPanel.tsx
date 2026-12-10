@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { summarizeOptionChoices } from '@/lib/tray-format';
@@ -18,6 +19,8 @@ interface TrayContentsProps {
   onRemoveLine: (index: number) => void;
   onClearTray: () => void;
   onCheckout: () => void;
+  /** Products the baker marked sold out, by IST date. */
+  soldOutProductIdsByDay?: Record<string, string[]>;
 }
 
 /**
@@ -34,13 +37,15 @@ export function TrayContents({
   onRemoveLine,
   onClearTray,
   onCheckout,
+  soldOutProductIdsByDay,
 }: TrayContentsProps) {
+  const t = useT();
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(shop.boxes.map((b) => [b.id, b]));
   const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
   const canSubmit = checkoutState.ok && takingOrders;
   const blockedReason = !takingOrders
-    ? 'Orders are currently paused'
+    ? t('ordersPaused')
     : !checkoutState.ok
       ? checkoutState.reason
       : null;
@@ -78,7 +83,7 @@ export function TrayContents({
 
       {lines.length === 0 ? (
         <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/15 bg-cream/60 px-3.5 py-5 text-center text-xs text-ink/65">
-          Your tray is empty. Add bakes, cakes, or build a custom box.
+          {t('trayEmpty')}
         </p>
       ) : (
         <ul className="divide-y divide-ink/10">
@@ -163,11 +168,11 @@ export function TrayContents({
         </ul>
       )}
 
-      <LeadTimeNote shop={shop} products={products} lines={lines} />
+      <LeadTimeNote shop={shop} products={products} lines={lines} soldOutProductIdsByDay={soldOutProductIdsByDay} />
 
       <div className="space-y-1.5 border-t border-ink/10 pt-3 text-xs">
         <div className="flex items-center justify-between text-sm font-bold text-ink">
-          <span>Subtotal</span>
+          <span>{t('subtotal')}</span>
           <span>{formatInr(subtotalPaise)}</span>
         </div>
         <p className="text-ink/70">
@@ -184,7 +189,7 @@ export function TrayContents({
           onClick={onCheckout}
           className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
         >
-          Check out
+          {t('checkOut')}
         </button>
         {blockedReason && (
           <p className="text-center text-xs font-medium text-accent">{blockedReason}</p>

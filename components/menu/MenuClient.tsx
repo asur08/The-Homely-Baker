@@ -24,6 +24,10 @@ export interface MenuClientProps {
   initialCategory?: string;
   initialBox?: string;
   initialSize?: number;
+  /** Products the baker marked sold out, by IST date. */
+  soldOutProductIdsByDay?: Record<string, string[]>;
+  /** Light order page: no GSAP motion (cheap phones). */
+  lite?: boolean;
 }
 
 /**
@@ -36,7 +40,10 @@ export function MenuClient({
   initialCategory,
   initialBox,
   initialSize,
+  soldOutProductIdsByDay,
+  lite = false,
 }: MenuClientProps) {
+  const noMotion = () => lite || prefersReducedMotion();
   const tray = useTrayStore(shop.slug);
   const [mounted, setMounted] = useState(false);
   const [takingOrders, setTakingOrders] = useState(true);
@@ -137,7 +144,7 @@ export function MenuClient({
   };
 
   const pulseLeftBox = () => {
-    if (prefersReducedMotion() || !ensureGsapRegistered()) return;
+    if (noMotion() || !ensureGsapRegistered()) return;
     const boxEl = leftDockRef.current?.querySelector<HTMLElement>('[data-testid="box-builder"]');
     if (!boxEl) return;
     gsap.fromTo(
@@ -157,7 +164,7 @@ export function MenuClient({
 
     const targetIdx = getNextSlotIndex(matchingBox.id, sizeToStart);
     const shouldAnimate =
-      targetIdx !== null && Boolean(sourceEl) && !prefersReducedMotion() && ensureGsapRegistered();
+      targetIdx !== null && Boolean(sourceEl) && !noMotion() && ensureGsapRegistered();
 
     if (shouldAnimate && targetIdx !== null) {
       markSlotInFlight(targetIdx);
@@ -186,7 +193,7 @@ export function MenuClient({
       product &&
       cardVisual &&
       targetIdx !== null &&
-      !prefersReducedMotion() &&
+      !noMotion() &&
       ensureGsapRegistered()
     ) {
       markSlotInFlight(targetIdx);
@@ -227,7 +234,7 @@ export function MenuClient({
           document.querySelector<HTMLElement>(
             `[data-menu-card="${pick.id}"] [data-product-visual]`,
           ) ?? null;
-        if (cardVisual && !prefersReducedMotion() && ensureGsapRegistered()) {
+        if (cardVisual && !noMotion() && ensureGsapRegistered()) {
           markSlotInFlight(slotIdx);
           tray.addToBox(pick.id);
           window.setTimeout(() => {
@@ -249,7 +256,7 @@ export function MenuClient({
 
   const gridRef = useRef<HTMLDivElement>(null);
   const runFilterWithFlip = (update: () => void) => {
-    if (prefersReducedMotion() || !gridRef.current || !ensureGsapRegistered()) {
+    if (noMotion() || !gridRef.current || !ensureGsapRegistered()) {
       update();
       return;
     }
@@ -281,6 +288,7 @@ export function MenuClient({
       tray.clearTray();
     },
     onCheckout: () => setCheckoutOpen(true),
+    soldOutProductIdsByDay,
   };
 
   return (
@@ -359,7 +367,7 @@ export function MenuClient({
             products={filteredProducts}
             simpleQtyById={simpleQtyById}
             onAddSimple={(item, sourceEl) => {
-              launchFlyToTray(sourceEl ?? null, item, 'tray');
+              if (!lite) launchFlyToTray(sourceEl ?? null, item, 'tray');
               tray.addSimple(item);
               pushToast(`Added ${item.name}`, 'success');
             }}
@@ -397,6 +405,7 @@ export function MenuClient({
         lines={displayLines}
         takingOrders={takingOrders}
         onClearTray={tray.clearTray}
+        soldOutProductIdsByDay={soldOutProductIdsByDay}
       />
     </div>
   );

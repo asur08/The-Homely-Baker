@@ -1,0 +1,124 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import {
+  enquiryToRow,
+  orderFromRow,
+  orderToRow,
+  productFromRow,
+  shopFromRow,
+  type OrderRow,
+} from '@/lib/repo/supabase-mappers';
+import type { EnquiryDeps } from '@/lib/server/create-enquiry';
+import type { OrderDeps } from '@/lib/server/create-order';
+import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
+import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
+
+// SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
+// The `server-only` package is not installed, so a runtime guard stops browser use instead.
+
+function fail(what: string, error: { message: string }): never {
+  throw new Error(`${what} failed: ${error.message}`);
+}
+
+function adminClient(): SupabaseClient {
+  if (typeof window !== 'undefined') {
+    throw new Error('lib/server/supabase-admin must only run on the server');
+  }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) {
+    throw new NotConfiguredError('NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set');
+  }
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+/**
+ * Service-role dependencies for the order and enquiry handlers. Reads env vars only when
+ * called (never at import), so builds work without them; throws NotConfiguredError if unset.
+ */
+export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps {
+  const db = adminClient();
+
+  return {
+    async getShop(slug) {
+      const shop = await db.from('shops').select('id, slug, plan, config').eq('slug', slug).eq('active', true).maybeSingle();
+      if (shop.error) fail('getShop', shop.error);
+      if (!shop.data) return null;
+      const products = await db
+        .from('products')
+        .select('product_id, details')
+        .eq('shop_id', shop.data.id)
+        .eq('active', true)
+        .order('sort');
+      if (products.error) fail('listProducts', products.error);
+      return {
+        id: shop.data.id as string,
+        config: shopFromRow(shop.data),
+        products: products.data.map(productFromRow),
+      };
+    },
+
+    async getSettings(shopId, slug) {
+      const { data, error } = await db
+        .from('shop_settings')
+        .select('taking_orders, chime')
+        .eq('shop_id', shopId)
+        .maybeSingle();
+      if (error) fail('getSettings', error);
+      // A shop without a settings row takes orders, matching the column default and demo mode.
+      if (!data) return { shopSlug: slug, takingOrders: true };
+      return { shopSlug: slug, takingOrders: data.taking_orders, chime: data.chime };
+    },
+
+    async listOrdersForDate(shopId, slug, date) {
+      const { data, error } = await db.from('orders').select('*').eq('shop_id', shopId).eq('fulfil_date', date);
+      if (error) fail('listOrdersForDate', error);
+      return (data as OrderRow[]).map((row) => orderFromRow(row, slug));
+    },
+
+    async listSoldOut(shopId, day) {
+      const { data, error } = await db.from('sold_out').select('product_ids').eq('shop_id', shopId).eq('day', day).maybeSingle();
+      if (error) fail('listSoldOut', error);
+      return (data?.product_ids as string[] | undefined) ?? [];
+    },
+
+    async placeOrder(shopId, order, slotCapacity) {
+      const { error } = await db.rpc('place_order', {
+        p_shop_id: shopId,
+        p_order: orderToRow(order),
+        p_slot_capacity: slotCapacity,
+      });
+      if (error) throw mapPlaceOrderError(error);
+    },
+
+    async insertEnquiry(shopId, enquiry) {
+      const { error } = await db.from('enquiries').insert({ ...enquiryToRow(enquiry), shop_id: shopId });
+      if (error) fail('insertEnquiry', error);
+    },
+
+    async isSlugTaken(slug) {
+      const { data, error } = await db.from('shops').select('id').eq('slug', slug).maybeSingle();
+      if (error) fail('isSlugTaken', error);
+      return data !== null;
+    },
+
+    async createShop(userId, built) {
+      const { data, error } = await db.rpc('create_shop_for_owner', {
+        p_user_id: userId,
+        p_slug: built.config.slug,
+        p_config: built.config,
+        p_copy: built.copy,
+        p_products: built.products.map((p) => ({ product_id: p.id, details: p, active: p.active, sort: p.sort })),
+      });
+      if (error) {
+        if (error.message.includes('slug_taken')) throw new SignupConflict('slug_taken');
+        if (error.message.includes('already_has_shop')) throw new SignupConflict('already_has_shop');
+        fail('createShop', error);
+      }
+      return { shopId: data as string };
+    },
+
+    now: () => new Date(),
+  };
+}

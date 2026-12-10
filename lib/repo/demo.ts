@@ -1,5 +1,8 @@
-import { generateOrderCode } from '@/lib/order-code';
+import { buildEnquiryOrder, buildSiteOrder } from '@/lib/build-order';
+import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
+import { countBookedBySlot } from '@/lib/slots';
+import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
 import {
@@ -68,10 +71,20 @@ export function createDemoOrderRepository(
       return readOrders(slug);
     },
 
-    async getOrderByCode(slug, code) {
+    async getAvailability(slug, date) {
+      // Demo mode keeps no sold-out lists (see DemoShopRepository.listSoldOut).
+      return { bookedBySlot: countBookedBySlot(readOrders(slug), date), soldOutProductIds: [] };
+    },
+
+    async getOrderByCode(slug, code, accessToken) {
       const target = code.trim().toUpperCase();
       if (!target) return null;
-      return readOrders(slug).find((o) => o.code.toUpperCase() === target) ?? null;
+      const order = readOrders(slug).find((o) => o.code.toUpperCase() === target);
+      if (!order) return null;
+      if (accessToken === undefined) return order; // staff lookup
+      // Legacy orders stored without a token can never match a customer lookup.
+      if (!order.accessToken || order.accessToken !== accessToken) return null;
+      return order;
     },
 
     async createOrder(slug, input: CreateOrderInput) {
@@ -86,6 +99,9 @@ export function createDemoOrderRepository(
       if (input.lines.length === 0) {
         throw new Error('Cannot create an order with an empty tray');
       }
+      if (config.policies?.cancellation && input.policyAccepted !== true) {
+        throw new Error('Please agree to the cancellation policy.');
+      }
 
       const products = await shopRepo.listProducts(slug);
       const totals = recalculateOrderTotals(config, products, input.lines, input.method, input.zone);
@@ -93,32 +109,16 @@ export function createDemoOrderRepository(
       const code = generateOrderCode(config.orderPrefix, new Set(existing.map((o) => o.code)));
       const now = new Date().toISOString();
 
-      const order: Order = {
+      const order = buildSiteOrder({
         id: generateId(),
         shopSlug: slug,
         code,
-        status: 'new',
-        paymentStatus: 'unpaid',
-        paidPaise: 0,
-        depositPaise: 0,
-        customerName: input.customerName,
-        whatsapp: input.whatsapp,
-        instagram: input.instagram,
-        note: input.note,
-        method: input.method,
-        zone: input.zone,
-        address: input.address,
-        landmark: input.landmark,
-        fulfilDate: input.fulfilDate,
-        slotId: input.slotId ?? null,
-        lines: totals.lines,
-        subtotalPaise: totals.subtotalPaise,
-        deliveryPaise: totals.deliveryPaise,
-        totalPaise: totals.totalPaise,
-        source: 'site',
-        createdAt: now,
-        statusChangedAt: now,
-      };
+        accessToken: generateAccessToken(),
+        input,
+        totals,
+        now,
+        policyText: input.policyAccepted ? config.policies?.cancellation : undefined,
+      });
 
       writeStorage(ordersKey(slug), [order, ...existing]);
       notify(slug);
@@ -135,14 +135,11 @@ export function createDemoOrderRepository(
     },
 
     async updateOrderPayment(slug, orderId, paymentStatus: PaymentStatus, paidPaise: number) {
-      if (!Number.isInteger(paidPaise) || paidPaise < 0) {
-        throw new Error('Paid amount must be a non-negative integer in paise');
-      }
-      return updateOrder(slug, orderId, (order) => ({
-        ...order,
-        paymentStatus,
-        paidPaise,
-      }));
+      assertPaidPaise(paidPaise);
+      return updateOrder(slug, orderId, (order) => {
+        assertPaidWithinTotal(paidPaise, order.totalPaise);
+        return { ...order, paymentStatus, paidPaise };
+      });
     },
 
     async listEnquiries(slug) {
@@ -228,32 +225,15 @@ export function createDemoOrderRepository(
       );
       const now = new Date().toISOString();
 
-      const order: Order = {
+      const order = buildEnquiryOrder({
         id: generateId(),
-        shopSlug: slug,
         code,
-        status: 'confirmed',
-        paymentStatus: 'unpaid',
-        paidPaise: 0,
-        depositPaise: enquiry.depositPaise ?? 0,
-        customerName: enquiry.customerName,
-        whatsapp: enquiry.whatsapp,
-        note: overrides?.note ?? enquiry.notes,
-        method,
-        zone,
-        address: overrides?.address ?? enquiry.address,
-        landmark: overrides?.landmark ?? enquiry.landmark,
-        fulfilDate: overrides?.fulfilDate ?? enquiry.neededDate,
-        slotId: overrides?.slotId ?? null,
-        lines: [],
-        subtotalPaise: totals.subtotalPaise,
-        deliveryPaise: totals.deliveryPaise,
-        totalPaise: totals.totalPaise,
-        source: 'enquiry',
-        createdAt: now,
-        confirmedAt: now,
-        statusChangedAt: now,
-      };
+        accessToken: generateAccessToken(),
+        enquiry: { ...enquiry, shopSlug: slug },
+        overrides,
+        totals,
+        now,
+      });
 
       const nextEnquiries = [...enquiries];
       nextEnquiries[enqIndex] = { ...enquiry, status: 'won', orderId: order.id };

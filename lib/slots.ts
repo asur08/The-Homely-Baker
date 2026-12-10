@@ -7,7 +7,7 @@ export interface SlotAvailability {
   full: boolean;
 }
 
-const DEFAULT_SLOT_CAPACITY = 10;
+export const DEFAULT_SLOT_CAPACITY = 10;
 
 /**
  * Computes remaining order capacity per fulfilment slot for a given `YYYY-MM-DD` date,
@@ -18,17 +18,25 @@ export function getSlotAvailability(
   orders: Order[],
   date: string,
 ): SlotAvailability[] {
-  const bookedCounts = new Map<string, number>();
+  return slotsFromCounts(config, countBookedBySlot(orders, date));
+}
 
+/** Non-cancelled orders per slot on `date` (orders without a slot are skipped). */
+export function countBookedBySlot(orders: Order[], date: string): Record<string, number> {
+  const counts: Record<string, number> = {};
   for (const order of orders) {
     if (order.fulfilDate !== date) continue;
     if (order.status === 'cancelled' || order.slotId === null) continue;
-    bookedCounts.set(order.slotId, (bookedCounts.get(order.slotId) ?? 0) + 1);
+    counts[order.slotId] = (counts[order.slotId] ?? 0) + 1;
   }
+  return counts;
+}
 
+/** Remaining places per configured slot, from booked counts (e.g. `get_slot_availability`). */
+export function slotsFromCounts(config: ShopConfig, bookedBySlot: Record<string, number>): SlotAvailability[] {
   return config.slots.map((slot) => {
     const capacity = slot.capacity ?? DEFAULT_SLOT_CAPACITY;
-    const used = bookedCounts.get(slot.id) ?? 0;
+    const used = bookedBySlot[slot.id] ?? 0;
     const remaining = Math.max(0, capacity - used);
     return {
       id: slot.id,

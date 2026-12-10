@@ -1,0 +1,126 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatInr } from '@/lib/format';
+import { toIstDateString } from '@/lib/lead-time';
+import type { ShopAdminRepository } from '@/lib/repo/admin-types';
+import { DEMO_EDIT_MESSAGE } from '@/lib/repo/demo-admin';
+import type { Product, ShopConfig } from '@/lib/types';
+import { ProductEditor } from '@/components/kitchen/ProductEditor';
+import { pushToast } from '@/components/ui/ToastStack';
+
+interface MenuViewProps {
+  shop: ShopConfig;
+  repo: ShopAdminRepository;
+  /** Product ids already marked sold out for today (IST). */
+  soldOutToday: string[];
+}
+
+const pill = 'rounded-full border border-ink/20 px-3 py-1 text-xs font-semibold disabled:opacity-40';
+
+/** The kitchen Menu tab: every item, with price, Hide/Show, "Sold out today" and an editor. */
+export function MenuView({ shop, repo, soldOutToday }: MenuViewProps) {
+  const [items, setItems] = useState<Product[]>([]);
+  const [soldOut, setSoldOut] = useState<string[]>(soldOutToday);
+  const [editing, setEditing] = useState<Product | 'new' | null>(null);
+  const readOnly = !repo.editable;
+
+  const load = useCallback(async () => setItems(await repo.listAllProducts(shop.slug)), [repo, shop.slug]);
+  useEffect(() => {
+    void load().catch(() => pushToast("Couldn't load the menu", 'accent'));
+  }, [load]);
+
+  const takenIds = useMemo(() => new Set(items.map((p) => p.id)), [items]);
+  const nextSort = items.reduce((max, p) => Math.max(max, p.sort), -1) + 1;
+
+  const attempt = async (fn: () => Promise<unknown>, done?: string) => {
+    try {
+      await fn();
+      if (done) pushToast(done, 'success');
+      return true;
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : 'Action failed', 'accent');
+      return false;
+    }
+  };
+
+  const toggleSoldOut = (id: string) => {
+    const next = soldOut.includes(id) ? soldOut.filter((x) => x !== id) : [...soldOut, id];
+    void attempt(async () => {
+      await repo.setSoldOut(shop.slug, toIstDateString(new Date()), next);
+      setSoldOut(next);
+    });
+  };
+
+  const setActive = (p: Product, active: boolean) =>
+    void attempt(async () => {
+      await repo.setProductActive(shop.slug, p.id, active);
+      setItems((list) => list.map((x) => (x.id === p.id ? { ...x, active } : x)));
+    });
+
+  const save = (product: Product) =>
+    attempt(async () => {
+      await repo.saveProduct(shop.slug, product);
+      setEditing(null);
+      await load();
+    }, `${product.name} saved`);
+
+  return (
+    <section className="space-y-4">
+      {readOnly && <p className="rounded-xl bg-butter/60 p-3 text-sm">{DEMO_EDIT_MESSAGE}</p>}
+      <div className="flex items-center justify-between">
+        <h2 className="font-heading text-lg font-semibold">Menu</h2>
+        <button type="button" className={pill} disabled={readOnly} onClick={() => setEditing('new')}>
+          Add item
+        </button>
+      </div>
+      {editing && (
+        <ProductEditor
+          key={editing === 'new' ? 'new' : editing.id}
+          shop={shop}
+          product={editing === 'new' ? undefined : editing}
+          takenIds={takenIds}
+          nextSort={nextSort}
+          disabled={readOnly}
+          onSave={save}
+          onCancel={() => setEditing(null)}
+        />
+      )}
+      <ul className="divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-cream">
+        {items.map((p) => {
+          const isSoldOut = soldOut.includes(p.id);
+          return (
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  {p.name}
+                  {!p.active && <span className="ml-2 rounded-full bg-ink/10 px-2 py-0.5 text-[11px]">Hidden</span>}
+                </p>
+                <p className="text-sm text-ink/70">{formatInr(p.pricePaise)}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isSoldOut}
+                  aria-label={`Sold out today: ${p.name}`}
+                  disabled={readOnly}
+                  onClick={() => toggleSoldOut(p.id)}
+                  className={`${pill} ${isSoldOut ? 'bg-accent/15 text-accent' : ''}`}
+                >
+                  {isSoldOut ? 'Sold out today' : 'Available today'}
+                </button>
+                <button type="button" className={pill} disabled={readOnly} onClick={() => setActive(p, !p.active)}>
+                  {p.active ? 'Hide' : 'Show'}
+                </button>
+                <button type="button" className={pill} onClick={() => setEditing(p)}>
+                  Edit
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
