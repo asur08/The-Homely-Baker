@@ -1,0 +1,116 @@
+import { toWhatsAppNumber } from '@/lib/phone';
+import { normalizeSlug } from '@/lib/slug';
+import type { SignupInput, SimpleProductInput } from '@/lib/schemas';
+import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
+
+/** First letters of the first two words, uppercased, padded with X: "Amma Cakes" → "AC". */
+export function orderPrefixFor(shopName: string): string {
+  const all = shopName.toUpperCase().replace(/['’]/g, '').replace(/[^A-Z]+/g, ' ').trim().split(' ').filter(Boolean);
+  const long = all.filter((w) => w.length > 1);
+  const words = long.length > 0 ? long : all;
+  const letters = words.slice(0, 2).map((w) => w[0]).join('');
+  return letters.padEnd(2, 'X');
+}
+
+/** A product id from its name, with -2, -3 … added when already taken. */
+export function productIdFor(name: string, taken: Set<string>): string {
+  const base = normalizeSlug(name) || 'item';
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
+/** A full Product from what the baker typed; options and boxes are not offered at sign-up. */
+export function productFromInput(input: SimpleProductInput, id: string, sort: number, leadHours: number): Product {
+  return {
+    id,
+    name: input.name,
+    tagline: input.description || (input.orderStyle === 'enquiry' ? 'Made to order. Ask for a quote.' : 'Baked to order'),
+    ...(input.description ? { description: input.description } : {}),
+    category: input.category,
+    occasions: [],
+    orderStyle: input.orderStyle,
+    pricePaise: input.pricePaise,
+    unit: 'each',
+    tags: [],
+    eggless: input.eggless,
+    veg: input.veg,
+    leadHours,
+    shape: input.shape,
+    bg: input.bg,
+    featured: sort < 3,
+    active: true,
+    sort,
+  };
+}
+
+function copyFor(name: string, area: string): ShopCopy {
+  return {
+    heroEyebrow: `${area}, Kochi • Home bakery`,
+    heroTitle: `Pre-order from ${name}.`,
+    heroSubtitle: 'Pick your bakes, choose a day and time, and confirm on WhatsApp.',
+    heroPrimaryCta: 'See the menu',
+    heroSecondaryCta: 'Ask for a custom cake',
+    occasionsHeading: 'Baked for every occasion',
+    signatureHeading: 'Our bakes',
+    signatureSubtitle: 'Made fresh to order.',
+    dealsTitle: 'Order ahead',
+    dealsSubtitle: 'Book your bakes ahead so they are ready when you are.',
+    customPageTitle: 'Custom cake enquiry',
+    customPageSubtitle: 'Tell us what you need. We will reply on WhatsApp with a price.',
+    footerNote: `${name} • ${area}, Kochi`,
+    pausedBanner: 'We are not taking new orders right now. Message us on WhatsApp.',
+  };
+}
+
+/** Turns the five sign-up screens into a shop config, page copy and products. */
+export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; copy: ShopCopy; products: Product[] } {
+  const area = input.area.trim();
+  const leadHours = input.customLeadDays * 24;
+  const taken = new Set<string>();
+  const products = input.products.map((p, sort) => {
+    const id = productIdFor(p.name, taken);
+    taken.add(id);
+    return productFromInput(p, id, sort, leadHours);
+  });
+
+  const config: ShopConfig = {
+    id: input.slug,
+    slug: input.slug,
+    name: input.shopName.trim(),
+    tagline: `Home-baked to order in ${area}`,
+    orderPrefix: orderPrefixFor(input.shopName),
+    themePreset: input.themePreset,
+    displayFont: 'Fraunces',
+    whatsapp: toWhatsAppNumber(input.whatsapp),
+    upiId: input.upiId.trim(),
+    upiName: input.shopName.trim(),
+    fssai: input.fssai.trim(),
+    address: `${area}, Kochi`,
+    area,
+    mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(`${area} Kochi`)}`,
+    hours: 'Orders by pre-booking',
+    sameDayCutoff: input.sameDayCutoff,
+    closedDays: [...input.closedDays].sort(),
+    bookingWindowDays: 30,
+    customLeadDays: input.customLeadDays,
+    minDeliveryOrderPaise: 0,
+    deliveryZones: input.deliveryZones.map((z, i) => ({ id: `zone-${i + 1}`, label: z.label.trim(), feePaise: z.feePaise })),
+    slots: input.slots.map((s, i) => ({ id: `slot-${i + 1}`, label: s.label.trim(), capacity: s.capacity })),
+    occasions: [
+      { id: 'birthday', label: 'Birthday' },
+      { id: 'anniversary', label: 'Anniversary' },
+      { id: 'any', label: 'Any day' },
+    ],
+    categories: [
+      { id: 'cakes', label: 'Cakes' },
+      { id: 'bakes', label: 'Bakes & treats' },
+    ],
+    boxes: [],
+    deals: [],
+    ...(input.policy ? { policies: { cancellation: input.policy } } : {}),
+  };
+
+  return { config, copy: copyFor(config.name, area), products };
+}
