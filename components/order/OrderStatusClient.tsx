@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
 import { formatInr } from '@/lib/format';
+import { browserOrigin } from '@/lib/order-links';
 import { getOrderRepository } from '@/lib/repo';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
@@ -79,8 +80,14 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         <div className="rounded-[var(--radius-card)] border border-ink/15 bg-cream p-6 shadow-[var(--shadow-warm)]">
           <h1 className="font-display text-2xl font-semibold text-ink">Order {code} not found</h1>
           <p className="mt-2 text-sm text-ink/75">
-            In demo mode, orders are stored in your current browser on this device.
+            We couldn&apos;t find this order. Open the link from your order message, or ask the baker on
+            WhatsApp.
           </p>
+          {process.env.NEXT_PUBLIC_DATA_MODE !== 'live' && (
+            <p className="mt-1 text-xs text-ink/65">
+              In demo mode, orders are stored in your current browser on this device.
+            </p>
+          )}
           <Link
             href={`/s/${shop.slug}/menu`}
             className="mt-5 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream"
@@ -152,7 +159,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             </div>
           </div>
           <a
-            href={buildWhatsAppOrderUrl(shop, order, products)}
+            href={buildWhatsAppOrderUrl(shop, order, products, browserOrigin())}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-success px-5 py-3 text-sm font-semibold text-cream"

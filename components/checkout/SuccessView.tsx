@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, MessageCircle, QrCode } from 'lucide-react';
-import { orderStatusPath } from '@/lib/order-links';
+import { browserOrigin, orderStatusPath } from '@/lib/order-links';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
@@ -20,7 +20,7 @@ interface SuccessViewProps {
  */
 export function SuccessView({ shop, products, order, onClose }: SuccessViewProps) {
   const whatsappUrl = useMemo(
-    () => buildWhatsAppOrderUrl(shop, order, products),
+    () => buildWhatsAppOrderUrl(shop, order, products, browserOrigin()),
     [shop, order, products],
   );
   const slotLabel =

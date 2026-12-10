@@ -4,12 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, MessageCircle } from 'lucide-react';
 import { pushToast } from '@/components/ui/ToastStack';
-import { orderStatusPath } from '@/lib/order-links';
-import { toWhatsAppNumber } from '@/lib/phone';
-import type { Order, OrderStatus, PaymentStatus } from '@/lib/types';
+import { browserOrigin, orderStatusPath } from '@/lib/order-links';
+import { buildWhatsAppCustomerOrderUrl } from '@/lib/whatsapp';
+import type { Order, OrderStatus, PaymentStatus, ShopConfig } from '@/lib/types';
 
 interface OrderCardActionsProps {
-  shopSlug: string;
+  shop: ShopConfig;
   order: Order;
   onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<boolean | void>;
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
@@ -22,15 +22,11 @@ const NEXT_STATUS: Partial<Record<OrderStatus, { next: OrderStatus; label: strin
   ready: { next: 'handed', label: 'Mark handed' },
 };
 
-function customerWhatsAppUrl(phone: string): string {
-  return `https://wa.me/${toWhatsAppNumber(phone)}`;
-}
-
 /**
  * Status progression, payment toggles, customer WhatsApp/status links, and inline cancel for OrderCard.
  */
 export function OrderCardActions({
-  shopSlug,
+  shop,
   order,
   onUpdateStatus,
   onUpdatePayment,
@@ -98,7 +94,7 @@ export function OrderCardActions({
         )}
 
         <a
-          href={customerWhatsAppUrl(order.whatsapp)}
+          href={buildWhatsAppCustomerOrderUrl(shop, order, browserOrigin())}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-xs font-medium text-ink hover:bg-butter"
@@ -108,7 +104,7 @@ export function OrderCardActions({
         </a>
 
         <Link
-          href={orderStatusPath(shopSlug, order)}
+          href={orderStatusPath(shop.slug, order)}
           className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-xs font-medium text-ink hover:bg-butter"
         >
           <ExternalLink className="h-3.5 w-3.5" />

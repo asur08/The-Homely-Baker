@@ -1,4 +1,5 @@
 import { formatInr } from '@/lib/format';
+import { orderStatusPath } from '@/lib/order-links';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { calculateEnquiryTotalPaise } from '@/lib/pricing';
 import type { BoxDefinition, Enquiry, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
@@ -9,6 +10,11 @@ function normalizeWhatsAppPhone(phone: string): string {
 
 function buildWaUrl(phone: string, text: string): string {
   return `https://wa.me/${normalizeWhatsAppPhone(phone)}?text=${encodeURIComponent(text)}`;
+}
+
+/** `Track & pay: <origin>/s/<slug>/order/<code>?k=<token>`: the customer's only way back to their order. */
+function trackAndPayLine(shopSlug: string, order: Pick<Order, 'code' | 'accessToken'>, origin: string): string {
+  return `Track & pay: ${origin}${orderStatusPath(shopSlug, order)}`;
 }
 
 function formatOptionChoices(product: Product | undefined, choices: Record<string, string | boolean>): string {
@@ -75,11 +81,13 @@ function formatFulfilmentMethod(
 
 /**
  * Builds a pre-filled WhatsApp URL addressed to the shop with the full order summary.
+ * `origin` (e.g. `window.location.origin`) makes the Track & pay link absolute.
  */
 export function buildWhatsAppOrderUrl(
   config: ShopConfig,
   order: Order,
   products: Product[],
+  origin: string,
 ): string {
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(config.boxes.map((b) => [b.id, b]));
@@ -114,9 +122,22 @@ export function buildWhatsAppOrderUrl(
     `Total: ${formatInr(order.totalPaise)}`,
     ...(order.depositPaise > 0 ? [`Deposit: ${formatInr(order.depositPaise)}`] : []),
     ...(order.note ? [`Note: ${order.note}`] : []),
+    '',
+    trackAndPayLine(config.slug, order, origin),
   ];
 
   return buildWaUrl(config.whatsapp, messageParts.join('\n'));
+}
+
+/**
+ * Builds a pre-filled WhatsApp URL from the shop to the customer with their Track & pay link.
+ */
+export function buildWhatsAppCustomerOrderUrl(config: ShopConfig, order: Order, origin: string): string {
+  const parts = [
+    `Hi ${order.customerName}, this is ${config.name} about your order ${order.code}.`,
+    trackAndPayLine(config.slug, order, origin),
+  ];
+  return buildWaUrl(order.whatsapp, parts.join('\n'));
 }
 
 /**
@@ -152,11 +173,12 @@ export function buildWhatsAppEnquiryUrl(config: ShopConfig, enquiry: Enquiry): s
 
 /**
  * Builds a pre-filled WhatsApp URL addressed to the customer with the shop's quote.
+ * Once the enquiry is converted, pass the order (and site origin) to add its code and Track & pay link.
  */
 export function buildWhatsAppQuoteUrl(
   config: ShopConfig,
   enquiry: Enquiry,
-  orderCode?: string,
+  link?: { order: Pick<Order, 'code' | 'accessToken'>; origin: string },
 ): string {
   const quotePaise = enquiry.quotePaise ?? 0;
   let totalPaise = quotePaise;
@@ -174,7 +196,7 @@ export function buildWhatsAppQuoteUrl(
 
   const parts = [
     `Hi ${enquiry.customerName}, here is your quote from ${config.name}!`,
-    ...(orderCode ? [`Order code: ${orderCode}`] : []),
+    ...(link ? [`Order code: ${link.order.code}`] : []),
     `For: ${enquiry.occasion} (${enquiry.weightKg} kg ${enquiry.flavour}${enquiry.eggless ? ', Eggless' : ''}) on ${enquiry.neededDate}`,
     `Cake quote: ${formatInr(quotePaise)}`,
     ...(deliveryPaise > 0 ? [`Delivery: ${formatInr(deliveryPaise)}`] : []),
@@ -183,6 +205,7 @@ export function buildWhatsAppQuoteUrl(
       ? [`Advance deposit to confirm: ${formatInr(enquiry.depositPaise)}`]
       : []),
     ...(enquiry.quoteNote ? [`Note: ${enquiry.quoteNote}`] : []),
+    ...(link ? [trackAndPayLine(config.slug, link.order, link.origin)] : []),
   ];
 
   return buildWaUrl(enquiry.whatsapp, parts.join('\n'));

@@ -269,6 +269,7 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
         statusChangedAt: new Date().toISOString(),
       },
       products,
+      'https://cakes.example.com',
     );
     expect(orderUrl).toContain(`https://wa.me/${config.whatsapp}?text=`);
     expect(orderUrl).toContain(code);
@@ -303,7 +304,10 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
     expect(enqUrl).toContain(`https://wa.me/${config.whatsapp}?text=`);
     expect(decodeURIComponent(enqUrl)).toContain('Arjun');
 
-    const quoteUrl = buildWhatsAppQuoteUrl(config, enquiry, code);
+    const quoteUrl = buildWhatsAppQuoteUrl(config, enquiry, {
+      order: { code, accessToken: 'tok' },
+      origin: 'https://cakes.example.com',
+    });
     expect(quoteUrl).toContain('https://wa.me/919876543210?text=');
     const decodedQuote = decodeURIComponent(quoteUrl);
     expect(decodedQuote).toContain(code);
@@ -345,6 +349,7 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
         statusChangedAt: new Date().toISOString(),
       },
       products,
+      'https://cakes.example.com',
     );
     const decoded = decodeURIComponent(url);
     expect(decoded).not.toContain('attached');

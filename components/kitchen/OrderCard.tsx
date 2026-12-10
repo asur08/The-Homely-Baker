@@ -161,7 +161,7 @@ export function OrderCard({
       </div>
 
       <OrderCardActions
-        shopSlug={shop.slug}
+        shop={shop}
         order={order}
         onUpdateStatus={onUpdateStatus}
         onUpdatePayment={onUpdatePayment}

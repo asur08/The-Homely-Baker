@@ -11,3 +11,8 @@ export function orderStatusPath(
   const base = `/s/${shopSlug}/order/${order.code}`;
   return order.accessToken ? `${base}?k=${order.accessToken}` : base;
 }
+
+/** The site origin for absolute links in WhatsApp messages ('' outside the browser). */
+export function browserOrigin(): string {
+  return typeof window === 'undefined' ? '' : window.location.origin;
+}

@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { orderStatusPath } from '@/lib/order-links';
+import { MessageCircle } from 'lucide-react';
+import { browserOrigin, orderStatusPath } from '@/lib/order-links';
 import { formatInr } from '@/lib/format';
+import { buildWhatsAppQuoteUrl } from '@/lib/whatsapp';
 import type { ConvertEnquiryOverrides, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, ShopConfig } from '@/lib/types';
 import { EnquiryConvertPanel } from '@/components/kitchen/EnquiryConvertPanel';
@@ -126,9 +128,20 @@ export function EnquiryCard({
       {enquiry.status === 'won' && linkedOrder && (
         <div className="flex items-center justify-between rounded-[var(--radius-tile)] bg-success/10 px-3 py-2 text-xs font-semibold text-success">
           <span>Order {linkedOrder.code} created</span>
-          <Link href={orderStatusPath(shop.slug, linkedOrder)} className="underline">
-            View order
-          </Link>
+          <span className="flex items-center gap-3">
+            <a
+              href={buildWhatsAppQuoteUrl(shop, enquiry, { order: linkedOrder, origin: browserOrigin() })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 underline"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp link
+            </a>
+            <Link href={orderStatusPath(shop.slug, linkedOrder)} className="underline">
+              View order
+            </Link>
+          </span>
         </div>
       )}
     </article>
