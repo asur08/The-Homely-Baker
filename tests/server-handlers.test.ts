@@ -50,6 +50,7 @@ function fakeDeps(settings: ShopSettings = { shopSlug: 'eroor-demo', takingOrder
     getShop: async (slug) => (slug === 'eroor-demo' ? { id: SHOP_ID, config, products } : null),
     getSettings: async () => settings,
     listOrdersForDate: async () => [],
+    listSoldOut: async () => [],
     placeOrder,
     insertEnquiry,
     now: () => NOW,
@@ -122,6 +123,15 @@ describe('handleCreateOrder', () => {
     const { deps, placeOrder } = fakeDeps({ shopSlug: 'eroor-demo', takingOrders: false });
     const res = await handleCreateOrder(deps, 'eroor-demo', orderBody());
     expect(res).toMatchObject({ status: 422, body: { code: 'paused' } });
+    expect(placeOrder).not.toHaveBeenCalled();
+  });
+
+  it('handler passes sold-out days to validation', async () => {
+    const { deps, placeOrder } = fakeDeps();
+    const listSoldOut = vi.fn<OrderDeps['listSoldOut']>(async () => ['wheat-cinnamon-rolls-4']);
+    const res = await handleCreateOrder({ ...deps, listSoldOut }, 'eroor-demo', orderBody());
+    expect(res).toMatchObject({ status: 422, body: { code: 'date_unavailable' } });
+    expect(listSoldOut).toHaveBeenCalledWith(SHOP_ID, '2026-12-16');
     expect(placeOrder).not.toHaveBeenCalled();
   });
 

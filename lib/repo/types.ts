@@ -91,6 +91,8 @@ export interface ShopRepository {
   getCopy(slug: string): Promise<ShopCopy | null>;
   /** The active shop serving `host` as its custom domain (always null in demo mode). */
   getShopByDomain(host: string): Promise<ShopConfig | null>;
+  /** Sold-out product ids by IST date, for days from..to inclusive (always {} in demo mode). */
+  listSoldOut(slug: string, fromDay: string, toDay: string): Promise<Record<string, string[]>>;
 }
 
 export interface OrderRepository {

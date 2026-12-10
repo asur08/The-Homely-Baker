@@ -202,3 +202,11 @@ describe("validateOrderRequest", () => {
     ).toBe("invalid_items");
   });
 });
+
+describe("sold-out days", () => {
+  it("rejects a product sold out that day", () => {
+    const sold = ctx({ soldOutProductIdsByDay: { "2026-12-16": [ROLLS] } });
+    expect(codeOf(() => validateOrderRequest(sold, input()))).toBe("date_unavailable");
+    expect(codeOf(() => validateOrderRequest(sold, input({ fulfilDate: "2026-12-17" })))).toBeUndefined();
+  });
+});

@@ -49,5 +49,8 @@ export function createDemoShopRepository(
     async getShopByDomain() {
       return null;
     },
+    async listSoldOut() {
+      return {};
+    },
   };
 }

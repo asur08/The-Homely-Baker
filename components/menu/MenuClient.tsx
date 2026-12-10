@@ -24,6 +24,8 @@ export interface MenuClientProps {
   initialCategory?: string;
   initialBox?: string;
   initialSize?: number;
+  /** Products the baker marked sold out, by IST date. */
+  soldOutProductIdsByDay?: Record<string, string[]>;
 }
 
 /**
@@ -36,6 +38,7 @@ export function MenuClient({
   initialCategory,
   initialBox,
   initialSize,
+  soldOutProductIdsByDay,
 }: MenuClientProps) {
   const tray = useTrayStore(shop.slug);
   const [mounted, setMounted] = useState(false);
@@ -281,6 +284,7 @@ export function MenuClient({
       tray.clearTray();
     },
     onCheckout: () => setCheckoutOpen(true),
+    soldOutProductIdsByDay,
   };
 
   return (
@@ -397,6 +401,7 @@ export function MenuClient({
         lines={displayLines}
         takingOrders={takingOrders}
         onClearTray={tray.clearTray}
+        soldOutProductIdsByDay={soldOutProductIdsByDay}
       />
     </div>
   );

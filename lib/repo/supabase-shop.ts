@@ -91,5 +91,15 @@ export function createSupabaseShopRepository(client: SupabaseClient): ShopReposi
       );
       return row ? shopFromRow(row) : null;
     },
+
+    async listSoldOut(slug, fromDay, toDay) {
+      const shopId = await lookup.find(slug);
+      if (!shopId) return {};
+      const rows = unwrap(
+        'listSoldOut',
+        await client.from('sold_out').select('day, product_ids').eq('shop_id', shopId).gte('day', fromDay).lte('day', toDay),
+      );
+      return Object.fromEntries(((rows ?? []) as { day: string; product_ids: string[] }[]).map((r) => [r.day, r.product_ids]));
+    },
   };
 }

@@ -77,6 +77,12 @@ export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps {
       return (data as OrderRow[]).map((row) => orderFromRow(row, slug));
     },
 
+    async listSoldOut(shopId, day) {
+      const { data, error } = await db.from('sold_out').select('product_ids').eq('shop_id', shopId).eq('day', day).maybeSingle();
+      if (error) fail('listSoldOut', error);
+      return (data?.product_ids as string[] | undefined) ?? [];
+    },
+
     async placeOrder(shopId, order, slotCapacity) {
       const { error } = await db.rpc('place_order', {
         p_shop_id: shopId,

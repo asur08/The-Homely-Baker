@@ -21,6 +21,8 @@ interface CheckoutModalProps {
   lines: TrayLine[];
   takingOrders: boolean;
   onClearTray: () => void;
+  /** Products the baker marked sold out, by IST date. */
+  soldOutProductIdsByDay?: Record<string, string[]>;
 }
 
 const STEP_TITLES = ['How & when', 'Your details', 'Review & place order'] as const;
@@ -36,6 +38,7 @@ export function CheckoutModal({
   lines,
   takingOrders,
   onClearTray,
+  soldOutProductIdsByDay,
 }: CheckoutModalProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -59,8 +62,8 @@ export function CheckoutModal({
 
   const subtotalPaise = useMemo(() => lines.reduce((sum, l) => sum + l.pricePaise, 0), [lines]);
   const leadTime = useMemo(
-    () => calculateEarliestDates({ config: shop, products, lines }),
-    [shop, products, lines],
+    () => calculateEarliestDates({ config: shop, products, lines, soldOutProductIdsByDay }),
+    [shop, products, lines, soldOutProductIdsByDay],
   );
 
   const wasOpenRef = useRef(false);

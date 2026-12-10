@@ -1,0 +1,99 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ShopAdminRepository } from '@/lib/repo/admin-types';
+import { productFromRow, shopFromRow } from '@/lib/repo/supabase-mappers';
+import { createShopLookup, unwrap } from '@/lib/repo/supabase-shop';
+import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
+import type { ShopCopy } from '@/lib/types';
+
+type ProductRow = { product_id: string; details: unknown; active?: boolean };
+
+const withRowActive = (row: ProductRow) => {
+  const product = productFromRow(row);
+  return row.active === undefined ? product : { ...product, active: row.active };
+};
+
+/** Live admin edits on the signed-in browser client; RLS limits them to the baker's own shop. */
+export function createSupabaseAdminRepository(client: SupabaseClient): ShopAdminRepository {
+  const lookup = createShopLookup(client);
+
+  return {
+    editable: true,
+
+    async listAllProducts(slug) {
+      const shopId = await lookup.id(slug);
+      const rows = unwrap(
+        'listAllProducts',
+        await client.from('products').select('product_id, details, active').eq('shop_id', shopId).order('sort'),
+      );
+      return ((rows ?? []) as ProductRow[]).map(withRowActive);
+    },
+
+    async saveProduct(slug, product) {
+      const parsed = ProductSchema.parse(product);
+      const shopId = await lookup.id(slug);
+      const row = unwrap(
+        'saveProduct',
+        await client
+          .from('products')
+          .upsert(
+            { shop_id: shopId, product_id: parsed.id, details: parsed, active: parsed.active, sort: parsed.sort },
+            { onConflict: 'shop_id,product_id' },
+          )
+          .select('product_id, details')
+          .single(),
+      );
+      return productFromRow(row as ProductRow);
+    },
+
+    async setProductActive(slug, productId, active) {
+      const shopId = await lookup.id(slug);
+      const row = unwrap(
+        'getProduct',
+        await client.from('products').select('details').eq('shop_id', shopId).eq('product_id', productId).single(),
+      ) as { details: Record<string, unknown> };
+      unwrap(
+        'setProductActive',
+        await client
+          .from('products')
+          .update({ active, details: { ...row.details, active } })
+          .eq('shop_id', shopId)
+          .eq('product_id', productId),
+      );
+    },
+
+    async setSoldOut(slug, day, productIds) {
+      const shopId = await lookup.id(slug);
+      if (productIds.length === 0) {
+        unwrap('clearSoldOut', await client.from('sold_out').delete().eq('shop_id', shopId).eq('day', day));
+        return;
+      }
+      unwrap(
+        'setSoldOut',
+        await client
+          .from('sold_out')
+          .upsert({ shop_id: shopId, day, product_ids: productIds }, { onConflict: 'shop_id,day' }),
+      );
+    },
+
+    async updateShopConfig(slug, config) {
+      const shopId = await lookup.id(slug);
+      const parsed = ShopConfigSchema.parse({ ...config, id: shopId, slug });
+      const row = unwrap(
+        'updateShopConfig',
+        await client.from('shops').update({ config: parsed }).eq('id', shopId).select('id, slug, config').single(),
+      );
+      return shopFromRow(row as { id: string; slug: string; config: unknown });
+    },
+
+    async updateShopCopy(slug, copy) {
+      const shopId = await lookup.id(slug);
+      const row = unwrap('updateShopCopy', await client.from('shops').update({ copy }).eq('id', shopId).select('copy').single());
+      return (row as { copy: ShopCopy }).copy;
+    },
+
+    async setChime(slug, chime) {
+      const shopId = await lookup.id(slug);
+      unwrap('setChime', await client.from('shop_settings').update({ chime }).eq('shop_id', shopId));
+    },
+  };
+}
