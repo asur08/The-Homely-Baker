@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { ChevronUp, ShoppingBag, X } from 'lucide-react';
 import { formatInr } from '@/lib/format';
@@ -26,6 +27,7 @@ interface MobileTrayBarProps {
  * Sticky 375px mobile bottom tray bar with expandable review sheet.
  */
 export function MobileTrayBar(props: MobileTrayBarProps) {
+  const t = useT();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
 
@@ -81,10 +83,10 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
                 <p className="flex items-center gap-1 truncate text-[11px] text-ink/70">
                   <span>
                     {!takingOrders
-                      ? 'Orders paused'
+                      ? t('ordersPaused')
                       : !checkoutState.ok
                         ? checkoutState.reason
-                        : 'Review tray & lead time'}
+                        : t('reviewTray')}
                   </span>
                   <ChevronUp className="h-3 w-3 shrink-0" />
                 </p>
@@ -98,7 +100,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             onClick={onCheckout}
             className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
           >
-            Check out
+            {t('checkOut')}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/components/i18n/LanguageProvider';
 import Link from 'next/link';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import { formatInr } from '@/lib/format';
@@ -29,6 +30,7 @@ export function ProductCard({
   onOpenOptions,
   onAddToBox,
 }: ProductCardProps) {
+  const t = useT();
   const egglessOption = hasEgglessOption(product);
   const priceText =
     product.orderStyle === 'enquiry'
@@ -76,10 +78,10 @@ export function ProductCard({
                   : 'bg-butter text-ink/80'
             }`}
           >
-            {product.eggless ? 'Eggless' : egglessOption ? 'Eggless option' : 'Contains egg'}
+            {product.eggless ? t('eggless') : egglessOption ? t('egglessOption') : t('containsEgg')}
           </span>
           <span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-[11px] font-medium text-ink/80">
-            {product.veg ? 'Veg' : 'Non-veg'}
+            {product.veg ? t('veg') : t('nonVeg')}
           </span>
           {product.leadHours > 24 && (
             <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent">
@@ -133,7 +135,7 @@ export function ProductCard({
             className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add</span>
+            <span>{t('add')}</span>
           </button>
         ) : product.orderStyle === 'options' ? (
           <button
@@ -141,7 +143,7 @@ export function ProductCard({
             onClick={() => onOpenOptions(product)}
             className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
-            <span>Choose</span>
+            <span>{t('choose')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         ) : product.orderStyle === 'box' ? (
@@ -151,14 +153,14 @@ export function ProductCard({
             className="inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add to box</span>
+            <span>{t('addToBox')}</span>
           </button>
         ) : (
           <Link
             href={`/s/${shopSlug}/custom`}
             className="inline-flex items-center gap-1 rounded-full border border-ink/25 bg-butter/70 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-butter"
           >
-            <span>Enquire</span>
+            <span>{t('enquire')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )}
