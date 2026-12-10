@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseOrderRepository, createSupabaseShopRepository } from '@/lib/repo/supabase';
 import { orderToRow } from '@/lib/repo/supabase-mappers';
+import { postToApi } from '@/lib/repo/supabase-orders';
 import type { Order } from '@/lib/types';
 import { config } from '@/tenants/eroor-demo/config';
 
@@ -151,6 +152,24 @@ describe('live OrderRepository', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/shops/eroor-demo/orders');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual(input);
     await expect(repo.createOrder('eroor-demo', input)).rejects.toThrow('Sorry, that slot is full.');
+  });
+
+  it('postToApi explains an unknown shop and rejects a success body without the expected key', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'unknown_shop' }), { status: 404 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 201 }))
+      .mockResolvedValueOnce(new Response('not json', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(postToApi('/api/shops/x/orders', {}, 'order')).rejects.toThrow(
+      "This shop isn't taking online orders right now.",
+    );
+    await expect(postToApi('/api/shops/x/orders', {}, 'order')).rejects.toThrow(
+      'Unexpected reply from the server (no order). Please try again.',
+    );
+    await expect(postToApi('/api/shops/x/enquiries', {}, 'enquiry')).rejects.toThrow(
+      'Unexpected reply from the server (no enquiry). Please try again.',
+    );
   });
 
   it('customer feedback needs the order token and goes through the token-checked functions', async () => {

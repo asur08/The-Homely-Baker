@@ -16,11 +16,18 @@ export async function postToApi<T>(path: string, body: unknown, key: 'order' | '
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  const parsed: unknown = await response.json().catch(() => null);
+  const data = (typeof parsed === 'object' && parsed !== null ? parsed : {}) as Record<string, unknown>;
   if (!response.ok) {
-    throw new Error(typeof data.message === 'string' ? data.message : `Request failed (${response.status})`);
+    if (typeof data.message === 'string') throw new Error(data.message);
+    if (data.code === 'unknown_shop') throw new Error("This shop isn't taking online orders right now.");
+    throw new Error(`Request failed (${response.status})`);
   }
-  return data[key] as T;
+  const value = data[key];
+  if (typeof value !== 'object' || value === null) {
+    throw new Error(`Unexpected reply from the server (no ${key}). Please try again.`);
+  }
+  return value as T;
 }
 
 /** Orders. Customers create through the API route and read with their token; staff work under RLS. */
