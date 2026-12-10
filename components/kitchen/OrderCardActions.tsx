@@ -115,7 +115,7 @@ export function OrderCardActions({
           <button
             type="button"
             onClick={() => setConfirmCancel(true)}
-            className="ml-auto rounded-full px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-accent/10"
+            className="ml-auto rounded-full px-2.5 py-1.5 text-xs font-semibold text-accent-ink hover:bg-accent/10"
           >
             Cancel
           </button>

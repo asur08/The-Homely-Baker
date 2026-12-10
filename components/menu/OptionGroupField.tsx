@@ -28,7 +28,7 @@ export function OptionGroupField({ shopSlug, group, value, onChange, onError }: 
           {group.label}
         </label>
         {group.type === 'text' && (
-          <span className="text-xs text-ink/60">
+          <span className="text-xs text-ink/75">
             {textValue.length}/{group.maxLength}
           </span>
         )}

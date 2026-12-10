@@ -142,7 +142,7 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
         <div className="space-y-1">
           <label htmlFor="enquiry-date" className="block text-xs font-semibold text-ink">Needed date</label>
           <input id="enquiry-date" type="date" min={minDate} value={neededDate} onChange={(e) => setNeededDate(e.target.value)} className={INPUT_CLASS} />
-          <p className="text-[11px] text-ink/65">Minimum {shop.customLeadDays} days notice (earliest {minDate})</p>
+          <p className="text-[11px] text-ink/75">Minimum {shop.customLeadDays} days notice (earliest {minDate})</p>
         </div>
       </div>
 

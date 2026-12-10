@@ -100,7 +100,7 @@ export default function PlatformPage() {
           })}
         </section>
 
-        <footer className="border-t border-ink/10 pt-6 text-xs text-ink/65">
+        <footer className="border-t border-ink/10 pt-6 text-xs text-ink/75">
           Try <code className="rounded bg-butter px-1.5 py-0.5">/s/candy-demo</code> (Candy Crumb
           Studio showcase) or <code className="rounded bg-butter px-1.5 py-0.5">/s/eroor-demo</code> (Fresh
           Eroor café template). Both run from one codebase and config.

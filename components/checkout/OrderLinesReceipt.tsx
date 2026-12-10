@@ -47,7 +47,7 @@ export function OrderLinesReceipt({
                 <div>
                   <p className="font-semibold text-ink">{item.title}</p>
                   {item.subtitle && <p className="text-ink/70">{item.subtitle}</p>}
-                  {item.qtyLabel && <p className="text-ink/65">{item.qtyLabel}</p>}
+                  {item.qtyLabel && <p className="text-ink/75">{item.qtyLabel}</p>}
                 </div>
                 <span className="shrink-0 font-bold text-ink">{formatInr(item.pricePaise)}</span>
               </li>

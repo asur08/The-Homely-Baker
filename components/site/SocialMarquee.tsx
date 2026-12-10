@@ -64,7 +64,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 truncate px-1 text-[11px] text-ink/65">
+                  <p className="mt-0.5 truncate px-1 text-[11px] text-ink/75">
                     {product.tagline}
                   </p>
                 </div>
@@ -77,7 +77,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
       <section className="bg-butter/65 py-10">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 text-center sm:grid-cols-3 sm:px-6">
           <div>
-            <p className="text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
+            <p className="text-[11px] font-bold tracking-[0.14em] text-ink/75 uppercase">
               Orders &amp; quotes
             </p>
             <a
@@ -91,7 +91,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
             </a>
           </div>
           <div>
-            <p className="text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
+            <p className="text-[11px] font-bold tracking-[0.14em] text-ink/75 uppercase">
               Follow the bakes
             </p>
             {igHref ? (
@@ -112,7 +112,7 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
             )}
           </div>
           <div>
-            <p className="text-[11px] font-bold tracking-[0.14em] text-ink/60 uppercase">
+            <p className="text-[11px] font-bold tracking-[0.14em] text-ink/75 uppercase">
               Where to find us
             </p>
             <p className="mt-1 inline-flex items-center gap-1 font-heading text-base font-bold text-ink">

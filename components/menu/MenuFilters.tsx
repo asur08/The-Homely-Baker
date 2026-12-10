@@ -44,9 +44,10 @@ export function MenuFilters({
 
   return (
     <div className="mb-6 space-y-3 border-b border-ink/10 pb-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Menu categories">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Menu categories">
         <button
           type="button"
+          aria-pressed={activeCategory === 'all'}
           onClick={() => onCategoryChange('all')}
           className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
             activeCategory === 'all'
@@ -60,6 +61,7 @@ export function MenuFilters({
           <button
             key={cat.id}
             type="button"
+            aria-pressed={activeCategory === cat.id}
             onClick={() => onCategoryChange(cat.id)}
             className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
               activeCategory === cat.id
@@ -109,7 +111,7 @@ export function MenuFilters({
             onClick={chip.toggle}
             className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
               chip.active
-                ? 'border-success bg-success/15 text-success'
+                ? 'border-success bg-success/15 text-success-ink'
                 : 'border-ink/15 bg-cream text-ink/80 hover:bg-butter/60'
             }`}
           >

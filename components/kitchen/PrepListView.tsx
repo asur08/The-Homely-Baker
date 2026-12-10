@@ -75,7 +75,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-xl font-bold text-ink">Bake &amp; prep list</h2>
-          <p className="text-xs text-ink/65">
+          <p className="text-xs text-ink/75">
             Active items across New, Confirmed, Preparing, and Ready orders
           </p>
         </div>
@@ -90,7 +90,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
       </div>
 
       {counts.length === 0 && customLines.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink/15 py-8 text-center text-xs text-ink/60">
+        <p className="rounded-xl border border-dashed border-ink/15 py-8 text-center text-xs text-ink/75">
           No open items to prep for this filter.
         </p>
       ) : (
@@ -116,7 +116,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
                     <p className="truncate text-xs font-semibold text-ink">
                       {name}
                     </p>
-                    <p className="truncate text-[10px] text-ink/60">{product?.unit ?? 'units'}</p>
+                    <p className="truncate text-[10px] text-ink/75">{product?.unit ?? 'units'}</p>
                   </div>
                 </div>
                 <div className="col-span-5 sm:col-span-7">
@@ -141,7 +141,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
 
       {customLines.length > 0 && (
         <div className="border-t border-ink/10 pt-3">
-          <p className="mb-2 text-xs font-bold tracking-wide text-ink/65 uppercase">
+          <p className="mb-2 text-xs font-bold tracking-wide text-ink/75 uppercase">
             Individual cakes &amp; custom bakes
           </p>
           <ul className="space-y-1.5 text-xs">

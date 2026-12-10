@@ -106,7 +106,7 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
           placeholder="10-digit mobile (e.g. 9847012345)"
           className="w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none"
         />
-        <p className="text-[11px] text-ink/65">
+        <p className="text-[11px] text-ink/75">
           We send order confirmation and UPI details on WhatsApp — no account needed.
         </p>
         {errors.whatsapp && <p className="text-xs font-medium text-accent">{errors.whatsapp}</p>}

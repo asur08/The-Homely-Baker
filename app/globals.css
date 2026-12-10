@@ -24,6 +24,10 @@
   --color-butter: var(--c-butter);
   --color-accent: var(--c-accent);
   --color-success: var(--c-success);
+  /* For small text on a light tint of its own colour (badges, notices): nudged toward ink so it
+     stays readable (4.5:1) in every design, light or dark. */
+  --color-success-ink: color-mix(in oklab, var(--c-success) 70%, var(--c-ink));
+  --color-accent-ink: color-mix(in oklab, var(--c-accent) 70%, var(--c-ink));
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), ui-serif, Georgia, serif;

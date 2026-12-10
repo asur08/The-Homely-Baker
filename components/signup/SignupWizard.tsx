@@ -57,7 +57,7 @@ export function SignupWizard() {
   const Step = STEPS[step];
   return (
     <div className="space-y-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink/60">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">
         {step < REVIEW ? `Step ${step + 1} of ${STEPS.length} · ${STEP_TITLES[step]}` : 'Check and finish'}
       </p>
       {Step ? <Step state={state} update={update} /> : built && 'input' in built && <ReviewStep input={built.input} />}

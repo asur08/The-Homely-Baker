@@ -35,12 +35,12 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
     <div data-testid="feedback-list-view" className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-4">
-          <p className="text-[11px] font-semibold text-ink/65 uppercase">Direct Customer Rating</p>
+          <p className="text-[11px] font-semibold text-ink/75 uppercase">Direct Customer Rating</p>
           <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-ink">
             <Star className="h-5 w-5 fill-accent text-accent" />
             <span>{avgRating ?? '—'}</span>
           </p>
-          <p className="mt-0.5 text-[11px] text-ink/65">
+          <p className="mt-0.5 text-[11px] text-ink/75">
             {feedback.length} {feedback.length === 1 ? 'submission' : 'submissions'} collected
           </p>
         </div>
@@ -62,7 +62,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
             <span>Open direct review dialog</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
-          <p className="mt-1 text-[10px] text-ink/65">
+          <p className="mt-1 text-[10px] text-ink/75">
             {shop.googlePlaceId
               ? `Place ID linked`
               : 'Uses Place ID write-a-review link in Stage 2 (Maps link active in demo).'}
@@ -72,7 +72,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
 
       {topTags.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 rounded-[var(--radius-tile)] border border-ink/10 bg-cream px-4 py-3">
-          <span className="mr-1 text-[11px] font-semibold text-ink/65">Top customer tags:</span>
+          <span className="mr-1 text-[11px] font-semibold text-ink/75">Top customer tags:</span>
           {topTags.map(([tag, count]) => (
             <span
               key={tag}
@@ -119,7 +119,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
 
                 <div className="flex items-center gap-2 text-[11px]">
                   {entry.googleClicked && (
-                    <span className="rounded-full bg-success/15 px-2 py-0.5 font-semibold text-success">
+                    <span className="rounded-full bg-success/15 px-2 py-0.5 font-semibold text-success-ink">
                       Opened Google
                     </span>
                   )}

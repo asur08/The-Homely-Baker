@@ -59,7 +59,7 @@ export function ThemeSample({ design, compact = false }: { design: ThemeDesign; 
       </div>
       {!compact && (
         <div className="flex items-center gap-2 px-4 pb-4 text-[11px]">
-          <span className="rounded-full bg-success/15 px-2.5 py-0.5 font-semibold text-success">Eggless</span>
+          <span className="rounded-full bg-success/15 px-2.5 py-0.5 font-semibold text-success-ink">Eggless</span>
           <span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-ink/80">Same day</span>
           <span className="ml-auto font-semibold text-accent">Sold out tomorrow</span>
         </div>

@@ -42,7 +42,7 @@ export function ThemePicker({
               <ThemeSample design={design} compact />
               <span className="flex items-baseline justify-between gap-2 border-t border-ink/10 bg-white px-3 py-2">
                 <span className="text-sm font-semibold">{design.name}</span>
-                <span className="text-xs text-ink/65">{MOOD_LABEL[design.mood]}</span>
+                <span className="text-xs text-ink/75">{MOOD_LABEL[design.mood]}</span>
               </span>
             </label>
           );
