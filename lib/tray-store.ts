@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { pushToast } from '@/components/ui/ToastStack';
 import { calculateOptionLineUnitPaise } from '@/lib/pricing';
+import { MAX_LINE_QTY } from '@/lib/schemas';
 import {
   choicesEqual,
   EMPTY_TRAY,
@@ -75,14 +76,15 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
             return { lines: [...state.lines, { type: 'simple', productId: product.id, qty: 1, pricePaise: product.pricePaise }] };
           }
           const existing = state.lines[idx] as Extract<TrayLine, { type: 'simple' }>;
-          const nextQty = existing.qty + 1;
+          const nextQty = Math.min(MAX_LINE_QTY, existing.qty + 1);
           const nextLines = [...state.lines];
           nextLines[idx] = { ...existing, qty: nextQty, pricePaise: product.pricePaise * nextQty };
           return { lines: nextLines };
         }),
 
-      setSimpleQty: (productId, qty, unitPricePaise) =>
+      setSimpleQty: (productId, wantedQty, unitPricePaise) =>
         commitState((state) => {
+          const qty = Math.min(MAX_LINE_QTY, wantedQty);
           const idx = state.lines.findIndex((l) => l.type === 'simple' && l.productId === productId);
           if (qty <= 0) return idx === -1 ? {} : { lines: state.lines.filter((_, i) => i !== idx) };
           if (idx === -1) {
@@ -98,7 +100,7 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
         }),
 
       addOptionsLine: (product, choices, qty = 1) => {
-        const safeQty = Math.max(1, Math.floor(qty));
+        const safeQty = Math.min(MAX_LINE_QTY, Math.max(1, Math.floor(qty)));
         const unitPaise = calculateOptionLineUnitPaise(product, choices);
         const normalized: Record<string, string | boolean> = {};
         for (const [k, v] of Object.entries(choices)) {
@@ -112,7 +114,7 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
             return { lines: [...state.lines, { type: 'options', productId: product.id, choices: normalized, qty: safeQty, pricePaise: unitPaise * safeQty }] };
           }
           const existing = state.lines[idx] as Extract<TrayLine, { type: 'options' }>;
-          const nextQty = existing.qty + safeQty;
+          const nextQty = Math.min(MAX_LINE_QTY, existing.qty + safeQty);
           const nextLines = [...state.lines];
           nextLines[idx] = { ...existing, qty: nextQty, pricePaise: unitPaise * nextQty };
           return { lines: nextLines };

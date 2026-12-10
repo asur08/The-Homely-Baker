@@ -17,6 +17,23 @@ const DateYYYYMMDD = z
   .refine(isCalendarDate, 'Enter a real calendar date');
 const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
 
+/** Most of one item a customer can put on one order line. */
+export const MAX_LINE_QTY = 50;
+/**
+ * A photo value: an https link to our storage (live mode) or a shrunk data URL kept in browser
+ * storage (demo mode). The server's 64 KB body cap and own-storage check stop data URLs there.
+ */
+const PhotoValueSchema = z.string().max(3_000_000, 'That photo is too large');
+const IdSchema = z.string().min(1).max(80);
+const LineQtySchema = z.number().int().positive().max(MAX_LINE_QTY, `At most ${MAX_LINE_QTY} of one item per order`);
+const CustomerNameSchema = z.string().trim().min(2, 'Please enter your name').max(60, 'Keep your name under 60 characters');
+const FulfilmentFields = {
+  method: z.enum(['pickup', 'delivery']),
+  zone: z.string().max(60).optional(),
+  address: z.string().trim().max(300, 'Keep the address under 300 characters').optional(),
+  landmark: z.string().trim().max(120).optional(),
+};
+
 export const ThemePresetSchema = z.enum(['candy', 'heritage', 'fresh']);
 
 export const ThemeTokensSchema = z.object({
@@ -233,44 +250,43 @@ export const ProductSchema = z.object({
 export const TrayLineSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('simple'),
-    productId: z.string().min(1),
+    productId: IdSchema,
     name: z.string().max(120).optional(),
-    qty: z.number().int().positive(),
+    qty: LineQtySchema,
     pricePaise: IntPaiseSchema,
   }),
   z.object({
     type: z.literal('options'),
-    productId: z.string().min(1),
+    productId: IdSchema,
     name: z.string().max(120).optional(),
-    choices: z.record(z.string(), z.union([z.string(), z.boolean()])),
-    qty: z.number().int().positive(),
+    choices: z
+      .record(z.string().max(60), z.union([PhotoValueSchema, z.boolean()]))
+      .refine((c) => Object.keys(c).length <= 20, 'Too many choices on one item'),
+    qty: LineQtySchema,
     pricePaise: IntPaiseSchema,
   }),
   z.object({
     type: z.literal('box'),
-    boxId: z.string().min(1),
+    boxId: IdSchema,
     name: z.string().max(120).optional(),
-    size: z.number().int().positive(),
-    items: z.array(
-      z.object({ productId: z.string().min(1), qty: z.number().int().positive(), name: z.string().max(120).optional() }),
-    ),
+    size: z.number().int().positive().max(100),
+    items: z
+      .array(z.object({ productId: IdSchema, qty: LineQtySchema, name: z.string().max(120).optional() }))
+      .max(50),
     pricePaise: IntPaiseSchema,
   }),
 ]);
 
 export const CheckoutInputSchema = z
   .object({
-    customerName: z.string().trim().min(2, 'Please enter your name'),
+    customerName: CustomerNameSchema,
     whatsapp: IndianPhoneSchema,
-    instagram: z.string().trim().optional(),
+    instagram: z.string().trim().max(60).optional(),
     note: z.string().trim().max(300).optional(),
-    method: z.enum(['pickup', 'delivery']),
-    zone: z.string().optional(),
-    address: z.string().trim().optional(),
-    landmark: z.string().trim().optional(),
+    ...FulfilmentFields,
     fulfilDate: DateYYYYMMDD,
-    slotId: z.string().nullable(),
-    lines: z.array(TrayLineSchema).min(1, 'Your tray is empty'),
+    slotId: z.string().max(60).nullable(),
+    lines: z.array(TrayLineSchema).min(1, 'Your tray is empty').max(30, 'At most 30 lines per order'),
     /** The customer ticked the shop's cancellation policy (required when the shop has one). */
     policyAccepted: z.boolean().optional(),
   })
@@ -287,23 +303,20 @@ export const CheckoutInputSchema = z
 
 export const EnquiryInputSchema = z
   .object({
-    occasion: z.string().min(1),
+    occasion: z.string().min(1).max(60),
     neededDate: DateYYYYMMDD,
-    servings: z.number().int().positive().optional(),
-    weightKg: z.number().positive(),
-    budget: z.string().optional(),
-    flavour: z.string().min(1, 'Pick or type a flavour'),
+    servings: z.number().int().positive().max(1000).optional(),
+    weightKg: z.number().positive().max(50, 'For cakes over 50 kg, message the baker'),
+    budget: z.string().max(60).optional(),
+    flavour: z.string().min(1, 'Pick or type a flavour').max(80),
     eggless: z.boolean(),
     notes: z.string().trim().max(600),
-    photoUrls: z.array(z.string()).max(3),
-    method: z.enum(['pickup', 'delivery']),
-    zone: z.string().optional(),
-    address: z.string().trim().optional(),
-    landmark: z.string().trim().optional(),
-    customerName: z.string().trim().min(2, 'Please enter your name'),
+    photoUrls: z.array(PhotoValueSchema).max(3, 'At most 3 reference photos'),
+    ...FulfilmentFields,
+    customerName: CustomerNameSchema,
     whatsapp: IndianPhoneSchema,
-    company: z.string().trim().optional(),
-    quantity: z.number().int().positive().optional(),
+    company: z.string().trim().max(100).optional(),
+    quantity: z.number().int().positive().max(5000).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.method === 'delivery' && !data.zone?.trim()) {
