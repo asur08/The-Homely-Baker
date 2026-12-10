@@ -7,7 +7,7 @@ export interface SlotAvailability {
   full: boolean;
 }
 
-const DEFAULT_SLOT_CAPACITY = 10;
+export const DEFAULT_SLOT_CAPACITY = 10;
 
 /**
  * Computes remaining order capacity per fulfilment slot for a given `YYYY-MM-DD` date,

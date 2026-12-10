@@ -1,0 +1,48 @@
+import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
+import { OrderRejection } from '@/lib/order-validation';
+import { EnquiryInputSchema } from '@/lib/schemas';
+import { parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import type { Enquiry, ShopSettings } from '@/lib/types';
+
+export interface EnquiryDeps {
+  getShop(slug: string): Promise<ShopBundle | null>;
+  getSettings(shopId: string, slug: string): Promise<ShopSettings>;
+  insertEnquiry(shopId: string, enquiry: Enquiry): Promise<void>;
+  now(): Date;
+}
+
+/** Creates a custom-cake enquiry. Status, quote fields, id and timestamps are set here. */
+export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body: unknown): Promise<HandlerResult> {
+  const parsed = parseInput(EnquiryInputSchema, body);
+  if (!parsed.ok) return parsed.result;
+  const input = parsed.data;
+
+  const shop = await deps.getShop(slug);
+  if (!shop) return unknownShop();
+  const settings = await deps.getSettings(shop.id, slug);
+  if (!settings.takingOrders) {
+    return rejected(new OrderRejection('paused', 'Sorry, we are not taking orders right now.'));
+  }
+
+  const now = deps.now();
+  const leadDays = shop.config.customLeadDays;
+  const earliest = addDaysToDateString(toIstDateString(now), leadDays);
+  if (input.neededDate < earliest) {
+    return rejected(
+      new OrderRejection(
+        'date_unavailable',
+        `Custom orders need at least ${leadDays} days' notice. Please pick ${earliest} or later.`,
+      ),
+    );
+  }
+
+  const enquiry: Enquiry = {
+    ...input,
+    id: globalThis.crypto.randomUUID(),
+    shopSlug: slug,
+    status: 'new',
+    createdAt: now.toISOString(),
+  };
+  await deps.insertEnquiry(shop.id, enquiry);
+  return { status: 201, body: { enquiry } };
+}

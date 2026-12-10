@@ -1,3 +1,4 @@
+import { buildSiteOrder } from '@/lib/build-order';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
@@ -98,33 +99,15 @@ export function createDemoOrderRepository(
       const code = generateOrderCode(config.orderPrefix, new Set(existing.map((o) => o.code)));
       const now = new Date().toISOString();
 
-      const order: Order = {
+      const order = buildSiteOrder({
         id: generateId(),
         shopSlug: slug,
         code,
         accessToken: generateAccessToken(),
-        status: 'new',
-        paymentStatus: 'unpaid',
-        paidPaise: 0,
-        depositPaise: 0,
-        customerName: input.customerName,
-        whatsapp: input.whatsapp,
-        instagram: input.instagram,
-        note: input.note,
-        method: input.method,
-        zone: input.zone,
-        address: input.address,
-        landmark: input.landmark,
-        fulfilDate: input.fulfilDate,
-        slotId: input.slotId ?? null,
-        lines: totals.lines,
-        subtotalPaise: totals.subtotalPaise,
-        deliveryPaise: totals.deliveryPaise,
-        totalPaise: totals.totalPaise,
-        source: 'site',
-        createdAt: now,
-        statusChangedAt: now,
-      };
+        input,
+        totals,
+        now,
+      });
 
       writeStorage(ordersKey(slug), [order, ...existing]);
       notify(slug);

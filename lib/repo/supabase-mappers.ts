@@ -1,0 +1,142 @@
+import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
+import type { Enquiry, Order, Product, ShopConfig } from '@/lib/types';
+
+/**
+ * Row shapes of the Supabase `orders` and `enquiries` tables (see supabase/migrations).
+ * Indexed columns are snake_case; everything else lives in the `details` jsonb.
+ * `orderToRow` output is both the `place_order` p_order jsonb and a direct-insert row
+ * (shop_id always comes from the caller, never from the row).
+ * Type aliases (not interfaces) so a `Record<string, unknown>` can be asserted to them.
+ */
+export type OrderRow = {
+  id: string;
+  code: string;
+  access_token: string;
+  status: Order['status'];
+  payment_status: Order['paymentStatus'];
+  paid_paise: number;
+  deposit_paise: number;
+  fulfil_date: string;
+  slot_id: string | null;
+  subtotal_paise: number;
+  delivery_paise: number;
+  total_paise: number;
+  source: Order['source'];
+  details: unknown;
+};
+
+export type EnquiryRow = {
+  id: string;
+  status: Enquiry['status'];
+  needed_date: string;
+  quote_paise: number | null;
+  deposit_paise: number | null;
+  order_id: string | null;
+  details: unknown;
+};
+
+const asObject = (value: unknown): Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
+/** Parses a shops row. Identity always comes from the row's columns: staff can edit `config`. */
+export function shopFromRow(row: { id?: string; slug?: string; config: unknown }): ShopConfig {
+  const config = { ...asObject(row.config) };
+  if (row.id !== undefined) config.id = row.id;
+  if (row.slug !== undefined) config.slug = row.slug;
+  return ShopConfigSchema.parse(config);
+}
+
+/** Parses a products row; `product_id` (the unique key) wins over `details.id`. */
+export function productFromRow(row: { product_id?: string; details: unknown }): Product {
+  const details = { ...asObject(row.details) };
+  if (row.product_id !== undefined) details.id = row.product_id;
+  return ProductSchema.parse(details);
+}
+
+export function orderToRow(order: Order): Record<string, unknown> {
+  const {
+    id,
+    shopSlug: _shopSlug,
+    code,
+    accessToken,
+    status,
+    paymentStatus,
+    paidPaise,
+    depositPaise,
+    fulfilDate,
+    slotId,
+    subtotalPaise,
+    deliveryPaise,
+    totalPaise,
+    source,
+    ...details
+  } = order;
+  void _shopSlug;
+  return {
+    id,
+    code,
+    access_token: accessToken,
+    status,
+    payment_status: paymentStatus,
+    paid_paise: paidPaise,
+    deposit_paise: depositPaise,
+    fulfil_date: fulfilDate,
+    slot_id: slotId,
+    subtotal_paise: subtotalPaise,
+    delivery_paise: deliveryPaise,
+    total_paise: totalPaise,
+    source,
+    details,
+  };
+}
+
+/** Columns win over any same-named keys in `details`. */
+export function orderFromRow(row: OrderRow, shopSlug: string): Order {
+  return {
+    ...(asObject(row.details) as Partial<Order>),
+    id: row.id,
+    shopSlug,
+    code: row.code,
+    accessToken: row.access_token,
+    status: row.status,
+    paymentStatus: row.payment_status,
+    paidPaise: row.paid_paise,
+    depositPaise: row.deposit_paise,
+    fulfilDate: row.fulfil_date,
+    slotId: row.slot_id,
+    subtotalPaise: row.subtotal_paise,
+    deliveryPaise: row.delivery_paise,
+    totalPaise: row.total_paise,
+    source: row.source,
+  } as Order;
+}
+
+export function enquiryToRow(enquiry: Enquiry): Record<string, unknown> {
+  const { id, shopSlug: _shopSlug, status, neededDate, quotePaise, depositPaise, orderId, ...details } = enquiry;
+  void _shopSlug;
+  return {
+    id,
+    status,
+    needed_date: neededDate,
+    quote_paise: quotePaise ?? null,
+    deposit_paise: depositPaise ?? null,
+    order_id: orderId ?? null,
+    details,
+  };
+}
+
+/** Columns win over any same-named keys in `details`; null columns become absent keys. */
+export function enquiryFromRow(row: EnquiryRow, shopSlug: string): Enquiry {
+  const {
+    quotePaise: _q,
+    depositPaise: _d,
+    orderId: _o,
+    ...details
+  } = asObject(row.details) as Partial<Enquiry>;
+  void [_q, _d, _o];
+  const enquiry = { ...details, id: row.id, shopSlug, status: row.status, neededDate: row.needed_date } as Enquiry;
+  if (row.quote_paise !== null && row.quote_paise !== undefined) enquiry.quotePaise = row.quote_paise;
+  if (row.deposit_paise !== null && row.deposit_paise !== undefined) enquiry.depositPaise = row.deposit_paise;
+  if (row.order_id !== null && row.order_id !== undefined) enquiry.orderId = row.order_id;
+  return enquiry;
+}

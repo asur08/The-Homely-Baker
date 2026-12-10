@@ -1,0 +1,77 @@
+import { buildSiteOrder } from '@/lib/build-order';
+import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
+import { OrderRejection, validateOrderRequest } from '@/lib/order-validation';
+import type { CreateOrderInput } from '@/lib/repo/types';
+import { CheckoutInputSchema } from '@/lib/schemas';
+import { OrderCodeConflict, UnknownShopError } from '@/lib/server/errors';
+import { parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { DEFAULT_SLOT_CAPACITY } from '@/lib/slots';
+import type { Order, ShopSettings } from '@/lib/types';
+
+export type { HandlerResult, ShopBundle } from '@/lib/server/handler-utils';
+
+export interface OrderDeps {
+  getShop(slug: string): Promise<ShopBundle | null>;
+  getSettings(shopId: string, slug: string): Promise<ShopSettings>;
+  listOrdersForDate(shopId: string, slug: string, date: string): Promise<Order[]>;
+  /**
+   * Calls place_order; throws OrderRejection('slot_unavailable', …) on 'slot_full',
+   * OrderCodeConflict on a duplicate code and UnknownShopError on 'shop_not_found'.
+   */
+  placeOrder(shopId: string, order: Order, slotCapacity: number): Promise<void>;
+  now(): Date;
+}
+
+/** Retries after the first attempt when the generated code is already taken. */
+const MAX_CODE_RETRIES = 3;
+
+/**
+ * Creates a storefront order. Only customer fields and line choices come from the client:
+ * prices, totals, status, payment, code, token and id are all set here.
+ */
+export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unknown): Promise<HandlerResult> {
+  const parsed = parseInput(CheckoutInputSchema, body);
+  if (!parsed.ok) return parsed.result;
+  const input: CreateOrderInput = parsed.data;
+
+  const shop = await deps.getShop(slug);
+  if (!shop) return unknownShop();
+  const [settings, existingOrders] = await Promise.all([
+    deps.getSettings(shop.id, slug),
+    deps.listOrdersForDate(shop.id, slug, input.fulfilDate),
+  ]);
+  const now = deps.now();
+
+  try {
+    const totals = validateOrderRequest(
+      { config: shop.config, products: shop.products, settings, existingOrders, now },
+      input,
+    );
+    const slot = shop.config.slots.find((s) => s.id === input.slotId);
+    const slotCapacity = slot?.capacity ?? DEFAULT_SLOT_CAPACITY;
+    const usedCodes = new Set(existingOrders.map((o) => o.code));
+    const base = {
+      id: globalThis.crypto.randomUUID(),
+      shopSlug: slug,
+      accessToken: generateAccessToken(),
+      input,
+      totals,
+      now: now.toISOString(),
+    };
+
+    for (let attempt = 0; ; attempt++) {
+      const order = buildSiteOrder({ ...base, code: generateOrderCode(shop.config.orderPrefix, usedCodes) });
+      try {
+        await deps.placeOrder(shop.id, order, slotCapacity);
+        return { status: 201, body: { order } };
+      } catch (e) {
+        if (!(e instanceof OrderCodeConflict) || attempt >= MAX_CODE_RETRIES) throw e;
+        usedCodes.add(order.code);
+      }
+    }
+  } catch (e) {
+    if (e instanceof OrderRejection) return rejected(e);
+    if (e instanceof UnknownShopError) return unknownShop();
+    throw e;
+  }
+}
