@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
+import { isLightPlan } from '@/lib/shop-plan';
 import { MenuClient } from '@/components/menu/MenuClient';
 
 interface MenuPageProps {
@@ -51,6 +52,7 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
       initialBox={firstParam(query.box)}
       initialSize={initialSize}
       soldOutProductIdsByDay={soldOutProductIdsByDay}
+      lite={isLightPlan(shop)}
     />
   );
 }

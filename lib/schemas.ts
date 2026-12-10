@@ -157,6 +157,8 @@ export const ShopConfigSchema = z.object({
   ),
   boxes: z.array(BoxDefinitionSchema),
   policies: z.object({ cancellation: z.string().trim().min(1).max(600) }).optional(),
+  /** Always taken from the shops.plan column in live mode, never from what staff save. */
+  plan: z.enum(['free', 'baker', 'pro']).optional(),
 });
 
 export const OptionGroupSchema = z.discriminatedUnion('type', [

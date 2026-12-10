@@ -118,6 +118,7 @@ export interface ShopConfig {
   categories: CategoryDef[];
   boxes: BoxDefinition[];
   policies?: { cancellation: string };
+  plan?: 'free' | 'baker' | 'pro';
 }
 
 export type OptionGroup =

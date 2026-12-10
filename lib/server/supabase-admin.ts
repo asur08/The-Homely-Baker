@@ -42,7 +42,7 @@ export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps {
 
   return {
     async getShop(slug) {
-      const shop = await db.from('shops').select('id, slug, config').eq('slug', slug).eq('active', true).maybeSingle();
+      const shop = await db.from('shops').select('id, slug, plan, config').eq('slug', slug).eq('active', true).maybeSingle();
       if (shop.error) fail('getShop', shop.error);
       if (!shop.data) return null;
       const products = await db

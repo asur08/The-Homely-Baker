@@ -7,6 +7,8 @@ import { Footer } from '@/components/site/Footer';
 import { SmoothScrollProvider } from '@/components/site/SmoothScrollProvider';
 import { PageTransitionProvider } from '@/components/site/PageTransition';
 import { Preloader } from '@/components/site/Preloader';
+import { LiteShell } from '@/components/site/LiteShell';
+import { isLightPlan } from '@/lib/shop-plan';
 
 interface ShopSiteLayoutProps {
   children: ReactNode;
@@ -23,6 +25,14 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
 
   if (!shop || !copy) {
     notFound();
+  }
+
+  if (isLightPlan(shop)) {
+    return (
+      <LiteShell shop={shop} copy={copy}>
+        {children}
+      </LiteShell>
+    );
   }
 
   return (

@@ -39,10 +39,13 @@ const asObject = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
 /** Parses a shops row. Identity always comes from the row's columns: staff can edit `config`. */
-export function shopFromRow(row: { id?: string; slug?: string; config: unknown }): ShopConfig {
+export function shopFromRow(row: { id?: string; slug?: string; plan?: string; config: unknown }): ShopConfig {
   const config = { ...asObject(row.config) };
   if (row.id !== undefined) config.id = row.id;
   if (row.slug !== undefined) config.slug = row.slug;
+  // The plan is billing, so only the column counts; a value saved inside config is ignored.
+  delete config.plan;
+  if (row.plan !== undefined) config.plan = row.plan;
   return ShopConfigSchema.parse(config);
 }
 

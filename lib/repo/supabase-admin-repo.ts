@@ -77,12 +77,14 @@ export function createSupabaseAdminRepository(client: SupabaseClient): ShopAdmin
 
     async updateShopConfig(slug, config) {
       const shopId = await lookup.id(slug);
-      const parsed = ShopConfigSchema.parse({ ...config, id: shopId, slug });
+      const { plan: _plan, ...editable } = ShopConfigSchema.parse({ ...config, id: shopId, slug });
+      void _plan; // billing lives in shops.plan, not in what staff save
+      const parsed = editable;
       const row = unwrap(
         'updateShopConfig',
-        await client.from('shops').update({ config: parsed }).eq('id', shopId).select('id, slug, config').single(),
+        await client.from('shops').update({ config: parsed }).eq('id', shopId).select('id, slug, plan, config').single(),
       );
-      return shopFromRow(row as { id: string; slug: string; config: unknown });
+      return shopFromRow(row as { id: string; slug: string; plan: string; config: unknown });
     },
 
     async updateShopCopy(slug, copy) {

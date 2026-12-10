@@ -54,7 +54,7 @@ export function createSupabaseShopRepository(client: SupabaseClient): ShopReposi
     async getShopBySlug(slug) {
       const row = unwrap(
         'getShopBySlug',
-        await client.from('shops').select('id, slug, config').eq('slug', slug).maybeSingle(),
+        await client.from('shops').select('id, slug, plan, config').eq('slug', slug).maybeSingle(),
       );
       return row ? shopFromRow(row) : null;
     },
@@ -84,7 +84,7 @@ export function createSupabaseShopRepository(client: SupabaseClient): ShopReposi
         'getShopByDomain',
         await client
           .from('shops')
-          .select('id, slug, config')
+          .select('id, slug, plan, config')
           .eq('custom_domain', host.trim().toLowerCase())
           .eq('active', true)
           .maybeSingle(),

@@ -106,7 +106,7 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
       const shopId = await lookup.id(slug);
       const shopRow = unwrap(
         'getShop',
-        await client.from('shops').select('id, slug, config').eq('id', shopId).maybeSingle(),
+        await client.from('shops').select('id, slug, plan, config').eq('id', shopId).maybeSingle(),
       );
       if (!shopRow) throw new Error(`Unknown shop: ${slug}`);
       const config = shopFromRow(shopRow);
