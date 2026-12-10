@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import PlatformPage from '@/app/(platform)/page';
+import KitchenPage from '@/app/s/[slug]/kitchen/page';
+
+const redirect = vi.fn();
+vi.mock('next/navigation', () => ({
+  redirect: (to: string) => redirect(to),
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND');
+  },
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; [k: string]: unknown }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+afterEach(() => cleanup());
+
+describe('Stage A smoke', () => {
+  it('the landing page links to sign-up and baker login', () => {
+    render(<PlatformPage />);
+    expect(screen.getByRole('link', { name: 'Start free' }).getAttribute('href')).toBe('/signup');
+    expect(screen.getByRole('link', { name: 'Baker login' }).getAttribute('href')).toBe('/login');
+  });
+
+  it('the demo kitchen opens without login', async () => {
+    const element = await KitchenPage({ params: Promise.resolve({ slug: 'eroor-demo' }) });
+    expect(element).toBeTruthy();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+});
