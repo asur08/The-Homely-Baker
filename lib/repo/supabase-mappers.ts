@@ -1,5 +1,5 @@
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
-import type { Enquiry, Order, Product, ShopConfig } from '@/lib/types';
+import type { DefaultOfferSeed, Enquiry, Order, OrderFeedback, Product, ShopConfig, ShopOffer } from '@/lib/types';
 
 /**
  * Row shapes of the Supabase `orders` and `enquiries` tables (see supabase/migrations).
@@ -139,4 +139,45 @@ export function enquiryFromRow(row: EnquiryRow, shopSlug: string): Enquiry {
   if (row.deposit_paise !== null && row.deposit_paise !== undefined) enquiry.depositPaise = row.deposit_paise;
   if (row.order_id !== null && row.order_id !== undefined) enquiry.orderId = row.order_id;
   return enquiry;
+}
+
+export type OfferRow = { offer_id: string; active: boolean; details: unknown; created_at: string };
+
+/** `offer_id` and `active` are columns; the rest of the offer lives in `details`. */
+export function offerToRow(offer: DefaultOfferSeed): { offer_id: string; active: boolean; details: Record<string, unknown> } {
+  const { id, active, ...details } = offer;
+  const rest = { ...details } as Record<string, unknown>;
+  delete rest.shopSlug;
+  delete rest.createdAt;
+  return { offer_id: id, active, details: rest };
+}
+
+export function offerFromRow(row: OfferRow, shopSlug: string): ShopOffer {
+  return {
+    ...(asObject(row.details) as Partial<ShopOffer>),
+    id: row.offer_id,
+    active: row.active,
+    shopSlug,
+    createdAt: row.created_at,
+  } as ShopOffer;
+}
+
+export type FeedbackRow = {
+  id: string;
+  order_id: string | null;
+  order_code: string;
+  details: unknown;
+  created_at?: string;
+};
+
+export function feedbackFromRow(row: FeedbackRow, shopSlug: string): OrderFeedback {
+  const details = asObject(row.details) as Partial<OrderFeedback>;
+  return {
+    ...details,
+    id: row.id,
+    shopSlug,
+    orderId: row.order_id ?? '',
+    orderCode: row.order_code,
+    createdAt: details.createdAt ?? row.created_at ?? '',
+  } as OrderFeedback;
 }

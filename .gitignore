@@ -10,6 +10,7 @@ coverage/
 tsconfig.tsbuildinfo
 .vercel
 .env*
+!.env.example
 
 # Graphify working folder (useful outputs are copied to docs/audit/project-map)
 graphify-out/

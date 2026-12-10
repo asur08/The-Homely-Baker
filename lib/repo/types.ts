@@ -89,6 +89,8 @@ export interface ShopRepository {
   getShopBySlug(slug: string): Promise<ShopConfig | null>;
   listProducts(slug: string): Promise<Product[]>;
   getCopy(slug: string): Promise<ShopCopy | null>;
+  /** The active shop serving `host` as its custom domain (always null in demo mode). */
+  getShopByDomain(host: string): Promise<ShopConfig | null>;
 }
 
 export interface OrderRepository {
@@ -121,8 +123,15 @@ export interface OrderRepository {
   toggleOffer(slug: string, offerId: string, active: boolean): Promise<ShopOffer>;
   deleteOffer(slug: string, offerId: string): Promise<void>;
   listFeedback(slug: string): Promise<OrderFeedback[]>;
-  getFeedbackForOrder(slug: string, orderCode: string): Promise<OrderFeedback | null>;
-  submitFeedback(slug: string, input: SubmitFeedbackInput): Promise<OrderFeedback>;
-  markFeedbackGoogleClicked(slug: string, feedbackId: string): Promise<void>;
+  /**
+   * Feedback for one order. Customers pass the order's `accessToken` (from `?k=`): in live mode
+   * the token must match the order, so an order code alone reads nothing. Without a token this
+   * is a staff lookup. The three feedback methods ignore the token in demo mode.
+   */
+  getFeedbackForOrder(slug: string, orderCode: string, accessToken?: string): Promise<OrderFeedback | null>;
+  /** Customer feedback; live mode requires the order's `accessToken`. */
+  submitFeedback(slug: string, input: SubmitFeedbackInput, accessToken?: string): Promise<OrderFeedback>;
+  /** With `accessToken` (customer) it must match the feedback's order; without it, staff only. */
+  markFeedbackGoogleClicked(slug: string, feedbackId: string, accessToken?: string): Promise<void>;
   subscribe(slug: string, cb: () => void): () => void;
 }

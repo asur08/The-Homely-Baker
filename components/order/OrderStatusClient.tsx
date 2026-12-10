@@ -48,7 +48,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
     const sync = () => {
       Promise.all([
         repo.getOrderByCode(shop.slug, code, accessToken),
-        repo.getFeedbackForOrder(shop.slug, code),
+        repo.getFeedbackForOrder(shop.slug, code, accessToken),
       ])
         .then(([found, fb]) => {
           if (!active) return;
@@ -197,7 +197,12 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         </div>
       </div>
 
-      <OrderFeedbackCard shop={shop} order={order} existingFeedback={existingFeedback} />
+      <OrderFeedbackCard
+        shop={shop}
+        order={order}
+        existingFeedback={existingFeedback}
+        accessToken={accessToken}
+      />
 
       <div className="text-center">
         <Link

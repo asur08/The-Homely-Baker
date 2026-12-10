@@ -49,9 +49,18 @@ npm run build       # next build
 - **`demo` (default / Stage 1 active):**
   - `getShopRepository()` loads Zod-validated tenant configs, products, and copy from `lib/repo/demo-shop.ts`.
   - `getOrderRepository()` stores orders, enquiries, and shop settings in `localStorage` scoped by shop slug (`orders:<slug>`, `enquiries:<slug>`, `settings:<slug>`) and syncs across tabs via `BroadcastChannel`. Tray state is stored in `tray:<slug>`.
-- **`live` (Stage 2 Supabase — not yet implemented):**
-  - Setting `NEXT_PUBLIC_DATA_MODE=live` currently throws an explicit Stage 2 error in `lib/repo/index.ts` (`Live Supabase repositories are not implemented yet (Stage 2). Set NEXT_PUBLIC_DATA_MODE=demo.`).
-  - Stage 2 will swap in Supabase implementations behind the same `ShopRepository` and `OrderRepository` interfaces in `lib/repo/types.ts`.
+- **`live` (Supabase):**
+  - `lib/repo/supabase.ts` implements the same `ShopRepository` and `OrderRepository` interfaces (`lib/repo/types.ts`) on the public anon key (`lib/supabase-client.ts`); row-level security in `supabase/migrations/` protects every shop's data.
+  - Customers place orders and enquiries through the server routes `/api/shops/<slug>/orders|enquiries` (service role, server only). Customer order and feedback lookups need the order link's `?k=` token.
+  - If `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` is missing, `lib/repo/index.ts` throws `Live mode needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. See .env.example.`
+
+### Live mode
+
+1. Create a Supabase project.
+2. `npx supabase db push`
+3. Fill `.env.local` (copy `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
+4. `npm run seed`
+5. `NEXT_PUBLIC_DATA_MODE=live npm run dev`
 
 ---
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ShopConfigSchema, ProductSchema } from '@/lib/schemas';
+import { CheckoutInputSchema, ShopConfigSchema, ProductSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
 import { THEME_PRESETS, contrastRatio, resolveThemeTokens } from '@/lib/themes';
 import { formatInr } from '@/lib/format';
@@ -55,5 +55,21 @@ describe('theme presets and tenant config', () => {
   it('formats paise as rounded INR currency', () => {
     expect(formatInr(65000)).toBe('₹650');
     expect(formatInr(125000)).toBe('₹1,250');
+  });
+
+  it('rejects well-formed but impossible dates', () => {
+    const input = (fulfilDate: string) => ({
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+      method: 'pickup',
+      fulfilDate,
+      slotId: null,
+      lines: [{ type: 'simple', productId: 'p1', qty: 1, pricePaise: 0 }],
+    });
+    expect(CheckoutInputSchema.safeParse(input('2026-12-31')).success).toBe(true);
+    expect(CheckoutInputSchema.safeParse(input('2028-02-29')).success).toBe(true);
+    for (const bad of ['2026-13-45', '2026-02-30', '2026-02-29', '2026-00-10', '2026-04-31', '2026-1-01']) {
+      expect(CheckoutInputSchema.safeParse(input(bad)).success, bad).toBe(false);
+    }
   });
 });

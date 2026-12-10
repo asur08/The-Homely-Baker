@@ -12,6 +12,8 @@ interface OrderFeedbackCardProps {
   shop: ShopConfig;
   order: Order;
   existingFeedback: OrderFeedback | null;
+  /** The customer's order token (`?k=`); live mode needs it to save feedback. */
+  accessToken?: string;
 }
 
 const EXPERIENCE_TAGS = [
@@ -25,7 +27,7 @@ const EXPERIENCE_TAGS = [
 /**
  * Post-purchase feedback form + equal-access 1-tap Google Business Profile review handoff on /order/[code].
  */
-export function OrderFeedbackCard({ shop, order, existingFeedback }: OrderFeedbackCardProps) {
+export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }: OrderFeedbackCardProps) {
   const isNaturallyReady = order.status === 'ready' || order.status === 'handed';
   const [expanded, setExpanded] = useState(isNaturallyReady || existingFeedback !== null);
   const [rating, setRating] = useState<number>(existingFeedback?.rating ?? 5);
@@ -67,7 +69,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback }: OrderFeedba
 
     setSubmitting(true);
     try {
-      const entry = await getOrderRepository().submitFeedback(shop.slug, parsed.data);
+      const entry = await getOrderRepository().submitFeedback(shop.slug, parsed.data, accessToken);
       setSaved(entry);
       pushToast('Thank you for sharing your feedback!', 'success');
     } catch (err) {
@@ -93,7 +95,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback }: OrderFeedba
       }
     }
 
-    await getOrderRepository().markFeedbackGoogleClicked(shop.slug, entry.id);
+    await getOrderRepository().markFeedbackGoogleClicked(shop.slug, entry.id, accessToken);
     if (typeof window !== 'undefined') {
       window.open(googleUrl, '_blank', 'noopener,noreferrer');
     }

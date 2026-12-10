@@ -3,7 +3,17 @@ import { z } from 'zod';
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected 6-digit hex color');
 const IntPaiseSchema = z.number().int().nonnegative();
 const TimeHHMM = z.string().regex(/^\d{2}:\d{2}$/, 'Expected HH:mm time');
-const DateYYYYMMDD = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date');
+/** True when a YYYY-MM-DD string names a real calendar day (rejects 2026-02-30, 2026-13-45). */
+function isCalendarDate(value: string): boolean {
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+const DateYYYYMMDD = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date')
+  .refine(isCalendarDate, 'Enter a real calendar date');
 const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
 
 export const ThemePresetSchema = z.enum(['candy', 'heritage', 'fresh']);

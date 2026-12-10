@@ -1,6 +1,7 @@
-import { buildSiteOrder } from '@/lib/build-order';
+import { buildEnquiryOrder, buildSiteOrder } from '@/lib/build-order';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
+import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
 import {
@@ -124,14 +125,11 @@ export function createDemoOrderRepository(
     },
 
     async updateOrderPayment(slug, orderId, paymentStatus: PaymentStatus, paidPaise: number) {
-      if (!Number.isInteger(paidPaise) || paidPaise < 0) {
-        throw new Error('Paid amount must be a non-negative integer in paise');
-      }
-      return updateOrder(slug, orderId, (order) => ({
-        ...order,
-        paymentStatus,
-        paidPaise,
-      }));
+      assertPaidPaise(paidPaise);
+      return updateOrder(slug, orderId, (order) => {
+        assertPaidWithinTotal(paidPaise, order.totalPaise);
+        return { ...order, paymentStatus, paidPaise };
+      });
     },
 
     async listEnquiries(slug) {
@@ -217,33 +215,15 @@ export function createDemoOrderRepository(
       );
       const now = new Date().toISOString();
 
-      const order: Order = {
+      const order = buildEnquiryOrder({
         id: generateId(),
-        shopSlug: slug,
         code,
         accessToken: generateAccessToken(),
-        status: 'confirmed',
-        paymentStatus: 'unpaid',
-        paidPaise: 0,
-        depositPaise: enquiry.depositPaise ?? 0,
-        customerName: enquiry.customerName,
-        whatsapp: enquiry.whatsapp,
-        note: overrides?.note ?? enquiry.notes,
-        method,
-        zone,
-        address: overrides?.address ?? enquiry.address,
-        landmark: overrides?.landmark ?? enquiry.landmark,
-        fulfilDate: overrides?.fulfilDate ?? enquiry.neededDate,
-        slotId: overrides?.slotId ?? null,
-        lines: [],
-        subtotalPaise: totals.subtotalPaise,
-        deliveryPaise: totals.deliveryPaise,
-        totalPaise: totals.totalPaise,
-        source: 'enquiry',
-        createdAt: now,
-        confirmedAt: now,
-        statusChangedAt: now,
-      };
+        enquiry: { ...enquiry, shopSlug: slug },
+        overrides,
+        totals,
+        now,
+      });
 
       const nextEnquiries = [...enquiries];
       nextEnquiries[enqIndex] = { ...enquiry, status: 'won', orderId: order.id };

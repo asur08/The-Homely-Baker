@@ -425,13 +425,68 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     expect(() => unsub()).not.toThrow();
   });
 
-  it('factory returns demo repos by default and throws a clear error for live mode', () => {
+  it('factory returns demo repos by default', async () => {
     expect(getShopRepository()).toBeDefined();
     expect(getOrderRepository()).toBeDefined();
+    expect(await getShopRepository().getShopByDomain('cakes.example.com')).toBeNull();
+  });
 
+  it('live mode without env explains what is missing', () => {
+    const saved = {
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    };
     process.env.NEXT_PUBLIC_DATA_MODE = 'live';
-    expect(() => getShopRepository()).toThrow(/live/i);
-    expect(() => getOrderRepository()).toThrow(/live/i);
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
+    try {
+      const message =
+        'Live mode needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. See .env.example.';
+      expect(() => getShopRepository()).toThrow(message);
+      expect(() => getOrderRepository()).toThrow(message);
+    } finally {
+      if (saved.url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = saved.url;
+      if (saved.key === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = saved.key;
+    }
+  });
+
+  it('live mode with env returns live repositories without loading Supabase up front', () => {
+    process.env.NEXT_PUBLIC_DATA_MODE = 'live';
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:54321');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon-key');
+    try {
+      const shopRepo = getShopRepository();
+      const orderRepo = getOrderRepository();
+      expect(shopRepo).not.toBe(createDemoShopRepository());
+      expect(typeof shopRepo.getShopByDomain).toBe('function');
+      expect((shopRepo as unknown as { then?: unknown }).then).toBeUndefined();
+      const unsubscribe = orderRepo.subscribe('eroor-demo', () => {});
+      expect(typeof unsubscribe).toBe('function');
+      unsubscribe();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('rejects a paid amount above the order total', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!;
+    const order = await repo.createOrder('eroor-demo', {
+      customerName: 'Anu',
+      whatsapp: '9876543210',
+      method: 'pickup',
+      fulfilDate: '2026-12-10',
+      slotId: config.slots[0].id,
+      lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: 0 }],
+    });
+    await expect(
+      repo.updateOrderPayment('eroor-demo', order.id, 'paid', order.totalPaise + 1),
+    ).rejects.toThrow('Paid amount cannot be more than the order total');
+    expect((await repo.updateOrderPayment('eroor-demo', order.id, 'paid', order.totalPaise)).paidPaise).toBe(
+      order.totalPaise,
+    );
   });
 });
 

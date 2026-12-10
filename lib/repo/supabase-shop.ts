@@ -1,0 +1,95 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { productFromRow, shopFromRow } from '@/lib/repo/supabase-mappers';
+import type { ShopRepository } from '@/lib/repo/types';
+import type { ShopCopy } from '@/lib/types';
+
+// Browser/server code on the anon key: every read and write here is limited by row-level security.
+
+type DbError = { message: string; code?: string };
+
+/** Returns `result.data`, or throws `<what> failed: <message>` when Supabase reports an error. */
+export function unwrap<T>(what: string, result: { data: T; error: DbError | null }): T {
+  if (result.error) throw new Error(`${what} failed: ${result.error.message}`);
+  return result.data;
+}
+
+export interface ShopLookup {
+  /** shops.id for a slug this client can see, or null. Found ids are cached (they never change). */
+  find(slug: string): Promise<string | null>;
+  /** Like `find`, but throws `Unknown shop: <slug>` instead of returning null. */
+  id(slug: string): Promise<string>;
+}
+
+export function createShopLookup(client: SupabaseClient): ShopLookup {
+  const ids = new Map<string, string>();
+  const find = async (slug: string) => {
+    const cached = ids.get(slug);
+    if (cached) return cached;
+    const row = unwrap('getShop', await client.from('shops').select('id').eq('slug', slug).maybeSingle());
+    if (!row) return null;
+    ids.set(slug, row.id as string);
+    return row.id as string;
+  };
+  return {
+    find,
+    async id(slug) {
+      const id = await find(slug);
+      if (!id) throw new Error(`Unknown shop: ${slug}`);
+      return id;
+    },
+  };
+}
+
+/** What the live order-repository parts share. `notify` wakes same-tab subscribers after a write. */
+export interface LiveContext {
+  client: SupabaseClient;
+  lookup: ShopLookup;
+  notify(slug: string): void;
+}
+
+/** Live ShopRepository: shops, products and copy from Supabase (public reads need an active shop). */
+export function createSupabaseShopRepository(client: SupabaseClient): ShopRepository {
+  const lookup = createShopLookup(client);
+  return {
+    async getShopBySlug(slug) {
+      const row = unwrap(
+        'getShopBySlug',
+        await client.from('shops').select('id, slug, config').eq('slug', slug).maybeSingle(),
+      );
+      return row ? shopFromRow(row) : null;
+    },
+
+    async listProducts(slug) {
+      const shopId = await lookup.find(slug);
+      if (!shopId) return [];
+      const rows = unwrap(
+        'listProducts',
+        await client
+          .from('products')
+          .select('product_id, details')
+          .eq('shop_id', shopId)
+          .eq('active', true)
+          .order('sort'),
+      );
+      return (rows ?? []).map(productFromRow);
+    },
+
+    async getCopy(slug) {
+      const row = unwrap('getCopy', await client.from('shops').select('copy').eq('slug', slug).maybeSingle());
+      return row ? (row.copy as ShopCopy) : null;
+    },
+
+    async getShopByDomain(host) {
+      const row = unwrap(
+        'getShopByDomain',
+        await client
+          .from('shops')
+          .select('id, slug, config')
+          .eq('custom_domain', host.trim().toLowerCase())
+          .eq('active', true)
+          .maybeSingle(),
+      );
+      return row ? shopFromRow(row) : null;
+    },
+  };
+}

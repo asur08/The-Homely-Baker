@@ -14,7 +14,8 @@ export interface TenantBundle {
   copy: ShopCopy;
 }
 
-const TENANTS: Record<string, TenantBundle> = {
+/** Every demo tenant, validated. Also the source for `npm run seed` (live mode). */
+export const DEMO_TENANTS: Record<string, TenantBundle> = {
   'candy-demo': {
     config: ShopConfigSchema.parse(candyConfig),
     products: candyProducts
@@ -33,7 +34,7 @@ const TENANTS: Record<string, TenantBundle> = {
 
 /** Creates a ShopRepository backed by Zod-validated tenant config and product files. */
 export function createDemoShopRepository(
-  tenants: Record<string, TenantBundle> = TENANTS,
+  tenants: Record<string, TenantBundle> = DEMO_TENANTS,
 ): ShopRepository {
   return {
     async getShopBySlug(slug) {
@@ -44,6 +45,9 @@ export function createDemoShopRepository(
     },
     async getCopy(slug) {
       return tenants[slug]?.copy ?? null;
+    },
+    async getShopByDomain() {
+      return null;
     },
   };
 }
