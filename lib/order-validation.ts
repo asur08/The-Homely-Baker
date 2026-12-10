@@ -18,7 +18,8 @@ export type OrderRejectionCode =
   | "below_delivery_minimum"
   | "date_unavailable"
   | "slot_unavailable"
-  | "daily_limit";
+  | "daily_limit"
+  | "policy_not_accepted";
 
 export class OrderRejection extends Error {
   constructor(
@@ -108,6 +109,12 @@ export function validateOrderRequest(
     throw new OrderRejection(
       "paused",
       "Sorry, we are not taking orders right now.",
+    );
+  }
+  if (config.policies?.cancellation && input.policyAccepted !== true) {
+    throw new OrderRejection(
+      "policy_not_accepted",
+      "Please agree to the cancellation policy.",
     );
   }
 

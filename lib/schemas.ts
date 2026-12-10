@@ -271,6 +271,8 @@ export const CheckoutInputSchema = z
     fulfilDate: DateYYYYMMDD,
     slotId: z.string().nullable(),
     lines: z.array(TrayLineSchema).min(1, 'Your tray is empty'),
+    /** The customer ticked the shop's cancellation policy (required when the shop has one). */
+    policyAccepted: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.method === 'delivery') {

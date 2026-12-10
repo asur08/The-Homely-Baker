@@ -45,6 +45,7 @@ export function CheckoutModal({
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [policyAccepted, setPolicyAccepted] = useState(false);
   const [how, setHow] = useState<StepHowValues>({
     method: 'pickup',
     zone: shop.deliveryZones[0]?.id ?? '',
@@ -138,6 +139,7 @@ export function CheckoutModal({
       fulfilDate: effectiveHow.fulfilDate,
       slotId: effectiveHow.slotId || null,
       lines,
+      policyAccepted: shop.policies?.cancellation ? policyAccepted : undefined,
     });
     if (!parsed.success) {
       setSubmitError(parsed.error.issues[0]?.message ?? 'Please check your order details.');
@@ -230,6 +232,8 @@ export function CheckoutModal({
               submitting={submitting}
               submitError={submitError}
               onBack={() => setStep(2)}
+              policyAccepted={policyAccepted}
+              onPolicyChange={setPolicyAccepted}
               onPlaceOrder={handlePlaceOrder}
             />
           )}

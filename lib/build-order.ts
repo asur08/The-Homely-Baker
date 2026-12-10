@@ -11,13 +11,15 @@ export interface BuildSiteOrderParams {
   totals: { lines: TrayLine[]; subtotalPaise: number; deliveryPaise: number; totalPaise: number };
   /** ISO timestamp used for createdAt and statusChangedAt. */
   now: string;
+  /** The cancellation policy wording the customer agreed to, if the shop has one. */
+  policyText?: string;
 }
 
 /**
  * Builds a new storefront order: status 'new', unpaid, no deposit, source 'site'.
  * Only customer fields come from `input`; money comes from `totals`.
  */
-export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals, now }: BuildSiteOrderParams): Order {
+export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals, now, policyText }: BuildSiteOrderParams): Order {
   return {
     id,
     shopSlug,
@@ -42,6 +44,7 @@ export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals,
     deliveryPaise: totals.deliveryPaise,
     totalPaise: totals.totalPaise,
     source: 'site',
+    ...(policyText ? { policyText } : {}),
     createdAt: now,
     statusChangedAt: now,
   };

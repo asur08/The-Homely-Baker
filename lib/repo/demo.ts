@@ -93,6 +93,9 @@ export function createDemoOrderRepository(
       if (input.lines.length === 0) {
         throw new Error('Cannot create an order with an empty tray');
       }
+      if (config.policies?.cancellation && input.policyAccepted !== true) {
+        throw new Error('Please agree to the cancellation policy.');
+      }
 
       const products = await shopRepo.listProducts(slug);
       const totals = recalculateOrderTotals(config, products, input.lines, input.method, input.zone);
@@ -108,6 +111,7 @@ export function createDemoOrderRepository(
         input,
         totals,
         now,
+        policyText: input.policyAccepted ? config.policies?.cancellation : undefined,
       });
 
       writeStorage(ordersKey(slug), [order, ...existing]);

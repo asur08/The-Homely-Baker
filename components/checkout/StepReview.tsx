@@ -19,6 +19,9 @@ interface StepReviewProps {
   takingOrders: boolean;
   submitting: boolean;
   submitError: string | null;
+  /** Whether the cancellation-policy tick is ticked (only used when the shop has a policy). */
+  policyAccepted?: boolean;
+  onPolicyChange?: (accepted: boolean) => void;
   onBack: () => void;
   onPlaceOrder: () => void;
 }
@@ -37,6 +40,8 @@ export function StepReview({
   takingOrders,
   submitting,
   submitError,
+  policyAccepted = false,
+  onPolicyChange,
   onBack,
   onPlaceOrder,
 }: StepReviewProps) {
@@ -59,6 +64,9 @@ export function StepReview({
       };
     }
   }, [shop, products, lines, how.method, how.zone]);
+
+  const policy = shop.policies?.cancellation;
+  const needsTick = Boolean(policy) && !policyAccepted;
 
   const zoneLabel =
     how.method === 'delivery'
@@ -113,6 +121,22 @@ export function StepReview({
         </p>
       </div>
 
+      {policy && (
+        <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream px-3 py-2.5 text-xs text-ink">
+          <p className="font-semibold">Cancellation policy</p>
+          <p className="mt-1 whitespace-pre-line text-ink/80">{policy}</p>
+          <label className="mt-2 flex items-center gap-2 font-medium">
+            <input
+              type="checkbox"
+              checked={policyAccepted}
+              onChange={(e) => onPolicyChange?.(e.target.checked)}
+              className="h-4 w-4 accent-[var(--color-ink)]"
+            />
+            I agree to this cancellation policy
+          </label>
+        </div>
+      )}
+
       {!takingOrders && (
         <div className="flex items-start gap-2 rounded-[var(--radius-tile)] border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs font-medium text-accent">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -133,7 +157,7 @@ export function StepReview({
         </button>
         <button
           type="button"
-          disabled={!takingOrders || !totals.ok || submitting}
+          disabled={!takingOrders || !totals.ok || submitting || needsTick}
           onClick={onPlaceOrder}
           className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
         >

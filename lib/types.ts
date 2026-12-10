@@ -232,6 +232,8 @@ export interface Order {
   deliveryPaise: number;
   totalPaise: number;
   source: OrderSource;
+  /** The cancellation policy wording the customer agreed to when ordering. */
+  policyText?: string;
   createdAt: string;
   confirmedAt?: string;
   statusChangedAt: string;

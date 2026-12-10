@@ -204,6 +204,13 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         </div>
       </div>
 
+      {order.policyText && (
+        <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream px-4 py-3 text-xs text-ink">
+          <p className="font-semibold">Cancellation policy you agreed to</p>
+          <p className="mt-1 whitespace-pre-line text-ink/80">{order.policyText}</p>
+        </div>
+      )}
+
       <OrderFeedbackCard
         shop={shop}
         order={order}

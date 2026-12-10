@@ -47,6 +47,8 @@ export interface CreateOrderInput {
   fulfilDate: string;
   slotId: string | null;
   lines: TrayLine[];
+  /** The customer ticked the shop's cancellation policy. */
+  policyAccepted?: boolean;
 }
 
 export interface CreateEnquiryInput {
