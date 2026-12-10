@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { handleSignup, handleSlugCheck, SignupConflict, type SignupDeps } from '@/lib/server/signup';
+import { SignupWizard } from '@/components/signup/SignupWizard';
+import { validSignup } from './fixtures/signup-input';
+
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: push, refresh: vi.fn() }) }));
+
+afterEach(() => {
+  cleanup();
+  push.mockReset();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+function fakeDeps(taken: string[] = [], conflict?: 'slug_taken' | 'already_has_shop') {
+  const createShop = vi.fn<SignupDeps['createShop']>(async () => {
+    if (conflict) throw new SignupConflict(conflict);
+    return { shopId: 'shop-1' };
+  });
+  const deps: SignupDeps = { isSlugTaken: async (slug) => taken.includes(slug), createShop };
+  return { deps, createShop };
+}
+
+describe('handleSignup', () => {
+  it('creates the shop for the signed-in user', async () => {
+    const { deps, createShop } = fakeDeps();
+    const res = await handleSignup(deps, 'user-1', { ...validSignup, slug: "Amma's Cakes" });
+    expect(res).toEqual({ status: 201, body: { slug: 'ammas-cakes' } });
+    expect(createShop).toHaveBeenCalledTimes(1);
+    expect(createShop.mock.calls[0][0]).toBe('user-1');
+    expect(createShop.mock.calls[0][1].config.slug).toBe('ammas-cakes');
+  });
+  it('needs login', async () => {
+    const { deps, createShop } = fakeDeps();
+    expect(await handleSignup(deps, null, validSignup)).toEqual({ status: 401, body: { code: 'login_required' } });
+    expect(createShop).not.toHaveBeenCalled();
+  });
+  it('rejects a taken slug with 409', async () => {
+    const { deps, createShop } = fakeDeps(['ammas-cakes']);
+    const res = await handleSignup(deps, 'user-1', validSignup);
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ code: 'slug_taken' });
+    expect(createShop).not.toHaveBeenCalled();
+  });
+  it('maps a race on the slug to 409', async () => {
+    const { deps } = fakeDeps([], 'slug_taken');
+    expect((await handleSignup(deps, 'user-1', validSignup)).body).toMatchObject({ code: 'slug_taken' });
+  });
+  it('rejects a second shop with 409 already_has_shop', async () => {
+    const { deps } = fakeDeps([], 'already_has_shop');
+    const res = await handleSignup(deps, 'user-1', validSignup);
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ code: 'already_has_shop' });
+  });
+  it('rejects a reserved or bad link name with 400', async () => {
+    const { deps } = fakeDeps();
+    expect(await handleSignup(deps, 'user-1', { ...validSignup, slug: 'admin' })).toMatchObject({
+      status: 400,
+      body: { code: 'bad_request', message: 'That name is reserved. Try another.' },
+    });
+  });
+  it('rejects invalid details with a plain message', async () => {
+    const { deps } = fakeDeps();
+    expect(await handleSignup(deps, 'user-1', { ...validSignup, fssai: '123' })).toEqual({
+      status: 400,
+      body: { code: 'bad_request', message: 'FSSAI number has 14 digits' },
+    });
+  });
+});
+
+describe('handleSlugCheck', () => {
+  it('normalises and reports reserved names', async () => {
+    const { deps } = fakeDeps();
+    expect(await handleSlugCheck(deps, 'Admin')).toEqual({
+      status: 200,
+      body: { slug: 'admin', available: false, problem: 'reserved' },
+    });
+  });
+  it('reports taken and free names', async () => {
+    const { deps } = fakeDeps(['taken-shop']);
+    expect((await handleSlugCheck(deps, 'Taken Shop')).body).toEqual({ slug: 'taken-shop', available: false, problem: 'taken' });
+    expect((await handleSlugCheck(deps, 'free-shop')).body).toEqual({ slug: 'free-shop', available: true, problem: null });
+  });
+});
+
+function stubFetch() {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.startsWith('/api/signup/slug')) {
+      const slug = new URL(url, 'http://x').searchParams.get('slug') ?? '';
+      return new Response(JSON.stringify({ slug, available: true, problem: null }));
+    }
+    if (url === '/api/signup' && init?.method === 'POST') {
+      const body = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({ slug: body.slug }), { status: 201 });
+    }
+    return new Response('{}', { status: 404 });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+const type = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+describe('SignupWizard', () => {
+  it('walks five screens, shows the price and finishes once', async () => {
+    const fetchMock = stubFetch();
+    render(<SignupWizard />);
+
+    expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
+    type(/shop name/i, 'Amma Cakes');
+    expect((screen.getByLabelText(/your link/i) as HTMLInputElement).value).toBe('amma-cakes');
+    await waitFor(() => expect(screen.getByText(/is free/i)).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(false));
+    next();
+
+    type(/whatsapp number/i, '98470 12345');
+    type(/upi id/i, 'placeholder.baker@upi');
+    next();
+
+    type(/fssai number/i, '00000000000000');
+    next();
+
+    // Rules come with sensible defaults.
+    type(/your area/i, 'Kakkanad');
+    next();
+
+    type(/item name/i, 'Plum Cake');
+    type(/price/i, '650');
+    next();
+
+    expect(screen.getByText('₹650')).toBeTruthy();
+    const finish = screen.getByRole('button', { name: 'Finish' });
+    await act(async () => {
+      fireEvent.click(finish);
+      fireEvent.click(finish);
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/s/amma-cakes/kitchen?welcome=1'));
+    const posts = fetchMock.mock.calls.filter(([url]) => url === '/api/signup');
+    expect(posts).toHaveLength(1);
+    const body = JSON.parse(String(posts[0][1]?.body));
+    expect(body).toMatchObject({ shopName: 'Amma Cakes', slug: 'amma-cakes', products: [{ name: 'Plum Cake', pricePaise: 65000 }] });
+  });
+
+  it('keeps Next disabled for a reserved link', async () => {
+    stubFetch();
+    render(<SignupWizard />);
+    type(/shop name/i, 'My Shop');
+    type(/your link/i, 'admin');
+    expect(screen.getByText('That name is reserved. Try another.')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});

@@ -63,6 +63,17 @@ export default function PlatformPage() {
               <ChefHat className="h-4 w-4 text-accent" />
               <span>Open Kitchen Board</span>
             </Link>
+
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-ink px-6 py-3 text-sm font-semibold text-ink transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <span>Start free</span>
+            </Link>
+
+            <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
+              Baker login
+            </Link>
           </div>
         </header>
 

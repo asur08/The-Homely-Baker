@@ -9,3 +9,10 @@ export function rupeesToPaise(raw: string): { paise: number } | { error: string 
   if (rupees > 100000) return { error: 'Enter a price up to ₹1,00,000' };
   return { paise: rupees * 100 };
 }
+
+/** Reads a delivery fee in whole rupees; blank or 0 means free delivery. */
+export function feeToPaise(raw: string): { paise: number } | { error: string } {
+  const text = raw.replace(/[₹,\s]/g, '');
+  if (text === '' || /^0+$/.test(text)) return { paise: 0 };
+  return rupeesToPaise(raw);
+}

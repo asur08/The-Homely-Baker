@@ -10,6 +10,7 @@ import {
 import type { EnquiryDeps } from '@/lib/server/create-enquiry';
 import type { OrderDeps } from '@/lib/server/create-order';
 import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
+import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
 
 // SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
 // The `server-only` package is not installed, so a runtime guard stops browser use instead.
@@ -36,7 +37,7 @@ function adminClient(): SupabaseClient {
  * Service-role dependencies for the order and enquiry handlers. Reads env vars only when
  * called (never at import), so builds work without them; throws NotConfiguredError if unset.
  */
-export function createAdminDeps(): OrderDeps & EnquiryDeps {
+export function createAdminDeps(): OrderDeps & EnquiryDeps & SignupDeps {
   const db = adminClient();
 
   return {
@@ -88,6 +89,28 @@ export function createAdminDeps(): OrderDeps & EnquiryDeps {
     async insertEnquiry(shopId, enquiry) {
       const { error } = await db.from('enquiries').insert({ ...enquiryToRow(enquiry), shop_id: shopId });
       if (error) fail('insertEnquiry', error);
+    },
+
+    async isSlugTaken(slug) {
+      const { data, error } = await db.from('shops').select('id').eq('slug', slug).maybeSingle();
+      if (error) fail('isSlugTaken', error);
+      return data !== null;
+    },
+
+    async createShop(userId, built) {
+      const { data, error } = await db.rpc('create_shop_for_owner', {
+        p_user_id: userId,
+        p_slug: built.config.slug,
+        p_config: built.config,
+        p_copy: built.copy,
+        p_products: built.products.map((p) => ({ product_id: p.id, details: p, active: p.active, sort: p.sort })),
+      });
+      if (error) {
+        if (error.message.includes('slug_taken')) throw new SignupConflict('slug_taken');
+        if (error.message.includes('already_has_shop')) throw new SignupConflict('already_has_shop');
+        fail('createShop', error);
+      }
+      return { shopId: data as string };
     },
 
     now: () => new Date(),
