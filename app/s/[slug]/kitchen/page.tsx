@@ -6,6 +6,9 @@ import { NoAccess } from '@/components/kitchen/NoAccess';
 import { WelcomeBanner } from '@/components/kitchen/WelcomeBanner';
 import { toIstDateString } from '@/lib/lead-time';
 
+/** Private pages: keep them out of search results. */
+export const metadata = { robots: { index: false, follow: false } };
+
 interface KitchenPageProps {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ welcome?: string }>;

@@ -184,12 +184,15 @@ export type TrayLine =
   | {
       type: 'simple';
       productId: string;
+      /** Item name when ordered (set by the server), so receipts survive a hidden or renamed item. */
+      name?: string;
       qty: number;
       pricePaise: number;
     }
   | {
       type: 'options';
       productId: string;
+      name?: string;
       choices: Record<string, string | boolean>;
       qty: number;
       pricePaise: number;
@@ -197,8 +200,9 @@ export type TrayLine =
   | {
       type: 'box';
       boxId: string;
+      name?: string;
       size: number;
-      items: { productId: string; qty: number }[];
+      items: { productId: string; qty: number; name?: string }[];
       pricePaise: number;
     };
 

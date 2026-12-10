@@ -3,6 +3,7 @@ import { orderStatusPath } from '@/lib/order-links';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { calculateEnquiryTotalPaise } from '@/lib/pricing';
 import type { BoxDefinition, Enquiry, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
+import { itemName } from '@/lib/tray-format';
 
 function normalizeWhatsAppPhone(phone: string): string {
   return toWhatsAppNumber(phone);
@@ -42,19 +43,19 @@ function formatOrderLine(
   boxMap: Map<string, BoxDefinition>,
 ): string {
   if (line.type === 'simple') {
-    const name = productMap.get(line.productId)?.name ?? line.productId;
+    const name = itemName(line.productId, line.name, productMap);
     return `• ${line.qty}x ${name} — ${formatInr(line.pricePaise)}`;
   }
   if (line.type === 'options') {
     const product = productMap.get(line.productId);
-    const name = product?.name ?? line.productId;
+    const name = itemName(line.productId, line.name, productMap);
     const summary = formatOptionChoices(product, line.choices);
     const suffix = summary ? ` (${summary})` : '';
     return `• ${line.qty}x ${name}${suffix} — ${formatInr(line.pricePaise)}`;
   }
-  const boxName = boxMap.get(line.boxId)?.name ?? line.boxId;
+  const boxName = line.name ?? boxMap.get(line.boxId)?.name ?? line.boxId;
   const itemsText = line.items
-    .map((item) => `${item.qty}x ${productMap.get(item.productId)?.name ?? item.productId}`)
+    .map((item) => `${item.qty}x ${itemName(item.productId, item.name, productMap)}`)
     .join(', ');
   return `• ${boxName} (${line.size} pcs: ${itemsText}) — ${formatInr(line.pricePaise)}`;
 }

@@ -79,7 +79,12 @@ export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }
     }
   };
 
-  const handleCopyAndOpenGoogle = async (entry: OrderFeedback) => {
+  const handleCopyAndOpenGoogle = (entry: OrderFeedback) => {
+    // Open the review page inside the tap itself: phones block windows opened after an await.
+    if (typeof window !== 'undefined') {
+      window.open(googleUrl, '_blank', 'noopener,noreferrer');
+    }
+
     const textToCopy = entry.comment.trim()
       ? entry.comment.trim()
       : entry.tags.length > 0
@@ -87,19 +92,21 @@ export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }
         : '';
 
     if (textToCopy && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(textToCopy);
-        pushToast('Copied your note! Opening Google Review…', 'info');
-      } catch {
-        // Clipboard optional in restricted contexts
-      }
+      navigator.clipboard
+        .writeText(textToCopy)
+        .then(() => pushToast('Copied your note! Paste it into Google.', 'info'))
+        .catch(() => {
+          // Clipboard optional in restricted contexts
+        });
     }
 
-    await getOrderRepository().markFeedbackGoogleClicked(shop.slug, entry.id, accessToken);
-    if (typeof window !== 'undefined') {
-      window.open(googleUrl, '_blank', 'noopener,noreferrer');
-    }
+    void getOrderRepository()
+      .markFeedbackGoogleClicked(shop.slug, entry.id, accessToken)
+      .catch(() => {
+        // Only a count for the baker; the customer already has the review page.
+      });
   };
+
 
   if (!expanded && !feedbackToDisplay) {
     return (
@@ -176,7 +183,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => void handleCopyAndOpenGoogle(feedbackToDisplay)}
+                onClick={() => handleCopyAndOpenGoogle(feedbackToDisplay)}
                 className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform hover:-translate-y-0.5"
               >
                 <Copy className="h-3.5 w-3.5" />

@@ -232,12 +232,14 @@ export const TrayLineSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('simple'),
     productId: z.string().min(1),
+    name: z.string().max(120).optional(),
     qty: z.number().int().positive(),
     pricePaise: IntPaiseSchema,
   }),
   z.object({
     type: z.literal('options'),
     productId: z.string().min(1),
+    name: z.string().max(120).optional(),
     choices: z.record(z.union([z.string(), z.boolean()])),
     qty: z.number().int().positive(),
     pricePaise: IntPaiseSchema,
@@ -245,8 +247,11 @@ export const TrayLineSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('box'),
     boxId: z.string().min(1),
+    name: z.string().max(120).optional(),
     size: z.number().int().positive(),
-    items: z.array(z.object({ productId: z.string().min(1), qty: z.number().int().positive() })),
+    items: z.array(
+      z.object({ productId: z.string().min(1), qty: z.number().int().positive(), name: z.string().max(120).optional() }),
+    ),
     pricePaise: IntPaiseSchema,
   }),
 ]);

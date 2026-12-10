@@ -33,6 +33,11 @@ export function summarizeOptionChoices(
   return parts.join(' · ');
 }
 
+/** The name an item was ordered under, else its current product name, else its id. */
+export function itemName(productId: string, storedName: string | undefined, productMap: Map<string, Product>): string {
+  return storedName ?? productMap.get(productId)?.name ?? productId;
+}
+
 /**
  * Produces a display title, optional detail subtitle, and price for any TrayLine variant.
  */
@@ -44,10 +49,10 @@ export function describeTrayLine(
   if (line.type === 'box') {
     const boxDef = boxMap.get(line.boxId);
     const subtitle = line.items
-      .map((item) => `${item.qty}× ${productMap.get(item.productId)?.name ?? item.productId}`)
+      .map((item) => `${item.qty}× ${itemName(item.productId, item.name, productMap)}`)
       .join(', ');
     return {
-      title: `${boxDef?.name ?? 'Custom Box'} (Box of ${line.size})`,
+      title: `${line.name ?? boxDef?.name ?? 'Custom Box'} (Box of ${line.size})`,
       subtitle,
       pricePaise: line.pricePaise,
     };
@@ -58,7 +63,7 @@ export function describeTrayLine(
     line.type === 'options' ? summarizeOptionChoices(product, line.choices) : undefined;
 
   return {
-    title: product?.name ?? line.productId,
+    title: itemName(line.productId, line.name, productMap),
     subtitle: subtitle || undefined,
     qtyLabel: `Qty ${line.qty}`,
     pricePaise: line.pricePaise,

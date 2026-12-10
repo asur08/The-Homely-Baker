@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
 import { OrderStatusClient } from '@/components/order/OrderStatusClient';
 
+/** Private pages: keep them out of search results. */
+export const metadata = { robots: { index: false, follow: false } };
+
 interface OrderStatusPageProps {
   params: Promise<{ slug: string; code: string }>;
   searchParams: Promise<{ k?: string | string[] }>;

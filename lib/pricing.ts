@@ -126,6 +126,8 @@ function recalculateBoxLine(
 
   return {
     ...line,
+    name: boxDef.name,
+    items: line.items.map((item) => ({ ...item, name: productMap.get(item.productId)?.name })),
     pricePaise: sizeOption.pricePaise,
   };
 }
@@ -164,6 +166,7 @@ export function recalculateOrderTotals(
       }
       return {
         ...line,
+        name: product.name,
         pricePaise: product.pricePaise * line.qty,
       };
     }
@@ -174,6 +177,7 @@ export function recalculateOrderTotals(
     const unitPaise = calculateOptionLineUnitPaise(product, line.choices);
     return {
       ...line,
+      name: product.name,
       pricePaise: unitPaise * line.qty,
     };
   });

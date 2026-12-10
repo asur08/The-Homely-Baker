@@ -190,6 +190,8 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Copy note & post on Google/i }));
+    // Opened inside the tap itself, so phone pop-up blockers allow it.
+    expect(openSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => {
       expect(writeTextSpy).toHaveBeenCalledWith('Blueberry cinnamon rolls were heavenly!');
       expect(openSpy).toHaveBeenCalledWith(
