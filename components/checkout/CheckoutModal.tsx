@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { CheckoutInputSchema } from '@/lib/schemas';
-import { getSlotAvailability } from '@/lib/slots';
+import { slotsFromCounts } from '@/lib/slots';
 import { normalizeIndianPhone } from '@/lib/tray-format';
 import type { Order, Product, ShopConfig, TrayLine } from '@/lib/types';
 import { StepHow, type StepHowValues } from '@/components/checkout/StepHow';
@@ -41,7 +41,8 @@ export function CheckoutModal({
   soldOutProductIdsByDay,
 }: CheckoutModalProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [orders, setOrders] = useState<Order[]>([]);
+  /** Booked places per slot, for the date they were fetched for. */
+  const [booked, setBooked] = useState<{ date: string; bySlot: Record<string, number> } | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -87,28 +88,40 @@ export function CheckoutModal({
 
   useEffect(() => {
     if (!open) return;
-    let active = true;
-    const repo = getOrderRepository();
-    const sync = () => {
-      repo.listOrders(shop.slug).then((list) => active && setOrders(list)).catch(() => {});
-    };
-    sync();
-    const unsubscribe = repo.subscribe(shop.slug, sync);
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      active = false;
-      unsubscribe();
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, shop.slug, onClose]);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   const effectiveDate = leadTime.days.some((d) => d.date === how.fulfilDate && d.enabled)
     ? how.fulfilDate
     : (leadTime.earliestDate ?? '');
+
+  // Counts only: in live mode customers cannot read the shop's orders.
+  useEffect(() => {
+    if (!open || !effectiveDate) return;
+    let active = true;
+    const repo = getOrderRepository();
+    const sync = () => {
+      repo
+        .getAvailability(shop.slug, effectiveDate)
+        .then((a) => active && setBooked({ date: effectiveDate, bySlot: a.bookedBySlot }))
+        .catch(() => {});
+    };
+    sync();
+    const unsubscribe = repo.subscribe(shop.slug, sync);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [open, shop.slug, effectiveDate]);
+
   const slots = useMemo(
-    () => (effectiveDate ? getSlotAvailability(shop, orders, effectiveDate) : []),
-    [shop, orders, effectiveDate],
+    () =>
+      effectiveDate
+        ? slotsFromCounts(shop, booked?.date === effectiveDate ? booked.bySlot : {})
+        : [],
+    [shop, booked, effectiveDate],
   );
   const effectiveSlotId =
     slots.find((s) => s.id === how.slotId && !s.full)?.id ?? slots.find((s) => !s.full)?.id ?? '';

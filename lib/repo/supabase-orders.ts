@@ -1,12 +1,12 @@
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { orderFromRow, type OrderRow } from '@/lib/repo/supabase-mappers';
 import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
-import type { OrderRepository } from '@/lib/repo/types';
+import type { DayAvailability, OrderRepository } from '@/lib/repo/types';
 import type { Order } from '@/lib/types';
 
 type OrderMethods = Pick<
   OrderRepository,
-  'listOrders' | 'getOrderByCode' | 'createOrder' | 'updateOrderStatus' | 'updateOrderPayment'
+  'listOrders' | 'getAvailability' | 'getOrderByCode' | 'createOrder' | 'updateOrderStatus' | 'updateOrderPayment'
 >;
 
 /** POSTs to one of our own API routes; a non-2xx answer throws the server's message. */
@@ -48,6 +48,13 @@ export function createOrderMethods({ client, lookup, notify }: LiveContext): Ord
         await client.from('orders').select('*').eq('shop_id', shopId).order('created_at', { ascending: false }),
       );
       return ((rows ?? []) as OrderRow[]).map((row) => orderFromRow(row, slug));
+    },
+
+    async getAvailability(slug, date) {
+      // Counts only (migration 0006): customers cannot read orders themselves.
+      const data = unwrap('getAvailability', await client.rpc('get_slot_availability', { p_slug: slug, p_date: date }));
+      const value = (data ?? {}) as Partial<DayAvailability>;
+      return { bookedBySlot: value.bookedBySlot ?? {}, soldOutProductIds: value.soldOutProductIds ?? [] };
     },
 
     async getOrderByCode(slug, code, accessToken) {

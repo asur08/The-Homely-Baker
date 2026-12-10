@@ -1,6 +1,7 @@
 import { buildEnquiryOrder, buildSiteOrder } from '@/lib/build-order';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
+import { countBookedBySlot } from '@/lib/slots';
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
@@ -68,6 +69,11 @@ export function createDemoOrderRepository(
   return {
     async listOrders(slug) {
       return readOrders(slug);
+    },
+
+    async getAvailability(slug, date) {
+      // Demo mode keeps no sold-out lists (see DemoShopRepository.listSoldOut).
+      return { bookedBySlot: countBookedBySlot(readOrders(slug), date), soldOutProductIds: [] };
     },
 
     async getOrderByCode(slug, code, accessToken) {

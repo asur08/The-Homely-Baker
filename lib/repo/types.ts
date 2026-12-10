@@ -97,8 +97,16 @@ export interface ShopRepository {
   listSoldOut(slug: string, fromDay: string, toDay: string): Promise<Record<string, string[]>>;
 }
 
+/** How full a day is, as customers may see it: counts per slot and that day's sold-out products. */
+export interface DayAvailability {
+  bookedBySlot: Record<string, number>;
+  soldOutProductIds: string[];
+}
+
 export interface OrderRepository {
   listOrders(slug: string): Promise<Order[]>;
+  /** Public: booked counts per slot and sold-out products for one IST date. */
+  getAvailability(slug: string, date: string): Promise<DayAvailability>;
   /**
    * With `accessToken` (customer lookup) it must match the order's token, else null.
    * Without it, this is a staff lookup.

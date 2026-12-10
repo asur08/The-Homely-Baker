@@ -236,6 +236,9 @@ describe('3-step no-account checkout flow', () => {
       });
     }
 
+    // Customers can't read orders in live mode: checkout asks for counts only.
+    const listOrders = vi.spyOn(repo, 'listOrders');
+    const getAvailability = vi.spyOn(repo, 'getAvailability');
     render(<MenuClient shop={config} products={products.filter((p) => p.active)} />);
     const trayPanel = screen.getByTestId('tray-panel');
     await waitFor(() => {
@@ -247,6 +250,10 @@ describe('3-step no-account checkout flow', () => {
     await waitFor(() => {
       expect(dialog.textContent).toContain('Full');
     });
+    expect(listOrders).not.toHaveBeenCalled();
+    expect(getAvailability).toHaveBeenCalledWith('eroor-demo', targetDate);
+    listOrders.mockRestore();
+    getAvailability.mockRestore();
     expect(dialog.textContent).toMatch(/Needs 24h notice|Closed/);
     const fullSlotBtn = within(dialog).getByRole('button', { name: /Full/i }) as HTMLButtonElement;
     expect(fullSlotBtn.disabled).toBe(true);
