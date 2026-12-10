@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
 import { formatInr } from '@/lib/format';
@@ -19,6 +19,12 @@ interface OrderStatusClientProps {
   /** Customer secret from `?k=`. Omit only for staff views. */
   accessToken?: string;
 }
+
+/** How often an open, visible order page re-reads its order. */
+export const ORDER_REFRESH_MS = 30_000;
+
+/** Orders that will not change any more: the page stops refreshing. */
+const FINAL_STATUSES = new Set<OrderStatus>(['handed', 'cancelled']);
 
 const PROGRESS_STEPS: { id: OrderStatus; label: string }[] = [
   { id: 'new', label: 'Placed' },
@@ -42,6 +48,7 @@ const UPI_ELIGIBLE_STATUSES = new Set<OrderStatus>(['confirmed', 'preparing', 'r
 export function OrderStatusClient({ shop, products, code, accessToken }: OrderStatusClientProps) {
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [existingFeedback, setExistingFeedback] = useState<OrderFeedback | null>(null);
+  const syncRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     let active = true;
@@ -58,6 +65,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         })
         .catch(() => active && setOrder(null));
     };
+    syncRef.current = sync;
     sync();
     const unsubscribe = repo.subscribe(shop.slug, sync);
     return () => {
@@ -65,6 +73,21 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
       unsubscribe();
     };
   }, [shop.slug, code, accessToken]);
+
+  // Customers get no realtime pushes, so re-read while the page is visible, until the order is done.
+  const finished = order ? FINAL_STATUSES.has(order.status) : false;
+  useEffect(() => {
+    if (finished) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') syncRef.current();
+    };
+    const timer = setInterval(refresh, ORDER_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [finished]);
 
   if (order === undefined) {
     return (

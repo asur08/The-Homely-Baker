@@ -14,7 +14,7 @@ export { createSupabaseShopRepository } from '@/lib/repo/supabase-shop';
 
 /**
  * Live OrderRepository. `subscribe` fires on same-tab writes and on Realtime changes to the
- * shop's orders and enquiries (Realtime honours RLS, so only staff receive those).
+ * shop's orders and enquiries. The channel is opened only for a signed-in user (staff).
  */
 export function createSupabaseOrderRepository(client: SupabaseClient): OrderRepository {
   const listeners = new Map<string, Set<() => void>>();
@@ -32,10 +32,10 @@ export function createSupabaseOrderRepository(client: SupabaseClient): OrderRepo
     let closed = false;
     let channel: RealtimeChannel | null = null;
     if (typeof window !== 'undefined') {
-      ctx.lookup
-        .find(slug)
-        .then((shopId) => {
-          if (closed || !shopId) return;
+      // Realtime honours RLS, so only signed-in staff would receive anything: customers skip it.
+      Promise.all([ctx.lookup.find(slug), client.auth.getSession()])
+        .then(([shopId, { data }]) => {
+          if (closed || !shopId || !data.session) return;
           const filter = `shop_id=eq.${shopId}`;
           channel = client
             .channel(`shop-changes:${slug}:${newUuid()}`)
