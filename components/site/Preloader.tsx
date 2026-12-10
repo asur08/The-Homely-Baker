@@ -23,7 +23,11 @@ export function Preloader({ shop }: PreloaderProps) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (!shop.preloader?.enabled || reduced || !ensureGsapRegistered()) return;
+    if (!shop.preloader?.enabled || reduced || !ensureGsapRegistered()) {
+      // `reduced` turns true only after the first run: hide a preloader that already started.
+      setVisible(false);
+      return;
+    }
     if (window.sessionStorage.getItem(`preloaderSeen:${shop.slug}`) === '1') return;
 
     setVisible(true);

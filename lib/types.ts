@@ -217,6 +217,27 @@ export type TrayLine =
       pricePaise: number;
     };
 
+/** "Remind me next year": a birthday or anniversary the customer asked the baker to remember. */
+export interface OccasionReminder {
+  kind: 'birthday' | 'anniversary';
+  /** Whose birthday or anniversary it is. */
+  personName: string;
+  /** The day it falls on (YYYY-MM-DD); only the month and day repeat each year. */
+  date: string;
+  /** The customer agreed to one WhatsApp message about it next year. */
+  consent: true;
+}
+
+/** A cost the baker typed in by hand (flour, gas, boxes…), for the monthly money report. */
+export interface Expense {
+  id: string;
+  /** IST date the money was spent (YYYY-MM-DD). */
+  day: string;
+  item: string;
+  amountPaise: number;
+  createdAt: string;
+}
+
 export interface Order {
   id: string;
   shopSlug: string;
@@ -244,6 +265,8 @@ export interface Order {
   source: OrderSource;
   /** The cancellation policy wording the customer agreed to when ordering. */
   policyText?: string;
+  /** Optional "remind me next year" birthday or anniversary, with the customer's consent. */
+  reminder?: OccasionReminder;
   createdAt: string;
   confirmedAt?: string;
   statusChangedAt: string;

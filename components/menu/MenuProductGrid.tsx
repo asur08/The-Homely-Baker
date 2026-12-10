@@ -6,6 +6,8 @@ import { ProductCard } from '@/components/menu/ProductCard';
 interface MenuProductGridProps {
   shopSlug: string;
   products: Product[];
+  /** Products to tag "Bestseller". */
+  bestsellerIds?: ReadonlySet<string>;
   simpleQtyById: Map<string, number>;
   onAddSimple: (product: Product, sourceEl?: HTMLElement | null) => void;
   onSetSimpleQty: (productId: string, qty: number, unitPricePaise: number) => void;
@@ -20,6 +22,7 @@ interface MenuProductGridProps {
 export function MenuProductGrid({
   shopSlug,
   products,
+  bestsellerIds,
   simpleQtyById,
   onAddSimple,
   onSetSimpleQty,
@@ -49,6 +52,7 @@ export function MenuProductGrid({
           key={product.id}
           shopSlug={shopSlug}
           product={product}
+          bestseller={bestsellerIds?.has(product.id) ?? false}
           simpleQty={simpleQtyById.get(product.id) ?? 0}
           onAddSimple={onAddSimple}
           onSetSimpleQty={(id, qty) => onSetSimpleQty(id, qty, product.pricePaise)}

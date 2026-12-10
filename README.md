@@ -106,6 +106,17 @@ Ten designs live in `lib/themes.ts` (colours, typefaces, corner shapes and shado
 5. Terms and Privacy pages are at `/terms` and `/privacy`. They are plain-language drafts: replace `{SUPPORT_CONTACT}` and have a lawyer check them before public launch.
 6. Manual check: attach a reference photo to a custom-cake request and see it on the kitchen card; place 11 orders quickly from one phone and see the 11th refused with "Too many tries".
 
+### Stage D: customers, money and insights
+
+1. Run `npx supabase db push` to add `0010_books_and_bestsellers.sql`: staff-only `expenses` and `product_costs` tables, and `get_bestsellers()` (the public "Bestseller" list: ids only).
+2. New kitchen tabs:
+   - **Customers**: everyone who ordered or asked, grouped by WhatsApp number, with order count, spend, last order and favourite item, plus "Coming up in the next 14 days" birthdays and anniversaries with a ready-written WhatsApp message.
+   - **Money**: one month at a time (by hand-over date): orders, money booked and collected, deposits still owed (with names and a Remind button), cancellations, best sellers, hand-typed expenses, and profit = collected minus expenses. Download as CSV.
+   - **Insights**: best and slow sellers, busy and quiet months and weekdays, profit per item (from costs the baker types in), repeat customers, cancellations and how full each slot gets.
+3. Checkout asks (optionally) "Is this for a birthday or anniversary? Remind me next year", with the person's name, date and a consent tick. It is saved on the order.
+4. Menus tag a shop's top 3 items as "Bestseller" (last 90 days, at least 3 sold, cancelled orders left out; `lib/bestsellers.ts`). Slow sellers are never shown to customers.
+5. Manual check: the Customers tab shows a repeat customer and an upcoming birthday; the Money tab's totals match a hand count for a test month.
+
 ---
 
 ## Under-1-Day New Shop Onboarding Checklist

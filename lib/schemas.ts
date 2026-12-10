@@ -288,6 +288,28 @@ export const TrayLineSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** "Remind me next year": only saved with the customer's tick. */
+export const OccasionReminderSchema = z.object({
+  kind: z.enum(['birthday', 'anniversary']),
+  personName: z.string().trim().min(1, 'Whose birthday or anniversary is it?').max(60, 'Keep the name under 60 characters'),
+  date: DateYYYYMMDD,
+  consent: z.literal(true, 'Tick the box so the shop may remind you'),
+});
+
+/** An expense the baker types in on the Money tab. */
+export const ExpenseInputSchema = z.object({
+  day: DateYYYYMMDD,
+  item: z.string().trim().min(1, 'What was it for?').max(80, 'Keep it under 80 characters'),
+  amountPaise: z
+    .number()
+    .int()
+    .positive('Enter an amount above zero')
+    .max(100_000_000, 'That amount looks too large'),
+});
+
+/** What one item costs the baker to make, for the profit view. Never shown to customers. */
+export const ProductCostSchema = z.number().int().nonnegative().max(100_000_000, 'That cost looks too large');
+
 export const CheckoutInputSchema = z
   .object({
     customerName: CustomerNameSchema,
@@ -300,6 +322,8 @@ export const CheckoutInputSchema = z
     lines: z.array(TrayLineSchema).min(1, 'Your tray is empty').max(30, 'At most 30 lines per order'),
     /** The customer ticked the shop's cancellation policy (required when the shop has one). */
     policyAccepted: z.boolean().optional(),
+    /** Optional birthday or anniversary to be reminded about next year. */
+    reminder: OccasionReminderSchema.optional(),
   })
   .superRefine((data, ctx) => {
     if (data.method === 'delivery') {

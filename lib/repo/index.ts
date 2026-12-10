@@ -3,10 +3,13 @@ import { createLazyLiveOrderRepository, createLazyLiveShopRepository } from '@/l
 import type { OrderRepository, ShopRepository } from '@/lib/repo/types';
 import type { ShopAdminRepository } from '@/lib/repo/admin-types';
 import { createDemoAdminRepository } from '@/lib/repo/demo-admin';
+import type { BusinessRepository } from '@/lib/repo/business-types';
+import { createDemoBusinessRepository } from '@/lib/repo/demo-business';
 import { readLiveEnv } from '@/lib/supabase-env';
 
 export type * from '@/lib/repo/types';
 export type { ShopAdminRepository } from '@/lib/repo/admin-types';
+export type { BusinessRepository, ExpenseInput } from '@/lib/repo/business-types';
 
 type DataMode = 'demo' | 'live';
 
@@ -61,4 +64,21 @@ export function getShopAdminRepository(): Promise<ShopAdminRepository> {
       throw error;
     });
   return adminRepo;
+}
+
+let businessRepo: Promise<BusinessRepository> | null = null;
+
+/**
+ * The baker's private books (expenses, item costs). Browser only in live mode: it uses the
+ * signed-in client. Demo mode keeps them in this browser.
+ */
+export function getBusinessRepository(): Promise<BusinessRepository> {
+  if (!isLiveMode()) return Promise.resolve(createDemoBusinessRepository());
+  businessRepo ??= Promise.all([import('@/lib/repo/supabase-business'), import('@/lib/supabase-client')])
+    .then(([repo, client]) => repo.createSupabaseBusinessRepository(client.getSupabaseClient()))
+    .catch((error: unknown) => {
+      businessRepo = null;
+      throw error;
+    });
+  return businessRepo;
 }

@@ -12,6 +12,7 @@ import type { Order, Product, ShopConfig, TrayLine } from '@/lib/types';
 import { StepHow, type StepHowValues } from '@/components/checkout/StepHow';
 import { StepReview } from '@/components/checkout/StepReview';
 import { StepWho, type StepWhoValues } from '@/components/checkout/StepWho';
+import { EMPTY_REMINDER, reminderFromDraft } from '@/components/checkout/ReminderFields';
 import { SuccessView } from '@/components/checkout/SuccessView';
 
 interface CheckoutModalProps {
@@ -62,6 +63,7 @@ export function CheckoutModal({
     whatsapp: '',
     instagram: '',
     note: '',
+    reminder: EMPTY_REMINDER,
   });
 
   const subtotalPaise = useMemo(() => lines.reduce((sum, l) => sum + l.pricePaise, 0), [lines]);
@@ -155,6 +157,7 @@ export function CheckoutModal({
       slotId: effectiveHow.slotId || null,
       lines,
       policyAccepted: shop.policies?.cancellation ? policyAccepted : undefined,
+      reminder: reminderFromDraft(who.reminder),
     });
     if (!parsed.success) {
       setSubmitError(parsed.error.issues[0]?.message ?? 'Please check your order details.');
@@ -229,6 +232,8 @@ export function CheckoutModal({
             />
           ) : step === 2 ? (
             <StepWho
+              shopName={shop.name}
+              fulfilDate={effectiveHow.fulfilDate}
               values={who}
               onChange={(patch) => setWho((prev) => ({ ...prev, ...patch }))}
               onBack={() => setStep(1)}

@@ -159,6 +159,11 @@ export function OrderCard({
         {order.lines.length > 0 && order.note && (
           <p className="text-ink/70">Note: {order.note}</p>
         )}
+        {order.reminder && (
+          <p data-testid="order-reminder" className="text-ink/75">
+            Remind next year: {order.reminder.personName}&rsquo;s {order.reminder.kind} ({new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${order.reminder.date}T00:00:00Z`))})
+          </p>
+        )}
         <ReferencePhotos urls={order.lines.flatMap((line) => linePhotoUrls(line, productMap))} label="Order reference photo" />
       </div>
 

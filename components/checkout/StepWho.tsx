@@ -3,15 +3,21 @@
 import { useState } from 'react';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { normalizeIndianPhone } from '@/lib/tray-format';
+import { ReminderFields, reminderError, type ReminderDraft } from '@/components/checkout/ReminderFields';
 
 export interface StepWhoValues {
   customerName: string;
   whatsapp: string;
   instagram: string;
   note: string;
+  /** Optional "remind me next year" birthday or anniversary. */
+  reminder: ReminderDraft;
 }
 
 interface StepWhoProps {
+  shopName: string;
+  /** The day the order is for, suggested as the occasion's date. */
+  fulfilDate?: string;
   values: StepWhoValues;
   onChange: (patch: Partial<StepWhoValues>) => void;
   onBack: () => void;
@@ -22,12 +28,13 @@ interface FieldErrors {
   customerName?: string;
   whatsapp?: string;
   note?: string;
+  reminder?: string;
 }
 
 /**
  * Checkout Step 2: guest customer contact details validated via CheckoutInputSchema.
  */
-export function StepWho({ values, onChange, onBack, onNext }: StepWhoProps) {
+export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext }: StepWhoProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -44,8 +51,10 @@ export function StepWho({ values, onChange, onBack, onNext }: StepWhoProps) {
       lines: [{ type: 'simple', productId: 'placeholder', qty: 1, pricePaise: 0 }],
     });
 
+    const nextErrors: FieldErrors = {};
+    const reminderProblem = reminderError(values.reminder);
+    if (reminderProblem) nextErrors.reminder = reminderProblem;
     if (!parsed.success) {
-      const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const key = issue.path[0];
         if (key === 'customerName' && !nextErrors.customerName) {
@@ -56,10 +65,10 @@ export function StepWho({ values, onChange, onBack, onNext }: StepWhoProps) {
           nextErrors.note = issue.message;
         }
       }
-      if (Object.keys(nextErrors).length > 0) {
-        setErrors(nextErrors);
-        return;
-      }
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
     }
 
     setErrors({});
@@ -132,6 +141,14 @@ export function StepWho({ values, onChange, onBack, onNext }: StepWhoProps) {
         />
         {errors.note && <p className="text-xs font-medium text-accent">{errors.note}</p>}
       </div>
+
+      <ReminderFields
+        shopName={shopName}
+        value={values.reminder}
+        suggestedDate={fulfilDate}
+        error={errors.reminder}
+        onChange={(reminder) => onChange({ reminder })}
+      />
 
       <div className="flex items-center gap-3 pt-2">
         <button

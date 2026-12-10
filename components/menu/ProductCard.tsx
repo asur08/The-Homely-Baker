@@ -2,7 +2,7 @@
 
 import { useT } from '@/components/i18n/LanguageProvider';
 import Link from 'next/link';
-import { ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Minus, Plus, Star } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
 import type { Product } from '@/lib/types';
@@ -11,6 +11,8 @@ import { ProductVisual } from '@/components/ui/ProductVisual';
 interface ProductCardProps {
   shopSlug: string;
   product: Product;
+  /** One of the shop's top sellers lately (see lib/bestsellers.ts). */
+  bestseller?: boolean;
   simpleQty: number;
   onAddSimple: (product: Product, sourceEl?: HTMLElement | null) => void;
   onSetSimpleQty: (productId: string, qty: number) => void;
@@ -24,6 +26,7 @@ interface ProductCardProps {
 export function ProductCard({
   shopSlug,
   product,
+  bestseller = false,
   simpleQty,
   onAddSimple,
   onSetSimpleQty,
@@ -46,15 +49,26 @@ export function ProductCard({
       className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-ink/10 bg-cream p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-warm)]"
     >
       <div>
-        <ProductVisual
-          productId={product.id}
-          name={product.name}
-          shape={product.shape}
-          bg={product.bg}
-          image={product.image}
-          className="h-40 w-full overflow-hidden"
-          imageClassName="transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3"
-        />
+        <div className="relative">
+          <ProductVisual
+            productId={product.id}
+            name={product.name}
+            shape={product.shape}
+            bg={product.bg}
+            image={product.image}
+            className="h-40 w-full overflow-hidden"
+            imageClassName="transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3"
+          />
+          {bestseller && (
+            <span
+              data-testid="bestseller-badge"
+              className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-cream shadow-sm"
+            >
+              <Star className="h-3 w-3 fill-primary text-primary" aria-hidden="true" />
+              {t('bestseller')}
+            </span>
+          )}
+        </div>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
           <span

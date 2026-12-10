@@ -23,6 +23,7 @@ type ExtraMethods = Pick<
   | 'getFeedbackForOrder'
   | 'submitFeedback'
   | 'markFeedbackGoogleClicked'
+  | 'listBestsellers'
 >;
 
 const OFFER_COLUMNS = 'offer_id, active, details, created_at';
@@ -184,6 +185,12 @@ export function createExtraMethods({ client, lookup, notify }: LiveContext): Ext
         'markFeedbackGoogleClicked',
         await client.from('feedback').update({ details }).eq('shop_id', shopId).eq('id', feedbackId),
       );
+    },
+
+    async listBestsellers(slug) {
+      // Ids only (migration 0010): customers never read orders or counts.
+      const data = unwrap('listBestsellers', await client.rpc('get_bestsellers', { p_slug: slug }));
+      return Array.isArray(data) ? data.filter((id): id is string => typeof id === 'string') : [];
     },
   };
 }

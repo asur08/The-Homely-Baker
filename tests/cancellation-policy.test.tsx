@@ -7,6 +7,7 @@ import { handleCreateOrder, type OrderDeps } from '@/lib/server/create-order';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import type { CreateOrderInput } from '@/lib/repo/types';
 import type { Order, ShopConfig, TrayLine } from '@/lib/types';
+import { EMPTY_REMINDER } from '@/components/checkout/ReminderFields';
 import { StepReview } from '@/components/checkout/StepReview';
 import { OrderStatusClient } from '@/components/order/OrderStatusClient';
 import { buildSiteOrder } from '@/lib/build-order';
@@ -104,7 +105,7 @@ describe('cancellation policy agreement', () => {
           products={products}
           lines={[rolls]}
           how={{ method: 'pickup', zone: '', address: '', landmark: '', fulfilDate: '2026-12-16', slotId: 'afternoon' }}
-          who={{ customerName: 'Asha', whatsapp: '9000000002', instagram: '', note: '' }}
+          who={{ customerName: 'Asha', whatsapp: '9000000002', instagram: '', note: '', reminder: EMPTY_REMINDER }}
           dateLabel="Wed 16 Dec"
           slotLabel="Afternoon"
           takingOrders

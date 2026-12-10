@@ -45,6 +45,7 @@ export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals,
     totalPaise: totals.totalPaise,
     source: 'site',
     ...(policyText ? { policyText } : {}),
+    ...(input.reminder ? { reminder: input.reminder } : {}),
     createdAt: now,
     statusChangedAt: now,
   };
