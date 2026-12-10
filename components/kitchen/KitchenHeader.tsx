@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { ArrowLeft, ChefHat } from 'lucide-react';
-import type { ShopConfig } from '@/lib/types';
+import Link from "next/link";
+import { ArrowLeft, ChefHat } from "lucide-react";
+import type { ShopConfig } from "@/lib/types";
 
 interface KitchenHeaderProps {
   shop: ShopConfig;
@@ -11,9 +11,14 @@ interface KitchenHeaderProps {
 }
 
 /**
- * Sticky 375px-friendly kitchen header with shop name, Back to site link, and Taking orders switch.
+ * Sticky 375px-friendly kitchen header with shop name, Back to site link, Taking orders switch,
+ * and (live mode only) a Log out link.
  */
-export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: KitchenHeaderProps) {
+export function KitchenHeader({
+  shop,
+  takingOrders,
+  onToggleTakingOrders,
+}: KitchenHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -35,24 +40,34 @@ export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: Kitc
           </div>
         </div>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={takingOrders}
-          aria-label="Taking orders"
-          onClick={onToggleTakingOrders}
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-            takingOrders
-              ? 'border-success/30 bg-success/15 text-success'
-              : 'border-accent/35 bg-accent/15 text-accent'
-          }`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${takingOrders ? 'bg-success' : 'bg-accent'}`}
-            aria-hidden="true"
-          />
-          <span>{takingOrders ? 'Taking orders' : 'Paused'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {process.env.NEXT_PUBLIC_DATA_MODE === "live" && (
+            <a
+              href="/logout"
+              className="rounded-full border border-ink/20 px-3 py-1.5 text-xs font-semibold text-ink"
+            >
+              Log out
+            </a>
+          )}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={takingOrders}
+            aria-label="Taking orders"
+            onClick={onToggleTakingOrders}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              takingOrders
+                ? "border-success/30 bg-success/15 text-success"
+                : "border-accent/35 bg-accent/15 text-accent"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${takingOrders ? "bg-success" : "bg-accent"}`}
+              aria-hidden="true"
+            />
+            <span>{takingOrders ? "Taking orders" : "Paused"}</span>
+          </button>
+        </div>
       </div>
     </header>
   );
