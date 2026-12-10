@@ -2,6 +2,16 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## [Stage D: customers, money and insights] — 2026-12-10
+
+- Kitchen **Customers** tab (`lib/customers.ts`) with "Coming up in the next 14 days" birthday and anniversary reminders (`lib/occasions.ts`).
+- Optional "Remind me next year" question at checkout, saved on the order with the customer's consent.
+- Kitchen **Money** tab (`lib/money-report.ts`): monthly totals built on `computeProofMetrics`, deposits owed, expenses, profit and CSV download (formula-safe cells).
+- Kitchen **Insights** tab (`lib/insights/`): best and slow sellers, seasons, weekdays, margins from item costs, repeat customers, cancellations and slot fill.
+- Public "Bestseller" tag on menu cards in all ten designs (`lib/bestsellers.ts`, `get_bestsellers()` in `0010`).
+- Migration `0010`: staff-only `expenses` and `product_costs`.
+- Fix: with "reduce motion" switched on, the shop's loading screen no longer stays on screen for ever.
+
 ## [Stage C: photos and safety] — 2026-12-10
 
 - GitHub Actions gate on every push and PR: tests, type check, lint (zero warnings) and build.

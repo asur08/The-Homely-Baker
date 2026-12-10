@@ -1,3 +1,4 @@
+import { rankBestsellers } from '@/lib/bestsellers';
 import { buildEnquiryOrder, buildSiteOrder } from '@/lib/build-order';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
@@ -351,6 +352,10 @@ export function createDemoOrderRepository(
       );
       writeStorage(feedbackKey(slug), next);
       notify(slug);
+    },
+
+    async listBestsellers(slug) {
+      return rankBestsellers(readOrders(slug), new Date());
     },
 
     subscribe,

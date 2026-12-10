@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Share2, Tag } from 'lucide-react';
+import { BookOpen, ChartColumn, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Share2, Tag, Users, Wallet } from 'lucide-react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { getOrderRepository, getShopAdminRepository, type ShopAdminRepository } from '@/lib/repo';
 import type { ConvertEnquiryOverrides, CreateOfferInput, SaveQuoteInput } from '@/lib/repo/types';
@@ -18,6 +18,10 @@ import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
 import { ShareKitView } from '@/components/kitchen/ShareKitView';
+import { CustomersView } from '@/components/kitchen/CustomersView';
+import { InsightsView } from '@/components/kitchen/InsightsView';
+import { MoneyView } from '@/components/kitchen/MoneyView';
+import { useBusinessBook } from '@/components/kitchen/useBusinessBook';
 import { AlertsToggle } from '@/components/kitchen/AlertsToggle';
 import { useOrderAlerts } from '@/components/kitchen/useOrderAlerts';
 import { buildDemoEnquiryInput, buildDemoOrderInput } from '@/components/kitchen/kitchen-demo';
@@ -31,7 +35,18 @@ interface KitchenShellProps {
   soldOutToday?: string[];
 }
 
-type KitchenTab = 'board' | 'enquiries' | 'prep' | 'offers' | 'feedback' | 'menu' | 'share' | 'settings';
+type KitchenTab =
+  | 'board'
+  | 'enquiries'
+  | 'prep'
+  | 'customers'
+  | 'money'
+  | 'insights'
+  | 'offers'
+  | 'feedback'
+  | 'menu'
+  | 'share'
+  | 'settings';
 
 /**
  * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
@@ -48,6 +63,8 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
   const [liveShop, setLiveShop] = useState(shop);
   const [dayFilter, setDayFilter] = useState<DayFilter>('all');
   const [loaded, setLoaded] = useState(false);
+
+  const book = useBusinessBook(shop.slug);
 
   useOrderAlerts(orders, { chime, shopName: shop.name, ready: loaded });
 
@@ -98,6 +115,9 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
     { id: 'board', label: 'Board', Icon: LayoutGrid, count: orders.length },
     { id: 'enquiries', label: 'Enquiries', Icon: MessageSquareMore, count: enquiries.length },
     { id: 'prep', label: 'Bake list', Icon: ClipboardList },
+    { id: 'customers', label: 'Customers', Icon: Users },
+    { id: 'money', label: 'Money', Icon: Wallet },
+    { id: 'insights', label: 'Insights', Icon: ChartColumn },
     { id: 'offers', label: 'Offers', Icon: Tag, count: offers.filter((o) => o.active).length },
     { id: 'feedback', label: 'Feedback', Icon: MessageSquareHeart, count: feedback.length },
     { id: 'menu', label: 'Menu', Icon: BookOpen },
@@ -313,6 +333,12 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
             />
           ) : tab === 'prep' ? (
             <PrepListView orders={filteredOrders} products={products} />
+          ) : tab === 'customers' ? (
+            <CustomersView shop={shop} orders={orders} enquiries={enquiries} products={products} today={todayIst} />
+          ) : tab === 'money' ? (
+            <MoneyView shop={shop} orders={orders} enquiries={enquiries} products={products} book={book} today={todayIst} />
+          ) : tab === 'insights' ? (
+            <InsightsView shop={liveShop} orders={orders} products={products} book={book} today={todayIst} />
           ) : tab === 'offers' ? (
             <OffersManagerView
               shop={shop}

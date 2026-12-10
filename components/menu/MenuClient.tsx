@@ -59,6 +59,7 @@ export function MenuClient({
   const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [inFlightSlots, setInFlightSlots] = useState<number[]>([]);
+  const [bestsellerIds, setBestsellerIds] = useState<Set<string>>(() => new Set());
 
   const defaultBox = shop.boxes.find((b) => b.id === initialBox) ?? shop.boxes[0];
   const [selectedBoxId, setSelectedBoxId] = useState(defaultBox?.id ?? '');
@@ -85,6 +86,20 @@ export function MenuClient({
     return () => {
       active = false;
       unsubscribe();
+    };
+  }, [shop.slug]);
+
+  // The shop's top sellers get a "Bestseller" tag. Ids only: slow sellers are never shown.
+  useEffect(() => {
+    let active = true;
+    getOrderRepository()
+      .listBestsellers(shop.slug)
+      .then((ids) => active && setBestsellerIds(new Set(ids)))
+      .catch(() => {
+        // A missing tag is fine: the menu works without it.
+      });
+    return () => {
+      active = false;
     };
   }, [shop.slug]);
 
@@ -365,6 +380,7 @@ export function MenuClient({
           <MenuProductGrid
             shopSlug={shop.slug}
             products={filteredProducts}
+            bestsellerIds={bestsellerIds}
             simpleQtyById={simpleQtyById}
             onAddSimple={(item, sourceEl) => {
               if (!lite) launchFlyToTray(sourceEl ?? null, item, 'tray');

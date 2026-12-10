@@ -1,6 +1,7 @@
 import type {
   Enquiry,
   FulfilmentMethod,
+  OccasionReminder,
   OfferBadgeType,
   Order,
   OrderFeedback,
@@ -49,6 +50,8 @@ export interface CreateOrderInput {
   lines: TrayLine[];
   /** The customer ticked the shop's cancellation policy. */
   policyAccepted?: boolean;
+  /** Optional "remind me next year" birthday or anniversary (needs the customer's tick). */
+  reminder?: OccasionReminder;
 }
 
 export interface CreateEnquiryInput {
@@ -145,5 +148,10 @@ export interface OrderRepository {
   submitFeedback(slug: string, input: SubmitFeedbackInput, accessToken?: string): Promise<OrderFeedback>;
   /** With `accessToken` (customer) it must match the feedback's order; without it, staff only. */
   markFeedbackGoogleClicked(slug: string, feedbackId: string, accessToken?: string): Promise<void>;
+  /**
+   * Public: the shop's best-selling product ids, most popular first (see lib/bestsellers.ts for
+   * the rule). Only ids, never counts, and never the slow sellers.
+   */
+  listBestsellers(slug: string): Promise<string[]>;
   subscribe(slug: string, cb: () => void): () => void;
 }
