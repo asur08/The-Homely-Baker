@@ -71,3 +71,13 @@ export function describeTrayLine(
 }
 
 export { normalizeIndianPhone } from '@/lib/phone';
+
+/** Reference photos a customer attached to this line's photo options (links or inline images). */
+export function linePhotoUrls(line: TrayLine, productMap: Map<string, Product>): string[] {
+  if (line.type !== 'options') return [];
+  const groups = productMap.get(line.productId)?.options ?? [];
+  return groups.flatMap((group) => {
+    const value = line.choices[group.id];
+    return group.type === 'photo' && typeof value === 'string' && value !== '' ? [value] : [];
+  });
+}

@@ -9,6 +9,7 @@ import type { ConvertEnquiryOverrides, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, ShopConfig } from '@/lib/types';
 import { EnquiryConvertPanel } from '@/components/kitchen/EnquiryConvertPanel';
 import { QuoteForm } from '@/components/kitchen/QuoteForm';
+import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
 
 interface EnquiryCardProps {
   shop: ShopConfig;
@@ -103,19 +104,7 @@ export function EnquiryCard({
         {enquiry.notes && <p className="text-ink/80">{enquiry.notes}</p>}
       </div>
 
-      {enquiry.photoUrls.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {enquiry.photoUrls.map((url, idx) => (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              key={`${idx}-${url.slice(0, 20)}`}
-              src={url}
-              alt={`Enquiry reference ${idx + 1}`}
-              className="h-14 w-14 rounded-[var(--radius-tile)] border border-ink/15 object-cover"
-            />
-          ))}
-        </div>
-      )}
+      <ReferencePhotos urls={enquiry.photoUrls} label="Enquiry reference" />
 
       {enquiry.status !== 'won' && enquiry.status !== 'lost' && (
         <QuoteForm shop={shop} enquiry={enquiry} onSaveQuote={onSaveQuote} />

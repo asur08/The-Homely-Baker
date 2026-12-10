@@ -64,14 +64,14 @@ describe('EnquiryInputSchema and resizeImageToDataUrl', () => {
     expect(withZoneNoAddress.success).toBe(true);
   });
 
-  it('validates image MIME and 5MB limit and falls back cleanly in jsdom', async () => {
+  it('validates image MIME and 15MB limit and falls back cleanly in jsdom', async () => {
     const textFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
     await expect(resizeImageToDataUrl(textFile)).rejects.toThrow(/image/i);
 
-    const oversized = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'huge.jpg', {
+    const oversized = new File([new Uint8Array(15 * 1024 * 1024 + 1)], 'huge.jpg', {
       type: 'image/jpeg',
     });
-    await expect(resizeImageToDataUrl(oversized)).rejects.toThrow(/5 MB/i);
+    await expect(resizeImageToDataUrl(oversized)).rejects.toThrow(/15 MB/i);
 
     const smallPng = new File(['pngbytes'], 'cake.png', { type: 'image/png' });
     const dataUrl = await resizeImageToDataUrl(smallPng);

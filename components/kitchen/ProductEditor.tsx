@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { productFromInput, productIdFor } from '@/lib/shop-builder';
 import type { Product, ShopConfig } from '@/lib/types';
 import { SimpleProductFields, draftToInput, emptyProductDraft, type ProductDraft } from '@/components/signup/SimpleProductFields';
+import { ProductPhotoField } from '@/components/kitchen/ProductPhotoField';
 
 interface ProductEditorProps {
   shop: ShopConfig;
@@ -32,6 +33,7 @@ const draftOf = (p: Product): ProductDraft => ({
 export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onSave, onCancel }: ProductEditorProps) {
   const limited = product !== undefined && (product.orderStyle === 'options' || product.orderStyle === 'box');
   const [draft, setDraft] = useState<ProductDraft>(() => (product ? draftOf(product) : emptyProductDraft()));
+  const [image, setImage] = useState<string | undefined>(product?.image);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -61,6 +63,8 @@ export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onS
         orderStyle: input.orderStyle,
       };
     }
+    if (image) next = { ...next, image };
+    else delete next.image;
     setSaving(true);
     setError(null);
     const ok = await onSave(next);
@@ -77,6 +81,7 @@ export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onS
         categories={shop.categories.length ? shop.categories : [{ id: draft.category, label: draft.category }]}
         limited={limited}
       />
+      <ProductPhotoField shopSlug={shop.slug} image={image} disabled={disabled || saving} onChange={setImage} />
       {limited && product?.options && (
         <div className="rounded-xl bg-cream p-3 text-xs">
           <p className="font-semibold">Options: {product.options.map((o) => o.label).join(', ')}</p>

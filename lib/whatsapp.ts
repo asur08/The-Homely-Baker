@@ -18,6 +18,12 @@ function trackAndPayLine(shopSlug: string, order: Pick<Order, 'code' | 'accessTo
   return `Track & pay: ${origin}${orderStatusPath(shopSlug, order)}`;
 }
 
+/** Uploaded photos (live mode) are real links; demo-mode photos only live on this phone. */
+const isPhotoLink = (value: string) => value.startsWith('https://');
+
+const photoMention = (value: string) =>
+  isPhotoLink(value) ? `Reference photo: ${value}` : "Reference photo: I'll share it in this chat";
+
 function formatOptionChoices(product: Product | undefined, choices: Record<string, string | boolean>): string {
   const parts: string[] = [];
   for (const group of product?.options ?? []) {
@@ -31,7 +37,7 @@ function formatOptionChoices(product: Product | undefined, choices: Record<strin
     } else if (group.type === 'text' && typeof val === 'string') {
       parts.push(`"${val}"`);
     } else if (group.type === 'photo' && typeof val === 'string') {
-      parts.push("Reference photo: I'll share it in this chat");
+      parts.push(photoMention(val));
     }
   }
   return parts.join(', ');
@@ -164,9 +170,11 @@ export function buildWhatsAppEnquiryUrl(config: ShopConfig, enquiry: Enquiry): s
     ...(enquiry.budget ? [`Budget: ${enquiry.budget}`] : []),
     `Method: ${methodLine}`,
     ...(enquiry.notes ? [`Notes: ${enquiry.notes}`] : []),
-    ...(enquiry.photoUrls.length > 0
-      ? [`Reference photos (${enquiry.photoUrls.length}): I'll share them in this chat`]
-      : []),
+    ...(enquiry.photoUrls.length === 0
+      ? []
+      : enquiry.photoUrls.every(isPhotoLink)
+        ? [`Reference photos (${enquiry.photoUrls.length}):`, ...enquiry.photoUrls]
+        : [`Reference photos (${enquiry.photoUrls.length}): I'll share them in this chat`]),
   ];
 
   return buildWaUrl(config.whatsapp, parts.join('\n'));
