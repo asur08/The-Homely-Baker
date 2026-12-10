@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseOrderRepository, createSupabaseShopRepository } from '@/lib/repo/supabase';
 import { orderToRow } from '@/lib/repo/supabase-mappers';
@@ -83,6 +82,69 @@ describe('live OrderRepository', () => {
     );
     await expect(repo.updateOrderPayment('eroor-demo', ORDER.id, 'paid', -1)).rejects.toThrow(/non-negative/);
     expect(calls.some((c) => has(c, 'update'))).toBe(false);
+  });
+
+  it('updateOrderStatus calls set_order_status and changes no other column', async () => {
+    const { client, rpcCalls, calls } = fakeClient(basic, () => ({
+      data: orderToRow({ ...ORDER, status: 'preparing' }),
+      error: null,
+    }));
+    const saved = await createSupabaseOrderRepository(client).updateOrderStatus('eroor-demo', ORDER.id, 'preparing');
+    expect(saved.status).toBe('preparing');
+    expect(rpcCalls[0][0]).toBe('set_order_status');
+    expect(rpcCalls[0][1]).toMatchObject({ p_order_id: ORDER.id, p_status: 'preparing' });
+    expect(typeof rpcCalls[0][1].p_at).toBe('string');
+    expect(calls.some((c) => has(c, 'update'))).toBe(false);
+  });
+
+  it('updateOrderPayment calls set_order_payment', async () => {
+    const { client, rpcCalls, calls } = fakeClient(basic, () => ({
+      data: orderToRow({ ...ORDER, paymentStatus: 'paid', paidPaise: 65000 }),
+      error: null,
+    }));
+    const saved = await createSupabaseOrderRepository(client).updateOrderPayment('eroor-demo', ORDER.id, 'paid', 65000);
+    expect(saved).toMatchObject({ paymentStatus: 'paid', paidPaise: 65000 });
+    expect(rpcCalls[0]).toEqual(['set_order_payment', { p_order_id: ORDER.id, p_payment_status: 'paid', p_paid_paise: 65000 }]);
+    expect(calls.some((c) => has(c, 'update'))).toBe(false);
+  });
+
+  it('convertEnquiryToOrder uses convert_enquiry_to_order and retries a code clash', async () => {
+    const enquiryRow = {
+      id: 'e1',
+      status: 'quoted',
+      needed_date: '2026-12-20',
+      quote_paise: 120000,
+      deposit_paise: null,
+      order_id: null,
+      details: { customerName: 'Demo Customer', whatsapp: '9000000002', method: 'pickup', occasion: 'birthday' },
+      created_at: '2026-12-15T04:30:00.000Z',
+    };
+    const respond = (call: QueryCall): Result =>
+      call.table === 'enquiries' ? { data: enquiryRow, error: null } : basic(call);
+    let n = 0;
+    const { client, rpcCalls, calls } = fakeClient(respond, () =>
+      n++ === 0
+        ? { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "orders_shop_id_code_key"' } }
+        : { data: 'new-order-id', error: null },
+    );
+    const order = await createSupabaseOrderRepository(client).convertEnquiryToOrder('eroor-demo', 'e1');
+    expect(rpcCalls.map(([name]) => name)).toEqual(['convert_enquiry_to_order', 'convert_enquiry_to_order']);
+    expect(rpcCalls[1][1]).toMatchObject({ p_enquiry_id: 'e1', p_order: { code: order.code, total_paise: order.totalPaise } });
+    expect(rpcCalls[0][1].p_order).not.toEqual(rpcCalls[1][1].p_order);
+    expect(calls.some((c) => has(c, 'insert') || has(c, 'update'))).toBe(false);
+  });
+
+  it('convertEnquiryToOrder explains a second conversion', async () => {
+    const { client } = fakeClient(
+      (call) =>
+        call.table === 'enquiries'
+          ? { data: { id: 'e1', status: 'quoted', needed_date: '2026-12-20', quote_paise: 1000, deposit_paise: null, order_id: null, details: { method: 'pickup' } }, error: null }
+          : basic(call),
+      () => ({ data: null, error: { code: 'P0001', message: 'already_converted' } }),
+    );
+    await expect(createSupabaseOrderRepository(client).convertEnquiryToOrder('eroor-demo', 'e1')).rejects.toThrow(
+      'has already been converted',
+    );
   });
 
   it('createOrder posts to the order endpoint and surfaces the server message', async () => {

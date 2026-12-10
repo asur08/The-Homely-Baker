@@ -1,5 +1,5 @@
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
-import { orderFromRow, orderToRow, type OrderRow } from '@/lib/repo/supabase-mappers';
+import { orderFromRow, type OrderRow } from '@/lib/repo/supabase-mappers';
 import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { OrderRepository } from '@/lib/repo/types';
 import type { Order } from '@/lib/types';
@@ -32,21 +32,10 @@ export async function postToApi<T>(path: string, body: unknown, key: 'order' | '
 
 /** Orders. Customers create through the API route and read with their token; staff work under RLS. */
 export function createOrderMethods({ client, lookup, notify }: LiveContext): OrderMethods {
-  async function updateOrder(slug: string, orderId: string, updater: (order: Order, now: string) => Order) {
-    const shopId = await lookup.id(slug);
-    const row = unwrap(
-      'getOrder',
-      await client.from('orders').select('*').eq('shop_id', shopId).eq('id', orderId).maybeSingle(),
-    );
-    if (!row) throw new Error(`Order not found: ${orderId}`);
-    const next = updater(orderFromRow(row as OrderRow, slug), new Date().toISOString());
-    // id, code and access_token never change after creation.
-    const { id: _id, code: _code, access_token: _token, ...changes } = orderToRow(next);
-    void [_id, _code, _token];
-    const saved = unwrap(
-      'updateOrder',
-      await client.from('orders').update(changes).eq('shop_id', shopId).eq('id', orderId).select('*').single(),
-    );
+  /** Runs one of the column-safe order functions (migration 0005) and returns the saved order. */
+  async function rpcOrder(slug: string, fn: 'set_order_status' | 'set_order_payment', args: Record<string, unknown>) {
+    const saved = unwrap(fn, await client.rpc(fn, args));
+    if (!saved) throw new Error(`Order not found: ${String(args.p_order_id)}`);
     notify(slug);
     return orderFromRow(saved as OrderRow, slug);
   }
@@ -87,19 +76,27 @@ export function createOrderMethods({ client, lookup, notify }: LiveContext): Ord
     },
 
     async updateOrderStatus(slug, orderId, status) {
-      return updateOrder(slug, orderId, (order, now) => ({
-        ...order,
-        status,
-        confirmedAt: status === 'confirmed' && !order.confirmedAt ? now : order.confirmedAt,
-        statusChangedAt: now,
-      }));
+      // RLS limits the row to staff of its shop.
+      return rpcOrder(slug, 'set_order_status', {
+        p_order_id: orderId,
+        p_status: status,
+        p_at: new Date().toISOString(),
+      });
     },
 
     async updateOrderPayment(slug, orderId, paymentStatus, paidPaise) {
       assertPaidPaise(paidPaise);
-      return updateOrder(slug, orderId, (order) => {
-        assertPaidWithinTotal(paidPaise, order.totalPaise);
-        return { ...order, paymentStatus, paidPaise };
+      const shopId = await lookup.id(slug);
+      const row = unwrap(
+        'getOrder',
+        await client.from('orders').select('*').eq('shop_id', shopId).eq('id', orderId).maybeSingle(),
+      ) as OrderRow | null;
+      if (!row) throw new Error(`Order not found: ${orderId}`);
+      assertPaidWithinTotal(paidPaise, row.total_paise);
+      return rpcOrder(slug, 'set_order_payment', {
+        p_order_id: orderId,
+        p_payment_status: paymentStatus,
+        p_paid_paise: paidPaise,
       });
     },
   };

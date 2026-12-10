@@ -44,13 +44,19 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
     return enquiryFromRow(saved as EnquiryRow, slug);
   }
 
-  /** Inserts the order built by `build(code)`, retrying with a fresh code on a code clash. */
-  async function insertWithFreshCode(shopId: string, prefix: string, build: (code: string) => Order) {
+  /**
+   * Converts in one database step (convert_enquiry_to_order locks the enquiry, inserts the order
+   * and marks the enquiry won), retrying with a fresh code on a code clash.
+   */
+  async function convertWithFreshCode(enquiryId: string, prefix: string, build: (code: string) => Order) {
     const used = new Set<string>();
     for (let attempt = 0; ; attempt++) {
       const order = build(generateOrderCode(prefix, used));
-      const { error } = await client.from('orders').insert({ ...orderToRow(order), shop_id: shopId });
+      const { error } = await client.rpc('convert_enquiry_to_order', { p_enquiry_id: enquiryId, p_order: orderToRow(order) });
       if (!error) return order;
+      if (error.message.includes('already_converted')) {
+        throw new Error(`Enquiry ${enquiryId} has already been converted to an order`);
+      }
       if (error.code !== '23505' || !/code/.test(error.message) || attempt >= MAX_CODE_RETRIES) {
         throw new Error(`convertEnquiryToOrder failed: ${error.message}`);
       }
@@ -125,10 +131,10 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
         totals,
         now: new Date().toISOString(),
       };
-      const order = await insertWithFreshCode(shopId, config.orderPrefix, (code) =>
+      const order = await convertWithFreshCode(enquiryId, config.orderPrefix, (code) =>
         buildEnquiryOrder({ ...base, code }),
       );
-      await writeEnquiry(shopId, slug, { ...enquiry, status: 'won', orderId: order.id });
+      notify(slug);
       return order;
     },
   };
