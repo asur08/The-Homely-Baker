@@ -35,7 +35,7 @@ describe('F1 shop loading screen', () => {
   });
 
   it('renders nothing when the shop has it off', async () => {
-    const { container } = render(<Preloader shop={{ ...eroor, preloader: { enabled: false } }} />);
+    const { container } = render(<Preloader shop={{ ...eroor, preloader: { enabled: false, bites: true } }} />);
     await settle();
     expect(container.innerHTML).toBe('');
   });

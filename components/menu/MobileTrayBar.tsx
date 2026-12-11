@@ -12,6 +12,7 @@ import {
 import type { Product, ShopConfig, TrayLine } from "@/lib/types";
 import { TrayContents } from "@/components/menu/TrayPanel";
 import { useBump } from "@/lib/anim/use-bump";
+import { usePageScrollLock } from "@/components/site/SmoothScrollProvider";
 
 interface MobileTrayBarProps {
   shop: ShopConfig;
@@ -40,6 +41,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
   const itemCount = countBasketItems(lines, openBox);
   const bump = useBump(itemCount, true, true);
+  usePageScrollLock(sheetOpen);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -160,6 +162,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             role="dialog"
             aria-modal="true"
             aria-label={t("yourTray")}
+            data-lenis-prevent
             className="motion-sheet max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
           >
             <div className="mb-3 flex justify-end">

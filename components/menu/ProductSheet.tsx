@@ -7,6 +7,7 @@ import { calculateOptionLineUnitPaise } from '@/lib/pricing';
 import type { OptionGroup, Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OptionGroupField } from '@/components/menu/OptionGroupField';
+import { usePageScrollLock } from '@/components/site/SmoothScrollProvider';
 
 interface ProductSheetProps {
   shopSlug: string;
@@ -34,6 +35,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
   const [choices, setChoices] = useState<Record<string, string | boolean>>({});
   const [qty, setQty] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  usePageScrollLock(product !== null);
 
   useEffect(() => {
     if (!product) return;
@@ -92,7 +94,8 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-sheet-title"
-        className="motion-sheet max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+        data-lenis-prevent
+        className="motion-sheet max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

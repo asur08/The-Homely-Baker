@@ -4,6 +4,7 @@ import { useT } from '@/components/i18n/LanguageProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useToastStore } from '@/components/ui/ToastStack';
+import { usePageScrollLock } from '@/components/site/SmoothScrollProvider';
 import { isOutageError } from '@/lib/api-error';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
@@ -107,14 +108,7 @@ export function CheckoutModal({
   }, [open, shop.deliveryZones, leadTime.earliestDate]);
 
   // While the sheet is open the page behind it stays still (scrolling moves the sheet, not the menu).
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+  usePageScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -221,6 +215,7 @@ export function CheckoutModal({
       <div
         role="dialog"
         aria-modal="true"
+        data-lenis-prevent
         aria-labelledby="checkout-modal-title"
         className="motion-sheet max-h-[92dvh] w-full max-w-lg overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
       >
