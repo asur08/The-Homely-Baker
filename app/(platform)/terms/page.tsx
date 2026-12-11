@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LegalPage, type LegalSection } from '@/components/legal/LegalPage';
+import { BRAND_NAME } from '@/lib/brand';
 
 export const metadata: Metadata = { title: 'Terms of use' };
 
@@ -9,8 +10,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          {'{PLATFORM}'} gives home bakers an online order page and a kitchen board. Each bakery is run by its own
-          baker. When you order, your agreement for the food is with that baker, not with {'{PLATFORM}'}.
+          {BRAND_NAME} gives home bakers an online order page and a kitchen board. Each bakery is run by its own
+          baker. When you order, your agreement for the food is with that baker, not with {BRAND_NAME}.
         </p>
         <p>
           The baker sets the menu, prices, dates, delivery areas, cancellation policy and food safety (including
@@ -28,7 +29,7 @@ const SECTIONS: LegalSection[] = [
           order, so the total you see on the order page is the one that counts.
         </p>
         <p>
-          Payment happens directly between you and the baker, by UPI or another way they offer. {'{PLATFORM}'}{' '}
+          Payment happens directly between you and the baker, by UPI or another way they offer. {BRAND_NAME}{' '}
           does not hold your money.
         </p>
         <p>
@@ -88,7 +89,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of use"
       updated="10 December 2026"
-      intro={<p>These are the simple rules for using {'{PLATFORM}'}, for customers and for bakers.</p>}
+      intro={<p>These are the simple rules for using {BRAND_NAME}, for customers and for bakers.</p>}
       sections={SECTIONS}
     />
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LegalPage, type LegalSection } from '@/components/legal/LegalPage';
+import { BRAND_NAME } from '@/lib/brand';
 
 export const metadata: Metadata = { title: 'Privacy policy' };
 
@@ -50,7 +51,7 @@ const SECTIONS: LegalSection[] = [
     heading: 'How long we keep it',
     body: (
       <p>
-        Orders are kept so the baker has a record of them, for as long as the shop uses {'{PLATFORM}'} or the law
+        Orders are kept so the baker has a record of them, for as long as the shop uses {BRAND_NAME} or the law
         needs. Spam-protection records are deleted within a day.
       </p>
     ),
@@ -61,7 +62,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           You can ask to see, correct or delete your details. For an order, message the baker on WhatsApp; for
-          anything else, contact {'{PLATFORM}'} at {'{SUPPORT_CONTACT}'}. We aim to follow India&apos;s Digital
+          anything else, contact {BRAND_NAME} at {'{SUPPORT_CONTACT}'}. We aim to follow India&apos;s Digital
           Personal Data Protection Act, 2023.
         </p>
         <p>
@@ -87,7 +88,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       updated="10 December 2026"
-      intro={<p>This page explains, in plain words, what {'{PLATFORM}'} keeps about you and why.</p>}
+      intro={<p>This page explains, in plain words, what {BRAND_NAME} keeps about you and why.</p>}
       sections={SECTIONS}
     />
   );

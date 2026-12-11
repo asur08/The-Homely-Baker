@@ -27,7 +27,7 @@ afterEach(() => cleanup());
 describe('Stage A smoke', () => {
   it('the landing page links to sign-up and baker login', () => {
     render(<PlatformPage />);
-    expect(screen.getByRole('link', { name: 'Start free' }).getAttribute('href')).toBe('/signup');
+    expect(screen.getAllByRole('link', { name: 'Start free' })[0].getAttribute('href')).toBe('/signup');
     expect(screen.getByRole('link', { name: 'Baker login' }).getAttribute('href')).toBe('/login');
   });
 

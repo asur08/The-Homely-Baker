@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { isLiveMode } from '@/lib/repo';
 import { THEME_DESIGNS, THEME_IDS, type ThemeMood } from '@/lib/themes';
 import { ThemeSample } from '@/components/themes/ThemeSample';
+import { BRAND_NAME } from '@/lib/brand';
 
 export const metadata: Metadata = {
-  title: 'Shop designs — {PLATFORM}',
+  title: `Shop designs — ${BRAND_NAME}`,
   description: 'Ten looks for your bakery page, from formal to playful.',
 };
 

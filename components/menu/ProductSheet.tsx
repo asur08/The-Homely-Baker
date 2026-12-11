@@ -123,7 +123,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
           {textGroup && (
             <div
               data-testid="cake-plaque-preview"
-              className="pointer-events-none absolute inset-x-6 bottom-3 mx-auto max-w-[80%] truncate rounded-full border border-ink/20 bg-ink/90 px-3 py-1 text-center font-display text-xs font-medium text-cream shadow-sm"
+              className="pointer-events-none absolute inset-x-6 bottom-3 z-20 mx-auto max-w-[80%] truncate rounded-full border border-ink/20 bg-ink/90 px-3 py-1 text-center font-display text-xs font-medium text-cream shadow-sm"
             >
               {plaqueText.trim() ? plaqueText : 'Your plaque message'}
             </div>
