@@ -42,7 +42,7 @@ export function KitchenBoardView({
             type="button"
             aria-pressed={dayFilter === pill.id}
             onClick={() => onDayFilterChange(pill.id)}
-            className={`rounded-full border px-3.5 py-1 text-sm font-semibold transition-colors ${
+            className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors ${
               dayFilter === pill.id
                 ? 'border-ink bg-primary text-ink'
                 : 'border-ink/15 bg-cream text-ink/75 hover:bg-butter'

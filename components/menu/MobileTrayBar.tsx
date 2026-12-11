@@ -170,7 +170,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
                 type="button"
                 onClick={() => setSheetOpen(false)}
                 aria-label="Close basket"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink"
+                className="hit-area inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 text-ink"
               >
                 <X className="h-4 w-4" />
               </button>

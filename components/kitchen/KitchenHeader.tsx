@@ -55,7 +55,7 @@ export function KitchenHeader({
             aria-checked={takingOrders}
             aria-label="Taking orders"
             onClick={onToggleTakingOrders}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
               takingOrders
                 ? "border-success/30 bg-success/15 text-success-ink"
                 : "border-accent/35 bg-accent/15 text-accent-ink"

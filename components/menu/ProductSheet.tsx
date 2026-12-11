@@ -108,7 +108,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
             type="button"
             onClick={onClose}
             aria-label="Close options"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:bg-butter"
+            className="hit-area inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:bg-butter"
           >
             <X className="h-4 w-4" />
           </button>
@@ -148,12 +148,12 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
           {error && <p className="text-xs font-medium text-accent">{error}</p>}
 
           <div className="flex items-center justify-between gap-3 border-t border-ink/10 pt-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-2.5 py-1">
+            <div className="inline-flex items-center gap-1 rounded-full border border-ink/20">
               <button
                 type="button"
                 aria-label="Decrease quantity"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-butter"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-butter"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -162,7 +162,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
                 type="button"
                 aria-label="Increase quantity"
                 onClick={() => setQty((q) => Math.min(10, q + 1))}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-butter"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-butter"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
