@@ -42,6 +42,16 @@ export const en = {
   statusHanded: "Handed over",
   pingWhatsApp: "Ping on WhatsApp",
   otherLanguage: "മലയാളം",
+  // Menu filters and box builder (design audit F12). {name} and {n} are filled in by fillIn().
+  all: "All",
+  allOccasions: "All occasions",
+  chefsMix: "Chef's mix",
+  fillBox: "Fill box",
+  fillBoxWith: "Fill box with {name}",
+  addOne: "Add one {name}",
+  boxHint: "Tap a treat to add it. Tap a filled slot to take it out.",
+  pickMore: "Pick {n} more to fill your box.",
+  boxFull: "Your box is full and ready for the basket.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -89,7 +99,21 @@ export const ml: Dictionary = {
   statusHanded: "കൈമാറി",
   pingWhatsApp: "WhatsApp-ൽ മെസേജ് ചെയ്യൂ",
   otherLanguage: "English",
+  all: "എല്ലാം",
+  allOccasions: "എല്ലാ അവസരങ്ങളും",
+  chefsMix: "ഷെഫിന്റെ മിക്സ്",
+  fillBox: "ബോക്സ് നിറയ്ക്കൂ",
+  fillBoxWith: "{name} കൊണ്ട് ബോക്സ് നിറയ്ക്കൂ",
+  addOne: "ഒരു {name} ചേർക്കൂ",
+  boxHint: "ചേർക്കാൻ ഒരു പലഹാരത്തിൽ തൊടൂ. എടുത്തുമാറ്റാൻ നിറഞ്ഞ കള്ളിയിൽ തൊടൂ.",
+  pickMore: "ബോക്സ് നിറയ്ക്കാൻ {n} എണ്ണം കൂടി തിരഞ്ഞെടുക്കൂ.",
+  boxFull: "ബോക്സ് നിറഞ്ഞു, ബാസ്കറ്റിലേക്ക് ചേർക്കാം.",
 };
+
+/** Puts values into a message's {name}-style gaps. */
+export function fillIn(message: string, values: Record<string, string | number>): string {
+  return message.replace(/\{(\w+)\}/g, (gap, key: string) => (key in values ? String(values[key]) : gap));
+}
 
 export type Lang = "en" | "ml";
 export const DICTIONARIES: Record<Lang, Dictionary> = { en, ml };

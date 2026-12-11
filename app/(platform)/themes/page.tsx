@@ -39,7 +39,7 @@ export default function ThemesPage() {
             <h2 id={`group-${group.mood}`} className="font-display text-2xl font-extrabold">
               {group.title}
             </h2>
-            <p className="mt-1 text-sm text-ink/70">{group.blurb}</p>
+            <p className="mt-1 text-sm text-steel">{group.blurb}</p>
             <ul
               className={`mt-6 grid gap-6 sm:grid-cols-2 ${idsFor(group.mood).length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}
             >
@@ -53,7 +53,7 @@ export default function ThemesPage() {
                     <div className="mt-3 flex items-start justify-between gap-3">
                       <div>
                         <h3 className="text-base font-semibold">{design.name}</h3>
-                        <p className="mt-0.5 text-sm leading-snug text-ink/75">{design.description}</p>
+                        <p className="mt-0.5 text-sm leading-snug text-steel">{design.description}</p>
                       </div>
                       {canTry && (
                         <Link

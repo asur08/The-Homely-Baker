@@ -4,6 +4,7 @@ import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 import { BRAND_NAME } from '@/lib/brand';
+import { isLiveMode } from '@/lib/repo';
 
 interface FooterProps {
   shop: ShopConfig;
@@ -109,11 +110,14 @@ export function Footer({ shop, copy }: FooterProps) {
                 Custom cake enquiry
               </Link>
             </li>
-            <li>
-              <Link href={`${base}/kitchen`} className="inline-flex min-h-11 items-center hover:text-primary">
-                Kitchen board
-              </Link>
-            </li>
+            {/* Customers never need the baker's kitchen link on a real shop (design audit F14). */}
+            {!isLiveMode() && (
+              <li>
+                <Link href={`${base}/kitchen`} className="inline-flex min-h-11 items-center hover:text-primary">
+                  Kitchen board
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}

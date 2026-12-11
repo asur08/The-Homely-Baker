@@ -2,11 +2,19 @@
 // Design audit Batch 2 (F6, F9–F15).
 import React from 'react';
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
 import { formatDayDate } from '@/lib/format';
+import { en, fillIn, ml } from '@/lib/i18n/dictionary';
+import { Footer } from '@/components/site/Footer';
+import { config as eroor } from '@/tenants/eroor-demo/config';
+import { config as candy } from '@/tenants/candy-demo/config';
+import { copy } from '@/tenants/eroor-demo/copy';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 describe('F6 friendly dates', () => {
   it('shows an ISO day as "Fri 11 Dec"', () => {
@@ -40,5 +48,70 @@ describe('F7 one main and one quiet button on the landing page', () => {
     }
     const pricing = readFileSync('components/landing/Pricing.tsx', 'utf8');
     expect(pricing).toContain("plan.highlight ? 'btn-main' : 'btn-quiet'");
+  });
+});
+
+describe('F9 delivery-app links come after the menu', () => {
+  it('puts deals after signatures in both demo shops', () => {
+    for (const shop of [eroor, candy]) {
+      const order = shop.sections ?? [];
+      expect(order.indexOf('deals'), shop.slug).toBeGreaterThan(order.indexOf('signatures'));
+    }
+  });
+
+  it('renders the home sections in the order the shop lists them', () => {
+    const page = readFileSync('app/s/[slug]/(site)/page.tsx', 'utf8');
+    expect(page).toContain('for (const name of sections)');
+  });
+});
+
+describe('F11 carousel dots', () => {
+  it('give each dot a 44 px button', () => {
+    const src = readFileSync('components/site/SignatureCarousel.tsx', 'utf8');
+    expect(src).toContain('inline-flex h-11 w-11 items-center justify-center');
+  });
+});
+
+describe('F12 Malayalam in the box builder and filters', () => {
+  it('fills a name into a message', () => {
+    expect(fillIn(en.fillBoxWith, { name: 'Plum Cake' })).toBe('Fill box with Plum Cake');
+    expect(fillIn(ml.pickMore, { n: 3 })).toContain('3');
+  });
+
+  it('has no hard-coded English left in the box builder', () => {
+    const src = readFileSync('components/menu/BoxBuilder.tsx', 'utf8');
+    for (const text of ["Chef&apos;s mix", 'Fill box with ${', 'Add one ${', 'Pick ${remaining} more', 'Tap a treat']) {
+      expect(src, text).not.toContain(text);
+    }
+  });
+});
+
+describe('F13 delivery minimum note', () => {
+  it('uses the warning colour only when delivery is picked', () => {
+    const src = readFileSync('components/checkout/StepHow.tsx', 'utf8');
+    expect(src).toContain("values.method === 'delivery' ? 'font-medium text-accent' : 'text-ink/75'");
+  });
+});
+
+describe('F14 kitchen link in the shop footer', () => {
+  it('is hidden from customers of a real shop', () => {
+    vi.stubEnv('NEXT_PUBLIC_DATA_MODE', 'live');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon');
+    render(<Footer shop={eroor} copy={copy} />);
+    expect(screen.queryByRole('link', { name: 'Kitchen board' })).toBeNull();
+  });
+
+  it('stays in the demo', () => {
+    vi.stubEnv('NEXT_PUBLIC_DATA_MODE', 'demo');
+    render(<Footer shop={eroor} copy={copy} />);
+    expect(screen.getByRole('link', { name: 'Kitchen board' })).toBeTruthy();
+  });
+});
+
+describe('F15 designs page text contrast', () => {
+  it('uses steel, not faded ink, for group blurbs', () => {
+    const src = readFileSync('app/(platform)/themes/page.tsx', 'utf8');
+    expect(src).not.toMatch(/text-ink\/7\d/);
   });
 });

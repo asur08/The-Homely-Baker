@@ -72,7 +72,7 @@ export function Header({ shop }: HeaderProps) {
               <TransitionLink
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
+                className={`inline-flex min-h-11 items-center text-sm font-medium transition-colors ${
                   isActive ? 'text-accent underline decoration-2 underline-offset-4' : 'text-ink/80 hover:text-ink'
                 }`}
               >
@@ -114,7 +114,7 @@ export function Header({ shop }: HeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-cream text-ink md:hidden"
+            className="hit-area inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-cream text-ink md:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
