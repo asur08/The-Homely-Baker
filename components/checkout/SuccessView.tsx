@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDayDate } from '@/lib/format';
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, MessageCircle, QrCode } from 'lucide-react';
@@ -37,7 +38,7 @@ export function SuccessView({ shop, products, order, onClose }: SuccessViewProps
         </p>
         <p className="mt-1 font-display text-2xl font-bold tracking-wide text-ink">{order.code}</p>
         <p className="mt-1 text-xs text-ink/75">
-          {order.fulfilDate} · {slotLabel}
+          {formatDayDate(order.fulfilDate)} · {slotLabel}
         </p>
       </div>
 

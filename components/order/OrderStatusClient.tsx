@@ -5,7 +5,7 @@ import type { MessageKey } from '@/lib/i18n/dictionary';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
-import { formatInr } from '@/lib/format';
+import { formatDayDate, formatInr } from '@/lib/format';
 import { browserOrigin } from '@/lib/order-links';
 import { getOrderRepository } from '@/lib/repo';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
@@ -143,7 +143,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">{t('orderCode')}</p>
             <h1 className="font-display text-3xl font-bold tracking-wide text-ink">{order.code}</h1>
             <p className="mt-1 text-xs text-ink/75">
-              {order.fulfilDate} · {slotLabel}
+              {formatDayDate(order.fulfilDate)} · {slotLabel}
             </p>
           </div>
           <span className="rounded-full border border-ink/15 bg-butter px-3 py-1 text-xs font-semibold text-ink">

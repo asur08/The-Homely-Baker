@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { browserOrigin, orderStatusPath } from '@/lib/order-links';
-import { formatInr } from '@/lib/format';
+import { formatDayDate, formatInr } from '@/lib/format';
 import { buildWhatsAppQuoteUrl } from '@/lib/whatsapp';
 import type { ConvertEnquiryOverrides, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, ShopConfig } from '@/lib/types';
@@ -62,7 +62,7 @@ export function EnquiryCard({
             {enquiry.customerName} · {enquiry.whatsapp}
           </p>
           <p className="text-sm text-ink/70">
-            Needed {enquiry.neededDate} · {enquiry.weightKg} kg
+            Needed {formatDayDate(enquiry.neededDate)} · {enquiry.weightKg} kg
             {enquiry.servings ? ` (~${enquiry.servings} servings)` : ''} ·{' '}
             {enquiry.eggless ? 'Eggless' : 'Regular'}
           </p>
