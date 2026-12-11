@@ -12,7 +12,8 @@ export const config: ShopConfig = {
   orderPrefix: 'ED',
   themePreset: 'fresh',
   displayFont: 'Fraunces',
-  preloader: { enabled: true, bites: true },
+  // Off: customers on WhatsApp links should see the shop at once (design audit F1).
+  preloader: { enabled: false, bites: true },
   transition: 'box',
   sections: [
     'preloader',

@@ -23,14 +23,14 @@ export function AlertsToggle() {
 
   if (state === 'granted') {
     return (
-      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
+      <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
         <Bell className="h-3.5 w-3.5" /> Order alerts on
       </p>
     );
   }
   if (state === 'denied' || state === 'unsupported') {
     return (
-      <p className="inline-flex items-center gap-1.5 text-xs text-ink/70">
+      <p className="inline-flex items-center gap-1.5 text-sm text-ink/70">
         <BellOff className="h-3.5 w-3.5" />
         {state === 'denied'
           ? 'Alerts are blocked. Allow notifications for this site in your browser settings.'
@@ -42,7 +42,7 @@ export function AlertsToggle() {
     <button
       type="button"
       onClick={() => void turnOn()}
-      className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-butter px-3 py-1.5 text-xs font-semibold text-ink hover:bg-primary"
+      className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-butter px-3 py-1.5 text-sm font-semibold text-ink hover:bg-primary"
     >
       <Bell className="h-3.5 w-3.5" /> Turn on order alerts
     </button>

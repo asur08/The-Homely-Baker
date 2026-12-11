@@ -41,7 +41,7 @@ export function Footer({ shop, copy }: FooterProps) {
           )}
         </div>
 
-        <div className="space-y-2.5 text-sm md:col-span-4">
+        <div className="space-y-2 text-sm md:col-span-4">
           <p className="font-heading text-xs font-bold tracking-wider text-primary uppercase">
             Visit &amp; Hours
           </p>
@@ -59,7 +59,7 @@ export function Footer({ shop, copy }: FooterProps) {
               href={`https://wa.me/${waDigits}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary"
+              className="inline-flex min-h-11 items-center hover:text-primary"
             >
               {displayPhone}
             </a>
@@ -71,7 +71,7 @@ export function Footer({ shop, copy }: FooterProps) {
                 href={igHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-primary"
+                className="inline-flex min-h-11 items-center gap-1 hover:text-primary"
               >
                 <span>{shop.instagram}</span>
                 <ExternalLink className="h-3 w-3 opacity-60" />
@@ -82,7 +82,7 @@ export function Footer({ shop, copy }: FooterProps) {
             href={shop.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-primary hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
             <span>Open in Google Maps</span>
             <ExternalLink className="h-3 w-3" />
@@ -93,29 +93,29 @@ export function Footer({ shop, copy }: FooterProps) {
           <p className="font-heading text-xs font-bold tracking-wider text-primary uppercase">
             Quick Links
           </p>
-          <ul className="space-y-1.5 text-cream/85">
+          <ul className="text-cream/85">
             <li>
-              <Link href={base} className="hover:text-primary">
+              <Link href={base} className="inline-flex min-h-11 items-center hover:text-primary">
                 Storefront home
               </Link>
             </li>
             <li>
-              <Link href={`${base}/menu`} className="hover:text-primary">
+              <Link href={`${base}/menu`} className="inline-flex min-h-11 items-center hover:text-primary">
                 Pre-order menu
               </Link>
             </li>
             <li>
-              <Link href={`${base}/custom`} className="hover:text-primary">
+              <Link href={`${base}/custom`} className="inline-flex min-h-11 items-center hover:text-primary">
                 Custom cake enquiry
               </Link>
             </li>
             <li>
-              <Link href={`${base}/kitchen`} className="hover:text-primary">
+              <Link href={`${base}/kitchen`} className="inline-flex min-h-11 items-center hover:text-primary">
                 Kitchen board
               </Link>
             </li>
             <li>
-              <Link href="/" className="hover:text-primary">
+              <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}
               </Link>
             </li>

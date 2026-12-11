@@ -64,7 +64,7 @@ export function TrayContents({
           <button
             type="button"
             onClick={onClearTray}
-            className="text-xs font-medium text-ink/75 underline-offset-2 hover:text-accent hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-medium text-ink/75 underline-offset-2 hover:text-accent hover:underline"
           >
             Clear
           </button>
@@ -111,7 +111,7 @@ export function TrayContents({
                       type="button"
                       onClick={() => onRemoveLine(index)}
                       aria-label="Remove box from basket"
-                      className="text-ink/50 hover:text-accent"
+                      className="hit-area p-1 text-ink/50 hover:text-accent"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -130,21 +130,21 @@ export function TrayContents({
                   <p className="font-semibold text-ink">{product?.name ?? line.productId}</p>
                   {summary && <p className="mt-0.5 text-ink/70">{summary}</p>}
                   {line.type === 'simple' ? (
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-1.5 py-0.5">
+                    <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-ink/15">
                       <button
                         type="button"
                         onClick={() => onSetSimpleQty(line.productId, line.qty - 1)}
                         aria-label={`Decrease ${product?.name ?? 'item'}`}
-                        className="p-0.5 hover:text-accent"
+                        className="hit-area inline-flex h-9 w-9 items-center justify-center rounded-full hover:text-accent"
                       >
                         <Minus className="h-3 w-3" />
                       </button>
-                      <span className="min-w-4 text-center font-semibold">{line.qty}</span>
+                      <span className="min-w-5 text-center text-sm font-semibold">{line.qty}</span>
                       <button
                         type="button"
                         onClick={() => onSetSimpleQty(line.productId, line.qty + 1)}
                         aria-label={`Increase ${product?.name ?? 'item'}`}
-                        className="p-0.5 hover:text-accent"
+                        className="hit-area inline-flex h-9 w-9 items-center justify-center rounded-full hover:text-accent"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
@@ -160,7 +160,7 @@ export function TrayContents({
                     type="button"
                     onClick={() => onRemoveLine(index)}
                     aria-label={`Remove ${product?.name ?? 'item'}`}
-                    className="text-ink/50 hover:text-accent"
+                    className="hit-area p-1 text-ink/50 hover:text-accent"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

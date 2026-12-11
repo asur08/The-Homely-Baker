@@ -75,14 +75,14 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-xl font-bold text-ink">Bake &amp; prep list</h2>
-          <p className="text-xs text-ink/75">
+          <p className="text-sm text-ink/75">
             Active items across New, Confirmed, Preparing, and Ready orders
           </p>
         </div>
         <button
           type="button"
           onClick={() => typeof window !== 'undefined' && window.print()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-butter/50 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter print:hidden"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-butter/50 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-butter print:hidden"
         >
           <Printer className="h-3.5 w-3.5" />
           <span>Print</span>
@@ -90,7 +90,7 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
       </div>
 
       {counts.length === 0 && customLines.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink/15 py-8 text-center text-xs text-ink/75">
+        <p className="rounded-xl border border-dashed border-ink/15 py-8 text-center text-sm text-ink/75">
           No open items to prep for this filter.
         </p>
       ) : (
@@ -113,10 +113,10 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-ink">
+                    <p className="truncate text-sm font-semibold text-ink">
                       {name}
                     </p>
-                    <p className="truncate text-[10px] text-ink/75">{product?.unit ?? 'units'}</p>
+                    <p className="truncate text-sm text-ink/75">{product?.unit ?? 'units'}</p>
                   </div>
                 </div>
                 <div className="col-span-5 sm:col-span-7">
@@ -141,10 +141,10 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
 
       {customLines.length > 0 && (
         <div className="border-t border-ink/10 pt-3">
-          <p className="mb-2 text-xs font-bold tracking-wide text-ink/75 uppercase">
+          <p className="mb-2 text-sm font-bold tracking-wide text-ink/75 uppercase">
             Individual cakes &amp; custom bakes
           </p>
-          <ul className="space-y-1.5 text-xs">
+          <ul className="space-y-1.5 text-sm">
             {customLines.map((c, idx) => (
               <li
                 key={`${c.code}-${idx}`}

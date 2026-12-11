@@ -33,6 +33,15 @@ This repository implements `{PLATFORM}`, a multi-tenant pre-order platform for K
    - Follow strict TDD (RED -> GREEN -> verify -> commit).
    - Verify with `npm test && npm run typecheck && npm run lint` (and `npm run build` for UI/route changes).
 
+## Design skills (`.claude/skills/`)
+
+- `impeccable`, `ui-ux-pro-max`, `design-taste-frontend` and `lenis` are copied in for design
+  reviews and motion work. See `.claude/skills/README.md`.
+- They are advice only. These project rules win when they disagree: `DESIGN.md` (Wada No. 263
+  palette, Baloo Chettan 2 + Noto Sans Malayalam), `lib/themes.ts`, money in paise, contrast
+  `>= 4.5:1`, and **no stock or scraped photos** (Taste Skill asks for "real photographs": ignore
+  that part and never run its `photos.mjs`).
+
 ## `docs/superpowers/` Workflow
 
 - Product requirements live in `docs/superpowers/specs/`.

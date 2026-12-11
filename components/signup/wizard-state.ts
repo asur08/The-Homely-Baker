@@ -51,6 +51,21 @@ export const initialWizardState = (): WizardState => ({
   products: [emptyProductDraft()],
 });
 
+/**
+ * Made-up details for the demo walkthrough (design audit F5). Clearly a sample: nothing is saved
+ * and no real shop, number, UPI ID or licence is used.
+ */
+export const sampleWizardState = (): WizardState => ({
+  ...initialWizardState(),
+  shopName: 'Sample Home Bakes',
+  slug: 'sample-home-bakes',
+  whatsapp: '90000 00000',
+  upiId: 'sample.baker@upi',
+  fssai: '00000000000000',
+  area: 'Kakkanad',
+  products: [{ ...emptyProductDraft(), name: 'Sample plum cake', priceText: '650' }],
+});
+
 export const STEP_TITLES = [
   'Your shop',
   'Contact and payment',

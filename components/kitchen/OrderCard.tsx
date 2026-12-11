@@ -74,12 +74,12 @@ export function OrderCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-display text-lg font-bold text-ink">{order.code}</span>
             {order.source === 'enquiry' && (
-              <span className="rounded-full bg-butter px-2 py-0.5 text-[10px] font-semibold text-ink">
+              <span className="rounded-full bg-butter px-2 py-0.5 text-xs font-semibold text-ink">
                 Custom
               </span>
             )}
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 order.status === 'cancelled'
                   ? 'bg-accent/15 text-accent-ink'
                   : order.status === 'new'
@@ -90,17 +90,16 @@ export function OrderCard({
               {STATUS_LABEL[order.status]}
             </span>
           </div>
-          <p className="mt-1 text-xs font-semibold text-ink">
-            {order.customerName} · {order.whatsapp}
-          </p>
-          <p className="text-xs text-ink/70">
+          <p className="mt-1 text-base font-semibold text-ink">{order.customerName}</p>
+          <p className="text-sm text-ink/80">{order.whatsapp}</p>
+          <p className="text-sm text-ink/70">
             {order.fulfilDate} · {slotLabel}
           </p>
         </div>
 
         <div className="text-right">
           <p className="font-display text-lg font-bold text-ink">{formatInr(order.totalPaise)}</p>
-          <p className="text-[11px] font-medium text-ink/70">
+          <p className="text-sm font-medium text-ink/70">
             {order.paymentStatus === 'paid'
               ? 'Paid'
               : order.paymentStatus === 'deposit_paid'
@@ -112,7 +111,7 @@ export function OrderCard({
         </div>
       </div>
 
-      <p className="rounded-[var(--radius-tile)] bg-butter/40 px-3 py-1.5 text-xs text-ink/85">
+      <p className="rounded-[var(--radius-tile)] bg-butter/40 px-3 py-1.5 text-sm text-ink/85">
         {order.method === 'delivery'
           ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${order.address ? ` — ${order.address}` : ''}`
           : `Pickup · ${shop.area}`}
@@ -139,7 +138,7 @@ export function OrderCard({
         </div>
       )}
 
-      <div className="space-y-1 text-xs text-ink/85">
+      <div className="space-y-1 text-sm text-ink/85">
         {order.lines.length > 0 ? (
           order.lines.map((line, idx) => {
             const item = describeTrayLine(line, productMap, boxMap);

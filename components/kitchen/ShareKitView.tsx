@@ -20,17 +20,17 @@ function CopyRow({ title, text, button }: { title: string; text: string; button:
   return (
     <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-ink">{title}</p>
+        <p className="text-sm font-semibold text-ink">{title}</p>
         <button
           type="button"
           aria-label={button}
           onClick={() => void copy(text)}
-          className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1 text-xs font-semibold text-ink hover:bg-butter"
+          className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1 text-sm font-semibold text-ink hover:bg-butter"
         >
           <Copy className="h-3 w-3" /> Copy
         </button>
       </div>
-      <p className="mt-1.5 break-all text-xs text-ink/80">{text}</p>
+      <p className="mt-1.5 break-all text-sm text-ink/80">{text}</p>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export function ShareKitView({ shop }: { shop: ShopConfig }) {
       <div className="space-y-3 print:hidden">
         <CopyRow title="Your shop link" text={link} button="Copy shop link" />
         <CopyRow title="Instagram bio" text={instagramBioText(link)} button="Copy Instagram bio" />
-        <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-ink/75">WhatsApp quick replies</p>
+        <p className="pt-1 text-sm font-semibold uppercase tracking-wide text-ink/75">WhatsApp quick replies</p>
         {replies.map((r) => (
           <CopyRow key={r.label} title={r.label} text={r.text} button={`Copy “${r.label}”`} />
         ))}

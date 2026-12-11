@@ -50,7 +50,7 @@ export function EnquiryConvertPanel({ shop, enquiry, onConvert }: EnquiryConvert
           type="button"
           disabled={converting}
           onClick={() => void handleConvert()}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream disabled:opacity-60"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-cream disabled:opacity-60"
         >
           <span>{converting ? 'Converting…' : 'Convert to Order'}</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -60,7 +60,7 @@ export function EnquiryConvertPanel({ shop, enquiry, onConvert }: EnquiryConvert
           href={buildWhatsAppQuoteUrl(shop, enquiry)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-2 text-xs font-medium text-ink hover:bg-butter"
+          className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-2 text-sm font-medium text-ink hover:bg-butter"
         >
           <MessageCircle className="h-3.5 w-3.5 text-success" />
           WhatsApp
@@ -70,7 +70,7 @@ export function EnquiryConvertPanel({ shop, enquiry, onConvert }: EnquiryConvert
       <button
         type="button"
         onClick={() => setShowOverrides((prev) => !prev)}
-        className="inline-flex items-center gap-1 text-[11px] font-medium text-ink/70 hover:text-ink"
+        className="inline-flex items-center gap-1 text-sm font-medium text-ink/70 hover:text-ink"
       >
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showOverrides ? 'rotate-180' : ''}`} />
         {enquiry.method === 'delivery' ? 'Optional slot / address override' : 'Optional slot override'}
@@ -86,7 +86,7 @@ export function EnquiryConvertPanel({ shop, enquiry, onConvert }: EnquiryConvert
             aria-label="Override slot"
             value={slotId}
             onChange={(e) => setSlotId(e.target.value)}
-            className="rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-2.5 py-1.5 text-xs text-ink"
+            className="rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-2.5 py-1.5 text-sm text-ink"
           >
             <option value="">Slot TBD</option>
             {shop.slots.map((slot) => (
@@ -102,7 +102,7 @@ export function EnquiryConvertPanel({ shop, enquiry, onConvert }: EnquiryConvert
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Address (optional)"
-              className="rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-2.5 py-1.5 text-xs text-ink"
+              className="rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-2.5 py-1.5 text-sm text-ink"
             />
           )}
         </div>

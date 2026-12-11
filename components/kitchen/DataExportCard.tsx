@@ -23,7 +23,7 @@ function download(fileName: string, text: string, type: string) {
 
 const CSV = 'text/csv;charset=utf-8';
 const button =
-  'inline-flex items-center justify-center gap-1.5 rounded-full border border-ink/20 bg-cream px-3.5 py-2 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50';
 
 /** "Download my data": the baker's orders, customers and menu as spreadsheets, or everything in one file. */
 export function DataExportCard({ data, ready }: DataExportCardProps) {

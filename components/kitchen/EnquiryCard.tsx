@@ -47,7 +47,7 @@ export function EnquiryCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-display text-base font-bold text-ink">{enquiry.occasion}</span>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 enquiry.status === 'won'
                   ? 'bg-success/15 text-success-ink'
                   : enquiry.status === 'quoted'
@@ -58,10 +58,10 @@ export function EnquiryCard({
               {STATUS_BADGE[enquiry.status]}
             </span>
           </div>
-          <p className="mt-1 text-xs font-semibold text-ink">
+          <p className="mt-1 text-sm font-semibold text-ink">
             {enquiry.customerName} · {enquiry.whatsapp}
           </p>
-          <p className="text-xs text-ink/70">
+          <p className="text-sm text-ink/70">
             Needed {enquiry.neededDate} · {enquiry.weightKg} kg
             {enquiry.servings ? ` (~${enquiry.servings} servings)` : ''} ·{' '}
             {enquiry.eggless ? 'Eggless' : 'Regular'}
@@ -74,19 +74,19 @@ export function EnquiryCard({
               {formatInr(enquiry.quotePaise)}
             </p>
             {enquiry.depositPaise ? (
-              <p className="text-[11px] text-ink/70">Deposit {formatInr(enquiry.depositPaise)}</p>
+              <p className="text-sm text-ink/70">Deposit {formatInr(enquiry.depositPaise)}</p>
             ) : null}
           </div>
         )}
       </div>
 
-      <p className="rounded-[var(--radius-tile)] bg-butter/40 px-3 py-1.5 text-xs text-ink/85">
+      <p className="rounded-[var(--radius-tile)] bg-butter/40 px-3 py-1.5 text-sm text-ink/85">
         {enquiry.method === 'delivery'
           ? `Delivery · ${zoneLabel ?? 'Zone TBD'}${enquiry.address ? ` — ${enquiry.address}` : ''}`
           : `Pickup · ${shop.area}`}
       </p>
 
-      <div className="space-y-1 text-xs text-ink/85">
+      <div className="space-y-1 text-sm text-ink/85">
         <p>
           <span className="font-semibold text-ink">Flavour:</span> {enquiry.flavour}
         </p>
@@ -115,7 +115,7 @@ export function EnquiryCard({
       )}
 
       {enquiry.status === 'won' && linkedOrder && (
-        <div className="flex items-center justify-between rounded-[var(--radius-tile)] bg-success/10 px-3 py-2 text-xs font-semibold text-success-ink">
+        <div className="flex items-center justify-between rounded-[var(--radius-tile)] bg-success/10 px-3 py-2 text-sm font-semibold text-success-ink">
           <span>Order {linkedOrder.code} created</span>
           <span className="flex items-center gap-3">
             <a

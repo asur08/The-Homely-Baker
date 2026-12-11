@@ -10,14 +10,14 @@ export function LandingNav() {
         {BRAND_NAME}
       </Link>
       <nav aria-label="Main" className="flex items-center gap-1 text-[15px] font-semibold whitespace-nowrap sm:gap-2">
-        <Link href="/themes" className="hidden rounded-full px-3 py-2 hover:bg-mint md:inline-block">
+        <Link href="/themes" className="hidden min-h-11 items-center rounded-full px-3 hover:bg-mint md:inline-flex">
           Designs
         </Link>
-        <Link href="/#pricing" className="hidden rounded-full px-3 py-2 hover:bg-mint sm:inline-block">
+        <Link href="/#pricing" className="hidden min-h-11 items-center rounded-full px-3 hover:bg-mint sm:inline-flex">
           Pricing
         </Link>
         <WhatsAppContact variant="nav" />
-        <Link href="/login" className="rounded-full px-2.5 py-2 hover:bg-mint sm:px-3">
+        <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-2.5 hover:bg-mint sm:px-3">
           Log in
         </Link>
         <Link href="/signup" className="btn-sticker rounded-full bg-sienna px-4 py-2 text-white">

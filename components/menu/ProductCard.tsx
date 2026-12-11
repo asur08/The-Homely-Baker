@@ -137,7 +137,7 @@ export function ProductCard({
               type="button"
               onClick={() => onSetSimpleQty(product.id, simpleQty - 1)}
               aria-label="Decrease quantity"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
+              className="hit-area inline-flex h-7 w-7 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -151,7 +151,7 @@ export function ProductCard({
               type="button"
               onClick={() => onSetSimpleQty(product.id, simpleQty + 1)}
               aria-label="Increase quantity"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
+              className="hit-area inline-flex h-7 w-7 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -180,7 +180,7 @@ export function ProductCard({
               type="button"
               onClick={() => onRemoveFromBox?.(product)}
               aria-label={`Take one ${product.name} out`}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
+              className="hit-area inline-flex h-7 w-7 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -194,7 +194,7 @@ export function ProductCard({
                 onAddToBox(product, findVisual(e.currentTarget));
               }}
               aria-label={`Add one more ${product.name}`}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
+              className="hit-area inline-flex h-7 w-7 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>

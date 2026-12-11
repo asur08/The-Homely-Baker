@@ -12,6 +12,7 @@ import { EnquiryCard } from '@/components/kitchen/EnquiryCard';
 import { FeedbackListView } from '@/components/kitchen/FeedbackListView';
 import { KitchenBoardView, type DayFilter } from '@/components/kitchen/KitchenBoardView';
 import { KitchenHeader } from '@/components/kitchen/KitchenHeader';
+import { KitchenGroupTabs, KitchenSidebarTabs, type KitchenTab, type KitchenTabItem } from '@/components/kitchen/KitchenTabs';
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
 import { DataExportCard } from '@/components/kitchen/DataExportCard';
@@ -35,19 +36,6 @@ interface KitchenShellProps {
   /** Product ids marked sold out today (IST). */
   soldOutToday?: string[];
 }
-
-type KitchenTab =
-  | 'board'
-  | 'enquiries'
-  | 'prep'
-  | 'customers'
-  | 'money'
-  | 'insights'
-  | 'offers'
-  | 'feedback'
-  | 'menu'
-  | 'share'
-  | 'settings';
 
 /**
  * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
@@ -114,7 +102,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
 
   const orderById = useMemo(() => new Map(orders.map((o) => [o.id, o])), [orders]);
 
-  const tabs: { id: KitchenTab; label: string; Icon: typeof LayoutGrid; count?: number }[] = [
+  const tabs: KitchenTabItem[] = [
     { id: 'board', label: 'Board', Icon: LayoutGrid, count: orders.length },
     { id: 'enquiries', label: 'Enquiries', Icon: MessageSquareMore, count: enquiries.length },
     { id: 'prep', label: 'Bake list', Icon: ClipboardList },
@@ -216,36 +204,18 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
       <aside className="hidden w-64 shrink-0 flex-col justify-between bg-ink p-5 text-cream lg:flex print:hidden">
         <div className="space-y-6">
           <div>
-            <p className="font-display text-xl font-bold text-cream">{shop.name}</p>
-            <p className="text-xs text-cream/65">Kitchen</p>
+            <h1 className="font-display text-xl font-bold text-cream">{shop.name}</h1>
+            <p className="text-sm text-cream/65">Kitchen</p>
           </div>
 
-          <nav aria-label="Kitchen views" role="menu" className="space-y-1.5">
-            {tabs.map(({ id, label, Icon, count }) => (
-              <button
-                key={id}
-                type="button"
-                role="menuitem"
-                onClick={() => setTab(id)}
-                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                  tab === id ? 'bg-primary text-ink' : 'text-cream/85 hover:bg-cream/10'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </span>
-                {count !== undefined && <span>{count}</span>}
-              </button>
-            ))}
-          </nav>
+          <KitchenSidebarTabs tabs={tabs} tab={tab} onSelect={setTab} />
         </div>
 
         <div className="space-y-2.5 border-t border-cream/15 pt-4">
           <button
             type="button"
             onClick={() => void handleToggleTakingOrders()}
-            className="flex w-full items-center justify-between rounded-xl bg-cream/10 px-3.5 py-2.5 text-xs font-semibold text-cream hover:bg-cream/15"
+            className="flex w-full items-center justify-between rounded-xl bg-cream/10 px-3.5 py-2.5 text-sm font-semibold text-cream hover:bg-cream/15"
           >
             <span className="inline-flex items-center gap-2">
               <span
@@ -258,14 +228,14 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
             <button
               type="button"
               onClick={() => void handleSimulateOrder()}
-              className="w-full rounded-full bg-primary px-4 py-2 text-xs font-bold text-ink hover:opacity-90"
+              className="w-full rounded-full bg-primary px-4 py-2 text-sm font-bold text-ink hover:opacity-90"
             >
               + Quick demo order
             </button>
           )}
           <Link
             href={`/s/${shop.slug}`}
-            className="block pt-1 text-center text-xs text-cream/70 hover:text-primary"
+            className="block pt-1 text-center text-sm text-cream/70 hover:text-primary"
           >
             Back to the site
           </Link>
@@ -290,20 +260,8 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-            <div className="inline-flex flex-wrap rounded-full border border-ink/15 bg-butter/50 p-1">
-              {tabs.map(({ id, label, count }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={tab === id}
-                  onClick={() => setTab(id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    tab === id ? 'bg-ink text-cream' : 'text-ink/80'
-                  }`}
-                >
-                  {count !== undefined ? `${label} (${count})` : label}
-                </button>
-              ))}
+            <div className="w-full sm:w-auto sm:flex-1 lg:hidden">
+              <KitchenGroupTabs tabs={tabs} tab={tab} onSelect={setTab} />
             </div>
 
             {practice && (
@@ -311,7 +269,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
                 <button
                   type="button"
                   onClick={() => void handleSimulateOrder()}
-                  className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
                 >
                   <Plus className="h-3.5 w-3.5 text-accent" />
                   Simulate order
@@ -319,7 +277,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
                 <button
                   type="button"
                   onClick={() => void handleSimulateEnquiry()}
-                  className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
                 >
                   <Plus className="h-3.5 w-3.5 text-accent" />
                   Simulate enquiry
@@ -374,7 +332,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
                 ))}
             </div>
           ) : enquiries.length === 0 ? (
-            <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
+            <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-sm text-ink/70">
               No custom cake enquiries yet.{practice ? ' Submit one on /custom or tap + Simulate enquiry.' : ' They appear here when a customer asks for a custom cake.'}
             </div>
           ) : (

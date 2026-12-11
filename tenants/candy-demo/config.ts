@@ -18,7 +18,8 @@ export const config: ShopConfig = {
     success: '#2F7A54',
   },
   displayFont: 'Gluten',
-  preloader: { enabled: true, bites: true },
+  // Off: customers on WhatsApp links should see the shop at once (design audit F1).
+  preloader: { enabled: false, bites: true },
   transition: 'box',
   sections: [
     'preloader',

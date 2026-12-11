@@ -64,12 +64,12 @@ export function ExpenseForm({ defaultDay, onAdd }: ExpenseFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-ink px-4 py-2 text-xs font-bold text-cream hover:opacity-90 disabled:opacity-60"
+          className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-cream hover:opacity-90 disabled:opacity-60"
         >
           {saving ? 'Saving…' : 'Add expense'}
         </button>
       </div>
-      {error && <p role="alert" className="text-xs font-medium text-accent">{error}</p>}
+      {error && <p role="alert" className="text-sm font-medium text-accent">{error}</p>}
     </form>
   );
 }

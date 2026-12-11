@@ -23,37 +23,37 @@ export function ProofKpiStrip({ orders, enquiries }: ProofKpiStripProps) {
       className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
     >
       <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">
-        <p className="text-[11px] font-semibold text-ink/85">Confirmed Orders</p>
+        <p className="text-sm font-semibold text-ink/85">Confirmed Orders</p>
         <p data-testid="kpi-confirmed-count" className="mt-1 font-display text-2xl font-bold text-ink">
           {metrics.confirmedCount}
         </p>
-        <p className="mt-0.5 text-[11px] text-ink/85">
+        <p className="mt-0.5 text-sm text-ink/85">
           {metrics.pendingNewCount} awaiting WhatsApp
         </p>
       </div>
 
       <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-primary p-3">
-        <p className="text-[11px] font-semibold text-ink/85">Confirmed ₹</p>
+        <p className="text-sm font-semibold text-ink/85">Confirmed ₹</p>
         <p data-testid="kpi-confirmed-paise" className="mt-1 font-display text-2xl font-bold text-ink">
           {formatInr(metrics.bookedPaise)}
         </p>
-        <p className="mt-0.5 text-[11px] text-ink/85">Booked value</p>
+        <p className="mt-0.5 text-sm text-ink/85">Booked value</p>
       </div>
 
       <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">
-        <p className="text-[11px] font-semibold text-ink/85">Paid ₹</p>
+        <p className="text-sm font-semibold text-ink/85">Paid ₹</p>
         <p data-testid="kpi-paid-paise" className="mt-1 font-display text-2xl font-bold text-success">
           {formatInr(metrics.collectedPaise)}
         </p>
-        <p className="mt-0.5 text-[11px] text-ink/85">Collected</p>
+        <p className="mt-0.5 text-sm text-ink/85">Collected</p>
       </div>
 
       <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">
-        <p className="text-[11px] font-semibold text-ink/85">Enquiry Conv.</p>
+        <p className="text-sm font-semibold text-ink/85">Enquiry Conv.</p>
         <p data-testid="kpi-conversion-pct" className="mt-1 font-display text-2xl font-bold text-ink">
           {metrics.conversionPct}%
         </p>
-        <p className="mt-0.5 text-[11px] text-ink/85">
+        <p className="mt-0.5 text-sm text-ink/85">
           {metrics.wonEnquiryCount}/{metrics.enquiryCount} won
         </p>
       </div>

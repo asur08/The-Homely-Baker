@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { isLiveMode } from '@/lib/repo';
 import { LiveLogin } from '@/components/auth/LiveLogin';
 import { LandingNav } from '@/components/landing/LandingNav';
+import { DEMO_KITCHEN } from '@/lib/order-links';
 
 interface LoginPageProps {
   searchParams: Promise<{ next?: string }>;
@@ -29,12 +30,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </p>
           </>
         ) : (
-          <p>
-            Login is only needed in live mode.{' '}
-            <Link href="/s/candy-demo/kitchen" className="font-semibold underline">
+          <div className="space-y-4 rounded-2xl bg-mint p-5">
+            <p className="font-heading text-xl font-extrabold text-sign">In the demo you can go straight in.</p>
+            <p className="text-steel">No code needed. The demo kitchen has sample orders to try.</p>
+            <Link
+              href={DEMO_KITCHEN}
+              className="btn-sticker inline-flex min-h-11 items-center rounded-full bg-sienna px-6 font-semibold text-white"
+            >
               Open the demo kitchen
             </Link>
-          </p>
+          </div>
         )}
       </main>
     </>

@@ -365,3 +365,18 @@ body {
   }
 }
 
+
+/* Design audit F3: a 44 × 44 px tap area around a small control without changing its look or the
+   layout. Use on icons and short links that sit apart from other controls. */
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

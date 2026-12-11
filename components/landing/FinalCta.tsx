@@ -20,9 +20,13 @@ export function FinalCta() {
       <footer className="border-t border-sign/15">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-5 py-8 text-sm text-steel sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p className="font-heading text-base font-extrabold text-sign">{BRAND_NAME}</p>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-sign">
-            <Link href="/themes">Designs</Link>
-            <Link href="/login">Log in</Link>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 font-semibold text-sign">
+            <Link href="/themes" className="inline-flex min-h-11 items-center">
+              Designs
+            </Link>
+            <Link href="/login" className="inline-flex min-h-11 items-center">
+              Log in
+            </Link>
             <WhatsAppContact variant="footer" />
           </nav>
           <LegalLinks lead="Read our" />

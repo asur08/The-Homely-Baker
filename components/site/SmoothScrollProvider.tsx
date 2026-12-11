@@ -2,13 +2,33 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { ensureGsapRegistered, gsap, ScrollTrigger } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 
-const LenisContext = createContext<Lenis | null>(null);
+export const LenisContext = createContext<Lenis | null>(null);
 
 export function useLenisInstance(): Lenis | null {
   return useContext(LenisContext);
+}
+
+/**
+ * While `active` (a sheet or dialog is open) the page behind stays still: Lenis stops and the body
+ * stops scrolling. Both come back on close or unmount. Mark the sheet's own scroller with
+ * `data-lenis-prevent` so the mouse wheel scrolls it.
+ */
+export function usePageScrollLock(active: boolean): void {
+  const lenis = useLenisInstance();
+  useEffect(() => {
+    if (!active) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+    return () => {
+      document.body.style.overflow = previous;
+      lenis?.start();
+    };
+  }, [active, lenis]);
 }
 
 /**

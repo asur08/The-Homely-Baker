@@ -57,6 +57,7 @@ describe('share kit', () => {
 
   it('the kitchen has a Share tab', async () => {
     render(<KitchenShell shop={config} products={products} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Shop' }));
     fireEvent.click(screen.getAllByRole('button', { name: /Share/ })[0]);
     expect(await screen.findByRole('button', { name: 'Copy shop link' })).toBeTruthy();
   });

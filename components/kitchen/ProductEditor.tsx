@@ -83,12 +83,12 @@ export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onS
       />
       <ProductPhotoField shopSlug={shop.slug} image={image} disabled={disabled || saving} onChange={setImage} />
       {limited && product?.options && (
-        <div className="rounded-xl bg-cream p-3 text-xs">
+        <div className="rounded-xl bg-cream p-3 text-sm">
           <p className="font-semibold">Options: {product.options.map((o) => o.label).join(', ')}</p>
           <p className="text-ink/70">Ask us to change options.</p>
         </div>
       )}
-      {limited && product?.orderStyle === 'box' && <p className="text-xs text-ink/70">Box sizes stay as they are. Ask us to change options.</p>}
+      {limited && product?.orderStyle === 'box' && <p className="text-sm text-ink/70">Box sizes stay as they are. Ask us to change options.</p>}
       {error && (
         <p role="alert" className="text-sm font-medium text-accent">
           {error}

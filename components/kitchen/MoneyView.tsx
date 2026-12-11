@@ -45,13 +45,14 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
 
   return (
     <div data-testid="money-view" className="space-y-4">
+      <h2 className="font-heading text-lg font-semibold text-ink">Money</h2>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-xs font-semibold text-ink">
+        <label className="flex items-center gap-2 text-sm font-semibold text-ink">
           Month
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs text-ink focus:border-ink focus:outline-none"
+            className="rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-sm text-ink focus:border-ink focus:outline-none"
           >
             {months.map((m) => (
               <option key={m} value={m}>
@@ -63,7 +64,7 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
         <button
           type="button"
           onClick={() => downloadCsv(`${shop.slug}-money-${month}.csv`, monthReportCsv(report, shop.name))}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-cream px-3 py-1.5 text-sm font-semibold text-ink hover:bg-butter"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           Download CSV
@@ -82,7 +83,7 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
           testId="money-profit"
         />
       </section>
-      <p className="text-[11px] text-ink/75">Orders count in the month they are handed over.</p>
+      <p className="text-sm text-ink/75">Orders count in the month they are handed over.</p>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="space-y-2 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4">
@@ -90,14 +91,14 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
             Deposits still owed · {formatInr(report.depositsOwedPaise)}
           </h3>
           {report.depositsOwed.length === 0 ? (
-            <p className="text-xs text-ink/75">Nobody owes a deposit this month.</p>
+            <p className="text-sm text-ink/75">Nobody owes a deposit this month.</p>
           ) : (
             <ul className="divide-y divide-ink/10">
               {report.depositsOwed.map((d) => (
                 <li key={d.orderId} data-testid="deposit-owed" className="flex items-center justify-between gap-2 py-2">
                   <div>
                     <p className="text-sm font-semibold text-ink">{d.customerName}</p>
-                    <p className="text-[11px] text-ink/75">
+                    <p className="text-sm text-ink/75">
                       {d.code} · {dayText(d.fulfilDate)} · owes {formatInr(d.owedPaise)}
                     </p>
                   </div>
@@ -108,7 +109,7 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Remind ${d.customerName} on WhatsApp`}
-                    className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-butter"
+                    className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-1 text-xs font-semibold text-ink hover:bg-butter"
                   >
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     Remind
@@ -122,7 +123,7 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
         <section className="space-y-2 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4">
           <h3 className="font-heading text-base font-semibold text-ink">Best sellers</h3>
           {report.bestSellers.length === 0 ? (
-            <p className="text-xs text-ink/75">No items sold this month yet.</p>
+            <p className="text-sm text-ink/75">No items sold this month yet.</p>
           ) : (
             <ol className="space-y-1 text-sm text-ink">
               {report.bestSellers.map((s, i) => (
@@ -146,7 +147,7 @@ export function MoneyView({ shop, orders, enquiries, products, book, today }: Mo
         </h3>
         <ExpenseForm key={month} defaultDay={defaultDay} onAdd={book.addExpense} />
         {report.expenses.length === 0 ? (
-          <p className="text-xs text-ink/75">No expenses for {report.label} yet.</p>
+          <p className="text-sm text-ink/75">No expenses for {report.label} yet.</p>
         ) : (
           <ul className="divide-y divide-ink/10 rounded-[var(--radius-tile)] bg-cream px-3">
             {report.expenses.map((e) => (

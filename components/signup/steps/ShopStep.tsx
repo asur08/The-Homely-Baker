@@ -13,11 +13,13 @@ function linkPatch(current: string, typed: string) {
 }
 
 /** Screen 1: shop name and link name, with a live "is it free?" check. */
-export function ShopStep({ state, update }: StepProps) {
+export function ShopStep({ state, update, demo = false }: StepProps) {
   const problem = state.slug ? slugProblem(state.slug) : null;
 
   useEffect(() => {
     if (!state.slug || slugProblem(state.slug)) return;
+    // The demo has no shops to clash with, so every valid link is free.
+    if (demo) return update({ slugStatus: 'free' });
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
