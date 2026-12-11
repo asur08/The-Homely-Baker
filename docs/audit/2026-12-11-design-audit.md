@@ -130,7 +130,7 @@ Screenshots are in [`design-2026-12-11/`](design-2026-12-11/).
 | F7 | P2 | Landing page | Taste checker: 4 button styles; "Start free" in two looks (filled and outline) and two heights (52px, 60px) | One main and one quiet button, one height each |
 | F8 | P2 | Shop home (`components/site/*`) | Template tells: pill above the headline, small capital labels ("HOUSE SIGNATURES", "HOW IT WORKS", 11px), numbered 01–05 cards with arrows, endless product ribbon (`SocialMarquee.tsx:35`), spinning badge | Drop the labels and numbers; let the products, Malayalam names and Kochi places carry the identity |
 | F9 | P2 | Shop home, section 2 (`DealsAndApps.tsx`) | Before seeing the menu, customers are pointed to Swiggy and Zomato | Move the delivery-app links below the menu or into the footer |
-| F10 | P2 | `components/site/Footer.tsx:135`, box-size numbers | Giant faded shop name and big "4 / 6 / 12" numbers are 1.3–1.4:1 contrast and are read aloud by screen readers (every shop, all 10 designs) | Add `aria-hidden="true"` (they are decoration) |
+| F10 | P2 | `components/site/Footer.tsx:135` | The giant faded shop name is 1.3–1.4:1 contrast and is read aloud by screen readers (every shop, all 10 designs; flagged by the scanner). The big "4 / 6 / 12" box numbers look decorative too but were not flagged, so check them | Add `aria-hidden="true"` to decorative text |
 | F11 | P2 | Desktop shop | Carousel dots 10–13px; header links "Home", "Menu", "Custom cake" are 20px tall | Larger hit areas (24px minimum, 44px better) |
 | F12 | P2 | Menu in Malayalam | "Chef's mix", category chips and some button labels stay in English | Add the missing strings to `lib/i18n` |
 | F13 | P2 | `components/checkout/StepHow.tsx:136` | "Add ₹120 more to unlock delivery" shows in red while Pickup is chosen, so it reads like an error | Neutral colour; red only if they pick Delivery |
@@ -193,7 +193,7 @@ during scroll reveals (F17), the product ribbon and tilted cards (F8).
   Dates in `2026-12-11` form (F6).
 - **Office manager ordering on a laptop:** opens a cake, can't wheel down to the options (F2).
 - **Baker trying the demo after a sales chat:** taps "Start free" and hits a dead end (F5).
-- **Screen-reader user:** hears the shop name twice in the footer and "4", "6", "12" read out as text (F10).
+- **Screen-reader user:** hears the shop name twice in the footer, once as a faded decoration (F10).
 
 ---
 
