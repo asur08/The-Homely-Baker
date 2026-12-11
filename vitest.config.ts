@@ -5,8 +5,18 @@ import { defineConfig } from 'vitest/config';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
+// next/image imports images as { src, width, height }; do the same in tests.
+const staticImages = {
+  name: 'static-images',
+  enforce: 'pre' as const,
+  load(id: string) {
+    if (!/\.(png|jpe?g|webp)$/.test(id)) return null;
+    return `export default { src: ${JSON.stringify(id)}, width: 780, height: 1560 };`;
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [staticImages, react()],
   resolve: {
     alias: {
       '@': rootDir,

@@ -33,6 +33,17 @@
   --font-display: var(--font-display), ui-serif, Georgia, serif;
 }
 
+/* Platform pages (DESIGN.md): the Kerala bakery shelf palette. */
+@theme {
+  --color-sign: #1c1b3b;
+  --color-paper: #ffffff;
+  --color-chip: #ffd447;
+  --color-glass: #e4f1ec;
+  --color-cardamom: #0e6b4e;
+  --color-halwa: #c7253e;
+  --color-steel: #5e6178;
+}
+
 /* Shop designs (lib/themes.ts): pill buttons and chips (rounded-full with side padding) follow
    the design's button shape; plain circles stay round. Single-weight display faces keep their
    real weight instead of a faked bold. */
@@ -257,3 +268,88 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ---------------- Platform pages (DESIGN.md) ---------------- */
+/* Sticker: flat colour, ink border and a hard offset shadow, like a printed label. */
+.sticker {
+  border: 2px solid var(--color-sign);
+  box-shadow: 4px 4px 0 var(--color-sign);
+}
+/* Sticker button: pressing pushes it into its shadow. */
+.btn-sticker {
+  border: 2px solid var(--color-sign);
+  box-shadow: 4px 4px 0 var(--color-sign);
+  transition:
+    transform 120ms var(--motion-ease),
+    box-shadow 120ms var(--motion-ease);
+}
+.btn-sticker:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-sign);
+}
+[data-landing] :focus-visible {
+  outline: 3px solid var(--color-chip);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-sign);
+}
+
+/* The hero chat: each step arrives in turn, once. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes hero-typing {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes hero-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.hero-step {
+  animation: hero-in 520ms var(--motion-ease) backwards;
+  animation-delay: var(--at, 0s);
+}
+.hero-step-pop {
+  animation:
+    motion-fade 300ms ease-out backwards,
+    motion-pop 640ms backwards;
+  animation-delay: var(--at, 0s), var(--at, 0s);
+}
+.hero-typing {
+  opacity: 0;
+  animation: hero-typing 1000ms linear;
+  animation-delay: var(--at, 0s);
+}
+.hero-typing > span {
+  animation: hero-dot 600ms ease-in-out infinite;
+}
+.hero-typing > span:nth-child(2) {
+  animation-delay: 120ms;
+}
+.hero-typing > span:nth-child(3) {
+  animation-delay: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-step,
+  .hero-step-pop {
+    animation: none !important;
+  }
+  .hero-typing {
+    display: none;
+  }
+}
+

@@ -10,6 +10,15 @@ All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented
 - Kitchen → Settings → "Download my data": orders, customers and menu as spreadsheet-safe CSV, or everything as one JSON backup without order link keys (`lib/data-export.ts`).
 - Owner checklist for backups, alerts, status page and the order copy: `docs/reliability.md`.
 
+## [Landing page revamp] — 2026-12-11
+
+- New landing page for Kerala home bakers (`app/(platform)/page.tsx`, `components/landing/`): one promise, one main action (Start free), a hero where a WhatsApp question becomes an order on the kitchen board, how it works, real screens of the order page and kitchen, the 10 designs as jars on a shelf, pricing, questions and a final call.
+- `DESIGN.md`: the "Kerala bakery shelf" look for platform pages, with its colours as Tailwind tokens (`sign`, `chip`, `glass`, `cardamom`, `halwa`, `steel`).
+- The name and web address live in `lib/brand.ts` (placeholders `{PLATFORM}` and `{DOMAIN}` until final); every page reads them.
+- Unconfirmed prices and the Free order limit show as marked placeholders.
+- Real app screenshots in `public/landing/`, regenerated with `scripts/landing-shots.cjs`.
+- Fix: the cake message preview on the item sheet was hidden behind the cake photo.
+
 ## [Premium motion and tap effects] — 2026-12-11
 
 - Motion feel per design (`lib/motion.ts`, CSS variables from `themeStyle`): calm for formal designs, a little bounce for semi-formal, playful bounce for playful designs.

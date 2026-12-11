@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BRAND_NAME } from '@/lib/brand';
 
 export interface LegalSection {
   heading: string;
@@ -20,7 +21,7 @@ export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
       <article className="mx-auto max-w-2xl space-y-6 px-6 py-12 text-sm leading-relaxed">
         <p>
           <Link href="/" className="text-xs font-semibold underline">
-            ← {'{PLATFORM}'}
+            ← {BRAND_NAME}
           </Link>
         </p>
         <header className="space-y-2">

@@ -1,0 +1,16 @@
+import type { StaticImageData } from 'next/image';
+import { FadeImage } from '@/components/landing/FadeImage';
+
+/** A real app screenshot in a simple phone bezel. */
+export function PhoneFrame({ src, alt, className = '' }: { src: StaticImageData; alt: string; className?: string }) {
+  return (
+    <div className={`overflow-hidden rounded-[30px] border-[6px] border-sign bg-sign ${className}`}>
+      <FadeImage
+        src={src}
+        alt={alt}
+        sizes="(min-width: 1024px) 280px, 46vw"
+        className="block h-auto w-full rounded-[24px]"
+      />
+    </div>
+  );
+}

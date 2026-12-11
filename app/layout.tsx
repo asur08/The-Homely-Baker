@@ -16,6 +16,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
+import { BRAND_NAME } from '@/lib/brand';
 
 // Outfit, Bricolage and Fraunces are used on most pages. The rest belong to shop designs
 // (lib/themes.ts): preload is off, so a page only downloads the faces its design uses.
@@ -82,8 +83,8 @@ const fontVariables = [
   .join(' ');
 
 export const metadata: Metadata = {
-  title: '{PLATFORM} — Kochi Bakery Pre-Order Platform',
-  description: 'Commission-free pre-orders for Kochi bakeries and destination cafés.',
+  title: `${BRAND_NAME} — order links for Kerala home bakers`,
+  description: 'One order link for your cakes: customers pick a date, choose the cake and pay the deposit by UPI. Free to start, no commission.',
 };
 
 export default function RootLayout({

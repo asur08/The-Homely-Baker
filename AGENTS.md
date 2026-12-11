@@ -6,6 +6,8 @@ This repository implements `{PLATFORM}`, a multi-tenant pre-order platform for K
 
 1. **Brand & Placeholder Discipline**
    - Keep `{PLATFORM}` as the platform brand placeholder everywhere until a name is chosen.
+   - In code, never type the name: use `BRAND_NAME` and `brandDomain()` from `lib/brand.ts` (working name "Bakeshelf", not final; domain not bought). Changing that one file renames every page.
+   - Platform pages (landing, sign-up, login) follow `DESIGN.md`; shops follow `lib/themes.ts`.
    - **Never invent real Eroor shop names, branding, menus, prices, addresses, WhatsApp numbers, UPI IDs, or FSSAI numbers.** All demo data must use clearly marked `eroor-demo` placeholders (`Eroor Crumb & Whisk`, prefix `ED`).
    - Leave `Bakery Website Claude Code Prompt.md` untouched as a reference document.
 

@@ -30,7 +30,7 @@ npm run build       # next build
 
 | Route | Purpose |
 | --- | --- |
-| `/` | `{PLATFORM}` landing page with quick links to the demo storefront and kitchen board |
+| `/` | Landing page for home bakers (see `DESIGN.md`); links to the sample order page in demo mode |
 | `/?shop=eroor-demo` | Query-param redirect via `middleware.ts` to `/s/eroor-demo` |
 | `/s/eroor-demo` | Eroor Demo Storefront (`Eroor Crumb & Whisk`, `fresh` theme preset) |
 | `/s/eroor-demo/menu` | Full catalogue with filters, 4 native order styles, `BoxBuilder`, and persistent tray |

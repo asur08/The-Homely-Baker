@@ -3,6 +3,7 @@ import { Clock, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
+import { BRAND_NAME } from '@/lib/brand';
 
 interface FooterProps {
   shop: ShopConfig;
@@ -115,7 +116,7 @@ export function Footer({ shop, copy }: FooterProps) {
             </li>
             <li>
               <Link href="/" className="hover:text-primary">
-                Made with {'{PLATFORM}'}
+                Made with {BRAND_NAME}
               </Link>
             </li>
           </ul>
