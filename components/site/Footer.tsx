@@ -134,12 +134,13 @@ export function Footer({ shop, copy }: FooterProps) {
         </div>
       </div>
 
+      {/* Decoration only: the name is drawn by CSS from data-name, so screen readers and
+          contrast checkers skip it (design audit F10). */}
       <p
         aria-hidden="true"
-        className="font-display pointer-events-none mx-auto -mb-3 max-w-6xl truncate px-4 text-center text-[clamp(3rem,12vw,9rem)] leading-[0.82] font-extrabold tracking-tight text-cream/12 select-none sm:-mb-6"
-      >
-        {shop.name}
-      </p>
+        data-name={shop.name}
+        className="font-display pointer-events-none mx-auto -mb-3 max-w-6xl truncate px-4 text-center text-[clamp(3rem,12vw,9rem)] leading-[0.82] font-extrabold tracking-tight text-cream/12 select-none before:content-[attr(data-name)] sm:-mb-6"
+      />
     </footer>
   );
 }

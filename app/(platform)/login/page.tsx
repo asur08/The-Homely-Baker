@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         ) : (
           <div className="space-y-4 rounded-2xl bg-mint p-5">
             <p className="font-heading text-xl font-extrabold text-sign">In the demo you can go straight in.</p>
-            <p className="text-steel">No code needed. The demo kitchen has sample orders to try.</p>
+            <p className="text-sign">No code needed. The demo kitchen has sample orders to try.</p>
             <Link
               href={DEMO_KITCHEN}
               className="btn-main"

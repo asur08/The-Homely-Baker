@@ -52,6 +52,10 @@ export const en = {
   boxHint: "Tap a treat to add it. Tap a filled slot to take it out.",
   pickMore: "Pick {n} more to fill your box.",
   boxFull: "Your box is full and ready for the basket.",
+  boxOf: "Box of {n}",
+  soldInBoxesOf: "Sold in boxes of {sizes}",
+  boxProgress: "Box: {filled} of {total}",
+  addBoxToBasket: "Add box to basket",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -108,6 +112,10 @@ export const ml: Dictionary = {
   boxHint: "ചേർക്കാൻ ഒരു പലഹാരത്തിൽ തൊടൂ. എടുത്തുമാറ്റാൻ നിറഞ്ഞ കള്ളിയിൽ തൊടൂ.",
   pickMore: "ബോക്സ് നിറയ്ക്കാൻ {n} എണ്ണം കൂടി തിരഞ്ഞെടുക്കൂ.",
   boxFull: "ബോക്സ് നിറഞ്ഞു, ബാസ്കറ്റിലേക്ക് ചേർക്കാം.",
+  boxOf: "{n} എണ്ണത്തിന്റെ ബോക്സ്",
+  soldInBoxesOf: "{sizes} എണ്ണത്തിന്റെ ബോക്സുകളിൽ ലഭ്യം",
+  boxProgress: "ബോക്സ്: {total}-ൽ {filled}",
+  addBoxToBasket: "ബോക്സ് ബാസ്കറ്റിൽ ചേർക്കൂ",
 };
 
 /** Puts values into a message's {name}-style gaps. */

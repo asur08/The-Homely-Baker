@@ -78,7 +78,7 @@ export function SignupWizard({ demo = false }: { demo?: boolean }) {
     return (
       <div role="status" className="space-y-4 rounded-2xl bg-mint p-5">
         <p className="font-heading text-xl font-extrabold text-sign">This is a demo: nothing was saved.</p>
-        <p className="text-steel">See what your kitchen board would look like with a few sample orders.</p>
+        <p className="text-sign">See what your kitchen board would look like with a few sample orders.</p>
         <Link href={DEMO_KITCHEN} className={primary}>
           Open the demo kitchen
         </Link>
@@ -94,7 +94,7 @@ export function SignupWizard({ demo = false }: { demo?: boolean }) {
           Demo: try the steps with sample details. Nothing you type is saved.
         </p>
       )}
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">
+      <p className="text-xs font-semibold uppercase tracking-wide text-steel">
         {step < REVIEW ? `Step ${step + 1} of ${STEPS.length} · ${STEP_TITLES[step]}` : 'Check and finish'}
       </p>
       <div key={step} data-direction={direction} className="motion-step">

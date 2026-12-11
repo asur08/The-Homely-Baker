@@ -1,6 +1,6 @@
 export const fieldClass = 'w-full rounded-xl border border-ink/20 bg-white px-3 py-2.5 text-base';
 export const labelClass = 'block space-y-1 text-sm font-medium';
-export const hintClass = 'text-xs text-ink/70';
+export const hintClass = 'text-sm text-steel';
 
 import type { WizardState } from '@/components/signup/wizard-state';
 

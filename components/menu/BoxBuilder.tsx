@@ -90,14 +90,14 @@ export function BoxBuilder({
               <span>{activeBoxDef.name}</span>
             </p>
             <h2 className="mt-0.5 font-display text-lg font-bold leading-tight text-ink sm:text-xl">
-              Box of {sizeOption.size}
+              {fillIn(t('boxOf'), { n: sizeOption.size })}
             </h2>
-            <p className="mt-0.5 text-xs text-ink/80">Sold in boxes of {boxSizesText(activeBoxDef)}</p>
+            <p className="mt-0.5 text-xs text-ink/80">{fillIn(t('soldInBoxesOf'), { sizes: boxSizesText(activeBoxDef) })}</p>
           </div>
 
           <div className="flex items-center gap-1.5">
             <span className="whitespace-nowrap rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-ink shadow-xs">
-              Box: {filledCount} of {slots.length}
+              {fillIn(t('boxProgress'), { filled: filledCount, total: slots.length })}
             </span>
             {openBox && (
               <button
@@ -146,7 +146,7 @@ export function BoxBuilder({
                     : 'border-ink/20 bg-cream text-ink hover:bg-butter'
                 }`}
               >
-                Box of {opt.size} · {formatInr(opt.pricePaise)}
+                {fillIn(t('boxOf'), { n: opt.size })} · {formatInr(opt.pricePaise)}
               </button>
             );
           })}
@@ -272,7 +272,7 @@ export function BoxBuilder({
             onClick={() => onCommitBox(sizeOption.pricePaise)}
             className="w-full rounded-full bg-ink px-4 py-3 text-sm font-semibold text-cream transition-transform hover:-translate-y-0.5"
           >
-            Add box to basket · {formatInr(sizeOption.pricePaise)}
+            {t('addBoxToBasket')} · {formatInr(sizeOption.pricePaise)}
           </button>
         </div>
       </div>

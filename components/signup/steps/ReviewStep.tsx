@@ -30,7 +30,7 @@ export function ReviewStep({ input }: { input: SignupInput }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="font-medium text-ink/70">{k}</dt>
+            <dt className="font-medium text-steel">{k}</dt>
             <dd>{v}</dd>
           </div>
         ))}
@@ -43,7 +43,7 @@ export function ReviewStep({ input }: { input: SignupInput }) {
           </li>
         ))}
       </ul>
-      <LegalLinks lead="By tapping Finish you agree to our" className="text-xs text-ink/75" />
+      <LegalLinks lead="By tapping Finish you agree to our" className="text-sm text-steel" />
     </div>
   );
 }

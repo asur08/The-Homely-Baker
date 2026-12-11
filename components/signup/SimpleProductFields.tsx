@@ -122,7 +122,7 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
               No meat or fish
             </label>
           </div>
-          <p className="text-xs text-ink/70 sm:col-span-2">
+          <p className="text-sm text-steel sm:col-span-2">
             Items with egg get the brown non-veg mark by law, even with no meat. Eggless items with no meat get the green mark.
           </p>
         </>
