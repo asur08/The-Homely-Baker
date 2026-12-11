@@ -1,25 +1,32 @@
 // @vitest-environment jsdom
-import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { getTrayApi } from '@/lib/tray-store';
-import { formatInr } from '@/lib/format';
-import { config } from '@/tenants/eroor-demo/config';
-import { products } from '@/tenants/eroor-demo/products';
-import MenuPage from '@/app/s/[slug]/(site)/menu/page';
-import { Header } from '@/components/site/Header';
-import { MenuClient } from '@/components/menu/MenuClient';
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { getTrayApi } from "@/lib/tray-store";
+import { formatInr } from "@/lib/format";
+import { config } from "@/tenants/eroor-demo/config";
+import { products } from "@/tenants/eroor-demo/products";
+import MenuPage from "@/app/s/[slug]/(site)/menu/page";
+import { Header } from "@/components/site/Header";
+import { MenuClient } from "@/components/menu/MenuClient";
 
 const mockNotFound = vi.fn(() => {
-  throw new Error('NEXT_NOT_FOUND');
+  throw new Error("NEXT_NOT_FOUND");
 });
 
-vi.mock('next/navigation', () => ({
+vi.mock("next/navigation", () => ({
   notFound: () => mockNotFound(),
-  usePathname: () => '/s/eroor-demo/menu',
+  usePathname: () => "/s/eroor-demo/menu",
 }));
 
-vi.mock('next/link', () => ({
+vi.mock("next/link", () => ({
   default: ({
     href,
     children,
@@ -35,45 +42,48 @@ vi.mock('next/link', () => ({
   ),
 }));
 
-describe('TrayStore box validation and multi-shop keys', () => {
+describe("TrayStore box validation and multi-shop keys", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
-  it('blocks checkout while a box is partially filled and allows once full', () => {
-    const store = getTrayApi('eroor-demo');
+  it("blocks checkout while a box is partially filled and allows once full", () => {
+    const store = getTrayApi("eroor-demo");
     const boxDef = config.boxes[0];
     const boxProd = products.find((p) => p.boxGroup === boxDef.group)!;
 
-    expect(store.canCheckout()).toEqual({ ok: false, reason: 'Your tray is empty' });
+    expect(store.canCheckout()).toEqual({
+      ok: false,
+      reason: "Your tray is empty",
+    });
 
     store.startBox(boxDef.id, boxDef.sizes[0].size);
     store.addToBox(boxProd.id);
     expect(store.canCheckout().ok).toBe(false);
-    expect(store.canCheckout().reason).toContain('more');
+    expect(store.canCheckout().reason).toContain("more");
 
     store.fillBoxWith(boxProd.id, boxDef.sizes[0].size);
     store.commitBox(boxDef.sizes[0].pricePaise);
     expect(store.canCheckout().ok).toBe(true);
-    expect(window.localStorage.getItem('tray:eroor-demo')).toBeTruthy();
-    expect(window.localStorage.getItem('tray:other-shop')).toBeNull();
+    expect(window.localStorage.getItem("tray:eroor-demo")).toBeTruthy();
+    expect(window.localStorage.getItem("tray:other-shop")).toBeNull();
   });
 
-  it('supports simple, options, box slot removal, and per-slug isolation', () => {
-    const shopA = getTrayApi('eroor-demo');
-    const shopB = getTrayApi('other-shop');
-    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
-    const optionsProd = products.find((p) => p.orderStyle === 'options')!;
+  it("supports simple, options, box slot removal, and per-slug isolation", () => {
+    const shopA = getTrayApi("eroor-demo");
+    const shopB = getTrayApi("other-shop");
+    const simpleProd = products.find((p) => p.orderStyle === "simple")!;
+    const optionsProd = products.find((p) => p.orderStyle === "options")!;
     const boxDef = config.boxes[0];
     const boxProd = products.find((p) => p.boxGroup === boxDef.group)!;
 
     shopA.addSimple(simpleProd);
-    expect(getTrayApi('eroor-demo').lines).toHaveLength(1);
-    expect(getTrayApi('other-shop').lines).toHaveLength(0);
+    expect(getTrayApi("eroor-demo").lines).toHaveLength(1);
+    expect(getTrayApi("other-shop").lines).toHaveLength(0);
 
     shopA.setSimpleQty(simpleProd.id, 3);
-    expect(getTrayApi('eroor-demo').lines[0]).toMatchObject({
-      type: 'simple',
+    expect(getTrayApi("eroor-demo").lines[0]).toMatchObject({
+      type: "simple",
       productId: simpleProd.id,
       qty: 3,
       pricePaise: simpleProd.pricePaise * 3,
@@ -81,30 +91,37 @@ describe('TrayStore box validation and multi-shop keys', () => {
 
     shopA.addOptionsLine(
       optionsProd,
-      { weight: '1', flavour: 'biscoff', eggless: true, message: 'Happy Birthday!' },
+      {
+        weight: "1",
+        flavour: "biscoff",
+        eggless: true,
+        message: "Happy Birthday!",
+      },
       1,
     );
-    expect(getTrayApi('eroor-demo').lines).toHaveLength(2);
+    expect(getTrayApi("eroor-demo").lines).toHaveLength(2);
     // 75000 base + 65000 (1kg) + 15000 (biscoff) + 8000 (eggless) = 163000 paise
-    expect(getTrayApi('eroor-demo').lines[1].pricePaise).toBe(163000);
+    expect(getTrayApi("eroor-demo").lines[1].pricePaise).toBe(163000);
 
     shopA.startBox(boxDef.id, 4);
     shopA.addToBox(boxProd.id);
     shopA.addToBox(boxProd.id);
     shopA.removeBoxSlot(0);
-    expect(getTrayApi('eroor-demo').openBox?.slots.filter(Boolean)).toHaveLength(1);
-    expect(getTrayApi('eroor-demo').canCheckout()).toEqual({
+    expect(
+      getTrayApi("eroor-demo").openBox?.slots.filter(Boolean),
+    ).toHaveLength(1);
+    expect(getTrayApi("eroor-demo").canCheckout()).toEqual({
       ok: false,
-      reason: 'Your box needs 3 more',
+      reason: "Your box needs 3 more",
     });
 
     shopA.discardOpenBox();
-    expect(getTrayApi('eroor-demo').openBox).toBeNull();
-    expect(getTrayApi('eroor-demo').canCheckout().ok).toBe(true);
+    expect(getTrayApi("eroor-demo").openBox).toBeNull();
+    expect(getTrayApi("eroor-demo").canCheckout().ok).toBe(true);
   });
 });
 
-describe('/menu page & 4 order styles UI', () => {
+describe("/menu page & 4 order styles UI", () => {
   beforeEach(() => {
     window.localStorage.clear();
     mockNotFound.mockClear();
@@ -114,57 +131,69 @@ describe('/menu page & 4 order styles UI', () => {
     cleanup();
   });
 
-  it('awaits params and searchParams in MenuPage and calls notFound for unknown slug', async () => {
+  it("awaits params and searchParams in MenuPage and calls notFound for unknown slug", async () => {
     await expect(
       MenuPage({
-        params: Promise.resolve({ slug: 'missing-shop' }),
+        params: Promise.resolve({ slug: "missing-shop" }),
         searchParams: Promise.resolve({}),
       }),
-    ).rejects.toThrow('NEXT_NOT_FOUND');
+    ).rejects.toThrow("NEXT_NOT_FOUND");
 
     const tree = await MenuPage({
-      params: Promise.resolve({ slug: 'eroor-demo' }),
+      params: Promise.resolve({ slug: "eroor-demo" }),
       searchParams: Promise.resolve({
-        occasion: 'gift-boxes',
-        box: 'tasting-box',
-        size: '6',
+        occasion: "gift-boxes",
+        box: "tasting-box",
+        size: "6",
       }),
     });
 
     render(tree);
-    expect(screen.getByText('6-item box builder')).toBeTruthy();
-    expect(screen.getByText('0 of 6')).toBeTruthy();
+    expect(screen.getByText("6-item box builder")).toBeTruthy();
+    expect(screen.getByText("0 of 6")).toBeTruthy();
   });
 
-  it('filters by category, occasion, and dietary quick toggles', () => {
+  it("filters by category, occasion, and dietary quick toggles", () => {
     const activeProducts = products.filter((p) => p.active);
     render(<MenuClient shop={config} products={activeProducts} />);
 
     // Same day filter should keep only leadHours === 0 items (Whole-Wheat Cinnamon Rolls)
-    fireEvent.click(screen.getByRole('button', { name: 'Same day' }));
-    expect(screen.getByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')).toBeTruthy();
-    expect(screen.queryByText('Signature Celebration Cake')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Same day" }));
+    expect(
+      screen.getByText("Whole-Wheat Cinnamon Rolls (Pack of 4)"),
+    ).toBeTruthy();
+    expect(screen.queryByText("Signature Celebration Cake")).toBeNull();
 
     // Toggle Same day off and select Celebration Cakes category
-    fireEvent.click(screen.getByRole('button', { name: 'Same day' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Celebration Cakes' }));
-    expect(screen.getByText('Signature Celebration Cake')).toBeTruthy();
-    expect(screen.queryByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Same day" }));
+    fireEvent.click(screen.getByRole("button", { name: "Celebration Cakes" }));
+    expect(screen.getByText("Signature Celebration Cake")).toBeTruthy();
+    expect(
+      screen.queryByText("Whole-Wheat Cinnamon Rolls (Pack of 4)"),
+    ).toBeNull();
 
     // Switch back to All and check Signature Celebration Cake badge + Eggless filter
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    const celebrationCard = screen.getByText('Signature Celebration Cake').closest('article')!;
-    expect(within(celebrationCard).queryByText('Eggless')).toBeNull();
-    expect(within(celebrationCard).getByText('Eggless option')).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    const celebrationCard = screen
+      .getByText("Signature Celebration Cake")
+      .closest("article")!;
+    expect(within(celebrationCard).queryByText("Eggless")).toBeNull();
+    expect(within(celebrationCard).getByText("Eggless option")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Eggless' }));
-    const productGrid = screen.getByTestId('product-grid');
-    expect(within(productGrid).queryByText('Pistachio & Rose Macaron')).toBeNull();
-    expect(within(productGrid).getByText('Mini Speculoos Crunch Cheesecake')).toBeTruthy();
-    expect(within(productGrid).getByText('Signature Celebration Cake')).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Eggless" }));
+    const productGrid = screen.getByTestId("product-grid");
+    expect(
+      within(productGrid).queryByText("Pistachio & Rose Macaron"),
+    ).toBeNull();
+    expect(
+      within(productGrid).getByText("Mini Speculoos Crunch Cheesecake"),
+    ).toBeTruthy();
+    expect(
+      within(productGrid).getByText("Signature Celebration Cake"),
+    ).toBeTruthy();
   });
 
-  it('handles simple, options, box, and enquiry order styles and updates Header badge live', async () => {
+  it("handles simple, options, box, and enquiry order styles and updates Header badge live", async () => {
     const activeProducts = products.filter((p) => p.active);
     render(
       <>
@@ -175,142 +204,217 @@ describe('/menu page & 4 order styles UI', () => {
 
     // 1. Simple item: Add + stepper + live Header badge sync
     const simpleCard = screen
-      .getByText('Whole-Wheat Cinnamon Rolls (Pack of 4)')
-      .closest('article')!;
-    fireEvent.click(within(simpleCard).getByRole('button', { name: 'Add' }));
+      .getByText("Whole-Wheat Cinnamon Rolls (Pack of 4)")
+      .closest("article")!;
+    fireEvent.click(within(simpleCard).getByRole("button", { name: "Add" }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText('View tray (1 items)')).toBeTruthy();
+      expect(screen.getByLabelText("View tray (1 items)")).toBeTruthy();
     });
 
-    fireEvent.click(within(simpleCard).getByRole('button', { name: 'Increase quantity' }));
+    fireEvent.click(
+      within(simpleCard).getByRole("button", { name: "Increase quantity" }),
+    );
     await waitFor(() => {
-      expect(screen.getByLabelText('View tray (2 items)')).toBeTruthy();
+      expect(screen.getByLabelText("View tray (2 items)")).toBeTruthy();
     });
 
     // 2. Options item: opens ProductSheet, live price + live plaque text preview
-    const optionsCard = screen.getByText('Signature Celebration Cake').closest('article')!;
-    fireEvent.click(within(optionsCard).getByRole('button', { name: 'Choose' }));
+    const optionsCard = screen
+      .getByText("Signature Celebration Cake")
+      .closest("article")!;
+    fireEvent.click(
+      within(optionsCard).getByRole("button", { name: "Choose" }),
+    );
 
-    const dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: /1 kg/i }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /1 kg/i }));
     fireEvent.click(within(dialog).getByLabelText(/Make it 100% Eggless/i));
     fireEvent.change(within(dialog).getByLabelText(/Message on cake plaque/i), {
-      target: { value: 'Happy 30th Maya' },
+      target: { value: "Happy 30th Maya" },
     });
 
     // Reference photo upload uses resizeImageToDataUrl (validates MIME) and resets input value
-    const photoInput = within(dialog).getByLabelText(/Reference colour or sketch/i) as HTMLInputElement;
-    const invalidFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    const photoInput = within(dialog).getByLabelText(
+      /Reference colour or sketch/i,
+    ) as HTMLInputElement;
+    const invalidFile = new File(["hello"], "notes.txt", {
+      type: "text/plain",
+    });
     fireEvent.change(photoInput, { target: { files: [invalidFile] } });
     await waitFor(() => {
-      expect(within(dialog).getByText(/Please upload an image file/i)).toBeTruthy();
+      expect(
+        within(dialog).getByText(/Please upload an image file/i),
+      ).toBeTruthy();
     });
 
-    const refFile = new File(['pngbytes'], 'cake-ref.png', { type: 'image/png' });
-    fireEvent.change(photoInput, { target: { files: [refFile] } });
-    await waitFor(() => {
-      expect(within(dialog).getByText('Photo attached')).toBeTruthy();
+    const refFile = new File(["pngbytes"], "cake-ref.png", {
+      type: "image/png",
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
-    expect(within(dialog).queryByText('Photo attached')).toBeNull();
     fireEvent.change(photoInput, { target: { files: [refFile] } });
     await waitFor(() => {
-      expect(within(dialog).getByText('Photo attached')).toBeTruthy();
+      expect(within(dialog).getByText("Photo attached")).toBeTruthy();
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
+    expect(within(dialog).queryByText("Photo attached")).toBeNull();
+    fireEvent.change(photoInput, { target: { files: [refFile] } });
+    await waitFor(() => {
+      expect(within(dialog).getByText("Photo attached")).toBeTruthy();
     });
 
     // Live plaque preview & live price: 75000 + 65000 + 8000 = 148000 (₹1,480)
-    expect(within(dialog).getByTestId('cake-plaque-preview').textContent).toContain(
-      'Happy 30th Maya',
-    );
-    expect(within(dialog).getByRole('button', { name: /Add to tray/i }).textContent).toContain(
-      formatInr(148000),
-    );
+    expect(
+      within(dialog).getByTestId("cake-plaque-preview").textContent,
+    ).toContain("Happy 30th Maya");
+    expect(
+      within(dialog).getByRole("button", { name: /Add to tray/i }).textContent,
+    ).toContain(formatInr(148000));
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /Add to tray/i }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /Add to tray/i }),
+    );
     await waitFor(() => {
-      expect(screen.getByLabelText('View tray (3 items)')).toBeTruthy();
+      expect(screen.getByLabelText("View tray (3 items)")).toBeTruthy();
     });
 
     // 3. Box item: add to box blocks checkout until full, then commitBox unblocks
     const macaronCard = screen
-      .getByRole('heading', { name: 'Pistachio & Rose Macaron' })
-      .closest('article')!;
-    fireEvent.click(within(macaronCard).getByRole('button', { name: 'Add to box' }));
+      .getByRole("heading", { name: "Pistachio & Rose Macaron" })
+      .closest("article")!;
+    fireEvent.click(
+      within(macaronCard).getByRole("button", { name: "Add to box" }),
+    );
 
-    expect(screen.getByText('1 of 4')).toBeTruthy();
-    const trayPanel = screen.getByTestId('tray-panel');
-    const checkoutBtn = within(trayPanel).getByRole('button', { name: 'Check out' });
+    expect(screen.getByText("1 of 4")).toBeTruthy();
+    const trayPanel = screen.getByTestId("tray-panel");
+    const checkoutBtn = within(trayPanel).getByRole("button", {
+      name: "Check out",
+    });
     expect((checkoutBtn as HTMLButtonElement).disabled).toBe(true);
-    expect(trayPanel.textContent).toContain('Your box needs 3 more');
+    expect(trayPanel.textContent).toContain("Your box needs 3 more");
 
-    const boxSection = screen.getByTestId('box-builder');
-    const fillButtons = within(boxSection).getAllByRole('button', { name: 'Fill box with this' });
+    const boxSection = screen.getByTestId("box-builder");
+    const fillButtons = within(boxSection).getAllByRole("button", {
+      name: "Fill box with this",
+    });
     fireEvent.click(fillButtons[0]);
-    expect(screen.getByText('4 of 4')).toBeTruthy();
+    expect(screen.getByText("4 of 4")).toBeTruthy();
 
-    fireEvent.click(within(boxSection).getByRole('button', { name: /Add box to tray/i }));
+    fireEvent.click(
+      within(boxSection).getByRole("button", { name: /Add box to tray/i }),
+    );
     await waitFor(() => {
-      expect((within(trayPanel).getByRole('button', { name: 'Check out' }) as HTMLButtonElement).disabled).toBe(false);
+      expect(
+        (
+          within(trayPanel).getByRole("button", {
+            name: "Check out",
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false);
     });
 
     // 4. Enquiry item: links to /s/eroor-demo/custom
-    const enquiryCard = screen.getByText('Custom Tiered & Theme Cake').closest('article')!;
-    const enquireLink = within(enquiryCard).getByRole('link', { name: /Enquire/i });
-    expect(enquireLink.getAttribute('href')).toBe('/s/eroor-demo/custom');
+    const enquiryCard = screen
+      .getByText("Custom Tiered & Theme Cake")
+      .closest("article")!;
+    const enquireLink = within(enquiryCard).getByRole("link", {
+      name: /Enquire/i,
+    });
+    expect(enquireLink.getAttribute("href")).toBe("/s/eroor-demo/custom");
   });
 
-  it('disables checkout with paused reason when takingOrders is false', async () => {
+  it("disables checkout with paused reason when takingOrders is false", async () => {
     window.localStorage.setItem(
-      'settings:eroor-demo',
-      JSON.stringify({ shopSlug: 'eroor-demo', takingOrders: false }),
+      "settings:eroor-demo",
+      JSON.stringify({ shopSlug: "eroor-demo", takingOrders: false }),
     );
-    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
-    getTrayApi('eroor-demo').addSimple(simpleProd);
+    const simpleProd = products.find((p) => p.orderStyle === "simple")!;
+    getTrayApi("eroor-demo").addSimple(simpleProd);
 
-    render(<MenuClient shop={config} products={products.filter((p) => p.active)} />);
+    render(
+      <MenuClient shop={config} products={products.filter((p) => p.active)} />,
+    );
 
-    const trayPanel = screen.getByTestId('tray-panel');
+    const trayPanel = screen.getByTestId("tray-panel");
     await waitFor(() => {
-      const btn = within(trayPanel).getByRole('button', { name: 'Check out' }) as HTMLButtonElement;
+      const btn = within(trayPanel).getByRole("button", {
+        name: "Check out",
+      }) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
-      expect(trayPanel.textContent).toContain('paused');
+      expect(trayPanel.textContent).toContain("paused");
     });
   });
 
-  it('closes MobileTrayBar review sheet on Escape and does not block checkout on size-pill preview', async () => {
-    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
-    getTrayApi('eroor-demo').addSimple(simpleProd);
+  it("closes MobileTrayBar review sheet on Escape and does not block checkout on size-pill preview", async () => {
+    const simpleProd = products.find((p) => p.orderStyle === "simple")!;
+    getTrayApi("eroor-demo").addSimple(simpleProd);
 
-    render(<MenuClient shop={config} products={products.filter((p) => p.active)} />);
+    render(
+      <MenuClient shop={config} products={products.filter((p) => p.active)} />,
+    );
 
     // Clicking box size pill before adding box items should only preview size, not block checkout
-    fireEvent.click(screen.getByRole('button', { name: /Box of 6/i }));
-    expect(screen.getByText('6-item box builder')).toBeTruthy();
-    expect(getTrayApi('eroor-demo').openBox).toBeNull();
-    expect(getTrayApi('eroor-demo').canCheckout()).toEqual({ ok: true });
+    fireEvent.click(screen.getByRole("button", { name: /Box of 6/i }));
+    expect(screen.getByText("6-item box builder")).toBeTruthy();
+    expect(getTrayApi("eroor-demo").openBox).toBeNull();
+    expect(getTrayApi("eroor-demo").canCheckout()).toEqual({ ok: true });
 
     // Open MobileTrayBar review sheet and verify Escape closes it
-    const mobileBar = screen.getByTestId('mobile-tray-bar');
+    const mobileBar = screen.getByTestId("mobile-tray-bar");
     fireEvent.click(within(mobileBar).getByText(/Review tray/i));
-    expect(screen.getByRole('dialog', { name: 'Review tray' })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Review tray" })).toBeTruthy();
 
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: 'Review tray' })).toBeNull();
+      expect(screen.queryByRole("dialog", { name: "Review tray" })).toBeNull();
     });
   });
 
-  it('handles localStorage QuotaExceededError cleanly without crashing', () => {
-    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+  it("lets a phone user add a full box from the bottom bar, then check out", async () => {
+    const box = config.boxes[0];
+    const size = box.sizes[0];
+    const boxProduct = products.find(
+      (p) => p.active && p.orderStyle === "box",
+    )!;
+    const api = getTrayApi("eroor-demo");
+    api.startBox(box.id, size.size);
+    api.fillBoxWith(boxProduct.id, size.size);
+
+    render(
+      <MenuClient shop={config} products={products.filter((p) => p.active)} />,
+    );
+    const mobileBar = screen.getByTestId("mobile-tray-bar");
+    const addBox = within(mobileBar).getByRole("button", { name: /Add box/ });
+    expect(addBox.textContent).toContain(formatInr(size.pricePaise));
+    expect(
+      within(mobileBar).queryByRole("button", { name: "Check out" }),
+    ).toBeNull();
+
+    fireEvent.click(addBox);
+    await waitFor(() => {
+      expect(getTrayApi("eroor-demo").openBox).toBeNull();
     });
+    const checkout = within(screen.getByTestId("mobile-tray-bar")).getByRole(
+      "button",
+      {
+        name: "Check out",
+      },
+    ) as HTMLButtonElement;
+    expect(checkout.disabled).toBe(false);
+  });
+
+  it("handles localStorage QuotaExceededError cleanly without crashing", () => {
+    const simpleProd = products.find((p) => p.orderStyle === "simple")!;
+    const setItemSpy = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      });
 
     try {
-      const store = getTrayApi('eroor-demo');
+      const store = getTrayApi("eroor-demo");
       expect(() => store.addSimple(simpleProd)).not.toThrow();
-      expect(getTrayApi('eroor-demo').lines).toHaveLength(1);
+      expect(getTrayApi("eroor-demo").lines).toHaveLength(1);
     } finally {
       setItemSpy.mockRestore();
     }

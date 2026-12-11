@@ -2,6 +2,11 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## 2026-12-11 · Full browser check fixes
+
+- Shop home pages no longer scroll sideways on desktop: the pinned "How it works" section keeps its side margins on a wrapper, so GSAP pins it at the right width.
+- On phones, once a box is full the bottom bar shows "Add box · ₹price" instead of a greyed-out Check out with no explanation. While filling, it says how many are left.
+
 ## [Outage protection] — 2026-12-11
 
 - `/api/health` for uptime monitors: 200 when the site and database are fine, 503 when not, no private details (`lib/server/health.ts`).

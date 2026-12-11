@@ -1,21 +1,21 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ensureGsapRegistered, Flip, gsap } from '@/lib/anim/gsap';
-import { prefersReducedMotion } from '@/lib/anim/reduced-motion';
-import { getOrderRepository } from '@/lib/repo';
-import { hasEgglessOption } from '@/lib/pricing';
-import { useTrayStore } from '@/lib/tray-store';
-import type { Product, ShopConfig } from '@/lib/types';
-import { pushToast } from '@/components/ui/ToastStack';
-import { BoxBuilder } from '@/components/menu/BoxBuilder';
-import { CheckoutModal } from '@/components/checkout/CheckoutModal';
-import { launchFlyToTray, launchRollToBox } from '@/components/menu/FlyToTray';
-import { MenuFilters } from '@/components/menu/MenuFilters';
-import { MenuProductGrid } from '@/components/menu/MenuProductGrid';
-import { MobileTrayBar } from '@/components/menu/MobileTrayBar';
-import { ProductSheet } from '@/components/menu/ProductSheet';
-import { TrayPanel } from '@/components/menu/TrayPanel';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ensureGsapRegistered, Flip, gsap } from "@/lib/anim/gsap";
+import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
+import { getOrderRepository } from "@/lib/repo";
+import { hasEgglessOption } from "@/lib/pricing";
+import { useTrayStore } from "@/lib/tray-store";
+import type { Product, ShopConfig } from "@/lib/types";
+import { pushToast } from "@/components/ui/ToastStack";
+import { BoxBuilder } from "@/components/menu/BoxBuilder";
+import { CheckoutModal } from "@/components/checkout/CheckoutModal";
+import { launchFlyToTray, launchRollToBox } from "@/components/menu/FlyToTray";
+import { MenuFilters } from "@/components/menu/MenuFilters";
+import { MenuProductGrid } from "@/components/menu/MenuProductGrid";
+import { MobileTrayBar } from "@/components/menu/MobileTrayBar";
+import { ProductSheet } from "@/components/menu/ProductSheet";
+import { TrayPanel } from "@/components/menu/TrayPanel";
 
 export interface MenuClientProps {
   shop: ShopConfig;
@@ -48,10 +48,14 @@ export function MenuClient({
   const [mounted, setMounted] = useState(false);
   const [takingOrders, setTakingOrders] = useState(true);
   const [activeCategory, setActiveCategory] = useState(() =>
-    shop.categories.some((c) => c.id === initialCategory) ? initialCategory! : 'all',
+    shop.categories.some((c) => c.id === initialCategory)
+      ? initialCategory!
+      : "all",
   );
   const [activeOccasion, setActiveOccasion] = useState(() =>
-    shop.occasions.some((o) => o.id === initialOccasion) ? initialOccasion! : 'all',
+    shop.occasions.some((o) => o.id === initialOccasion)
+      ? initialOccasion!
+      : "all",
   );
   const [egglessOnly, setEgglessOnly] = useState(false);
   const [vegOnly, setVegOnly] = useState(false);
@@ -59,12 +63,17 @@ export function MenuClient({
   const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [inFlightSlots, setInFlightSlots] = useState<number[]>([]);
-  const [bestsellerIds, setBestsellerIds] = useState<Set<string>>(() => new Set());
+  const [bestsellerIds, setBestsellerIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
-  const defaultBox = shop.boxes.find((b) => b.id === initialBox) ?? shop.boxes[0];
-  const [selectedBoxId, setSelectedBoxId] = useState(defaultBox?.id ?? '');
+  const defaultBox =
+    shop.boxes.find((b) => b.id === initialBox) ?? shop.boxes[0];
+  const [selectedBoxId, setSelectedBoxId] = useState(defaultBox?.id ?? "");
   const [selectedSize, setSelectedSize] = useState(() =>
-    defaultBox && initialSize && defaultBox.sizes.some((s) => s.size === initialSize)
+    defaultBox &&
+    initialSize &&
+    defaultBox.sizes.some((s) => s.size === initialSize)
       ? initialSize
       : (defaultBox?.sizes[0]?.size ?? 4),
   );
@@ -103,14 +112,20 @@ export function MenuClient({
     };
   }, [shop.slug]);
 
-  const displayLines = useMemo(() => (mounted ? tray.lines : []), [mounted, tray.lines]);
+  const displayLines = useMemo(
+    () => (mounted ? tray.lines : []),
+    [mounted, tray.lines],
+  );
   const displayOpenBox = mounted ? tray.openBox : null;
-  const checkoutState = mounted ? tray.canCheckout() : { ok: false, reason: 'Your tray is empty' };
+  const checkoutState = mounted
+    ? tray.canCheckout()
+    : { ok: false, reason: "Your tray is empty" };
 
   const simpleQtyById = useMemo(() => {
     const map = new Map<string, number>();
     for (const line of displayLines) {
-      if (line.type === 'simple') map.set(line.productId, (map.get(line.productId) ?? 0) + line.qty);
+      if (line.type === "simple")
+        map.set(line.productId, (map.get(line.productId) ?? 0) + line.qty);
     }
     return map;
   }, [displayLines]);
@@ -120,24 +135,32 @@ export function MenuClient({
       products.filter(
         (p) =>
           p.active &&
-          (activeCategory === 'all' || p.category === activeCategory) &&
-          (activeOccasion === 'all' || p.occasions.includes(activeOccasion)) &&
+          (activeCategory === "all" || p.category === activeCategory) &&
+          (activeOccasion === "all" || p.occasions.includes(activeOccasion)) &&
           (!egglessOnly || p.eggless || hasEgglessOption(p)) &&
           (!vegOnly || p.veg) &&
           (!sameDayOnly || p.leadHours === 0),
       ),
-    [products, activeCategory, activeOccasion, egglessOnly, vegOnly, sameDayOnly],
+    [
+      products,
+      activeCategory,
+      activeOccasion,
+      egglessOnly,
+      vegOnly,
+      sameDayOnly,
+    ],
   );
 
   const showBoxBuilder =
     shop.boxes.length > 0 &&
-    (activeCategory === 'all' ||
-      activeCategory === 'boxes' ||
+    (activeCategory === "all" ||
+      activeCategory === "boxes" ||
       displayOpenBox !== null ||
       Boolean(initialBox));
 
   const ensureBoxAndRun = (boxId: string, size: number, action: () => void) => {
-    if (!tray.openBox || tray.openBox.boxId !== boxId) tray.startBox(boxId, size);
+    if (!tray.openBox || tray.openBox.boxId !== boxId)
+      tray.startBox(boxId, size);
     action();
   };
 
@@ -151,7 +174,9 @@ export function MenuClient({
   };
 
   const markSlotInFlight = (slotIdx: number) => {
-    setInFlightSlots((prev) => (prev.includes(slotIdx) ? prev : [...prev, slotIdx]));
+    setInFlightSlots((prev) =>
+      prev.includes(slotIdx) ? prev : [...prev, slotIdx],
+    );
   };
 
   const clearSlotInFlight = (slotIdx: number) => {
@@ -160,30 +185,48 @@ export function MenuClient({
 
   const pulseLeftBox = () => {
     if (noMotion() || !ensureGsapRegistered()) return;
-    const boxEl = leftDockRef.current?.querySelector<HTMLElement>('[data-testid="box-builder"]');
+    const boxEl = leftDockRef.current?.querySelector<HTMLElement>(
+      '[data-testid="box-builder"]',
+    );
     if (!boxEl) return;
     gsap.fromTo(
       boxEl,
       { scale: 0.97 },
-      { scale: 1, duration: 0.32, ease: 'back.out(1.6)', clearProps: 'transform' },
+      {
+        scale: 1,
+        duration: 0.32,
+        ease: "back.out(1.6)",
+        clearProps: "transform",
+      },
     );
   };
 
-  const handleCardAddToBox = (product: Product, sourceEl?: HTMLElement | null) => {
-    const matchingBox = shop.boxes.find((b) => b.group === product.boxGroup) ?? shop.boxes[0];
+  const handleCardAddToBox = (
+    product: Product,
+    sourceEl?: HTMLElement | null,
+  ) => {
+    const matchingBox =
+      shop.boxes.find((b) => b.group === product.boxGroup) ?? shop.boxes[0];
     if (!matchingBox) return;
     const sizeToStart =
-      matchingBox.id === selectedBoxId ? selectedSize : (matchingBox.sizes[0]?.size ?? 4);
+      matchingBox.id === selectedBoxId
+        ? selectedSize
+        : (matchingBox.sizes[0]?.size ?? 4);
     setSelectedBoxId(matchingBox.id);
     setSelectedSize(sizeToStart);
 
     const targetIdx = getNextSlotIndex(matchingBox.id, sizeToStart);
     const shouldAnimate =
-      targetIdx !== null && Boolean(sourceEl) && !noMotion() && ensureGsapRegistered();
+      targetIdx !== null &&
+      Boolean(sourceEl) &&
+      !noMotion() &&
+      ensureGsapRegistered();
 
     if (shouldAnimate && targetIdx !== null) {
       markSlotInFlight(targetIdx);
-      ensureBoxAndRun(matchingBox.id, sizeToStart, () => tray.addToBox(product.id));
+      ensureBoxAndRun(matchingBox.id, sizeToStart, () =>
+        tray.addToBox(product.id),
+      );
       launchRollToBox({
         sourceEl: sourceEl ?? null,
         product,
@@ -191,17 +234,24 @@ export function MenuClient({
         onLanded: () => clearSlotInFlight(targetIdx),
       });
     } else {
-      ensureBoxAndRun(matchingBox.id, sizeToStart, () => tray.addToBox(product.id));
+      ensureBoxAndRun(matchingBox.id, sizeToStart, () =>
+        tray.addToBox(product.id),
+      );
     }
 
-    pushToast(`Added ${product.name} to box`, 'info');
+    pushToast(`Added ${product.name} to box`, "info");
   };
 
-  const handleBoxQuickAdd = (productId: string, boxId: string, size: number) => {
+  const handleBoxQuickAdd = (
+    productId: string,
+    boxId: string,
+    size: number,
+  ) => {
     const product = products.find((p) => p.id === productId);
     const cardVisual =
-      document.querySelector<HTMLElement>(`[data-menu-card="${productId}"] [data-product-visual]`) ??
-      null;
+      document.querySelector<HTMLElement>(
+        `[data-menu-card="${productId}"] [data-product-visual]`,
+      ) ?? null;
     const targetIdx = getNextSlotIndex(boxId, size);
 
     if (
@@ -228,7 +278,7 @@ export function MenuClient({
     const boxDef = shop.boxes.find((b) => b.id === boxId);
     if (!boxDef) return;
     const candidates = products.filter(
-      (p) => p.active && p.orderStyle === 'box' && p.boxGroup === boxDef.group,
+      (p) => p.active && p.orderStyle === "box" && p.boxGroup === boxDef.group,
     );
     if (candidates.length === 0) return;
 
@@ -266,7 +316,7 @@ export function MenuClient({
       });
     });
 
-    pushToast("Packed Chef's Signature assortment", 'success');
+    pushToast("Packed Chef's Signature assortment", "success");
   };
 
   const gridRef = useRef<HTMLDivElement>(null);
@@ -275,15 +325,20 @@ export function MenuClient({
       update();
       return;
     }
-    const cards = gridRef.current.querySelectorAll('[data-menu-card]');
+    const cards = gridRef.current.querySelectorAll("[data-menu-card]");
     const state = cards.length > 0 ? Flip.getState(cards) : null;
     update();
     if (state) {
       requestAnimationFrame(() => {
         if (!gridRef.current) return;
-        const nextCards = gridRef.current.querySelectorAll('[data-menu-card]');
+        const nextCards = gridRef.current.querySelectorAll("[data-menu-card]");
         if (nextCards.length > 0) {
-          Flip.from(state, { duration: 0.35, ease: 'power2.out', absolute: false, simple: true });
+          Flip.from(state, {
+            duration: 0.35,
+            ease: "power2.out",
+            absolute: false,
+            simple: true,
+          });
         }
       });
     }
@@ -313,7 +368,8 @@ export function MenuClient({
           Menu &amp; pre-order
         </h1>
         <p className="text-sm text-ink/75">
-          Pick a box size on the left and tap treats on the right—watch them roll straight into your box.
+          Pick a box size on the left and tap treats on the right—watch them
+          roll straight into your box.
         </p>
       </div>
 
@@ -325,11 +381,19 @@ export function MenuClient({
         egglessOnly={egglessOnly}
         vegOnly={vegOnly}
         sameDayOnly={sameDayOnly}
-        onCategoryChange={(cat) => runFilterWithFlip(() => setActiveCategory(cat))}
-        onOccasionChange={(occ) => runFilterWithFlip(() => setActiveOccasion(occ))}
-        onToggleEggless={() => runFilterWithFlip(() => setEgglessOnly((v) => !v))}
+        onCategoryChange={(cat) =>
+          runFilterWithFlip(() => setActiveCategory(cat))
+        }
+        onOccasionChange={(occ) =>
+          runFilterWithFlip(() => setActiveOccasion(occ))
+        }
+        onToggleEggless={() =>
+          runFilterWithFlip(() => setEgglessOnly((v) => !v))
+        }
         onToggleVeg={() => runFilterWithFlip(() => setVegOnly((v) => !v))}
-        onToggleSameDay={() => runFilterWithFlip(() => setSameDayOnly((v) => !v))}
+        onToggleSameDay={() =>
+          runFilterWithFlip(() => setSameDayOnly((v) => !v))
+        }
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
@@ -364,7 +428,7 @@ export function MenuClient({
               onCommitBox={(pricePaise) => {
                 setInFlightSlots([]);
                 tray.commitBox(pricePaise);
-                pushToast('Box added to tray', 'success');
+                pushToast("Box added to tray", "success");
               }}
               onDiscardBox={() => {
                 setInFlightSlots([]);
@@ -383,16 +447,16 @@ export function MenuClient({
             bestsellerIds={bestsellerIds}
             simpleQtyById={simpleQtyById}
             onAddSimple={(item, sourceEl) => {
-              if (!lite) launchFlyToTray(sourceEl ?? null, item, 'tray');
+              if (!lite) launchFlyToTray(sourceEl ?? null, item, "tray");
               tray.addSimple(item);
-              pushToast(`Added ${item.name}`, 'success');
+              pushToast(`Added ${item.name}`, "success");
             }}
             onSetSimpleQty={tray.setSimpleQty}
             onOpenOptions={setSheetProduct}
             onAddToBox={handleCardAddToBox}
             onResetFilters={() => {
-              setActiveCategory('all');
-              setActiveOccasion('all');
+              setActiveCategory("all");
+              setActiveOccasion("all");
               setEgglessOnly(false);
               setVegOnly(false);
               setSameDayOnly(false);
@@ -401,7 +465,14 @@ export function MenuClient({
         </div>
       </div>
 
-      <MobileTrayBar {...sharedTrayProps} />
+      <MobileTrayBar
+        {...sharedTrayProps}
+        onCommitBox={(pricePaise) => {
+          setInFlightSlots([]);
+          tray.commitBox(pricePaise);
+          pushToast("Box added to tray", "success");
+        }}
+      />
 
       <ProductSheet
         shopSlug={shop.slug}
@@ -410,7 +481,7 @@ export function MenuClient({
         onConfirm={(product, choices, qty) => {
           tray.addOptionsLine(product, choices, qty);
           setSheetProduct(null);
-          pushToast(`Added ${product.name} to tray`, 'success');
+          pushToast(`Added ${product.name} to tray`, "success");
         }}
       />
 
