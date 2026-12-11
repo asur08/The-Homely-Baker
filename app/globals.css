@@ -293,12 +293,6 @@ body {
   border: 2px solid var(--color-sign);
 }
 /* Main button: flat Burnt Sienna that presses in slightly. */
-.btn-sticker {
-  transition: transform 120ms var(--motion-ease);
-}
-.btn-sticker:active {
-  transform: translateY(1px) scale(0.98);
-}
 /* One focus ring on every background: 2px Slate with a 2px gap. */
 [data-platform] :focus-visible {
   outline: 2px solid var(--color-sign);
@@ -378,5 +372,21 @@ body {
     width: max(100%, 44px);
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Design audit F7: one main and one quiet button on platform pages, both 48 px tall. */
+@utility btn-main {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full bg-sienna px-6 text-center text-base font-semibold text-white;
+  transition: transform 120ms var(--motion-ease);
+  &:active {
+    transform: translateY(1px) scale(0.98);
+  }
+}
+@utility btn-quiet {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full border-2 border-sign bg-white px-6 text-center text-base font-semibold text-sign;
+  transition: transform 120ms var(--motion-ease);
+  &:active {
+    transform: translateY(1px) scale(0.98);
   }
 }

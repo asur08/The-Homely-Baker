@@ -12,7 +12,7 @@ export function FinalCta() {
           <h2 className="max-w-[36rem] font-heading text-[2.125rem] leading-[1.08] font-extrabold sm:text-5xl">
             Start taking orders in one link today
           </h2>
-          <Link href="/signup" className="btn-sticker shrink-0 rounded-full bg-sienna px-7 py-4 text-lg font-semibold text-white">
+          <Link href="/signup" className="btn-main shrink-0">
             Start free
           </Link>
         </div>

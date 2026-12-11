@@ -15,12 +15,12 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
           message already filled in, and they pay the advance by UPI once you confirm.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/signup" className="btn-sticker rounded-full bg-sienna px-6 py-3.5 text-base font-semibold text-white">
+          <Link href="/signup" className="btn-main">
             Start free
           </Link>
           <Link
             href={sampleHref ?? '/themes'}
-            className="rounded-full border-2 border-sign bg-white px-6 py-3 text-base font-semibold"
+            className="btn-quiet"
           >
             {sampleHref ? 'See a sample order page' : 'See the shop designs'}
           </Link>

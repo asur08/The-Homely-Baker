@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <p className="text-steel">No code needed. The demo kitchen has sample orders to try.</p>
             <Link
               href={DEMO_KITCHEN}
-              className="btn-sticker inline-flex min-h-11 items-center rounded-full bg-sienna px-6 font-semibold text-white"
+              className="btn-main"
             >
               Open the demo kitchen
             </Link>

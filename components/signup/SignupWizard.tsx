@@ -22,7 +22,7 @@ import { ReviewStep } from '@/components/signup/steps/ReviewStep';
 
 const STEPS = [ShopStep, ContactStep, FssaiStep, RulesStep, ProductsStep, LookStep];
 const REVIEW = STEPS.length;
-const primary = 'rounded-full bg-sienna px-6 py-3 font-semibold text-white disabled:opacity-40';
+const primary = 'btn-main disabled:opacity-40';
 
 /**
  * Five short screens plus a review; posts once at the end. With `demo`, the same steps run on
@@ -79,7 +79,7 @@ export function SignupWizard({ demo = false }: { demo?: boolean }) {
       <div role="status" className="space-y-4 rounded-2xl bg-mint p-5">
         <p className="font-heading text-xl font-extrabold text-sign">This is a demo: nothing was saved.</p>
         <p className="text-steel">See what your kitchen board would look like with a few sample orders.</p>
-        <Link href={DEMO_KITCHEN} className={`${primary} inline-flex min-h-11 items-center`}>
+        <Link href={DEMO_KITCHEN} className={primary}>
           Open the demo kitchen
         </Link>
       </div>

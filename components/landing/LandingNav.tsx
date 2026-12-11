@@ -20,7 +20,7 @@ export function LandingNav() {
         <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-2.5 hover:bg-mint sm:px-3">
           Log in
         </Link>
-        <Link href="/signup" className="btn-sticker rounded-full bg-sienna px-4 py-2 text-white">
+        <Link href="/signup" className="btn-main px-4">
           Start free
         </Link>
       </nav>
