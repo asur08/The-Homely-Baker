@@ -53,7 +53,7 @@ export function OccasionTiles({ shop, copy }: OccasionTilesProps) {
         </h2>
         <TransitionLink
           href={`/s/${shop.slug}/menu`}
-          className="text-sm font-semibold text-accent transition-opacity hover:opacity-80"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-accent transition-opacity hover:opacity-80"
         >
           View full menu →
         </TransitionLink>

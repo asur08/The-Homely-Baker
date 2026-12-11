@@ -68,9 +68,13 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           <legend className="text-sm font-medium">Closed on</legend>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((day, i) => (
-              <label key={day} className="inline-flex items-center gap-1 text-sm">
+              <label
+                key={day}
+                className="inline-flex min-h-11 min-w-16 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-butter"
+              >
                 <input
                   type="checkbox"
+                  className="h-5 w-5 accent-current"
                   checked={form.closedDays.includes(i)}
                   onChange={() => set({ closedDays: form.closedDays.includes(i) ? form.closedDays.filter((d) => d !== i) : [...form.closedDays, i] })}
                 />
@@ -101,8 +105,8 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           <p className="text-xs text-ink/70">Changes the colours, typefaces and shapes of your shop page.</p>
           <ThemePicker name="settings-theme" value={form.themePreset} onChange={(themePreset) => set({ themePreset })} />
         </section>
-        <label className="inline-flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={form.chime} onChange={(e) => set({ chime: e.target.checked })} />
+        <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">
+          <input type="checkbox" className="h-5 w-5 accent-current" checked={form.chime} onChange={(e) => set({ chime: e.target.checked })} />
           Play a sound for new orders
         </label>
       </fieldset>

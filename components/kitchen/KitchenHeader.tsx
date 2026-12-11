@@ -32,9 +32,9 @@ export function KitchenHeader({
             </h1>
             <Link
               href={`/s/${shop.slug}`}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-ink/70 hover:text-ink"
+              className="hit-area inline-flex items-center gap-1 text-sm font-medium text-ink/75 hover:text-ink"
             >
-              <ArrowLeft className="h-3 w-3" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               Back to site
             </Link>
           </div>

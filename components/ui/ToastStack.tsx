@@ -79,7 +79,7 @@ export function ToastStack() {
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Dismiss notification"
-              className="rounded-full p-0.5 opacity-80 transition-opacity hover:opacity-100"
+              className="hit-area rounded-full p-1 opacity-80 transition-opacity hover:opacity-100"
             >
               <X className="h-3.5 w-3.5" />
             </button>

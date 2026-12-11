@@ -37,14 +37,14 @@ export function SlotsEditor({ rows, disabled, onChange }: { rows: SlotRow[]; dis
             onChange={(e) => set(i, { capacity: Number(e.target.value) })}
           />
           {rows.length > 1 && (
-            <button type="button" className="text-sm underline" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm underline" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
               Remove
             </button>
           )}
         </div>
       ))}
       {rows.length < 6 && (
-        <button type="button" className="text-sm font-semibold underline" onClick={() => onChange([...rows, { id: freshId('slot', rows), label: '', capacity: 5 }])}>
+        <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold underline" onClick={() => onChange([...rows, { id: freshId('slot', rows), label: '', capacity: 5 }])}>
           Add a time slot
         </button>
       )}
@@ -67,13 +67,13 @@ export function ZonesEditor({ rows, disabled, onChange }: { rows: ZoneRow[]; dis
             value={row.feeText}
             onChange={(e) => set(i, { feeText: e.target.value })}
           />
-          <button type="button" className="text-sm underline" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+          <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm underline" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
             Remove
           </button>
         </div>
       ))}
       {rows.length < 10 && (
-        <button type="button" className="text-sm font-semibold underline" onClick={() => onChange([...rows, { id: freshId('zone', rows), label: '', feeText: '' }])}>
+        <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold underline" onClick={() => onChange([...rows, { id: freshId('zone', rows), label: '', feeText: '' }])}>
           Add a delivery area
         </button>
       )}
