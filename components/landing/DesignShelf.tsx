@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { motionStyle } from '@/lib/motion';
 import { THEME_DESIGNS, THEME_FONTS, THEME_IDS, type ThemeMood } from '@/lib/themes';
@@ -20,11 +20,33 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
   const [picked, setPicked] = useState<ThemePresetName>('fresh');
   const [taps, setTaps] = useState(0);
   const design = THEME_DESIGNS[picked];
+  // Each jar's "Aa" is in its design's own face: ten font downloads. Only start them when the
+  // shelf is nearly on screen, so visitors who never scroll this far don't pay for them.
+  const shelfRef = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = shelfRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <section className="[content-visibility:auto] [contain-intrinsic-size:auto_900px]">
+    <section ref={shelfRef} className="[content-visibility:auto] [contain-intrinsic-size:auto_900px]">
       <div className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
-        <h2 className="reveal max-w-[40rem] font-heading text-[2.125rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-[2.875rem]">
+        <h2 className="reveal max-w-[40rem] font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
           Ten looks to match your cakes
         </h2>
         <p className="reveal mt-4 max-w-[34rem] text-[17px] leading-[1.55] text-steel sm:text-lg">
@@ -63,7 +85,11 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
                           }`}
                           style={{ background: d.tokens.cream, color: d.tokens.ink }}
                         >
-                          <span className="block text-[17px] leading-none" style={{ fontFamily: THEME_FONTS[d.displayFont], fontWeight: d.displayWeight ?? 600 }}>
+                          <span
+                            data-jar-face
+                            className="block text-[17px] leading-none"
+                            style={{ fontFamily: near ? THEME_FONTS[d.displayFont] : 'Georgia, serif', fontWeight: d.displayWeight ?? 600 }}
+                          >
                             Aa
                           </span>
                           <span className="block h-5 rounded-md" style={{ background: d.tokens.primary }} />
@@ -85,7 +111,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 rounded-3xl bg-glass p-5 sm:flex-row sm:items-center sm:justify-between" aria-live="polite">
+        <div className="mt-8 flex flex-col gap-3 rounded-3xl bg-mint p-5 sm:flex-row sm:items-center sm:justify-between" aria-live="polite">
           <p className="text-[16px] leading-[1.5]">
             <span className="font-heading text-lg font-extrabold">{design.name}.</span> {design.description}
           </p>

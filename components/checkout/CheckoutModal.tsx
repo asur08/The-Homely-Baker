@@ -3,6 +3,7 @@
 import { useT } from '@/components/i18n/LanguageProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { useToastStore } from '@/components/ui/ToastStack';
 import { isOutageError } from '@/lib/api-error';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
@@ -91,6 +92,8 @@ export function CheckoutModal({
     if (!justOpened) return;
     setStepValue(1);
     setDirection('forward');
+    // Menu messages ("Box added…") would sit on top of the sheet: clear them.
+    useToastStore.setState({ toasts: [] });
     setCreatedOrder(null);
     setSubmitting(false);
     setSubmitError(null);

@@ -93,7 +93,7 @@ export function BoxBuilder({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-ink shadow-xs">
+            <span className="whitespace-nowrap rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-ink shadow-xs">
               Box: {filledCount} of {slots.length}
             </span>
             {openBox && (

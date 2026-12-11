@@ -90,7 +90,7 @@ export function Header({ shop }: HeaderProps) {
         </TransitionLink>
 
         <div className="flex items-center gap-2">
-          <LanguageToggle className="hidden sm:inline-flex" />
+          <LanguageToggle className="inline-flex shrink-0" />
           <TransitionLink
             href={`${base}/menu`}
             aria-label={`View basket (${trayCount} items)`}

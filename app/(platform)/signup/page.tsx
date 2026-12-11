@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { isLiveMode } from '@/lib/repo';
 import { SignupWizard } from '@/components/signup/SignupWizard';
+import { LandingNav } from '@/components/landing/LandingNav';
 
 export const metadata = { title: 'Start your shop' };
 
@@ -13,25 +14,28 @@ export default async function SignupPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-6 bg-cream p-6 text-ink">
-      <h1 className="font-display text-3xl font-semibold">Start your shop</h1>
-      {!isLiveMode() ? (
-        <p>
-          Sign-up needs live mode.{' '}
-          <Link href="/s/candy-demo/kitchen" className="font-semibold underline">
-            Open the demo kitchen
-          </Link>
-        </p>
-      ) : !signedIn ? (
-        <p>
-          First, confirm your phone number.{' '}
-          <Link href="/login?next=/signup" className="font-semibold underline">
-            Get a login code
-          </Link>
-        </p>
-      ) : (
-        <SignupWizard />
-      )}
-    </main>
+    <>
+      <LandingNav />
+      <main className="mx-auto flex max-w-lg flex-col gap-6 p-6 pb-16 text-ink">
+        <h1 className="font-display text-4xl font-extrabold">Start your shop</h1>
+        {!isLiveMode() ? (
+          <p>
+            Sign-up needs live mode.{' '}
+            <Link href="/s/candy-demo/kitchen" className="font-semibold underline">
+              Open the demo kitchen
+            </Link>
+          </p>
+        ) : !signedIn ? (
+          <p>
+            First, confirm your phone number.{' '}
+            <Link href="/login?next=/signup" className="font-semibold underline">
+              Get a login code
+            </Link>
+          </p>
+        ) : (
+          <SignupWizard />
+        )}
+      </main>
+    </>
   );
 }

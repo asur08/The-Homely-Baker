@@ -4,6 +4,7 @@ import { isLiveMode } from '@/lib/repo';
 import { THEME_DESIGNS, THEME_IDS, type ThemeMood } from '@/lib/themes';
 import { ThemeSample } from '@/components/themes/ThemeSample';
 import { BRAND_NAME } from '@/lib/brand';
+import { LandingNav } from '@/components/landing/LandingNav';
 
 export const metadata: Metadata = {
   title: `Shop designs — ${BRAND_NAME}`,
@@ -22,10 +23,11 @@ const idsFor = (mood: ThemeMood) => THEME_IDS.filter((id) => THEME_DESIGNS[id].m
 export default function ThemesPage() {
   const canTry = !isLiveMode();
   return (
-    <main className="min-h-screen bg-cream text-ink">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+    <main className="min-h-screen text-ink">
+      <LandingNav />
+      <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
         <header className="max-w-2xl">
-          <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Choose a look for your shop</h1>
+          <h1 className="font-display text-4xl font-extrabold sm:text-5xl">Choose a look for your shop</h1>
           <p className="mt-4 text-base leading-relaxed text-ink/80">
             Ten designs, each with its own colours, typefaces and shapes. Your menu, prices and photos stay the same;
             only the look changes. You can switch any time in Settings.
@@ -34,7 +36,7 @@ export default function ThemesPage() {
 
         {GROUPS.map((group) => (
           <section key={group.mood} className="mt-14" aria-labelledby={`group-${group.mood}`}>
-            <h2 id={`group-${group.mood}`} className="font-display text-2xl font-semibold">
+            <h2 id={`group-${group.mood}`} className="font-display text-2xl font-extrabold">
               {group.title}
             </h2>
             <p className="mt-1 text-sm text-ink/70">{group.blurb}</p>

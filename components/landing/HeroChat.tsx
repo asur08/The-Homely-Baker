@@ -2,12 +2,14 @@
 
 import { useState, type CSSProperties } from 'react';
 import { BellRing, RotateCcw } from 'lucide-react';
+import { FadeImage } from '@/components/landing/FadeImage';
+import orderOptions from '@/public/landing/order-options.png';
 
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
 
 /**
  * The hero's one orchestrated moment: a customer asks in chat, the baker answers with their link,
- * and the finished order lands on the kitchen board. Plays once (CSS only); Replay plays it again.
+ * the customer orders on the page, and the finished order lands on the kitchen board. Plays once (CSS only); Replay plays it again.
  * With reduce motion on, it shows the finished state.
  */
 export function HeroChat({ orderLink }: { orderLink: string }) {
@@ -18,37 +20,41 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
       <div
         key={run}
         data-testid="hero-chat"
-        className="sticker relative flex flex-col gap-3 rounded-[28px] bg-chip p-4 sm:p-6"
+        className="sticker relative flex flex-col gap-3 rounded-[28px] bg-cinnamon p-4 sm:p-6"
         role="img"
-        aria-label={`A customer asks for a cake on WhatsApp, the baker replies with the order link ${orderLink}, and the filled-in order arrives on the baker's kitchen board.`}
+        aria-label={`A customer asks for a cake on WhatsApp, the baker replies with the order link ${orderLink}, the customer orders on the page, and the filled-in order arrives on the baker's kitchen board.`}
       >
-        <div className="hero-step max-w-[85%] self-start rounded-2xl rounded-bl-md bg-white px-4 py-3 text-[15px] leading-snug" style={at(0.3)}>
+        {/* Both bubbles are there from the start, so the first frame already tells the story. */}
+        <div data-bubble className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-white px-4 py-3 text-[15px] leading-snug">
           Hi! Can I get a 1 kg chocolate truffle cake for Saturday evening?
         </div>
-
-        <div className="relative self-end max-w-[85%]">
-          <div
-            aria-hidden="true"
-            className="hero-typing absolute top-1/2 right-0 flex -translate-y-1/2 gap-1 rounded-2xl bg-white/80 px-4 py-3"
-            style={at(1.1)}
-          >
-            <span className="h-2 w-2 rounded-full bg-steel" />
-            <span className="h-2 w-2 rounded-full bg-steel" />
-            <span className="h-2 w-2 rounded-full bg-steel" />
-          </div>
-          <div className="hero-step rounded-2xl rounded-br-md bg-[#d9f3e4] px-4 py-3 text-[15px] leading-snug" style={at(2.1)}>
-            Yes! Pick your slot and the cake here:
-            <span className="mt-1.5 block w-fit rounded-full bg-white px-3 py-1 text-sm font-semibold text-cardamom">
-              {orderLink}
-            </span>
-          </div>
+        <div data-bubble className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-mint px-4 py-3 text-[15px] leading-snug">
+          Yes! Pick your slot and the cake here:
+          <span className="mt-1.5 block w-fit rounded-full bg-white px-3 py-1 text-sm font-semibold text-sienna">
+            {orderLink}
+          </span>
         </div>
 
-        <div className="hero-step mt-1 rounded-2xl border-2 border-sign bg-white p-4" style={at(3.2)}>
+        {/* The moment in between: the customer ordering on the page. */}
+        <div className="hero-step flex items-center gap-4" style={at(0.5)}>
+          <div className="w-[116px] shrink-0 overflow-hidden rounded-[20px] border-[5px] border-sign bg-sign sm:w-[132px]">
+            <FadeImage
+              src={orderOptions}
+              alt="The order page on a phone: picking the weight, flavour and the message on the cake."
+              sizes="132px"
+              className="block h-auto w-full rounded-[14px]"
+            />
+          </div>
+          <p className="text-[15px] leading-snug">
+            The customer picks the weight, flavour, message and a date you can bake for.
+          </p>
+        </div>
+
+        <div className="hero-step mt-1 rounded-2xl border-2 border-sign bg-white p-4" style={at(1.6)}>
           <div className="flex items-center justify-between gap-3">
             <p className="font-heading text-lg font-extrabold">New order</p>
-            <span className="flex items-center gap-1.5 text-sm font-semibold text-halwa">
-              <span className="h-2.5 w-2.5 rounded-full bg-halwa" aria-hidden="true" />
+            <span className="flex items-center gap-1.5 text-sm font-semibold">
+              <span className="h-2.5 w-2.5 rounded-full bg-sienna" aria-hidden="true" />
               Just now
             </span>
           </div>
@@ -66,9 +72,9 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
 
         <div
           className="hero-step-pop flex items-center gap-2 self-start rounded-full bg-sign px-4 py-2 text-sm font-semibold text-white"
-          style={at(4.3)}
+          style={at(2.6)}
         >
-          <BellRing className="h-4 w-4 text-chip" aria-hidden="true" />
+          <BellRing className="h-4 w-4 text-cinnamon" aria-hidden="true" />
           Added to your kitchen board
         </div>
       </div>
