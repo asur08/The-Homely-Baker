@@ -1,3 +1,4 @@
+import { ApiError } from '@/lib/api-error';
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { orderFromRow, type OrderRow } from '@/lib/repo/supabase-mappers';
 import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
@@ -19,13 +20,13 @@ export async function postToApi<T>(path: string, body: unknown, key: 'order' | '
   const parsed: unknown = await response.json().catch(() => null);
   const data = (typeof parsed === 'object' && parsed !== null ? parsed : {}) as Record<string, unknown>;
   if (!response.ok) {
-    if (typeof data.message === 'string') throw new Error(data.message);
-    if (data.code === 'unknown_shop') throw new Error("This shop isn't taking online orders right now.");
-    throw new Error(`Request failed (${response.status})`);
+    if (typeof data.message === 'string') throw new ApiError(data.message, response.status);
+    if (data.code === 'unknown_shop') throw new ApiError("This shop isn't taking online orders right now.", response.status);
+    throw new ApiError(`Request failed (${response.status})`, response.status);
   }
   const value = data[key];
   if (typeof value !== 'object' || value === null) {
-    throw new Error(`Unexpected reply from the server (no ${key}). Please try again.`);
+    throw new ApiError(`Unexpected reply from the server (no ${key}). Please try again.`, 502);
   }
   return value as T;
 }

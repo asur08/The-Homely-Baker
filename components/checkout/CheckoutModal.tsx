@@ -3,6 +3,7 @@
 import { useT } from '@/components/i18n/LanguageProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { isOutageError } from '@/lib/api-error';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { CheckoutInputSchema } from '@/lib/schemas';
@@ -14,6 +15,8 @@ import { StepReview } from '@/components/checkout/StepReview';
 import { StepWho, type StepWhoValues } from '@/components/checkout/StepWho';
 import { EMPTY_REMINDER, reminderFromDraft } from '@/components/checkout/ReminderFields';
 import { SuccessView } from '@/components/checkout/SuccessView';
+import { WhatsAppBackup } from '@/components/checkout/WhatsAppBackup';
+import type { BackupOrderDraft } from '@/lib/whatsapp';
 
 interface CheckoutModalProps {
   open: boolean;
@@ -55,6 +58,8 @@ export function CheckoutModal({
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  /** Set when our order system is down: the order to send by WhatsApp instead. */
+  const [backupDraft, setBackupDraft] = useState<BackupOrderDraft | null>(null);
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [how, setHow] = useState<StepHowValues>({
     method: 'pickup',
@@ -89,6 +94,7 @@ export function CheckoutModal({
     setCreatedOrder(null);
     setSubmitting(false);
     setSubmitError(null);
+    setBackupDraft(null);
     setHow((prev) => ({
       ...prev,
       method: 'pickup',
@@ -172,12 +178,18 @@ export function CheckoutModal({
     }
     setSubmitting(true);
     setSubmitError(null);
+    setBackupDraft(null);
     try {
       const order = await getOrderRepository().createOrder(shop.slug, parsed.data);
       setCreatedOrder(order);
       onClearTray();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Unable to place order right now.');
+      if (isOutageError(err)) {
+        setSubmitError(null);
+        setBackupDraft(parsed.data);
+      } else {
+        setSubmitError(err instanceof Error ? err.message : 'Unable to place order right now.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -270,6 +282,9 @@ export function CheckoutModal({
               onPolicyChange={setPolicyAccepted}
               onPlaceOrder={handlePlaceOrder}
             />
+          )}
+          {!createdOrder && step === 3 && backupDraft && (
+            <WhatsAppBackup shop={shop} products={products} draft={backupDraft} />
           )}
         </div>
       </div>

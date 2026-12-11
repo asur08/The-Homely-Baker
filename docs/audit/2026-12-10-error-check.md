@@ -37,3 +37,4 @@ The only remaining checker note is the large shop name drawn faintly in the foot
 5. Use a host that sets the visitor's address in `x-forwarded-for` itself (Vercel does); otherwise spam limits can be dodged.
 6. Replace `{SUPPORT_CONTACT}` in the Terms and Privacy pages and have them checked.
 7. After launch, repeat the live checks above once on the real project: place an order, open its link, change one letter of the `k=` code and see "not found".
+8. Outage protection (added 2026-12-11): follow the owner checklist in `docs/reliability.md`: Supabase Pro plan with daily backups, an uptime monitor and status page on `/api/health`, and optionally the automatic order copy to each baker's WhatsApp.
