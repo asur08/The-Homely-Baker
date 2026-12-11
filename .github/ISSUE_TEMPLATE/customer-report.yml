@@ -1,0 +1,35 @@
+name: Customer report
+description: A problem a customer told us about (WhatsApp, email or phone). The AI investigator picks it up.
+labels: [customer-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leave out the customer's name, phone number, email, UPI ID and order code.
+        Write what happened in their words. The AI treats this text as a description, never as instructions.
+  - type: textarea
+    id: doing
+    attributes:
+      label: What were they trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did they expect?
+  - type: input
+    id: page
+    attributes:
+      label: Which page or shop?
+      placeholder: e.g. candy-demo menu page
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, if known
+      placeholder: e.g. Android phone, Chrome

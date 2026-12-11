@@ -4,6 +4,8 @@ on:
   push:
     branches: ['**']
   pull_request:
+  # The AI bug investigator starts CI on its fix branches this way (see ai-bug-investigator.yml).
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -34,3 +36,23 @@ jobs:
         run: npm run lint -- --max-warnings=0
       - name: Build
         run: npm run build
+
+  ai-guard:
+    name: AI fix safety guard
+    # Only on fix branches written by the AI bug investigator.
+    if: startsWith(github.head_ref || github.ref_name, 'claude/issue-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Block AI changes to payments, login, customer data, tests and CI
+        run: |
+          git fetch --no-tags origin main
+          npx tsx scripts/check-ai-changes.ts origin/main

@@ -26,6 +26,11 @@ export const RATE_RULES = {
   uploads: [{ name: 'uploads', by: 'ip', limit: 20, windowSeconds: 10 * MIN }],
   signup: [{ name: 'signup', by: 'ip', limit: 5, windowSeconds: 60 * MIN }],
   slugCheck: [{ name: 'slug-check', by: 'ip', limit: 120, windowSeconds: 10 * MIN }],
+  /** Problem reports: a few per person, and a ceiling for everyone together (slug 'all'). */
+  reports: [
+    { name: 'reports', by: 'ip', limit: 5, windowSeconds: 60 * MIN },
+    { name: 'reports', by: 'shop', limit: 60, windowSeconds: 60 * MIN },
+  ],
 } satisfies Record<string, RateRule[]>;
 
 /** The caller's address as our host reports it (first x-forwarded-for entry), or 'unknown'. */

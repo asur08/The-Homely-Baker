@@ -119,6 +119,11 @@ export function Footer({ shop, copy }: FooterProps) {
               </li>
             )}
             <li>
+              <Link href={`${base}/report`} className="inline-flex min-h-11 items-center hover:text-primary">
+                Report a problem
+              </Link>
+            </li>
+            <li>
               <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}
               </Link>

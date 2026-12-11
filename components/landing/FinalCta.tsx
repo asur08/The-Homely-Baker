@@ -27,6 +27,9 @@ export function FinalCta() {
             <Link href="/login" className="inline-flex min-h-11 items-center">
               Log in
             </Link>
+            <Link href="/report?from=/" className="inline-flex min-h-11 items-center">
+              Report a problem
+            </Link>
             <WhatsAppContact variant="footer" />
           </nav>
           <LegalLinks lead="Read our" />

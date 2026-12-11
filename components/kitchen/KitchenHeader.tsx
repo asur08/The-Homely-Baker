@@ -37,6 +37,12 @@ export function KitchenHeader({
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to site
             </Link>
+            <Link
+              href={`/report?from=/s/${shop.slug}/kitchen`}
+              className="hit-area ml-3 inline-flex items-center text-sm font-medium text-ink/75 underline hover:text-ink"
+            >
+              Report a problem
+            </Link>
           </div>
         </div>
 

@@ -13,7 +13,7 @@ const tooLarge = () =>
   NextResponse.json({ code: 'too_large', message: 'That request is too big. Please try again.' }, { status: 413 });
 
 /** Reads the body as text, refusing anything over MAX_JSON_BODY_BYTES (null = too large). */
-async function readCappedText(request: Request): Promise<string | null> {
+export async function readCappedText(request: Request): Promise<string | null> {
   const declared = Number(request.headers.get('content-length') ?? '');
   if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) return null;
   if (!request.body) return '';
