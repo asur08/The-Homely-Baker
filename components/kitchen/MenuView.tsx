@@ -16,7 +16,7 @@ interface MenuViewProps {
   soldOutToday: string[];
 }
 
-const pill = 'rounded-full border border-ink/20 px-3 py-1 text-xs font-semibold disabled:opacity-40';
+const pill = 'rounded-full border border-ink/20 px-3 py-1 text-sm font-semibold disabled:opacity-40';
 
 /** The kitchen Menu tab: every item, with price, Hide/Show, "Sold out today" and an editor. */
 export function MenuView({ shop, repo, soldOutToday }: MenuViewProps) {
@@ -94,7 +94,7 @@ export function MenuView({ shop, repo, soldOutToday }: MenuViewProps) {
               <div className="min-w-0">
                 <p className="font-semibold">
                   {p.name}
-                  {!p.active && <span className="ml-2 rounded-full bg-ink/10 px-2 py-0.5 text-[11px]">Hidden</span>}
+                  {!p.active && <span className="ml-2 rounded-full bg-ink/10 px-2 py-0.5 text-xs">Hidden</span>}
                 </p>
                 <p className="text-sm text-ink/70">{formatInr(p.pricePaise)}</p>
               </div>

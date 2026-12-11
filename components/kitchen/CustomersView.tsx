@@ -42,7 +42,7 @@ export function CustomersView({ shop, orders, enquiries, products, today }: Cust
       <UpcomingOccasions items={upcoming} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-ink/75">
+        <p className="text-sm text-ink/75">
           {customers.length} {customers.length === 1 ? 'customer' : 'customers'} · {repeatCount} came back more than once
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -54,14 +54,14 @@ export function CustomersView({ shop, orders, enquiries, products, today }: Cust
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Name or number"
-              className="w-44 rounded-full border border-ink/20 bg-cream py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/55 focus:border-ink focus:outline-none"
+              className="w-44 rounded-full border border-ink/20 bg-cream py-1.5 pl-8 pr-3 text-sm text-ink placeholder:text-ink/55 focus:border-ink focus:outline-none"
             />
           </label>
           <button
             type="button"
             aria-pressed={repeatOnly}
             onClick={() => setRepeatOnly((v) => !v)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+            className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
               repeatOnly ? 'border-ink bg-ink text-cream' : 'border-ink/20 bg-cream text-ink'
             }`}
           >
@@ -71,7 +71,7 @@ export function CustomersView({ shop, orders, enquiries, products, today }: Cust
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/75">
+        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-sm text-ink/75">
           {customers.length === 0 ? 'Your customers will appear here after the first order.' : 'No customers match.'}
         </div>
       ) : (
@@ -86,22 +86,22 @@ export function CustomersView({ shop, orders, enquiries, products, today }: Cust
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
                   {c.name}
                   {isRepeatCustomer(c) && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-ink">Regular</span>
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-ink">Regular</span>
                   )}
                 </p>
-                <p className="text-[11px] text-ink/75">
+                <p className="text-sm text-ink/75">
                   {c.orderCount} {c.orderCount === 1 ? 'order' : 'orders'} · {formatInr(c.totalSpentPaise)} spent
                   {c.lastOrderDate && ` · last ${dayText(c.lastOrderDate)}`}
                   {c.enquiryCount > 0 && ` · ${c.enquiryCount} ${c.enquiryCount === 1 ? 'enquiry' : 'enquiries'}`}
                 </p>
-                {c.favouriteItem && <p className="text-[11px] text-ink/75">Favourite: {c.favouriteItem}</p>}
+                {c.favouriteItem && <p className="text-sm text-ink/75">Favourite: {c.favouriteItem}</p>}
               </div>
               <a
                 href={`https://wa.me/${toWhatsAppNumber(c.whatsapp)}?text=${encodeURIComponent(`Hi ${c.name.split(' ')[0]}! This is ${shop.name}.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`WhatsApp ${c.name}`}
-                className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+                className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-butter"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 WhatsApp

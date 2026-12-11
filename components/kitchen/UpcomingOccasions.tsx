@@ -19,7 +19,7 @@ export function UpcomingOccasions({ items }: { items: UpcomingOccasion[] }) {
         Coming up in the next 14 days
       </h3>
       {items.length === 0 ? (
-        <p className="mt-2 text-xs text-ink/75">
+        <p className="mt-2 text-sm text-ink/75">
           No birthdays or anniversaries coming up. They appear here when customers tick &ldquo;Remind me next year&rdquo; at
           checkout.
         </p>
@@ -35,7 +35,7 @@ export function UpcomingOccasions({ items }: { items: UpcomingOccasion[] }) {
                 <p className="text-sm font-semibold text-ink">
                   {o.personName}&rsquo;s {o.kind} · {dayText(o.date)}
                 </p>
-                <p className="text-[11px] text-ink/75">
+                <p className="text-sm text-ink/75">
                   {whenText(o.daysAway)} · asked by {o.customerName}
                   {o.alreadyOrdered && ' · already ordered ✓'}
                 </p>
@@ -45,7 +45,7 @@ export function UpcomingOccasions({ items }: { items: UpcomingOccasion[] }) {
                   href={o.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-cream hover:opacity-90"
+                  className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-cream hover:opacity-90"
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   Send reminder

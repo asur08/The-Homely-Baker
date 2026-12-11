@@ -78,6 +78,8 @@ function seedOrders() {
 
 const openTab = async (name: string) => {
   await waitFor(() => expect(screen.getAllByText(config.name).length).toBeGreaterThan(0));
+  // Customers, Money and Insights sit under the "Business" group.
+  fireEvent.click(screen.getByRole('tab', { name: 'Business' }));
   fireEvent.click(screen.getByRole('button', { name }));
 };
 

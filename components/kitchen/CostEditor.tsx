@@ -42,8 +42,8 @@ export function CostEditor({ products, costs, onSave }: CostEditorProps) {
 
   return (
     <details className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-3">
-      <summary className="cursor-pointer text-xs font-semibold text-ink">Type in what each item costs you to make</summary>
-      <p className="mt-2 text-[11px] text-ink/75">
+      <summary className="cursor-pointer text-sm font-semibold text-ink">Type in what each item costs you to make</summary>
+      <p className="mt-2 text-sm text-ink/75">
         Ingredients and packing for one of each, in whole rupees. Only you see this. Leave blank to remove.
       </p>
       <ul className="mt-2 divide-y divide-ink/10">
@@ -53,7 +53,7 @@ export function CostEditor({ products, costs, onSave }: CostEditorProps) {
           return (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <label htmlFor={id} className="min-w-0 text-sm text-ink">
-                {p.name} <span className="text-[11px] text-ink/75">· sells at {formatInr(p.pricePaise)}</span>
+                {p.name} <span className="text-sm text-ink/75">· sells at {formatInr(p.pricePaise)}</span>
               </label>
               <span className="flex items-center gap-1.5">
                 <input
@@ -69,12 +69,12 @@ export function CostEditor({ products, costs, onSave }: CostEditorProps) {
                   type="button"
                   disabled={drafts[p.id] === undefined}
                   onClick={() => void save(p.id)}
-                  className="rounded-full bg-ink px-3 py-1 text-[11px] font-bold text-cream disabled:opacity-40"
+                  className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-cream disabled:opacity-40"
                 >
                   Save
                 </button>
               </span>
-              {errors[p.id] && <p role="alert" className="w-full text-[11px] font-medium text-accent">{errors[p.id]}</p>}
+              {errors[p.id] && <p role="alert" className="w-full text-sm font-medium text-accent">{errors[p.id]}</p>}
             </li>
           );
         })}

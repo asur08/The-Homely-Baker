@@ -64,7 +64,7 @@ const QUICK_PRESETS: { label: string; preset: Omit<CreateOfferInput, 'active' | 
 ];
 
 const INPUT_CLASS =
-  'w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3 py-2 text-xs text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none';
+  'w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none';
 
 /**
  * Kitchen Offers Studio for creating, toggling, and live-previewing storefront Hero marquee announcements.
@@ -135,7 +135,7 @@ export function OffersManagerView({
     <div data-testid="offers-manager-view" className="space-y-5">
       {/* Live Hero Marquee Preview */}
       <div className="overflow-hidden rounded-[var(--radius-card)] border border-ink/15 bg-ink text-cream shadow-sm">
-        <div className="flex items-center justify-between border-b border-cream/15 px-4 py-2 text-[11px]">
+        <div className="flex items-center justify-between border-b border-cream/15 px-4 py-2 text-sm">
           <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             Live Storefront Hero Marquee Preview ({liveHeroOffers.length} active)
@@ -144,21 +144,21 @@ export function OffersManagerView({
         </div>
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">
           {liveHeroOffers.length === 0 ? (
-            <p className="text-xs text-cream/65">
+            <p className="text-sm text-cream/65">
               No active hero offers right now — add or enable one below to show the marquee on your homepage.
             </p>
           ) : (
             liveHeroOffers.map((offer) => (
               <span
                 key={offer.id}
-                className="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/10 px-3 py-1 text-xs"
+                className="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/10 px-3 py-1 text-sm"
               >
-                <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-ink uppercase">
+                <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-ink uppercase">
                   {offer.badge.replace('-', ' ')}
                 </span>
                 <span className="font-medium">{offer.title}</span>
                 {offer.promoCode && (
-                  <span className="rounded border border-cream/25 px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                  <span className="rounded border border-cream/25 px-1.5 py-0.5 font-mono text-xs font-bold">
                     {offer.promoCode}
                   </span>
                 )}
@@ -176,7 +176,7 @@ export function OffersManagerView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg font-bold text-ink">Publish a Hero Offer</h2>
-            <p className="text-xs text-ink/70">
+            <p className="text-sm text-ink/70">
               Appears immediately in the storefront Hero marquee and links shoppers straight to the menu.
             </p>
           </div>
@@ -186,7 +186,7 @@ export function OffersManagerView({
                 key={item.label}
                 type="button"
                 onClick={() => applyPreset(item.preset)}
-                className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-butter/60 px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-primary/50"
+                className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-butter/60 px-2.5 py-1 text-xs font-semibold text-ink hover:bg-primary/50"
               >
                 <Wand2 className="h-3 w-3 text-accent" />
                 {item.label}
@@ -197,7 +197,7 @@ export function OffersManagerView({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="offer-title" className="mb-1 block text-xs font-semibold text-ink">
+            <label htmlFor="offer-title" className="mb-1 block text-sm font-semibold text-ink">
               Marquee Headline ({title.length}/64)
             </label>
             <input
@@ -212,7 +212,7 @@ export function OffersManagerView({
           </div>
 
           <div>
-            <label htmlFor="offer-badge" className="mb-1 block text-xs font-semibold text-ink">
+            <label htmlFor="offer-badge" className="mb-1 block text-sm font-semibold text-ink">
               Badge Style
             </label>
             <select
@@ -230,7 +230,7 @@ export function OffersManagerView({
           </div>
 
           <div>
-            <label htmlFor="offer-destination" className="mb-1 block text-xs font-semibold text-ink">
+            <label htmlFor="offer-destination" className="mb-1 block text-sm font-semibold text-ink">
               Tap Destination
             </label>
             <select
@@ -248,7 +248,7 @@ export function OffersManagerView({
           </div>
 
           <div>
-            <label htmlFor="offer-cta" className="mb-1 block text-xs font-semibold text-ink">
+            <label htmlFor="offer-cta" className="mb-1 block text-sm font-semibold text-ink">
               Button Label
             </label>
             <input
@@ -263,7 +263,7 @@ export function OffersManagerView({
           </div>
 
           <div>
-            <label htmlFor="offer-promo" className="mb-1 block text-xs font-semibold text-ink">
+            <label htmlFor="offer-promo" className="mb-1 block text-sm font-semibold text-ink">
               Optional Promo Tag
             </label>
             <input
@@ -278,7 +278,7 @@ export function OffersManagerView({
           </div>
 
           <div>
-            <label htmlFor="offer-expires" className="mb-1 block text-xs font-semibold text-ink">
+            <label htmlFor="offer-expires" className="mb-1 block text-sm font-semibold text-ink">
               Expiry Date (Optional)
             </label>
             <input
@@ -291,7 +291,7 @@ export function OffersManagerView({
           </div>
 
           <div className="flex items-end pb-1">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
               <input
                 type="checkbox"
                 checked={showInHero}
@@ -304,7 +304,7 @@ export function OffersManagerView({
         </div>
 
         {error && (
-          <p role="alert" className="text-xs font-semibold text-accent">
+          <p role="alert" className="text-sm font-semibold text-accent">
             {error}
           </p>
         )}
@@ -313,7 +313,7 @@ export function OffersManagerView({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2 text-sm font-semibold text-cream transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{saving ? 'Publishing…' : 'Publish Offer'}</span>
@@ -323,11 +323,11 @@ export function OffersManagerView({
 
       {/* Existing Offers List */}
       <div className="space-y-2.5">
-        <h3 className="font-heading text-xs font-bold tracking-wider text-ink/70 uppercase">
+        <h3 className="font-heading text-sm font-bold tracking-wider text-ink/70 uppercase">
           Configured Offers ({offers.length})
         </h3>
         {offers.length === 0 ? (
-          <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/20 bg-butter/30 p-5 text-center text-xs text-ink/70">
+          <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/20 bg-butter/30 p-5 text-center text-sm text-ink/70">
             No offers configured yet. Use a preset above or type your own headline.
           </p>
         ) : (
@@ -338,21 +338,21 @@ export function OffersManagerView({
             >
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-ink uppercase">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-ink uppercase">
                     <Tag className="h-2.5 w-2.5" />
                     {offer.badge.replace('-', ' ')}
                   </span>
                   {offer.promoCode && (
-                    <span className="rounded border border-ink/20 bg-butter px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink">
+                    <span className="rounded border border-ink/20 bg-butter px-1.5 py-0.5 font-mono text-xs font-bold text-ink">
                       {offer.promoCode}
                     </span>
                   )}
                   {offer.expiresAt && (
-                    <span className="text-[10px] text-ink/75">Ends {offer.expiresAt}</span>
+                    <span className="text-sm text-ink/75">Ends {offer.expiresAt}</span>
                   )}
                 </div>
                 <p className="text-sm font-semibold text-ink">{offer.title}</p>
-                <p className="text-[11px] text-ink/75">
+                <p className="text-sm text-ink/75">
                   Links to <span className="font-mono">/{offer.targetPath}</span> · CTA &ldquo;{offer.ctaLabel}&rdquo;
                 </p>
               </div>
@@ -362,7 +362,7 @@ export function OffersManagerView({
                   type="button"
                   onClick={() => void onToggleOffer(offer.id, !offer.active)}
                   aria-label={offer.active ? `Pause ${offer.title}` : `Activate ${offer.title}`}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold transition-colors ${
                     offer.active
                       ? 'border-success/30 bg-success/15 text-success-ink'
                       : 'border-ink/20 bg-butter text-ink/70'

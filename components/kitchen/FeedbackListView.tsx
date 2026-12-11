@@ -35,34 +35,34 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
     <div data-testid="feedback-list-view" className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-4">
-          <p className="text-[11px] font-semibold text-ink/75 uppercase">Direct Customer Rating</p>
+          <p className="text-sm font-semibold text-ink/75 uppercase">Direct Customer Rating</p>
           <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-bold text-ink">
             <Star className="h-5 w-5 fill-accent text-accent" />
             <span>{avgRating ?? '—'}</span>
           </p>
-          <p className="mt-0.5 text-[11px] text-ink/75">
+          <p className="mt-0.5 text-sm text-ink/75">
             {feedback.length} {feedback.length === 1 ? 'submission' : 'submissions'} collected
           </p>
         </div>
 
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-primary/45 p-4">
-          <p className="text-[11px] font-semibold text-ink/75 uppercase">Google Review Opens</p>
+          <p className="text-sm font-semibold text-ink/75 uppercase">Google Review Opens</p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{googleOpenedCount}</p>
-          <p className="mt-0.5 text-[11px] text-ink/75">1-tap Copy &amp; Post handoffs</p>
+          <p className="mt-0.5 text-sm text-ink/75">1-tap Copy &amp; Post handoffs</p>
         </div>
 
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-butter/50 p-4">
-          <p className="text-[11px] font-semibold text-ink/75 uppercase">Google Business Profile</p>
+          <p className="text-sm font-semibold text-ink/75 uppercase">Google Business Profile</p>
           <a
             href={buildGoogleReviewUrl(shop)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
+            className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline"
           >
             <span>Open direct review dialog</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
-          <p className="mt-1 text-[10px] text-ink/75">
+          <p className="mt-1 text-sm text-ink/75">
             {shop.googlePlaceId
               ? `Place ID linked`
               : 'Uses Place ID write-a-review link in Stage 2 (Maps link active in demo).'}
@@ -72,11 +72,11 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
 
       {topTags.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 rounded-[var(--radius-tile)] border border-ink/10 bg-cream px-4 py-3">
-          <span className="mr-1 text-[11px] font-semibold text-ink/75">Top customer tags:</span>
+          <span className="mr-1 text-sm font-semibold text-ink/75">Top customer tags:</span>
           {topTags.map(([tag, count]) => (
             <span
               key={tag}
-              className="rounded-full border border-ink/15 bg-butter px-2.5 py-0.5 text-[11px] font-semibold text-ink"
+              className="rounded-full border border-ink/15 bg-butter px-2.5 py-0.5 text-xs font-semibold text-ink"
             >
               {tag} · {count}
             </span>
@@ -85,7 +85,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
       )}
 
       {feedback.length === 0 ? (
-        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
+        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-sm text-ink/70">
           <MessageSquareHeart className="mx-auto mb-2 h-5 w-5 text-accent" />
           <p>
             No customer feedback submitted yet. Open any order&apos;s tracking page (
@@ -102,7 +102,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-ink">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2.5 py-0.5 text-sm font-bold text-ink">
                     {Array.from({ length: 5 }, (_, idx) => (
                       <Star
                         key={idx}
@@ -117,7 +117,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex items-center gap-2 text-sm">
                   {entry.googleClicked && (
                     <span className="rounded-full bg-success/15 px-2 py-0.5 font-semibold text-success-ink">
                       Opened Google
@@ -140,7 +140,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
                   {entry.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-ink/15 bg-butter/55 px-2 py-0.5 text-[10px] font-medium text-ink"
+                      className="rounded-full border border-ink/15 bg-butter/55 px-2 py-0.5 text-xs font-medium text-ink"
                     >
                       {tag}
                     </span>
@@ -149,7 +149,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
               )}
 
               {entry.comment && (
-                <p className="mt-2 text-xs leading-relaxed text-ink/85">
+                <p className="mt-2 text-sm leading-relaxed text-ink/85">
                   &ldquo;{entry.comment}&rdquo;
                 </p>
               )}

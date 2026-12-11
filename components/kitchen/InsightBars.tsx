@@ -20,7 +20,7 @@ export function InsightBars({ title, periods, highlightKey, orientation }: Insig
 
   return (
     <figure className="space-y-2">
-      <figcaption className="text-xs font-semibold text-ink">{title}</figcaption>
+      <figcaption className="text-sm font-semibold text-ink">{title}</figcaption>
       <ul className="sr-only">
         {periods.map((p) => (
           <li key={p.key}>{tip(p)}</li>
@@ -30,7 +30,7 @@ export function InsightBars({ title, periods, highlightKey, orientation }: Insig
         <div aria-hidden="true" className="flex h-32 items-end gap-1 border-b border-ink/25">
           {periods.map((p) => (
             <div key={p.key} title={tip(p)} className="group flex h-full flex-1 flex-col items-center justify-end">
-              {p.key === highlightKey && <span className="mb-0.5 text-[10px] font-bold text-ink">{p.orders}</span>}
+              {p.key === highlightKey && <span className="mb-0.5 text-sm font-bold text-ink">{p.orders}</span>}
               {p.orders > 0 && (
                 <div
                   className={`w-full max-w-6 rounded-t-[4px] border border-b-0 bg-primary transition-opacity group-hover:opacity-80 ${
@@ -45,7 +45,7 @@ export function InsightBars({ title, periods, highlightKey, orientation }: Insig
       ) : (
         <ul aria-hidden="true" className="space-y-1">
           {periods.map((p) => (
-            <li key={p.key} title={tip(p)} className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-2 text-[11px] text-ink">
+            <li key={p.key} title={tip(p)} className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-2 text-sm text-ink">
               <span className={p.key === highlightKey ? 'font-bold' : ''}>{p.label}</span>
               <span className="h-3 rounded-r-[4px] bg-ink/5">
                 {p.orders > 0 && (
@@ -63,7 +63,7 @@ export function InsightBars({ title, periods, highlightKey, orientation }: Insig
       {orientation === 'columns' && (
         <div aria-hidden="true" className="flex gap-1">
           {periods.map((p) => (
-            <span key={p.key} className="flex-1 truncate text-center text-[9px] text-ink/75">
+            <span key={p.key} className="flex-1 truncate text-center text-xs text-ink/75">
               {p.label.split(' ')[0]}
             </span>
           ))}

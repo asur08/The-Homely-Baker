@@ -102,7 +102,7 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           <h3 id="settings-design" className="text-sm font-medium">
             Shop design
           </h3>
-          <p className="text-xs text-ink/70">Changes the colours, typefaces and shapes of your shop page.</p>
+          <p className="text-sm text-ink/70">Changes the colours, typefaces and shapes of your shop page.</p>
           <ThemePicker name="settings-theme" value={form.themePreset} onChange={(themePreset) => set({ themePreset })} />
         </section>
         <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">

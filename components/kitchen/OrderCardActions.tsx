@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, MessageCircle } from 'lucide-react';
+import { ChevronDown, ExternalLink, MessageCircle } from 'lucide-react';
 import { pushToast } from '@/components/ui/ToastStack';
 import { browserOrigin, orderStatusPath } from '@/lib/order-links';
 import { buildWhatsAppCustomerOrderUrl } from '@/lib/whatsapp';
@@ -15,15 +15,30 @@ interface OrderCardActionsProps {
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
 }
 
-const NEXT_STATUS: Partial<Record<OrderStatus, { next: OrderStatus; label: string }>> = {
-  new: { next: 'confirmed', label: 'Confirm order' },
-  confirmed: { next: 'preparing', label: 'Start preparing' },
-  preparing: { next: 'ready', label: 'Mark ready' },
-  ready: { next: 'handed', label: 'Mark handed' },
-};
+type NextStep = { next: OrderStatus; label: string };
+
+/** The one main button for each order: the next step in the kitchen. */
+export function nextStepFor(order: Pick<Order, 'status' | 'method'>): NextStep | null {
+  switch (order.status) {
+    case 'new':
+      return { next: 'confirmed', label: 'Confirm order' };
+    case 'confirmed':
+      return { next: 'preparing', label: 'Start preparing' };
+    case 'preparing':
+      return { next: 'ready', label: 'Mark ready' };
+    case 'ready':
+      return { next: 'handed', label: order.method === 'delivery' ? 'Mark delivered' : 'Mark picked up' };
+    default:
+      return null;
+  }
+}
+
+const QUIET =
+  'inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink/20 px-4 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50';
 
 /**
- * Status progression, payment toggles, customer WhatsApp/status links, and inline cancel for OrderCard.
+ * One main button for the next step, WhatsApp one tap away, and the rest (payments, order page,
+ * cancel) under "More". Cancel still asks first.
  */
 export function OrderCardActions({
   shop,
@@ -34,8 +49,13 @@ export function OrderCardActions({
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const nextStep = NEXT_STATUS[order.status];
+  const nextStep = nextStepFor(order);
   const canCancel = order.status !== 'cancelled' && order.status !== 'handed';
+  const open = order.status !== 'cancelled';
+  const canMarkDeposit = open && order.paymentStatus === 'unpaid' && order.depositPaise > 0;
+  const canMarkPaid = open && order.paymentStatus !== 'paid';
+  // A handed-over order that is still unpaid: "Mark Paid" becomes the main button.
+  const paidIsMain = !nextStep && canMarkPaid;
 
   const runAction = async (fn: () => Promise<unknown>) => {
     if (busy) return;
@@ -48,82 +68,76 @@ export function OrderCardActions({
       setBusy(false);
     }
   };
+  const markPaid = () => void runAction(() => onUpdatePayment(order.id, 'paid', order.totalPaise));
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
-        {nextStep && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void runAction(() => onUpdateStatus(order.id, nextStep.next))}
-            className="rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-cream disabled:opacity-50"
-          >
-            {nextStep.label}
-          </button>
-        )}
-
-        {order.status !== 'cancelled' &&
-          order.paymentStatus === 'unpaid' &&
-          order.depositPaise > 0 && (
+      <div className="space-y-2 border-t border-ink/10 pt-3">
+        <div className="flex items-center gap-2">
+          {(nextStep || paidIsMain) && (
             <button
               type="button"
               disabled={busy}
-              onClick={() =>
-                void runAction(() =>
-                  onUpdatePayment(order.id, 'deposit_paid', order.depositPaise),
-                )
+              data-main-action
+              onClick={
+                nextStep ? () => void runAction(() => onUpdateStatus(order.id, nextStep.next)) : markPaid
               }
-              className="rounded-full border border-ink/20 bg-butter/70 px-3 py-1.5 text-xs font-semibold text-ink disabled:opacity-50"
+              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink px-5 text-base font-semibold text-cream disabled:opacity-50"
             >
-              Mark Deposit Paid
+              {nextStep ? nextStep.label : 'Mark Paid'}
             </button>
           )}
-
-        {order.status !== 'cancelled' && order.paymentStatus !== 'paid' && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              void runAction(() => onUpdatePayment(order.id, 'paid', order.totalPaise))
-            }
-            className="rounded-full bg-success px-3 py-1.5 text-xs font-semibold text-cream disabled:opacity-50"
+          <a
+            href={buildWhatsAppCustomerOrderUrl(shop, order, browserOrigin())}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={QUIET}
           >
-            Mark Paid
-          </button>
-        )}
+            <MessageCircle className="h-4 w-4 text-success" aria-hidden="true" />
+            WhatsApp
+          </a>
+        </div>
 
-        <a
-          href={buildWhatsAppCustomerOrderUrl(shop, order, browserOrigin())}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-xs font-medium text-ink hover:bg-butter"
-        >
-          <MessageCircle className="h-3.5 w-3.5 text-success" />
-          WhatsApp
-        </a>
-
-        <Link
-          href={orderStatusPath(shop.slug, order)}
-          className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-3 py-1.5 text-xs font-medium text-ink hover:bg-butter"
-        >
-          <ExternalLink className="h-3.5 w-3.5" />
-          Order page
-        </Link>
-
-        {canCancel && !confirmCancel && (
-          <button
-            type="button"
-            onClick={() => setConfirmCancel(true)}
-            className="ml-auto rounded-full px-2.5 py-1.5 text-xs font-semibold text-accent-ink hover:bg-accent/10"
-          >
-            Cancel
-          </button>
-        )}
+        <details className="group">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full px-2 text-sm font-semibold text-ink/80 hover:text-ink [&::-webkit-details-marker]:hidden">
+            More
+            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            {canMarkDeposit && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void runAction(() => onUpdatePayment(order.id, 'deposit_paid', order.depositPaise))}
+                className={QUIET}
+              >
+                Mark Deposit Paid
+              </button>
+            )}
+            {canMarkPaid && !paidIsMain && (
+              <button type="button" disabled={busy} onClick={markPaid} className={QUIET}>
+                Mark Paid
+              </button>
+            )}
+            <Link href={orderStatusPath(shop.slug, order)} className={QUIET}>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              Order page
+            </Link>
+            {canCancel && !confirmCancel && (
+              <button
+                type="button"
+                onClick={() => setConfirmCancel(true)}
+                className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-accent-ink hover:bg-accent/10"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        </details>
       </div>
 
       {confirmCancel && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-tile)] border border-accent/30 bg-accent/10 px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-tile)] border border-accent/30 bg-accent/10 px-3 py-2 text-sm">
           <span className="font-semibold text-accent">Cancel order {order.code}?</span>
           <div className="flex items-center gap-2">
             <button
@@ -137,14 +151,14 @@ export function OrderCardActions({
                   }
                 })
               }
-              className="rounded-full bg-accent px-3 py-1 font-semibold text-cream"
+              className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 font-semibold text-cream"
             >
               Yes, cancel
             </button>
             <button
               type="button"
               onClick={() => setConfirmCancel(false)}
-              className="rounded-full border border-ink/20 bg-cream px-3 py-1 font-semibold text-ink"
+              className="inline-flex min-h-11 items-center rounded-full border border-ink/20 bg-cream px-4 font-semibold text-ink"
             >
               Keep
             </button>

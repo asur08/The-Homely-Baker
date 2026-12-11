@@ -93,7 +93,8 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     // Seeded default offer renders in HeroOffersMarquee immediately
     expect(screen.getAllByText(/Warm Blueberry Cinnamon Rolls fresh out till 4 PM/i).length).toBeGreaterThanOrEqual(1);
 
-    // Open Offers tab in KitchenShell and publish a brand-new offer
+    // Open Offers tab in KitchenShell (under "Shop") and publish a brand-new offer
+    fireEvent.click(screen.getByRole('tab', { name: 'Shop' }));
     fireEvent.click(screen.getByRole('button', { name: /Offers/i }));
     await waitFor(() => {
       expect(screen.getByLabelText(/Marquee Headline/i)).toBeTruthy();
@@ -204,6 +205,7 @@ describe('Admin Offers Studio, Hero Marquee, and Google Review Feedback Bridge',
     // Verify feedback appears inside KitchenShell Feedback tab
     cleanup();
     render(<KitchenShell shop={candyConfig} products={candyProducts} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Business' }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Feedback \(1\)/i })).toBeTruthy();
     });

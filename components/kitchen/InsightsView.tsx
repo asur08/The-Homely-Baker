@@ -30,7 +30,7 @@ const RANGES: { label: string; days: number | null }[] = [
 const card = 'space-y-3 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4';
 
 function ItemList({ items, empty }: { items: ItemSales[]; empty: string }) {
-  if (items.length === 0) return <p className="text-xs text-ink/75">{empty}</p>;
+  if (items.length === 0) return <p className="text-sm text-ink/75">{empty}</p>;
   return (
     <ol className="space-y-1.5">
       {items.map((s, i) => (
@@ -38,7 +38,7 @@ function ItemList({ items, empty }: { items: ItemSales[]; empty: string }) {
           <span>
             {i + 1}. {s.name}
           </span>
-          <span className="shrink-0 text-xs text-ink/75">
+          <span className="shrink-0 text-sm text-ink/75">
             {s.qty === 0 ? 'none sold' : `${s.qty} sold · ${formatInr(s.revenuePaise)}`}
           </span>
         </li>
@@ -57,8 +57,9 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
 
   return (
     <div data-testid="insights-view" className="space-y-4">
+      <h2 className="font-heading text-lg font-semibold text-ink">Insights</h2>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-ink/75">Only you see this page. Customers only ever see your top sellers.</p>
+        <p className="text-sm text-ink/75">Only you see this page. Customers only ever see your top sellers.</p>
         <div role="group" aria-label="Time range" className="inline-flex rounded-full border border-ink/15 bg-butter/50 p-1">
           {RANGES.map((r) => (
             <button
@@ -66,7 +67,7 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
               type="button"
               aria-pressed={rangeDays === r.days}
               onClick={() => setRangeDays(r.days)}
-              className={`rounded-full px-3 py-1 text-[11px] font-semibold ${rangeDays === r.days ? 'bg-ink text-cream' : 'text-ink/80'}`}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${rangeDays === r.days ? 'bg-ink text-cream' : 'text-ink/80'}`}
             >
               {r.label}
             </button>
@@ -111,7 +112,7 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
             Slow sellers
           </h3>
           <ItemList items={insights.slowItems} empty="Everything is selling. Nice!" />
-          <p className="text-[11px] text-ink/75">Try a fresh photo, a combo offer, or hide items nobody orders.</p>
+          <p className="text-sm text-ink/75">Try a fresh photo, a combo offer, or hide items nobody orders.</p>
         </section>
       </div>
 
@@ -124,7 +125,7 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
           orientation="columns"
         />
         {insights.busiestMonth && (
-          <p className="text-xs text-ink/80">
+          <p className="text-sm text-ink/80">
             Busiest: <strong>{insights.busiestMonth.label}</strong>
             {insights.quietestMonth && (
               <>
@@ -145,11 +146,11 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
       <section className={card}>
         <h3 className="font-heading text-base font-semibold text-ink">Profit per item</h3>
         {insights.margins.length === 0 ? (
-          <p className="text-xs text-ink/75">Type in what your items cost to make, and we&rsquo;ll show which earn you the most.</p>
+          <p className="text-sm text-ink/75">Type in what your items cost to make, and we&rsquo;ll show which earn you the most.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-ink">
-              <thead className="text-[11px] text-ink/75">
+            <table className="w-full text-left text-sm text-ink">
+              <thead className="text-sm text-ink/75">
                 <tr>
                   <th className="py-1 pr-2 font-semibold">Item</th>
                   <th className="py-1 pr-2 font-semibold">Price</th>
@@ -175,7 +176,7 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
           </div>
         )}
         {insights.missingCosts.length > 0 && (
-          <p className="text-[11px] text-ink/75">{insights.missingCosts.length} items have no cost yet.</p>
+          <p className="text-sm text-ink/75">{insights.missingCosts.length} items have no cost yet.</p>
         )}
         <CostEditor products={products} costs={book.costs} onSave={book.setCost} />
       </section>
@@ -184,13 +185,13 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
         <section className={card}>
           <h3 className="font-heading text-base font-semibold text-ink">Regulars</h3>
           {insights.customers.top.length === 0 ? (
-            <p className="text-xs text-ink/75">No one has ordered twice yet.</p>
+            <p className="text-sm text-ink/75">No one has ordered twice yet.</p>
           ) : (
             <ol className="space-y-1.5 text-sm text-ink">
               {insights.customers.top.map((c) => (
                 <li key={c.key} className="flex justify-between gap-2">
                   <span>{c.name}</span>
-                  <span className="text-xs text-ink/75">
+                  <span className="text-sm text-ink/75">
                     {c.orderCount} orders · {formatInr(c.totalSpentPaise)}
                   </span>
                 </li>
@@ -201,13 +202,13 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
         <section className={card}>
           <h3 className="font-heading text-base font-semibold text-ink">How full your slots get</h3>
           {insights.slots.length === 0 ? (
-            <p className="text-xs text-ink/75">Your shop has no time slots.</p>
+            <p className="text-sm text-ink/75">Your shop has no time slots.</p>
           ) : (
             <ul className="space-y-1.5 text-sm text-ink">
               {insights.slots.map((s) => (
                 <li key={s.slotId} className="flex justify-between gap-2">
                   <span>{s.label}</span>
-                  <span className="text-xs text-ink/75">
+                  <span className="text-sm text-ink/75">
                     {s.avgFillPct}% full on average · full on {s.fullDays} {s.fullDays === 1 ? 'day' : 'days'}
                   </span>
                 </li>
@@ -215,7 +216,7 @@ export function InsightsView({ shop, orders, products, book, today }: InsightsVi
             </ul>
           )}
           {insights.fullWeekdays.length > 0 && (
-            <p className="text-[11px] text-ink/80">
+            <p className="text-sm text-ink/80">
               Slots run out most on <strong>{insights.fullWeekdays[0].label}s</strong>. Think about adding a slot that day.
             </p>
           )}
