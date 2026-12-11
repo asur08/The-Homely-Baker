@@ -128,6 +128,8 @@ export interface ShopConfig {
   categories: CategoryDef[];
   boxes: BoxDefinition[];
   policies?: { cancellation: string };
+  /** Share of the order paid by UPI as an advance once the baker confirms (0–100). */
+  advancePercent?: number;
   plan?: 'free' | 'baker' | 'pro';
 }
 

@@ -21,7 +21,7 @@ export function ThemeSample({ design, compact = false }: { design: ThemeDesign; 
     >
       <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3">
         <span className="font-display text-base">Your bakery</span>
-        <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-cream">Your tray · 2</span>
+        <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-cream">Your basket · 2</span>
       </div>
 
       {!compact && (

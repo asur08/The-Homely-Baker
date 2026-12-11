@@ -98,7 +98,7 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     expect(order.status).toBe('new');
     expect(order.paymentStatus).toBe('unpaid');
     expect(order.paidPaise).toBe(0);
-    expect(order.depositPaise).toBe(0);
+    expect(order.depositPaise).toBe(Math.ceil(order.totalPaise / 2 / 100) * 100);
     expect(order.source).toBe('site');
     expect(order.slotId).toBeNull();
 

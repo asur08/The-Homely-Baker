@@ -33,15 +33,33 @@
   --font-display: var(--font-display), ui-serif, Georgia, serif;
 }
 
-/* Platform pages (DESIGN.md): the Kerala bakery shelf palette. */
+/* Platform pages (DESIGN.md): Sanzo Wada combination No. 263, baked crust, caramel and mint. */
 @theme {
-  --color-sign: #1c1b3b;
-  --color-paper: #ffffff;
-  --color-chip: #ffd447;
-  --color-glass: #e4f1ec;
-  --color-cardamom: #0e6b4e;
-  --color-halwa: #c7253e;
-  --color-steel: #5e6178;
+  --color-sign: #34454c; /* Slate: text, headings, focus ring */
+  --color-paper: #fbf6ef; /* page background */
+  --color-sienna: #ae5224; /* Burnt Sienna: main buttons and links only */
+  --color-cinnamon: #eeb480; /* Pinkish Cinnamon: warm cards, featured plan, final call */
+  --color-mint: #b5decc; /* Turquoise Green: calm sections, chat bubbles */
+  --color-halwa: #b3261e; /* errors only */
+  --color-steel: #5e6b70; /* secondary text */
+}
+
+/* Sign-up, login, designs and legal pages use the shop tokens (ink, cream, accent…): on platform
+   pages those point at the same palette and faces, so every platform page looks like one site. */
+[data-platform] {
+  --c-primary: #b5decc;
+  --c-ink: #34454c;
+  --c-cream: #fbf6ef;
+  --c-butter: #f6dcc3;
+  --c-accent: #ae5224;
+  --c-success: #2c6650;
+  --font-display: var(--font-baloo-latin), var(--font-baloo-ml);
+  --font-heading: var(--font-baloo-latin), var(--font-baloo-ml);
+  --font-body: var(--font-noto-latin), var(--font-noto-ml);
+}
+/* Shop samples inside platform pages keep their own design. */
+[data-platform] [data-theme] {
+  font-family: var(--font-sans);
 }
 
 /* Shop designs (lib/themes.ts): pill buttons and chips (rounded-full with side padding) follow
@@ -273,24 +291,18 @@ body {
 /* Sticker: flat colour, ink border and a hard offset shadow, like a printed label. */
 .sticker {
   border: 2px solid var(--color-sign);
-  box-shadow: 4px 4px 0 var(--color-sign);
 }
-/* Sticker button: pressing pushes it into its shadow. */
+/* Main button: flat Burnt Sienna that presses in slightly. */
 .btn-sticker {
-  border: 2px solid var(--color-sign);
-  box-shadow: 4px 4px 0 var(--color-sign);
-  transition:
-    transform 120ms var(--motion-ease),
-    box-shadow 120ms var(--motion-ease);
+  transition: transform 120ms var(--motion-ease);
 }
 .btn-sticker:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--color-sign);
+  transform: translateY(1px) scale(0.98);
 }
-[data-landing] :focus-visible {
-  outline: 3px solid var(--color-chip);
+/* One focus ring on every background: 2px Slate with a 2px gap. */
+[data-platform] :focus-visible {
+  outline: 2px solid var(--color-sign);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--color-sign);
 }
 
 /* The hero chat: each step arrives in turn, once. */

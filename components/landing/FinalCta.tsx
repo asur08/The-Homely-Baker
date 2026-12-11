@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { LegalLinks } from '@/components/legal/LegalPage';
 import { BRAND_NAME } from '@/lib/brand';
+import { WhatsAppContact } from '@/components/landing/WhatsAppContact';
 
 /** The last call to start, then the footer. */
 export function FinalCta() {
   return (
     <>
       <section className="px-5 pb-18 sm:px-8 lg:pb-28">
-        <div className="sticker mx-auto flex max-w-[1120px] flex-col items-start gap-6 rounded-[32px] bg-chip px-6 py-12 sm:px-12 lg:flex-row lg:items-center lg:justify-between">
-          <h2 className="max-w-[36rem] font-heading text-[2.125rem] leading-[1.02] font-extrabold tracking-[-0.02em] sm:text-5xl">
+        <div className="sticker mx-auto flex max-w-[1120px] flex-col items-start gap-6 rounded-[32px] bg-cinnamon px-6 py-12 sm:px-12 lg:flex-row lg:items-center lg:justify-between">
+          <h2 className="max-w-[36rem] font-heading text-[2.125rem] leading-[1.08] font-extrabold sm:text-5xl">
             Start taking orders in one link today
           </h2>
-          <Link href="/signup" className="btn-sticker shrink-0 rounded-full bg-cardamom px-7 py-4 text-lg font-semibold text-white">
+          <Link href="/signup" className="btn-sticker shrink-0 rounded-full bg-sienna px-7 py-4 text-lg font-semibold text-white">
             Start free
           </Link>
         </div>
@@ -21,7 +22,8 @@ export function FinalCta() {
           <p className="font-heading text-base font-extrabold text-sign">{BRAND_NAME}</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-sign">
             <Link href="/themes">Designs</Link>
-            <Link href="/login">Baker login</Link>
+            <Link href="/login">Log in</Link>
+            <WhatsAppContact variant="footer" />
           </nav>
           <LegalLinks lead="Read our" />
         </div>

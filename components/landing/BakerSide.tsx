@@ -15,7 +15,7 @@ export function BakerSide() {
   return (
     <section className="mx-auto grid max-w-[1120px] gap-12 px-5 py-18 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-28">
       <div className="reveal">
-        <h2 className="font-heading text-[2.125rem] leading-[1.05] font-extrabold tracking-[-0.02em] sm:text-[2.875rem]">
+        <h2 className="font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
           Your side of the counter
         </h2>
         <p className="mt-4 max-w-[32rem] text-[17px] leading-[1.55] text-steel sm:text-lg">
@@ -25,7 +25,7 @@ export function BakerSide() {
         <ul className="mt-8 space-y-3">
           {POINTS.map((point) => (
             <li key={point} className="flex gap-3 text-[16px] leading-[1.5]">
-              <span aria-hidden="true" className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-halwa" />
+              <span aria-hidden="true" className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-sienna" />
               {point}
             </li>
           ))}

@@ -6,8 +6,10 @@ import { useState } from 'react';
 import { ArrowRight, Minus, Plus, Star } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
-import type { Product } from '@/lib/types';
+import type { BoxDefinition, Product } from '@/lib/types';
+import { boxSizesText, lowestBoxPricePaise } from '@/lib/box-sizes';
 import { ProductVisual } from '@/components/ui/ProductVisual';
+import { DietMark } from '@/components/ui/DietMark';
 import { useBump } from '@/lib/anim/use-bump';
 
 interface ProductCardProps {
@@ -20,6 +22,11 @@ interface ProductCardProps {
   onSetSimpleQty: (productId: string, qty: number) => void;
   onOpenOptions: (product: Product) => void;
   onAddToBox: (product: Product, sourceEl?: HTMLElement | null) => void;
+  /** Box items: the box they come in, so the card shows the box price, not a piece price. */
+  box?: BoxDefinition;
+  /** How many of this item are in the box being filled. */
+  boxQty?: number;
+  onRemoveFromBox?: (product: Product) => void;
 }
 
 /**
@@ -34,16 +41,22 @@ export function ProductCard({
   onSetSimpleQty,
   onOpenOptions,
   onAddToBox,
+  box,
+  boxQty = 0,
+  onRemoveFromBox,
 }: ProductCardProps) {
   const t = useT();
   // "Added" bounces: the quantity pops each time it goes up; the box button's plus pops per tap.
   const qtyBump = useBump(simpleQty);
   const [boxTaps, setBoxTaps] = useState(0);
   const egglessOption = hasEgglessOption(product);
-  const priceText =
-    product.orderStyle === 'enquiry'
+  const boxed = product.orderStyle === 'box' && box !== undefined;
+  const priceText = boxed
+    ? `from ${formatInr(lowestBoxPricePaise(box))}`
+    : product.orderStyle === 'enquiry'
       ? `From ${formatInr(product.pricePaise)}`
       : formatInr(product.pricePaise);
+  const unitText = boxed ? `Boxes of ${boxSizesText(box)}` : product.unit;
 
   const findVisual = (target: EventTarget & HTMLElement) =>
     target.closest('article')?.querySelector<HTMLElement>('[data-product-visual]') ?? null;
@@ -76,32 +89,19 @@ export function ProductCard({
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`inline-flex h-4 w-4 items-center justify-center rounded-[4px] border ${
-              product.veg ? 'border-success' : 'border-accent'
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                product.veg ? 'bg-success' : 'bg-accent'
-              }`}
-            />
-          </span>
+          <DietMark product={product} />
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-              product.eggless
-                ? 'bg-success/15 text-success-ink'
-                : egglessOption
-                  ? 'border border-success/30 bg-success/10 text-ink/80'
-                  : 'bg-butter text-ink/80'
+              product.eggless ? 'bg-success/15 text-success-ink' : 'bg-butter text-ink/80'
             }`}
           >
-            {product.eggless ? t('eggless') : egglessOption ? t('egglessOption') : t('containsEgg')}
+            {product.eggless ? t('eggless') : t('containsEgg')}
           </span>
-          <span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-[11px] font-medium text-ink/80">
-            {product.veg ? t('veg') : t('nonVeg')}
-          </span>
+          {egglessOption && (
+            <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-ink/80">
+              {t('egglessOption')}
+            </span>
+          )}
           {product.leadHours > 24 && (
             <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
               {product.leadHours}h notice
@@ -124,7 +124,7 @@ export function ProductCard({
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
         <div>
           <p className="text-base font-bold text-ink">{priceText}</p>
-          <p className="text-[11px] text-ink/75">{product.unit}</p>
+          <p className="text-[11px] text-ink/75">{unitText}</p>
         </div>
 
         {product.orderStyle === 'simple' && simpleQty > 0 ? (
@@ -174,6 +174,31 @@ export function ProductCard({
             <span>{t('choose')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
+        ) : product.orderStyle === 'box' && boxQty > 0 ? (
+          <div className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-primary/60 px-2 py-1">
+            <button
+              type="button"
+              onClick={() => onRemoveFromBox?.(product)}
+              aria-label={`Take one ${product.name} out`}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span key={boxTaps} data-testid="box-count" className={`inline-block min-w-4 text-center text-xs font-bold text-ink ${boxTaps > 0 ? 'motion-pop' : ''}`}>
+              {boxQty}
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                setBoxTaps((n) => n + 1);
+                onAddToBox(product, findVisual(e.currentTarget));
+              }}
+              aria-label={`Add one more ${product.name}`}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-ink hover:text-cream"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
         ) : product.orderStyle === 'box' ? (
           <button
             type="button"
@@ -181,9 +206,9 @@ export function ProductCard({
               setBoxTaps((n) => n + 1);
               onAddToBox(product, findVisual(e.currentTarget));
             }}
-            className="inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
+            className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
-            <Plus key={boxTaps} className={`h-3.5 w-3.5 ${boxTaps > 0 ? 'motion-pop' : ''}`} />
+            <Plus className="h-3.5 w-3.5" />
             <span>{t('addToBox')}</span>
           </button>
         ) : (

@@ -54,7 +54,7 @@ describe("TrayStore box validation and multi-shop keys", () => {
 
     expect(store.canCheckout()).toEqual({
       ok: false,
-      reason: "Your tray is empty",
+      reason: "Your basket is empty",
     });
 
     store.startBox(boxDef.id, boxDef.sizes[0].size);
@@ -112,7 +112,7 @@ describe("TrayStore box validation and multi-shop keys", () => {
     ).toHaveLength(1);
     expect(getTrayApi("eroor-demo").canCheckout()).toEqual({
       ok: false,
-      reason: "Your box needs 3 more",
+      reason: "Pick 3 more to fill your box",
     });
 
     shopA.discardOpenBox();
@@ -149,14 +149,16 @@ describe("/menu page & 4 order styles UI", () => {
     });
 
     render(tree);
-    expect(screen.getByText("6-item box builder")).toBeTruthy();
-    expect(screen.getByText("0 of 6")).toBeTruthy();
+    expect(screen.getByText("Box of 6")).toBeTruthy();
+    expect(screen.getByText("Box: 0 of 6")).toBeTruthy();
   });
 
   it("filters by category, occasion, and dietary quick toggles", () => {
     const activeProducts = products.filter((p) => p.active);
     render(<MenuClient shop={config} products={activeProducts} />);
 
+    // Diet, same-day and occasion filters sit behind the Filter button.
+    fireEvent.click(screen.getByRole("button", { name: /Filter/ }));
     // Same day filter should keep only leadHours === 0 items (Whole-Wheat Cinnamon Rolls)
     fireEvent.click(screen.getByRole("button", { name: "Same day" }));
     expect(
@@ -209,14 +211,14 @@ describe("/menu page & 4 order styles UI", () => {
     fireEvent.click(within(simpleCard).getByRole("button", { name: "Add" }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText("View tray (1 items)")).toBeTruthy();
+      expect(screen.getByLabelText("View basket (1 items)")).toBeTruthy();
     });
 
     fireEvent.click(
       within(simpleCard).getByRole("button", { name: "Increase quantity" }),
     );
     await waitFor(() => {
-      expect(screen.getByLabelText("View tray (2 items)")).toBeTruthy();
+      expect(screen.getByLabelText("View basket (2 items)")).toBeTruthy();
     });
 
     // 2. Options item: opens ProductSheet, live price + live plaque text preview
@@ -267,14 +269,14 @@ describe("/menu page & 4 order styles UI", () => {
       within(dialog).getByTestId("cake-plaque-preview").textContent,
     ).toContain("Happy 30th Maya");
     expect(
-      within(dialog).getByRole("button", { name: /Add to tray/i }).textContent,
+      within(dialog).getByRole("button", { name: /Add to basket/i }).textContent,
     ).toContain(formatInr(148000));
 
     fireEvent.click(
-      within(dialog).getByRole("button", { name: /Add to tray/i }),
+      within(dialog).getByRole("button", { name: /Add to basket/i }),
     );
     await waitFor(() => {
-      expect(screen.getByLabelText("View tray (3 items)")).toBeTruthy();
+      expect(screen.getByLabelText("View basket (3 items)")).toBeTruthy();
     });
 
     // 3. Box item: add to box blocks checkout until full, then commitBox unblocks
@@ -285,23 +287,23 @@ describe("/menu page & 4 order styles UI", () => {
       within(macaronCard).getByRole("button", { name: "Add to box" }),
     );
 
-    expect(screen.getByText("1 of 4")).toBeTruthy();
+    expect(within(screen.getByTestId("box-builder")).getByText("Box: 1 of 4")).toBeTruthy();
     const trayPanel = screen.getByTestId("tray-panel");
     const checkoutBtn = within(trayPanel).getByRole("button", {
       name: "Check out",
     });
     expect((checkoutBtn as HTMLButtonElement).disabled).toBe(true);
-    expect(trayPanel.textContent).toContain("Your box needs 3 more");
+    expect(trayPanel.textContent).toContain("Pick 3 more to fill your box");
 
     const boxSection = screen.getByTestId("box-builder");
     const fillButtons = within(boxSection).getAllByRole("button", {
-      name: "Fill box with this",
+      name: /^Fill box with /,
     });
     fireEvent.click(fillButtons[0]);
-    expect(screen.getByText("4 of 4")).toBeTruthy();
+    expect(within(boxSection).getByText("Box: 4 of 4")).toBeTruthy();
 
     fireEvent.click(
-      within(boxSection).getByRole("button", { name: /Add box to tray/i }),
+      within(boxSection).getByRole("button", { name: /Add box to basket/i }),
     );
     await waitFor(() => {
       expect(
@@ -355,18 +357,18 @@ describe("/menu page & 4 order styles UI", () => {
 
     // Clicking box size pill before adding box items should only preview size, not block checkout
     fireEvent.click(screen.getByRole("button", { name: /Box of 6/i }));
-    expect(screen.getByText("6-item box builder")).toBeTruthy();
+    expect(screen.getByText("Box of 6")).toBeTruthy();
     expect(getTrayApi("eroor-demo").openBox).toBeNull();
     expect(getTrayApi("eroor-demo").canCheckout()).toEqual({ ok: true });
 
     // Open MobileTrayBar review sheet and verify Escape closes it
     const mobileBar = screen.getByTestId("mobile-tray-bar");
-    fireEvent.click(within(mobileBar).getByText(/Review tray/i));
-    expect(screen.getByRole("dialog", { name: "Review tray" })).toBeTruthy();
+    fireEvent.click(within(mobileBar).getByText(/See your basket/i));
+    expect(screen.getByRole("dialog", { name: "Your basket" })).toBeTruthy();
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => {
-      expect(screen.queryByRole("dialog", { name: "Review tray" })).toBeNull();
+      expect(screen.queryByRole("dialog", { name: "Your basket" })).toBeNull();
     });
   });
 

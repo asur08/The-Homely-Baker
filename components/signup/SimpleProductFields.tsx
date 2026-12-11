@@ -95,7 +95,7 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
               value={value.orderStyle}
               onChange={(e) => set('orderStyle', e.target.value as ProductDraft['orderStyle'])}
             >
-              <option value="simple">Add to tray at this price</option>
+              <option value="simple">Add to basket at this price</option>
               <option value="enquiry">Ask for a quote (custom)</option>
             </select>
           </label>
@@ -119,9 +119,12 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
             </label>
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" checked={value.veg} onChange={(e) => set('veg', e.target.checked)} />
-              Vegetarian
+              No meat or fish
             </label>
           </div>
+          <p className="text-xs text-ink/70 sm:col-span-2">
+            Items with egg get the brown non-veg mark by law, even with no meat. Eggless items with no meat get the green mark.
+          </p>
         </>
       )}
     </div>

@@ -95,6 +95,7 @@ export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; c
     closedDays: [...input.closedDays].sort(),
     bookingWindowDays: 30,
     customLeadDays: input.customLeadDays,
+    ...(input.advancePercent !== undefined ? { advancePercent: input.advancePercent } : {}),
     minDeliveryOrderPaise: 0,
     deliveryZones: input.deliveryZones.map((z, i) => ({ id: `zone-${i + 1}`, label: z.label.trim(), feePaise: z.feePaise })),
     slots: input.slots.map((s, i) => ({ id: `slot-${i + 1}`, label: s.label.trim(), capacity: s.capacity })),

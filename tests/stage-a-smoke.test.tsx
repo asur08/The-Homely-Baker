@@ -28,7 +28,8 @@ describe('Stage A smoke', () => {
   it('the landing page links to sign-up and baker login', () => {
     render(<PlatformPage />);
     expect(screen.getAllByRole('link', { name: 'Start free' })[0].getAttribute('href')).toBe('/signup');
-    expect(screen.getByRole('link', { name: 'Baker login' }).getAttribute('href')).toBe('/login');
+    // One login label everywhere (header and footer).
+    for (const link of screen.getAllByRole('link', { name: 'Log in' })) expect(link.getAttribute('href')).toBe('/login');
   });
 
   it('the demo kitchen opens without login', async () => {

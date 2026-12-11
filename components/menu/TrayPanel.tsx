@@ -21,6 +21,8 @@ interface TrayContentsProps {
   onCheckout: () => void;
   /** Products the baker marked sold out, by IST date. */
   soldOutProductIdsByDay?: Record<string, string[]>;
+  /** The main button's words ("Check out" on the side panel, "Continue" in the phone sheet). */
+  actionLabel?: string;
 }
 
 /**
@@ -38,6 +40,7 @@ export function TrayContents({
   onClearTray,
   onCheckout,
   soldOutProductIdsByDay,
+  actionLabel,
 }: TrayContentsProps) {
   const t = useT();
   const productMap = new Map(products.map((p) => [p.id, p]));
@@ -55,7 +58,7 @@ export function TrayContents({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShoppingBag className="h-4 w-4 text-accent" />
-          <h2 className="font-heading text-base font-semibold text-ink">Your tray</h2>
+          <h2 className="font-heading text-base font-semibold text-ink">{t('yourTray')}</h2>
         </div>
         {(lines.length > 0 || openBox) && (
           <button
@@ -71,12 +74,12 @@ export function TrayContents({
       {openBox && (
         <div className="rounded-[var(--radius-tile)] border border-accent/35 bg-accent/10 px-3.5 py-2.5 text-xs text-ink">
           <p className="font-semibold">
-            Box in progress ({openBox.slots.filter(Boolean).length}/{openBox.size})
+            Box: {openBox.slots.filter(Boolean).length} of {openBox.size}
           </p>
           <p className="mt-0.5 text-ink/80">
             {openBox.slots.some((s) => s === null)
               ? checkoutState.reason
-              : 'Box full — click "Add box to tray" in the builder.'}
+              : 'Your box is full. Tap "Add box to basket".'}
           </p>
         </div>
       )}
@@ -107,7 +110,7 @@ export function TrayContents({
                     <button
                       type="button"
                       onClick={() => onRemoveLine(index)}
-                      aria-label="Remove box from tray"
+                      aria-label="Remove box from basket"
                       className="text-ink/50 hover:text-accent"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -189,7 +192,7 @@ export function TrayContents({
           onClick={onCheckout}
           className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {t('checkOut')}
+          {actionLabel ?? t('checkOut')}
         </button>
         {blockedReason && (
           <p className="text-center text-xs font-medium text-accent">{blockedReason}</p>

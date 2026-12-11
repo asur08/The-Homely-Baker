@@ -91,6 +91,7 @@ export const config: ShopConfig = {
     },
   ],
   sameDayCutoff: '11:00',
+  advancePercent: 50,
   closedDays: [],
   bookingWindowDays: 14,
   customLeadDays: 3,

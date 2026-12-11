@@ -36,6 +36,21 @@ export function RulesStep({ state, update }: StepProps) {
         </label>
       </div>
 
+      <label className={labelClass}>
+        <span>Advance customers pay by UPI (%)</span>
+        <input
+          type="number"
+          min={0}
+          max={100}
+          className={fieldClass}
+          value={state.advancePercent}
+          onChange={(e) => update({ advancePercent: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })}
+        />
+        <span className={hintClass}>
+          Customers see this at checkout and get a UPI link for it once you confirm. 0 means they pay in full after you confirm.
+        </span>
+      </label>
+
       <fieldset className="space-y-1.5">
         <legend className="text-sm font-medium">Closed on</legend>
         <div className="flex flex-wrap gap-2">

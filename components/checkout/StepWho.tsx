@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { normalizeIndianPhone } from '@/lib/tray-format';
 import { ReminderFields, reminderError, type ReminderDraft } from '@/components/checkout/ReminderFields';
+import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 
 export interface StepWhoValues {
   customerName: string;
@@ -30,6 +31,16 @@ interface FieldErrors {
   note?: string;
   reminder?: string;
 }
+
+const FIELD_IDS = { customerName: 'checkout-name', whatsapp: 'checkout-whatsapp', note: 'checkout-note' } as const;
+const FIELD = 'w-full rounded-[var(--radius-tile)] border bg-cream px-3.5 text-sm text-ink placeholder:text-ink/45 focus:outline-none';
+
+/** Field border: the error colour (and thicker) when the box needs fixing. */
+const border = (error?: string) => (error ? 'border-2 border-accent' : 'border-ink/20 focus:border-ink');
+
+/** Props that mark a field wrong for screen readers and link it to its message. */
+const invalid = (id: string, error?: string) =>
+  error ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-error` } : {};
 
 /**
  * Checkout Step 2: guest customer contact details validated via CheckoutInputSchema.
@@ -68,6 +79,9 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
     }
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      // Take the customer to the first box that needs fixing.
+      const first = (['customerName', 'whatsapp', 'note'] as const).find((k) => nextErrors[k]);
+      if (first) document.getElementById(FIELD_IDS[first])?.focus();
       return;
     }
 
@@ -85,12 +99,18 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
         <input
           id="checkout-name"
           type="text"
+          autoComplete="name"
           value={values.customerName}
           onChange={(e) => onChange({ customerName: e.target.value })}
           placeholder="Full name"
-          className="w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none"
+          {...invalid('checkout-name', errors.customerName)}
+          className={`${FIELD} py-2.5 ${border(errors.customerName)}`}
         />
-        {errors.customerName && <p className="text-xs font-medium text-accent">{errors.customerName}</p>}
+        {errors.customerName && (
+          <p id="checkout-name-error" className="text-xs font-medium text-accent-ink">
+            {errors.customerName}
+          </p>
+        )}
       </div>
 
       <div className="space-y-1">
@@ -101,15 +121,21 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
           id="checkout-whatsapp"
           type="tel"
           inputMode="numeric"
+          autoComplete="tel-national"
           value={values.whatsapp}
           onChange={(e) => onChange({ whatsapp: e.target.value })}
           placeholder="10-digit mobile (e.g. 9847012345)"
-          className="w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none"
+          {...invalid('checkout-whatsapp', errors.whatsapp)}
+          className={`${FIELD} py-2.5 ${border(errors.whatsapp)}`}
         />
         <p className="text-[11px] text-ink/75">
           We send order confirmation and UPI details on WhatsApp — no account needed.
         </p>
-        {errors.whatsapp && <p className="text-xs font-medium text-accent">{errors.whatsapp}</p>}
+        {errors.whatsapp && (
+          <p id="checkout-whatsapp-error" className="text-xs font-medium text-accent-ink">
+            {errors.whatsapp}
+          </p>
+        )}
       </div>
 
       <div className="space-y-1">
@@ -137,9 +163,14 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
           value={values.note}
           onChange={(e) => onChange({ note: e.target.value })}
           placeholder="Allergies, gate code, or gift ribbon note"
-          className="w-full rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3.5 py-2 text-sm text-ink placeholder:text-ink/45 focus:border-ink focus:outline-none"
+          {...invalid('checkout-note', errors.note)}
+          className={`${FIELD} py-2 ${border(errors.note)}`}
         />
-        {errors.note && <p className="text-xs font-medium text-accent">{errors.note}</p>}
+        {errors.note && (
+          <p id="checkout-note-error" className="text-xs font-medium text-accent-ink">
+            {errors.note}
+          </p>
+        )}
       </div>
 
       <ReminderFields
@@ -150,7 +181,7 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
         onChange={(reminder) => onChange({ reminder })}
       />
 
-      <div className="flex items-center gap-3 pt-2">
+      <div data-testid="sheet-actions" className={`flex items-center gap-3 ${SHEET_ACTIONS}`}>
         <button
           type="button"
           onClick={onBack}

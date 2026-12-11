@@ -5,7 +5,8 @@ import { ensureGsapRegistered, Flip, gsap } from "@/lib/anim/gsap";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
 import { getOrderRepository } from "@/lib/repo";
 import { hasEgglessOption } from "@/lib/pricing";
-import { useTrayStore } from "@/lib/tray-store";
+import { dietMark } from "@/lib/diet";
+import { getTrayApi, useTrayStore } from "@/lib/tray-store";
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
 import { BoxBuilder } from "@/components/menu/BoxBuilder";
@@ -24,6 +25,8 @@ export interface MenuClientProps {
   initialCategory?: string;
   initialBox?: string;
   initialSize?: number;
+  /** An item to open straight away (the landing page's sample opens the celebration cake). */
+  initialProduct?: string;
   /** Products the baker marked sold out, by IST date. */
   soldOutProductIdsByDay?: Record<string, string[]>;
   /** Light order page: no GSAP motion (cheap phones). */
@@ -31,7 +34,7 @@ export interface MenuClientProps {
 }
 
 /**
- * Client menu workspace with sticky left-docked Open Box Builder + TrayPanel and curved roll-to-box physics.
+ * The menu: a box builder and basket on the left (stacked above on phones), cards on the right.
  */
 export function MenuClient({
   shop,
@@ -40,6 +43,7 @@ export function MenuClient({
   initialCategory,
   initialBox,
   initialSize,
+  initialProduct,
   soldOutProductIdsByDay,
   lite = false,
 }: MenuClientProps) {
@@ -60,7 +64,9 @@ export function MenuClient({
   const [egglessOnly, setEgglessOnly] = useState(false);
   const [vegOnly, setVegOnly] = useState(false);
   const [sameDayOnly, setSameDayOnly] = useState(false);
-  const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
+  const [sheetProduct, setSheetProduct] = useState<Product | null>(
+    () => products.find((p) => p.id === initialProduct && p.orderStyle === "options" && p.active) ?? null,
+  );
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [inFlightSlots, setInFlightSlots] = useState<number[]>([]);
   const [bestsellerIds, setBestsellerIds] = useState<Set<string>>(
@@ -119,7 +125,7 @@ export function MenuClient({
   const displayOpenBox = mounted ? tray.openBox : null;
   const checkoutState = mounted
     ? tray.canCheckout()
-    : { ok: false, reason: "Your tray is empty" };
+    : { ok: false, reason: "Your basket is empty" };
 
   const simpleQtyById = useMemo(() => {
     const map = new Map<string, number>();
@@ -130,6 +136,15 @@ export function MenuClient({
     return map;
   }, [displayLines]);
 
+  const boxQtyById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const id of displayOpenBox?.slots ?? []) {
+      if (id) map.set(id, (map.get(id) ?? 0) + 1);
+    }
+    return map;
+  }, [displayOpenBox]);
+
+  // Bestsellers first, so the menu opens on what people order most.
   const filteredProducts = useMemo(
     () =>
       products.filter(
@@ -138,10 +153,11 @@ export function MenuClient({
           (activeCategory === "all" || p.category === activeCategory) &&
           (activeOccasion === "all" || p.occasions.includes(activeOccasion)) &&
           (!egglessOnly || p.eggless || hasEgglessOption(p)) &&
-          (!vegOnly || p.veg) &&
+          (!vegOnly || dietMark(p) === 'veg') &&
           (!sameDayOnly || p.leadHours === 0),
-      ),
+      ).sort((a, b) => Number(bestsellerIds.has(b.id)) - Number(bestsellerIds.has(a.id))),
     [
+      bestsellerIds,
       products,
       activeCategory,
       activeOccasion,
@@ -239,7 +255,30 @@ export function MenuClient({
       );
     }
 
-    pushToast(`Added ${product.name} to box`, "info");
+    showBoxCount();
+  };
+
+  // One message that updates as the box fills ("Box: 3 of 4"), never a stack.
+  const showBoxCount = () => {
+    const box = getTrayApi(shop.slug).openBox;
+    if (!box) return;
+    const filled = box.slots.filter(Boolean).length;
+    pushToast(filled === box.size ? `Box full: ${filled} of ${box.size}. Add it to your basket.` : `Box: ${filled} of ${box.size}`, "info");
+  };
+
+  // "Add box" stays tappable: with empty slots it says how many more and shows the box.
+  const commitOrNudge = (pricePaise: number) => {
+    const box = getTrayApi(shop.slug).openBox;
+    const remaining = box ? box.slots.filter((s) => s === null).length : selectedSize;
+    if (!box || remaining > 0) {
+      pushToast(`Pick ${remaining} more to fill your box`, "accent");
+      document.getElementById("box-builder")?.scrollIntoView?.({ behavior: noMotion() ? "auto" : "smooth", block: "start" });
+      pulseLeftBox();
+      return;
+    }
+    setInFlightSlots([]);
+    tray.commitBox(pricePaise);
+    pushToast("Box added to your basket", "success");
   };
 
   const handleBoxQuickAdd = (
@@ -272,6 +311,7 @@ export function MenuClient({
     } else {
       ensureBoxAndRun(boxId, size, () => tray.addToBox(productId));
     }
+    showBoxCount();
   };
 
   const handleFillAssortment = (boxId: string, size: number) => {
@@ -316,7 +356,7 @@ export function MenuClient({
       });
     });
 
-    pushToast("Packed Chef's Signature assortment", "success");
+    showBoxCount();
   };
 
   const gridRef = useRef<HTMLDivElement>(null);
@@ -368,8 +408,14 @@ export function MenuClient({
           Menu &amp; pre-order
         </h1>
         <p className="text-sm text-ink/75">
-          Pick a box size on the left and tap treats on the right—watch them
-          roll straight into your box.
+          {shop.boxes.length > 0 ? (
+            <>
+              <span className="lg:hidden">Pick a box size, then tap treats below.</span>
+              <span className="hidden lg:inline">Pick a box size, then tap treats on the right.</span>
+            </>
+          ) : (
+            "Tap a cake or bake to add it to your basket."
+          )}
         </p>
       </div>
 
@@ -425,11 +471,7 @@ export function MenuClient({
                 })
               }
               onFillAssortment={handleFillAssortment}
-              onCommitBox={(pricePaise) => {
-                setInFlightSlots([]);
-                tray.commitBox(pricePaise);
-                pushToast("Box added to tray", "success");
-              }}
+              onCommitBox={commitOrNudge}
               onDiscardBox={() => {
                 setInFlightSlots([]);
                 tray.discardOpenBox();
@@ -454,6 +496,12 @@ export function MenuClient({
             onSetSimpleQty={tray.setSimpleQty}
             onOpenOptions={setSheetProduct}
             onAddToBox={handleCardAddToBox}
+            boxes={shop.boxes}
+            boxQtyById={boxQtyById}
+            onRemoveFromBox={(product) => {
+              tray.removeFromBox(product.id);
+              showBoxCount();
+            }}
             onResetFilters={() => {
               setActiveCategory("all");
               setActiveOccasion("all");
@@ -467,11 +515,7 @@ export function MenuClient({
 
       <MobileTrayBar
         {...sharedTrayProps}
-        onCommitBox={(pricePaise) => {
-          setInFlightSlots([]);
-          tray.commitBox(pricePaise);
-          pushToast("Box added to tray", "success");
-        }}
+        onCommitBox={commitOrNudge}
       />
 
       <ProductSheet
@@ -481,7 +525,7 @@ export function MenuClient({
         onConfirm={(product, choices, qty) => {
           tray.addOptionsLine(product, choices, qty);
           setSheetProduct(null);
-          pushToast(`Added ${product.name} to tray`, "success");
+          pushToast(`Added ${product.name} to your basket`, "success");
         }}
       />
 

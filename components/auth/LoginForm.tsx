@@ -12,7 +12,7 @@ interface LoginFormProps {
 
 const RESEND_SECONDS = 30;
 const field = 'w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base';
-const button = 'w-full rounded-full bg-ink px-5 py-3 font-semibold text-cream disabled:opacity-50';
+const button = 'w-full rounded-full bg-sienna px-5 py-3 font-semibold text-white disabled:opacity-50';
 
 /** Two-step login: phone or email, then the one-time code. */
 export function LoginForm({ auth, next }: LoginFormProps) {

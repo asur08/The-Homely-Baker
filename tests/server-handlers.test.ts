@@ -105,10 +105,11 @@ describe('handleCreateOrder', () => {
       status: 'new',
       paymentStatus: 'unpaid',
       paidPaise: 0,
-      depositPaise: 0,
       source: 'site',
       createdAt: NOW.toISOString(),
     });
+    // The advance is the shop's (50% in the demo), worked out on the server's total, never the client's.
+    expect(order.depositPaise).toBe(Math.ceil(order.totalPaise / 2 / 100) * 100);
     expect(order.id).toMatch(UUID);
     expect(order.code).toMatch(/^ED-[2-9A-HJKMNP-Z]{4}$/);
     expect(order.accessToken).not.toBe('known');

@@ -1,5 +1,6 @@
 'use client';
 
+import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 import { useT } from '@/components/i18n/LanguageProvider';
 import { useState } from 'react';
 import { Clock, Store, Truck } from 'lucide-react';
@@ -127,6 +128,9 @@ export function StepHow({
             </span>
           </button>
         </div>
+        {values.method === 'pickup' && (
+          <p className="text-xs text-ink/75">Exact address and map link after the baker confirms.</p>
+        )}
         {hasZones && !deliveryAllowed && (
           <p className="text-xs text-accent">
             Add {formatInr(shortfallPaise)} more to unlock delivery (minimum{' '}
@@ -208,13 +212,15 @@ export function StepHow({
 
       {error && <p className="text-xs font-medium text-accent">{error}</p>}
 
-      <button
-        type="button"
-        onClick={handleContinue}
-        className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
-      >
-        Continue
-      </button>
+      <div data-testid="sheet-actions" className={SHEET_ACTIONS}>
+        <button
+          type="button"
+          onClick={handleContinue}
+          className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          Continue
+        </button>
+      </div>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import {
 } from '@/lib/tray-storage';
 import type { Product, TrayLine } from '@/lib/types';
 
+import type { OpenBoxState } from '@/lib/tray-storage';
 export type { OpenBoxState } from '@/lib/tray-storage';
 
 export interface CheckoutCheck {
@@ -30,6 +31,8 @@ export interface TrayStoreState extends PersistedTrayData {
   startBox: (boxId: string, size: number) => void;
   addToBox: (productId: string) => void;
   removeBoxSlot: (slotIndex: number) => void;
+  /** Takes the last-added one of this item out of the open box. */
+  removeFromBox: (productId: string) => void;
   fillBoxWith: (productId: string, size?: number) => void;
   commitBox: (pricePaise: number) => void;
   discardOpenBox: () => void;
@@ -149,6 +152,16 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
           return { openBox: { ...state.openBox, slots: nextSlots } };
         }),
 
+      removeFromBox: (productId) =>
+        commitState((state) => {
+          if (!state.openBox) return {};
+          const idx = state.openBox.slots.lastIndexOf(productId);
+          if (idx === -1) return {};
+          const nextSlots = [...state.openBox.slots];
+          nextSlots[idx] = null;
+          return { openBox: { ...state.openBox, slots: nextSlots } };
+        }),
+
       fillBoxWith: (productId, size) =>
         commitState((state) => {
           if (!state.openBox) return {};
@@ -180,10 +193,10 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
         if (openBox) {
           const remaining = openBox.slots.filter((s) => s === null).length;
           return remaining > 0
-            ? { ok: false, reason: `Your box needs ${remaining} more` }
-            : { ok: false, reason: 'Add your completed box to the tray' };
+            ? { ok: false, reason: `Pick ${remaining} more to fill your box` }
+            : { ok: false, reason: 'Add your full box to the basket' };
         }
-        return lines.length === 0 ? { ok: false, reason: 'Your tray is empty' } : { ok: true };
+        return lines.length === 0 ? { ok: false, reason: 'Your basket is empty' } : { ok: true };
       },
     };
   });
@@ -237,6 +250,14 @@ export function useTrayStore<T>(
 ): TrayStoreState | T {
   const store = getOrCreateTrayStore(slug);
   return useStore(store, selector ?? ((state) => state as unknown as T));
+}
+
+/**
+ * What the basket counter shows everywhere (header and bottom bar): items in the basket, plus the
+ * box being filled as one item once something is in it.
+ */
+export function countBasketItems(lines: TrayLine[], openBox: OpenBoxState | null): number {
+  return countTrayItems(lines) + (openBox && openBox.slots.some(Boolean) ? 1 : 0);
 }
 
 /** Counts total items across tray lines (counting each committed box as 1 item). */

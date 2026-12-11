@@ -11,6 +11,7 @@ interface MenuPageProps {
     category?: string | string[];
     box?: string | string[];
     size?: string | string[];
+    product?: string | string[];
   }>;
 }
 
@@ -51,6 +52,7 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
       initialCategory={firstParam(query.category)}
       initialBox={firstParam(query.box)}
       initialSize={initialSize}
+      initialProduct={firstParam(query.product)}
       soldOutProductIdsByDay={soldOutProductIdsByDay}
       lite={isLightPlan(shop)}
     />

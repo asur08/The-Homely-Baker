@@ -18,11 +18,11 @@ import './globals.css';
 import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
 import { BRAND_NAME } from '@/lib/brand';
 
-// Outfit, Bricolage and Fraunces are used on most pages. The rest belong to shop designs
-// (lib/themes.ts): preload is off, so a page only downloads the faces its design uses.
-const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap' });
-const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' });
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' });
+// Faces for shop designs (lib/themes.ts) and the kitchen. Preload is off, so a page only downloads
+// the faces it actually uses; the platform's own two faces live in app/(platform)/layout.tsx.
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap', preload: false });
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap', preload: false });
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', preload: false });
 const gluten = Gluten({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-gluten' });
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -84,7 +84,7 @@ const fontVariables = [
 
 export const metadata: Metadata = {
   title: `${BRAND_NAME} — order links for Kerala home bakers`,
-  description: 'One order link for your cakes: customers pick a date, choose the cake and pay the deposit by UPI. Free to start, no commission.',
+  description: 'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.',
 };
 
 export default function RootLayout({

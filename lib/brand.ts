@@ -19,3 +19,14 @@ export function brandDomain(): string {
 export function sampleOrderLink(shop = 'yourshop'): string {
   return `${shop}.${brandDomain()}`;
 }
+
+/**
+ * A wa.me link to the platform's own WhatsApp, for bakers with questions. Set
+ * NEXT_PUBLIC_SUPPORT_WHATSAPP (with country code, e.g. +91 98470 12345); until then, null.
+ */
+export function supportWhatsAppUrl(text = 'Hi! I have a question about taking orders with one link.'): string | null {
+  const digits = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? '').replace(/\D/g, '');
+  if (digits.length < 10) return null;
+  const number = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}

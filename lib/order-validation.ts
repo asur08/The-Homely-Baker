@@ -102,7 +102,7 @@ export function validateOrderRequest(
   if (input.lines.length === 0) {
     throw new OrderRejection(
       "empty_tray",
-      "Your tray is empty. Please add something to order.",
+      "Your basket is empty. Please add something to order.",
     );
   }
   if (!settings.takingOrders) {
@@ -130,7 +130,7 @@ export function validateOrderRequest(
   } catch {
     throw new OrderRejection(
       "invalid_items",
-      "Some items in your tray are no longer available. Please review your tray.",
+      "Some items in your basket are no longer available. Please check your basket.",
     );
   }
 
@@ -154,7 +154,7 @@ export function validateOrderRequest(
   if (!days.some((d) => d.date === input.fulfilDate && d.enabled)) {
     throw new OrderRejection(
       "date_unavailable",
-      "Sorry, that date is not available for your tray.",
+      "Sorry, that date is not available for your basket.",
     );
   }
 

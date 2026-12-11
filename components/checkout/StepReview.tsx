@@ -4,11 +4,14 @@ import { useT } from '@/components/i18n/LanguageProvider';
 import { useMemo } from 'react';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { recalculateOrderTotals } from '@/lib/pricing';
+import { advanceFor } from '@/lib/advance';
+import { formatInr } from '@/lib/format';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 import type { StepHowValues } from '@/components/checkout/StepHow';
 import type { StepWhoValues } from '@/components/checkout/StepWho';
 import { LegalLinks } from '@/components/legal/LegalPage';
+import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 
 interface StepReviewProps {
   shop: ShopConfig;
@@ -116,13 +119,7 @@ export function StepReview({
         </div>
       )}
 
-      <div className="flex items-start gap-2 rounded-[var(--radius-tile)] border border-ink/10 bg-primary/35 px-3 py-2.5 text-xs text-ink/85">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-        <p>
-          No online payment now. Payment happens on WhatsApp / UPI once our kitchen confirms your
-          slot.
-        </p>
-      </div>
+      {totals.ok && <AdvanceNote shop={shop} totalPaise={totals.data.totalPaise} method={how.method} />}
 
       {policy && (
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream px-3 py-2.5 text-xs text-ink">
@@ -151,7 +148,7 @@ export function StepReview({
 
       <LegalLinks lead="By placing this order you agree to the" className="text-[11px] text-ink/70" />
 
-      <div className="flex items-center gap-3 pt-1">
+      <div data-testid="sheet-actions" className={`flex items-center gap-3 ${SHEET_ACTIONS}`}>
         <button
           type="button"
           onClick={onBack}
@@ -168,6 +165,33 @@ export function StepReview({
         >
           {submitting ? t('placingOrder') : t('placeOrder')}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** What to pay and when: the advance by UPI once the baker confirms, the rest at pickup or delivery. */
+function AdvanceNote({ shop, totalPaise, method }: { shop: ShopConfig; totalPaise: number; method: 'pickup' | 'delivery' }) {
+  const { advancePaise, balancePaise } = advanceFor(shop, totalPaise);
+  const handover = method === 'delivery' ? 'delivery' : 'pickup';
+  return (
+    <div
+      data-testid="advance-note"
+      className="flex items-start gap-2 rounded-[var(--radius-tile)] border border-ink/10 bg-primary/35 px-3 py-2.5 text-xs text-ink"
+    >
+      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+      <div>
+        {advancePaise > 0 ? (
+          <p className="font-semibold">
+            Advance {formatInr(advancePaise)} by UPI · balance {formatInr(balancePaise)} at {handover}
+          </p>
+        ) : (
+          <p className="font-semibold">Pay {formatInr(totalPaise)} by UPI</p>
+        )}
+        <p className="mt-0.5 text-ink/80">
+          Nothing to pay now. Once {shop.name} confirms your slot, you get a UPI link for the exact amount on WhatsApp
+          and on your order page.
+        </p>
       </div>
     </div>
   );

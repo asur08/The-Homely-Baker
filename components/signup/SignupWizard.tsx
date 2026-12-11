@@ -13,7 +13,7 @@ import { ReviewStep } from '@/components/signup/steps/ReviewStep';
 
 const STEPS = [ShopStep, ContactStep, FssaiStep, RulesStep, ProductsStep, LookStep];
 const REVIEW = STEPS.length;
-const primary = 'rounded-full bg-ink px-6 py-3 font-semibold text-cream disabled:opacity-40';
+const primary = 'rounded-full bg-sienna px-6 py-3 font-semibold text-white disabled:opacity-40';
 
 /** Five short screens plus a review; posts once at the end. */
 export function SignupWizard() {
