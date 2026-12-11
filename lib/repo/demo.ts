@@ -119,6 +119,7 @@ export function createDemoOrderRepository(
         totals,
         now,
         policyText: input.policyAccepted ? config.policies?.cancellation : undefined,
+        advancePercent: config.advancePercent,
       });
 
       writeStorage(ordersKey(slug), [order, ...existing]);

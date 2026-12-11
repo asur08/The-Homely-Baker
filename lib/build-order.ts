@@ -1,3 +1,4 @@
+import { advanceFor } from '@/lib/advance';
 import type { ConvertEnquiryOverrides, CreateOrderInput } from '@/lib/repo/types';
 import type { Enquiry, Order, TrayLine } from '@/lib/types';
 
@@ -13,13 +14,16 @@ export interface BuildSiteOrderParams {
   now: string;
   /** The cancellation policy wording the customer agreed to, if the shop has one. */
   policyText?: string;
+  /** The shop's advance, asked for by UPI once the baker confirms. */
+  advancePercent?: number;
 }
 
 /**
- * Builds a new storefront order: status 'new', unpaid, no deposit, source 'site'.
+ * Builds a new storefront order: status 'new', unpaid, source 'site'. The deposit is the shop's
+ * advance on the server-priced total, paid by UPI once the baker confirms.
  * Only customer fields come from `input`; money comes from `totals`.
  */
-export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals, now, policyText }: BuildSiteOrderParams): Order {
+export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals, now, policyText, advancePercent }: BuildSiteOrderParams): Order {
   return {
     id,
     shopSlug,
@@ -28,7 +32,7 @@ export function buildSiteOrder({ id, shopSlug, code, accessToken, input, totals,
     status: 'new',
     paymentStatus: 'unpaid',
     paidPaise: 0,
-    depositPaise: 0,
+    depositPaise: advanceFor({ advancePercent }, totals.totalPaise).advancePaise,
     customerName: input.customerName,
     whatsapp: input.whatsapp,
     instagram: input.instagram,

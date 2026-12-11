@@ -128,6 +128,7 @@ export const ShopConfigSchema = z.object({
       }),
     )
     .optional(),
+  advancePercent: z.number().int().min(0).max(100).optional(),
   googleRating: z
     .object({
       value: z.number().min(1).max(5),
@@ -391,6 +392,7 @@ export const SignupInputSchema = z.object({
   area: z.string().trim().min(2, 'Enter your area').max(60),
   themePreset: ThemePresetSchema,
   customLeadDays: z.number().int().min(0).max(30),
+  advancePercent: z.number().int().min(0, 'Advance is 0 to 100%').max(100, 'Advance is 0 to 100%').optional(),
   closedDays: z.array(z.number().int().min(0).max(6)),
   sameDayCutoff: TimeHHMM,
   slots: z

@@ -16,6 +16,8 @@ export interface WizardState {
   area: string;
   themePreset: SignupInput['themePreset'];
   customLeadDays: number;
+  /** Share of each order paid as an advance by UPI once the baker confirms. */
+  advancePercent: number;
   closedDays: number[];
   sameDayCutoff: string;
   slots: { label: string; capacity: number }[];
@@ -36,6 +38,7 @@ export const initialWizardState = (): WizardState => ({
   area: '',
   themePreset: 'fresh',
   customLeadDays: 1,
+  advancePercent: 50,
   closedDays: [],
   sameDayCutoff: '12:00',
   slots: [
@@ -82,6 +85,7 @@ export function toSignupInput(s: WizardState): { input: SignupInput } | { error:
     area: s.area,
     themePreset: s.themePreset,
     customLeadDays: s.customLeadDays,
+    advancePercent: s.advancePercent,
     closedDays: s.closedDays,
     sameDayCutoff: s.sameDayCutoff,
     slots: s.slots,
@@ -109,7 +113,7 @@ export function stepProblem(step: number, s: WizardState): string | null {
     case 2:
       return pick(['fssai']);
     case 3: {
-      const area = pick(['area', 'customLeadDays', 'closedDays', 'sameDayCutoff', 'slots']);
+      const area = pick(['area', 'customLeadDays', 'advancePercent', 'closedDays', 'sameDayCutoff', 'slots']);
       if (area) return area;
       for (const z of s.zones) {
         if (!z.label.trim()) return 'Name each delivery area';

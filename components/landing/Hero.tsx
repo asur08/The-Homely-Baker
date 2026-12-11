@@ -11,8 +11,8 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
           Your cake orders, out of the chat and into one link.
         </h1>
         <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.55] text-steel sm:text-lg">
-          Customers pick a date, choose the cake and pay the advance by UPI. You get every order on one board, with
-          the date, flavour and message already filled in.
+          Customers pick a date and choose the cake. You get every order on one board, with the date, flavour and
+          message already filled in, and they pay the advance by UPI once you confirm.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link href="/signup" className="btn-sticker rounded-full bg-cardamom px-6 py-3.5 text-base font-semibold text-white">

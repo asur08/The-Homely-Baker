@@ -84,7 +84,7 @@ const fontVariables = [
 
 export const metadata: Metadata = {
   title: `${BRAND_NAME} — order links for Kerala home bakers`,
-  description: 'One order link for your cakes: customers pick a date, choose the cake and pay the deposit by UPI. Free to start, no commission.',
+  description: 'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.',
 };
 
 export default function RootLayout({

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { BellRing, Check, RotateCcw } from 'lucide-react';
+import { BellRing, RotateCcw } from 'lucide-react';
 
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
 
@@ -37,7 +37,7 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
             <span className="h-2 w-2 rounded-full bg-steel" />
           </div>
           <div className="hero-step rounded-2xl rounded-br-md bg-[#d9f3e4] px-4 py-3 text-[15px] leading-snug" style={at(2.1)}>
-            Yes! Pick your slot and pay the advance here:
+            Yes! Pick your slot and the cake here:
             <span className="mt-1.5 block w-fit rounded-full bg-white px-3 py-1 text-sm font-semibold text-cardamom">
               {orderLink}
             </span>
@@ -60,9 +60,7 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
             <dt className="text-steel">On top</dt>
             <dd>&ldquo;Happy Birthday Ammu&rdquo;</dd>
             <dt className="text-steel">Advance</dt>
-            <dd className="flex items-center gap-1 font-semibold text-cardamom">
-              <Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" /> Paid by UPI
-            </dd>
+            <dd>₹700, UPI link goes out when you confirm</dd>
           </dl>
         </div>
 

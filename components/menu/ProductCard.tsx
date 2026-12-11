@@ -8,6 +8,7 @@ import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
 import type { Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
+import { DietMark } from '@/components/ui/DietMark';
 import { useBump } from '@/lib/anim/use-bump';
 
 interface ProductCardProps {
@@ -76,32 +77,19 @@ export function ProductCard({
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className={`inline-flex h-4 w-4 items-center justify-center rounded-[4px] border ${
-              product.veg ? 'border-success' : 'border-accent'
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                product.veg ? 'bg-success' : 'bg-accent'
-              }`}
-            />
-          </span>
+          <DietMark product={product} />
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-              product.eggless
-                ? 'bg-success/15 text-success-ink'
-                : egglessOption
-                  ? 'border border-success/30 bg-success/10 text-ink/80'
-                  : 'bg-butter text-ink/80'
+              product.eggless ? 'bg-success/15 text-success-ink' : 'bg-butter text-ink/80'
             }`}
           >
-            {product.eggless ? t('eggless') : egglessOption ? t('egglessOption') : t('containsEgg')}
+            {product.eggless ? t('eggless') : t('containsEgg')}
           </span>
-          <span className="rounded-full border border-ink/15 px-2.5 py-0.5 text-[11px] font-medium text-ink/80">
-            {product.veg ? t('veg') : t('nonVeg')}
-          </span>
+          {egglessOption && (
+            <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-ink/80">
+              {t('egglessOption')}
+            </span>
+          )}
           {product.leadHours > 24 && (
             <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
               {product.leadHours}h notice

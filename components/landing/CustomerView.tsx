@@ -7,7 +7,7 @@ import orderDates from '@/public/landing/order-dates.png';
 const FEATURES = [
   { icon: CalendarCheck, title: 'Only dates you can bake for', body: 'Notice days, closed days, cut-off times and sold-out dates are greyed out for them.' },
   { icon: Cake, title: 'Cake options, priced as they pick', body: 'Weight, flavour, eggless and the message on the cake, with the price updating as they go.' },
-  { icon: IndianRupee, title: 'Advance by UPI, straight to you', body: 'They pay from any UPI app. The money comes to your own account.' },
+  { icon: IndianRupee, title: 'Advance by UPI, straight to you', body: 'Once you confirm, they get a UPI link for the exact advance and pay from any UPI app, straight to your account.' },
   { icon: Languages, title: 'Malayalam or English', body: 'One tap switches the page language.' },
 ];
 

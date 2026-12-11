@@ -77,6 +77,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
       totals,
       now: now.toISOString(),
       policyText: shop.config.policies?.cancellation,
+      advancePercent: shop.config.advancePercent,
     };
 
     for (let attempt = 0; ; attempt++) {

@@ -64,7 +64,8 @@ export function buildMonthReport(
   const cancelled = orders.filter((o) => o.status === 'cancelled');
 
   const depositsOwed: DepositOwed[] = live
-    .filter((o) => o.depositPaise > o.paidPaise)
+    // A new order's advance is only due once the baker confirms it.
+    .filter((o) => o.status !== 'new' && o.depositPaise > o.paidPaise)
     .map((o) => ({
       orderId: o.id,
       code: o.code,

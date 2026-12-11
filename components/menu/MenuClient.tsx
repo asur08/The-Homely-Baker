@@ -5,6 +5,7 @@ import { ensureGsapRegistered, Flip, gsap } from "@/lib/anim/gsap";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
 import { getOrderRepository } from "@/lib/repo";
 import { hasEgglessOption } from "@/lib/pricing";
+import { dietMark } from "@/lib/diet";
 import { useTrayStore } from "@/lib/tray-store";
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
@@ -138,7 +139,7 @@ export function MenuClient({
           (activeCategory === "all" || p.category === activeCategory) &&
           (activeOccasion === "all" || p.occasions.includes(activeOccasion)) &&
           (!egglessOnly || p.eggless || hasEgglessOption(p)) &&
-          (!vegOnly || p.veg) &&
+          (!vegOnly || dietMark(p) === 'veg') &&
           (!sameDayOnly || p.leadHours === 0),
       ),
     [

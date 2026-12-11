@@ -7,7 +7,7 @@ const QUESTIONS = [
   },
   {
     q: 'Do you take a cut of my orders?',
-    a: 'No. There is no commission. Customers pay you directly by UPI, to your own UPI ID.',
+    a: 'No. There is no commission. Once you confirm an order, the customer gets a UPI link for the advance and pays you directly, to your own UPI ID.',
   },
   {
     q: 'Can I keep using WhatsApp and Instagram?',
