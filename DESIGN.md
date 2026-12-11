@@ -34,7 +34,8 @@ which `[data-platform]` points at this same palette.
   for Malayalam and English. Hero and final call biggest; section headings one step down.
 - **Body:** Noto Sans Malayalam (`font-sans`), 400/600, 17px on phones, 18px on wide screens,
   line height 1.55, lines under 68 characters.
-- Only these two load on platform pages. Shop faces (root layout) never preload; the design jars
+- Both are stored in `app/(platform)/fonts/` (English and Malayalam file for each) and loaded with
+  `next/font/local`, so a build never depends on Google Fonts. Only these two load on platform pages. Shop faces (root layout) never preload; the design jars
   switch to their own faces only when the shelf is near the screen.
 - No all-caps labels over headings, no single accented word in a headline.
 

@@ -2,12 +2,21 @@
 // UX audit, round 3 ("made for Kerala bakers"): one look, a person to talk to, the product in the
 // hero, Malayalam shown off, and no theme fonts until they're needed.
 import React from 'react';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
 vi.mock('next/link', () => ({
-  default: ({ href, children, prefetch: _p, ...rest }: { href: string; children: React.ReactNode; prefetch?: boolean }) => (
+  default: ({
+    href,
+    children,
+    prefetch: _p,
+    ...rest
+  }: {
+    href: string;
+    children: React.ReactNode;
+    prefetch?: boolean;
+  }) => (
     <a href={href} {...rest}>
       {children}
     </a>
@@ -35,13 +44,28 @@ describe('V1–V3: the Wada No. 263 colours, one look across our own pages', () 
   });
 
   it('draws a Slate focus ring with a gap on every platform page (A1)', () => {
-    expect(css).toMatch(/\[data-platform\] :focus-visible \{\s*outline: 2px solid var\(--color-sign\);\s*outline-offset: 2px;/);
+    expect(css).toMatch(
+      /\[data-platform\] :focus-visible \{\s*outline: 2px solid var\(--color-sign\);\s*outline-offset: 2px;/,
+    );
   });
 
   it('wraps every platform page in the shared look', () => {
     const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
     expect(layout).toContain('data-platform');
-    expect(layout).toContain('Baloo_Chettan_2');
+    expect(layout).toContain('baloo-chettan-2-800-latin.woff2');
+  });
+
+  it('keeps its fonts in the repo so the build never waits on Google Fonts', () => {
+    const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
+    expect(layout).not.toContain('next/font/google');
+    for (const f of [
+      'baloo-chettan-2-800-latin',
+      'baloo-chettan-2-800-malayalam',
+      'noto-sans-malayalam-latin',
+      'noto-sans-malayalam-malayalam',
+    ]) {
+      expect(existsSync(`app/(platform)/fonts/${f}.woff2`)).toBe(true);
+    }
   });
 });
 

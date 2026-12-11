@@ -53,9 +53,9 @@
   --c-butter: #f6dcc3;
   --c-accent: #ae5224;
   --c-success: #2c6650;
-  --font-display: var(--font-baloo);
-  --font-heading: var(--font-baloo);
-  --font-body: var(--font-noto-ml);
+  --font-display: var(--font-baloo-latin), var(--font-baloo-ml);
+  --font-heading: var(--font-baloo-latin), var(--font-baloo-ml);
+  --font-body: var(--font-noto-latin), var(--font-noto-ml);
 }
 /* Shop samples inside platform pages keep their own design. */
 [data-platform] [data-theme] {
