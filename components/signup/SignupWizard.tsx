@@ -19,7 +19,13 @@ const primary = 'rounded-full bg-ink px-6 py-3 font-semibold text-cream disabled
 export function SignupWizard() {
   const router = useRouter();
   const [state, setState] = useState<WizardState>(initialWizardState);
-  const [step, setStep] = useState(0);
+  const [step, setStepValue] = useState(0);
+  // Steps slide in from the side the baker is heading (see .motion-step in globals.css).
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
+  const setStep = (next: number) => {
+    setDirection(next > step ? 'forward' : 'back');
+    setStepValue(next);
+  };
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const sent = useRef(false);
@@ -60,7 +66,9 @@ export function SignupWizard() {
       <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">
         {step < REVIEW ? `Step ${step + 1} of ${STEPS.length} · ${STEP_TITLES[step]}` : 'Check and finish'}
       </p>
-      {Step ? <Step state={state} update={update} /> : built && 'input' in built && <ReviewStep input={built.input} />}
+      <div key={step} data-direction={direction} className="motion-step">
+        {Step ? <Step state={state} update={update} /> : built && 'input' in built && <ReviewStep input={built.input} />}
+      </div>
 
       {(error || (step === REVIEW && problem)) && (
         <p role="alert" className="text-sm font-medium text-accent">

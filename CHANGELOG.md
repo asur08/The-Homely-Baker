@@ -2,6 +2,18 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## [Premium motion and tap effects] — 2026-12-11
+
+- Motion feel per design (`lib/motion.ts`, CSS variables from `themeStyle`): calm for formal designs, a little bounce for semi-formal, playful bounce for playful designs.
+- Every button and button-like link presses in slightly when tapped (CSS only, `app/globals.css`).
+- "Added" bounce on the tray count, the phone tray bar, the card's quantity and the "Add to box" plus (`lib/anim/use-bump.ts`); skipped while a flying item is on its way, since it bounces on landing.
+- Product photos fade and settle in as they load, marked by a tiny head script that works before React starts (`lib/anim/photo-fade.ts`).
+- Item sheet, tray sheet and checkout slide up on phones and settle in on wider screens; checkout and sign-up steps slide the way you are going; toasts rise in.
+- Shop pages fade in when you move between them (`app/s/[slug]/(site)/template.tsx`); the first page shows at once.
+- Landing page cards and the design gallery fade in as they scroll into view, using CSS scroll timelines (no script; older browsers just show them).
+- Design picker cards bounce in their own design's motion feel when picked.
+- Everything respects "reduce motion"; only transform and opacity move, so nothing shifts the layout.
+
 ## [Stage D: customers, money and insights] — 2026-12-10
 
 - Kitchen **Customers** tab (`lib/customers.ts`) with "Coming up in the next 14 days" birthday and anniversary reminders (`lib/occasions.ts`).

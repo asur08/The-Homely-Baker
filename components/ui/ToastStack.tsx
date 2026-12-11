@@ -68,7 +68,7 @@ export function ToastStack() {
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium shadow-[var(--shadow-warm)] ${toneClasses}`}
+            className={`motion-rise pointer-events-auto flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium shadow-[var(--shadow-warm)] ${toneClasses}`}
           >
             {item.tone === 'success' ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" />

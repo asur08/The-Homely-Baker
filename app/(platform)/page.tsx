@@ -88,7 +88,7 @@ export default function PlatformPage() {
             return (
               <div
                 key={item.title}
-                className="rounded-[var(--radius-card)] border border-ink/10 bg-butter/40 p-6 transition-transform duration-200 hover:-translate-y-0.5"
+                className="reveal rounded-[var(--radius-card)] border border-ink/10 bg-butter/40 p-6 transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-ink">
                   <Icon className="h-5 w-5" />

@@ -7,6 +7,7 @@ import { formatInr } from '@/lib/format';
 import { countTrayItems, type CheckoutCheck, type OpenBoxState } from '@/lib/tray-store';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { TrayContents } from '@/components/menu/TrayPanel';
+import { useBump } from '@/lib/anim/use-bump';
 
 interface MobileTrayBarProps {
   shop: ShopConfig;
@@ -30,6 +31,8 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
   const t = useT();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
+  const itemCount = countTrayItems(lines);
+  const bump = useBump(itemCount, true, true);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -42,7 +45,6 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
 
   if (lines.length === 0 && !openBox) return null;
 
-  const itemCount = countTrayItems(lines);
   const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
   const canSubmit = checkoutState.ok && takingOrders;
 
@@ -50,7 +52,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
     <>
       <div
         data-testid="mobile-tray-bar"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-cream/95 px-4 py-3 shadow-[var(--shadow-warm)] backdrop-blur lg:hidden"
+        className="motion-rise fixed inset-x-0 bottom-0 z-40 border-t border-ink/15 bg-cream/95 px-4 py-3 shadow-[var(--shadow-warm)] backdrop-blur lg:hidden"
       >
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <button
@@ -58,7 +60,12 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             onClick={() => setSheetOpen(true)}
             className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-ink">
+            <span
+              key={bump}
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-ink ${
+                bump > 0 ? 'motion-pop' : ''
+              }`}
+            >
               <ShoppingBag className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -107,7 +114,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
 
       {sheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-ink/45 backdrop-blur-xs lg:hidden"
+          className="motion-scrim fixed inset-0 z-50 flex items-end bg-ink/45 backdrop-blur-xs lg:hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSheetOpen(false);
           }}
@@ -116,7 +123,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Review tray"
-            className="max-h-[85vh] w-full overflow-y-auto rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
+            className="motion-sheet max-h-[85vh] w-full overflow-y-auto rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
           >
             <div className="mb-3 flex justify-end">
               <button

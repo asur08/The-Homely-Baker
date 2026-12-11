@@ -43,7 +43,7 @@ export default function ThemesPage() {
               {idsFor(group.mood).map((id) => {
                 const design = THEME_DESIGNS[id];
                 return (
-                  <li key={id} data-testid={`theme-card-${id}`} className="flex flex-col">
+                  <li key={id} data-testid={`theme-card-${id}`} className="reveal flex flex-col">
                     <div className="overflow-hidden rounded-2xl border border-ink/15 shadow-[0_18px_40px_-28px_rgb(0_0_0/0.45)]">
                       <ThemeSample design={design} />
                     </div>

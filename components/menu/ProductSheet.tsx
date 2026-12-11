@@ -83,7 +83,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="motion-scrim fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -92,7 +92,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-sheet-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+        className="motion-sheet max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
