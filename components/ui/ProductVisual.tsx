@@ -2,6 +2,7 @@
 
 import type { ProductShape } from '@/lib/types';
 import { ShapePlaceholder } from '@/components/ui/ShapePlaceholder';
+import { markIfLoaded } from '@/lib/anim/photo-fade';
 
 interface ProductVisualProps {
   productId?: string;
@@ -17,6 +18,7 @@ interface ProductVisualProps {
 
 /**
  * Displays a studio cut-out product image with soft ellipse shadow, falling back to ShapePlaceholder.
+ * The photo fades in once it has loaded (see lib/anim/photo-fade.ts).
  */
 export function ProductVisual({
   productId,
@@ -47,6 +49,10 @@ export function ProductVisual({
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        key={image}
+        ref={markIfLoaded}
+        data-fade=""
+        suppressHydrationWarning
         src={image}
         alt={name}
         loading={priority ? 'eager' : 'lazy'}

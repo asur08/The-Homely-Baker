@@ -2,6 +2,7 @@
 
 import { EASE_POP, ensureGsapRegistered, gsap } from '@/lib/anim/gsap';
 import { prefersReducedMotion } from '@/lib/anim/reduced-motion';
+import { endTrayFlight, startTrayFlight } from '@/lib/anim/use-bump';
 import type { Product } from '@/lib/types';
 
 export interface RollToBoxOptions {
@@ -159,6 +160,7 @@ function runCurvedFlight(
 
   const boxContainer = targetEl.closest<HTMLElement>('[data-testid="box-builder"]');
 
+  startTrayFlight();
   gsap.to(clone, {
     duration: 0.6,
     ease: 'power2.inOut',
@@ -174,6 +176,7 @@ function runCurvedFlight(
     },
     onComplete: () => {
       clone.remove();
+      endTrayFlight();
       onLanded?.();
       requestAnimationFrame(() => {
         const landedTarget = resolveTargetElement(mode, targetSlotIndex) ?? targetEl;

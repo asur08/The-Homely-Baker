@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { ShopConfig, ThemePresetName, ThemeTokens } from '@/lib/types';
+import { motionStyle } from '@/lib/motion';
 
 export type ThemeMood = 'formal' | 'semi-formal' | 'playful';
 
@@ -211,6 +212,8 @@ export function themeStyle(design: ThemeDesign): CSSProperties {
     // Dark designs only take a hint of an item's own colour on big panels, so light text stays readable.
     '--product-tint': isDarkDesign(design) ? '14%' : '100%',
     ...(design.displayWeight ? { '--display-weight': String(design.displayWeight) } : {}),
+    // Calm motion for formal designs, bouncier for playful ones (lib/motion.ts).
+    ...motionStyle(design.mood),
   } as CSSProperties;
 }
 

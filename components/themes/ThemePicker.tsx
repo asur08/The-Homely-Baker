@@ -1,12 +1,17 @@
 'use client';
 
+import { useState, type CSSProperties } from 'react';
+import { motionStyle } from '@/lib/motion';
 import { THEME_DESIGNS, THEME_IDS } from '@/lib/themes';
 import type { ThemePresetName } from '@/lib/types';
 import { ThemeSample } from '@/components/themes/ThemeSample';
 
 const MOOD_LABEL = { formal: 'Formal', 'semi-formal': 'Semi-formal', playful: 'Playful' } as const;
 
-/** Ten designs as radio cards, each with a small live sample. Used in sign-up and Settings. */
+/**
+ * Ten designs as radio cards, each with a small live sample. Used in sign-up and Settings.
+ * Picking a card gives it a small bounce in that design's own motion feel (calm to playful).
+ */
 export function ThemePicker({
   value,
   onChange,
@@ -16,6 +21,7 @@ export function ThemePicker({
   onChange: (id: ThemePresetName) => void;
   name?: string;
 }) {
+  const [picked, setPicked] = useState<ThemePresetName | null>(null);
   return (
     <fieldset className="@container">
       <legend className="sr-only">Shop design</legend>
@@ -26,16 +32,20 @@ export function ThemePicker({
           return (
             <label
               key={id}
+              style={motionStyle(design.mood) as CSSProperties}
               className={`block cursor-pointer overflow-hidden rounded-2xl border-2 transition-colors focus-within:ring-2 focus-within:ring-ink/40 ${
                 checked ? 'border-ink' : 'border-ink/10 hover:border-ink/30'
-              }`}
+              } ${picked === id ? 'motion-pop-soft' : ''}`}
             >
               <input
                 type="radio"
                 name={name}
                 value={id}
                 checked={checked}
-                onChange={() => onChange(id)}
+                onChange={() => {
+                  setPicked(id);
+                  onChange(id);
+                }}
                 className="sr-only"
                 aria-label={`${design.name}, ${MOOD_LABEL[design.mood]}`}
               />

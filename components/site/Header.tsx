@@ -8,6 +8,7 @@ import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useTrayStore } from '@/lib/tray-store';
 import type { ShopConfig } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
+import { useBump } from '@/lib/anim/use-bump';
 
 interface HeaderProps {
   shop: ShopConfig;
@@ -49,6 +50,8 @@ export function Header({ shop }: HeaderProps) {
     ? lines.reduce((sum, line) => sum + (line.type === 'box' ? 1 : line.qty), 0) +
       (openBox && openBox.slots.some(Boolean) ? 1 : 0)
     : 0;
+
+  const trayBump = useBump(trayCount, mounted, true);
 
   const base = `/s/${shop.slug}`;
   const navLinks = [
@@ -99,8 +102,11 @@ export function Header({ shop }: HeaderProps) {
             <ShoppingBag className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{trayLabel}</span>
             <span
+              key={trayBump}
               data-testid="header-tray-count"
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-ink"
+              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-ink ${
+                trayBump > 0 ? 'motion-pop' : ''
+              }`}
             >
               {trayCount}
             </span>

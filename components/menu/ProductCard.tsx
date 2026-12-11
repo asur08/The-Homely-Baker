@@ -2,11 +2,13 @@
 
 import { useT } from '@/components/i18n/LanguageProvider';
 import Link from 'next/link';
+import { useState } from 'react';
 import { ArrowRight, Minus, Plus, Star } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
 import type { Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
+import { useBump } from '@/lib/anim/use-bump';
 
 interface ProductCardProps {
   shopSlug: string;
@@ -34,6 +36,9 @@ export function ProductCard({
   onAddToBox,
 }: ProductCardProps) {
   const t = useT();
+  // "Added" bounces: the quantity pops each time it goes up; the box button's plus pops per tap.
+  const qtyBump = useBump(simpleQty);
+  const [boxTaps, setBoxTaps] = useState(0);
   const egglessOption = hasEgglessOption(product);
   const priceText =
     product.orderStyle === 'enquiry'
@@ -123,7 +128,11 @@ export function ProductCard({
         </div>
 
         {product.orderStyle === 'simple' && simpleQty > 0 ? (
-          <div className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-primary/60 px-2 py-1">
+          <div
+            className={`inline-flex items-center gap-2 rounded-full border border-ink/20 bg-primary/60 px-2 py-1 ${
+              qtyBump > 0 ? 'motion-pop' : ''
+            }`}
+          >
             <button
               type="button"
               onClick={() => onSetSimpleQty(product.id, simpleQty - 1)}
@@ -132,7 +141,12 @@ export function ProductCard({
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-4 text-center text-xs font-bold text-ink">{simpleQty}</span>
+            <span
+              key={qtyBump}
+              className={`inline-block min-w-4 text-center text-xs font-bold text-ink ${qtyBump > 0 ? 'motion-pop' : ''}`}
+            >
+              {simpleQty}
+            </span>
             <button
               type="button"
               onClick={() => onSetSimpleQty(product.id, simpleQty + 1)}
@@ -163,10 +177,13 @@ export function ProductCard({
         ) : product.orderStyle === 'box' ? (
           <button
             type="button"
-            onClick={(e) => onAddToBox(product, findVisual(e.currentTarget))}
+            onClick={(e) => {
+              setBoxTaps((n) => n + 1);
+              onAddToBox(product, findVisual(e.currentTarget));
+            }}
             className="inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus key={boxTaps} className={`h-3.5 w-3.5 ${boxTaps > 0 ? 'motion-pop' : ''}`} />
             <span>{t('addToBox')}</span>
           </button>
         ) : (

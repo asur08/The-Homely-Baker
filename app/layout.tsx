@@ -15,6 +15,7 @@ import {
   Young_Serif,
 } from 'next/font/google';
 import './globals.css';
+import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
 
 // Outfit, Bricolage and Fraunces are used on most pages. The rest belong to shop designs
 // (lib/themes.ts): preload is off, so a page only downloads the faces its design uses.
@@ -91,7 +92,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={fontVariables}>
+    // The head script sets data-motion on <html> before React starts, hence suppressHydrationWarning.
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PHOTO_FADE_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
     </html>
   );

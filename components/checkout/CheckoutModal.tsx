@@ -43,7 +43,13 @@ export function CheckoutModal({
   soldOutProductIdsByDay,
 }: CheckoutModalProps) {
   const t = useT();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStepValue] = useState<1 | 2 | 3>(1);
+  // Which way the last step change went, so the next step slides in from the right side.
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
+  const setStep = (next: 1 | 2 | 3) => {
+    setDirection(next > step ? 'forward' : 'back');
+    setStepValue(next);
+  };
   /** Booked places per slot, for the date they were fetched for. */
   const [booked, setBooked] = useState<{ date: string; bySlot: Record<string, number> } | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
@@ -78,7 +84,8 @@ export function CheckoutModal({
     const justOpened = open && !wasOpenRef.current;
     wasOpenRef.current = open;
     if (!justOpened) return;
-    setStep(1);
+    setStepValue(1);
+    setDirection('forward');
     setCreatedOrder(null);
     setSubmitting(false);
     setSubmitError(null);
@@ -183,14 +190,14 @@ export function CheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="motion-scrim fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkout-modal-title"
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+        className="motion-sheet max-h-[92vh] w-full max-w-lg overflow-x-hidden overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -212,12 +219,19 @@ export function CheckoutModal({
         {!createdOrder && (
           <div className="mt-3 grid grid-cols-3 gap-1.5" aria-hidden="true">
             {[1, 2, 3].map((seg) => (
-              <div key={seg} className={`h-1.5 rounded-full ${seg <= step ? 'bg-accent' : 'bg-ink/15'}`} />
+              <div
+                key={seg}
+                className={`h-1.5 rounded-full transition-colors duration-500 ${seg <= step ? 'bg-accent' : 'bg-ink/15'}`}
+              />
             ))}
           </div>
         )}
 
-        <div className="mt-5">
+        <div
+          key={createdOrder ? 'done' : step}
+          data-direction={direction}
+          className={`mt-5 ${createdOrder ? 'motion-rise' : 'motion-step'}`}
+        >
           {createdOrder ? (
             <SuccessView shop={shop} products={products} order={createdOrder} onClose={onClose} />
           ) : step === 1 ? (
