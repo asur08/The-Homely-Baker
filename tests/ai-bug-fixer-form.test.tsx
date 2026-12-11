@@ -52,6 +52,6 @@ describe('where the form is linked from', () => {
   it('shop footer, landing footer and kitchen header all link to it', () => {
     expect(read('components/site/Footer.tsx')).toContain('href={`${base}/report`}');
     expect(read('components/landing/FinalCta.tsx')).toContain('href="/report?from=/"');
-    expect(read('components/kitchen/KitchenHeader.tsx')).toContain('/report?from=/s/${shop.slug}/kitchen&shop=${shop.slug}');
+    expect(read('components/kitchen/KitchenHeader.tsx')).toContain('/report?from=/s/${shop.slug}/kitchen');
   });
 });

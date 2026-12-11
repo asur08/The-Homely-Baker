@@ -38,7 +38,7 @@ export function KitchenHeader({
               Back to site
             </Link>
             <Link
-              href={`/report?from=/s/${shop.slug}/kitchen&shop=${shop.slug}`}
+              href={`/report?from=/s/${shop.slug}/kitchen`}
               className="hit-area ml-3 inline-flex items-center text-sm font-medium text-ink/75 underline hover:text-ink"
             >
               Report a problem
