@@ -98,7 +98,7 @@ export function createDemoOrderRepository(
         throw new Error(`Shop ${slug} is currently paused and not taking orders`);
       }
       if (input.lines.length === 0) {
-        throw new Error('Cannot create an order with an empty tray');
+        throw new Error('Cannot create an order with an empty basket');
       }
       if (config.policies?.cancellation && input.policyAccepted !== true) {
         throw new Error('Please agree to the cancellation policy.');

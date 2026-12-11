@@ -77,7 +77,7 @@ describe('landing page', () => {
   it('links to the sample shop only in demo mode', async () => {
     vi.stubEnv('NEXT_PUBLIC_DATA_MODE', 'demo');
     await renderPage();
-    expect(screen.getByRole('link', { name: 'See a sample order page' }).getAttribute('href')).toBe('/s/eroor-demo/menu');
+    expect(screen.getByRole('link', { name: 'See a sample order page' }).getAttribute('href')).toBe('/s/eroor-demo/menu?category=cakes&product=signature-celebration-cake');
     cleanup();
     vi.stubEnv('NEXT_PUBLIC_DATA_MODE', 'live');
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://localhost');

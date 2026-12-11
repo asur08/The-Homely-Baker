@@ -320,7 +320,7 @@ export const CheckoutInputSchema = z
     ...FulfilmentFields,
     fulfilDate: DateYYYYMMDD,
     slotId: z.string().max(60).nullable(),
-    lines: z.array(TrayLineSchema).min(1, 'Your tray is empty').max(30, 'At most 30 lines per order'),
+    lines: z.array(TrayLineSchema).min(1, 'Your basket is empty').max(30, 'At most 30 lines per order'),
     /** The customer ticked the shop's cancellation policy (required when the shop has one). */
     policyAccepted: z.boolean().optional(),
     /** Optional birthday or anniversary to be reminded about next year. */

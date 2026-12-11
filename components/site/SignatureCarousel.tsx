@@ -20,7 +20,7 @@ function getActionLabel(style: Product['orderStyle']): string {
   if (style === 'box') return 'Add to a box';
   if (style === 'options') return 'Choose options';
   if (style === 'enquiry') return 'Enquire';
-  return 'Add to tray';
+  return 'Add to basket';
 }
 
 function getActionHref(slug: string, product: Product): string {

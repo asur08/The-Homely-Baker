@@ -16,7 +16,8 @@ import { FinalCta } from '@/components/landing/FinalCta';
  */
 export default function PlatformPage() {
   const demo = !isLiveMode();
-  const sampleHref = demo ? '/s/eroor-demo/menu' : null;
+  // The hero tells a celebration-cake story, so the sample opens on that cake.
+  const sampleHref = demo ? '/s/eroor-demo/menu?category=cakes&product=signature-celebration-cake' : null;
 
   return (
     <main data-landing className="min-h-screen bg-paper font-sans text-sign antialiased">

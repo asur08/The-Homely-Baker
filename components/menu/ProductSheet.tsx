@@ -169,7 +169,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
               type="submit"
               className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
             >
-              Add to tray · {formatInr(unitPaise * qty)}
+              Add to basket · {formatInr(unitPaise * qty)}
             </button>
           </div>
         </form>

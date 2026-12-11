@@ -1,6 +1,7 @@
 'use client';
 
-import type { Product } from '@/lib/types';
+import type { BoxDefinition, Product } from '@/lib/types';
+import { boxForProduct } from '@/lib/box-sizes';
 import { ProductCard } from '@/components/menu/ProductCard';
 
 interface MenuProductGridProps {
@@ -14,6 +15,10 @@ interface MenuProductGridProps {
   onOpenOptions: (product: Product) => void;
   onAddToBox: (product: Product, sourceEl?: HTMLElement | null) => void;
   onResetFilters: () => void;
+  boxes?: BoxDefinition[];
+  /** How many of each item are in the box being filled. */
+  boxQtyById?: Map<string, number>;
+  onRemoveFromBox?: (product: Product) => void;
 }
 
 /**
@@ -29,6 +34,9 @@ export function MenuProductGrid({
   onOpenOptions,
   onAddToBox,
   onResetFilters,
+  boxes = [],
+  boxQtyById,
+  onRemoveFromBox,
 }: MenuProductGridProps) {
   if (products.length === 0) {
     return (
@@ -58,6 +66,9 @@ export function MenuProductGrid({
           onSetSimpleQty={(id, qty) => onSetSimpleQty(id, qty, product.pricePaise)}
           onOpenOptions={onOpenOptions}
           onAddToBox={onAddToBox}
+          box={product.orderStyle === 'box' ? boxForProduct(boxes, product) : undefined}
+          boxQty={boxQtyById?.get(product.id) ?? 0}
+          onRemoveFromBox={onRemoveFromBox}
         />
       ))}
     </div>

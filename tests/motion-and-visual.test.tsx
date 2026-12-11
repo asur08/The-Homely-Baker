@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { prefersReducedMotion } from '@/lib/anim/reduced-motion';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { PrepListView } from '@/components/kitchen/PrepListView';
@@ -118,6 +118,6 @@ describe('motion safety, ProductVisual fallback, and PrepListView aggregation', 
     expect(slots).toHaveLength(6);
 
     fireEvent.click(screen.getByRole('button', { name: /Chef's mix/i }));
-    expect(screen.getByText('6 of 6')).toBeTruthy();
+    expect(within(screen.getByTestId('box-builder')).getByText('Box: 6 of 6')).toBeTruthy();
   });
 });

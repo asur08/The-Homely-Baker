@@ -103,6 +103,16 @@ export function CheckoutModal({
     }));
   }, [open, shop.deliveryZones, leadTime.earliestDate]);
 
+  // While the sheet is open the page behind it stays still (scrolling moves the sheet, not the menu).
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -209,7 +219,7 @@ export function CheckoutModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkout-modal-title"
-        className="motion-sheet max-h-[92vh] w-full max-w-lg overflow-x-hidden overflow-y-auto rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+        className="motion-sheet max-h-[92dvh] w-full max-w-lg overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

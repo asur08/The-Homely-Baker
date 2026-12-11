@@ -22,9 +22,8 @@ export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   push: (message, tone = 'info') => {
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    set((state) => ({
-      toasts: [...state.toasts.slice(-3), { id, message, tone }],
-    }));
+    // One message at a time: a new one replaces the last instead of stacking over the menu.
+    set({ toasts: [{ id, message, tone }] });
   },
   dismiss: (id) => {
     set((state) => ({

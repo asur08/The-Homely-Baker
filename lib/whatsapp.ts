@@ -128,7 +128,7 @@ export function buildOrderMessage(
     `Subtotal: ${formatInr(order.subtotalPaise)}`,
     ...(order.deliveryPaise > 0 ? [`Delivery: ${formatInr(order.deliveryPaise)}`] : []),
     `Total: ${formatInr(order.totalPaise)}`,
-    ...(order.depositPaise > 0 ? [`Deposit: ${formatInr(order.depositPaise)}`] : []),
+    ...(order.depositPaise > 0 ? [`Advance (by UPI once confirmed): ${formatInr(order.depositPaise)}`] : []),
     ...(order.note ? [`Note: ${order.note}`] : []),
     '',
     trackAndPayLine(config.slug, order, origin),
@@ -193,6 +193,10 @@ export function buildWhatsAppBackupOrderUrl(config: ShopConfig, draft: BackupOrd
 export function buildWhatsAppCustomerOrderUrl(config: ShopConfig, order: Order, origin: string): string {
   const parts = [
     `Hi ${order.customerName}, this is ${config.name} about your order ${order.code}.`,
+    ...(order.paymentStatus === 'unpaid' && order.depositPaise > 0
+      ? [`Advance to pay: ${formatInr(order.depositPaise)} (UPI link below)`]
+      : []),
+    ...(order.method === 'pickup' ? [`Pickup from: ${config.address}`, `Map: ${config.mapsUrl}`] : []),
     trackAndPayLine(config.slug, order, origin),
   ];
   return buildWaUrl(order.whatsapp, parts.join('\n'));

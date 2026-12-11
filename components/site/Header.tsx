@@ -5,7 +5,7 @@ import { LanguageToggle } from '@/components/i18n/LanguageToggle';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X } from 'lucide-react';
-import { useTrayStore } from '@/lib/tray-store';
+import { countBasketItems, useTrayStore } from '@/lib/tray-store';
 import type { ShopConfig } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { useBump } from '@/lib/anim/use-bump';
@@ -46,10 +46,7 @@ export function Header({ shop }: HeaderProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const trayCount = mounted
-    ? lines.reduce((sum, line) => sum + (line.type === 'box' ? 1 : line.qty), 0) +
-      (openBox && openBox.slots.some(Boolean) ? 1 : 0)
-    : 0;
+  const trayCount = mounted ? countBasketItems(lines, openBox) : 0;
 
   const trayBump = useBump(trayCount, mounted, true);
 
@@ -59,7 +56,7 @@ export function Header({ shop }: HeaderProps) {
     { href: `${base}/menu`, label: t('menu') },
     ...(shop.occasions.length > 0 ? [{ href: `${base}/custom`, label: t('customCake') }] : []),
   ];
-  const trayLabel = shop.boxes.length > 0 && shop.occasions.length === 0 ? t('yourBox') : t('yourTray');
+  const trayLabel = t('yourTray');
 
   return (
     <header
@@ -96,7 +93,7 @@ export function Header({ shop }: HeaderProps) {
           <LanguageToggle className="hidden sm:inline-flex" />
           <TransitionLink
             href={`${base}/menu`}
-            aria-label={`View tray (${trayCount} items)`}
+            aria-label={`View basket (${trayCount} items)`}
             className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-200 hover:-translate-y-0.5 sm:text-sm"
           >
             <ShoppingBag className="h-3.5 w-3.5" />

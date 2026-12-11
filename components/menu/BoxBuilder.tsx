@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ChevronDown, Sparkles, Trash2, Wand2, X } from 'lucide-react';
+import { Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react';
+import { boxSizesText } from '@/lib/box-sizes';
 import { formatInr } from '@/lib/format';
 import type { OpenBoxState } from '@/lib/tray-store';
 import type { BoxDefinition, Product } from '@/lib/types';
@@ -24,7 +24,8 @@ interface BoxBuilderProps {
 }
 
 /**
- * Left-docked tactile open pastry box canvas with compartment wells, quick flavour tray, and assortment auto-fill.
+ * The box being filled: size, the slots, every flavour as a one-tap row, and one "Add box" button.
+ * On phones, before a box is started, only the size row shows, so the menu starts sooner.
  */
 export function BoxBuilder({
   boxes,
@@ -41,8 +42,6 @@ export function BoxBuilder({
   onCommitBox,
   onDiscardBox,
 }: BoxBuilderProps) {
-  const [quickListOpen, setQuickListOpen] = useState(true);
-
   const activeBoxDef =
     boxes.find((b) => b.id === (openBox?.boxId ?? selectedBoxId)) ?? boxes[0];
 
@@ -74,7 +73,8 @@ export function BoxBuilder({
   return (
     <section
       data-testid="box-builder"
-      className={`overflow-hidden rounded-[26px] border-2 bg-cream shadow-[var(--shadow-warm)] transition-colors duration-300 ${
+      id="box-builder"
+      className={`scroll-mt-24 overflow-hidden rounded-[26px] border-2 bg-cream shadow-[var(--shadow-warm)] transition-colors duration-300 ${
         remaining === 0 ? 'border-accent' : 'border-ink/20'
       }`}
     >
@@ -87,13 +87,14 @@ export function BoxBuilder({
               <span>{activeBoxDef.name}</span>
             </p>
             <h2 className="mt-0.5 font-display text-lg font-bold leading-tight text-ink sm:text-xl">
-              {sizeOption.size}-item box builder
+              Box of {sizeOption.size}
             </h2>
+            <p className="mt-0.5 text-xs text-ink/80">Sold in boxes of {boxSizesText(activeBoxDef)}</p>
           </div>
 
           <div className="flex items-center gap-1.5">
             <span className="rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-ink shadow-xs">
-              {filledCount} of {slots.length}
+              Box: {filledCount} of {slots.length}
             </span>
             {openBox && (
               <button
@@ -149,11 +150,11 @@ export function BoxBuilder({
         </div>
       </div>
 
-      {/* Tactile open pastry tray interior */}
-      <div className="p-4">
+      {/* The open box. Phones see it once a box is started. */}
+      <div className={`p-4 ${openBox ? '' : 'hidden lg:block'}`}>
         <div className="rounded-[20px] border border-ink/15 bg-butter/45 p-3.5 shadow-inner">
           <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-ink/70">
-            <span>Tap items on the right to roll them in</span>
+            <span>Tap a treat to add it. Tap a filled slot to take it out.</span>
             {onFillAssortment && remaining > 0 && boxProducts.length > 1 && (
               <button
                 type="button"
@@ -227,73 +228,48 @@ export function BoxBuilder({
           </div>
         </div>
 
-        {/* Collapsible quick flavour fill controls */}
-        <div className="mt-3">
-          <button
-            type="button"
-            onClick={() => setQuickListOpen((v) => !v)}
-            className="flex w-full items-center justify-between rounded-xl px-1.5 py-1 text-left text-[11px] font-semibold text-ink/70 hover:text-ink"
-          >
-            <span>Quick-pick box flavours ({boxProducts.length})</span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform ${quickListOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
-
-          {quickListOpen && (
-            <div className="mt-2 max-h-44 space-y-1.5 overflow-y-auto pr-1">
-              {boxProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-ink/10 bg-butter/30 px-2.5 py-1.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-ink">{product.name}</p>
-                    <p className="text-[10px] text-ink/75">
-                      {product.eggless ? 'Eggless' : 'Contains egg'}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => onAddToBox(product.id, activeBoxDef.id, sizeOption.size)}
-                      className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-ink hover:bg-ink hover:text-cream"
-                    >
-                      +1
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onFillBoxWith(product.id, activeBoxDef.id, sizeOption.size)}
-                      className="rounded-full border border-ink/20 bg-cream px-2 py-0.5 text-[10px] font-medium text-ink hover:bg-butter"
-                    >
-                      Fill box with this
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Every flavour, one tap each. "Fill box" is the quieter second choice. */}
+        <ul data-testid="quick-pick" className="mt-3 space-y-1.5">
+          {boxProducts.map((product) => (
+            <li key={product.id} className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onAddToBox(product.id, activeBoxDef.id, sizeOption.size)}
+                aria-label={`Add one ${product.name}`}
+                className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-ink/10 bg-butter/30 px-2.5 py-2 text-left hover:bg-butter/60"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-semibold text-ink">{product.name}</span>
+                  <span className="block text-[11px] text-ink/75">{product.eggless ? 'Eggless' : 'Contains egg'}</span>
+                </span>
+                <Plus className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onFillBoxWith(product.id, activeBoxDef.id, sizeOption.size)}
+                aria-label={`Fill box with ${product.name}`}
+                className="shrink-0 px-1 text-[11px] font-medium text-ink/75 underline underline-offset-2 hover:text-ink"
+              >
+                Fill box
+              </button>
+            </li>
+          ))}
+        </ul>
 
         {/* Status & commit footer */}
         <div className="mt-4 space-y-2 border-t border-ink/10 pt-3">
           <p className="text-center text-xs font-medium text-ink/75">
             {remaining > 0
-              ? `Pick ${remaining} more ${remaining === 1 ? 'item' : 'items'} to complete your box.`
-              : 'Box is packed and ready to add to your tray.'}
+              ? `Pick ${remaining} more to fill your box.`
+              : 'Your box is full and ready for the basket.'}
           </p>
 
           <button
             type="button"
-            disabled={remaining > 0}
             onClick={() => onCommitBox(sizeOption.pricePaise)}
-            className={`w-full rounded-full px-4 py-2.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
-              remaining === 0
-                ? 'bg-accent text-cream shadow-[var(--shadow-warm)] hover:-translate-y-0.5'
-                : 'bg-ink text-cream'
-            }`}
+            className="w-full rounded-full bg-ink px-4 py-3 text-sm font-semibold text-cream transition-transform hover:-translate-y-0.5"
           >
-            Add box to tray · {formatInr(sizeOption.pricePaise)}
+            Add box to basket · {formatInr(sizeOption.pricePaise)}
           </button>
         </div>
       </div>

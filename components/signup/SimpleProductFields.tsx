@@ -95,7 +95,7 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
               value={value.orderStyle}
               onChange={(e) => set('orderStyle', e.target.value as ProductDraft['orderStyle'])}
             >
-              <option value="simple">Add to tray at this price</option>
+              <option value="simple">Add to basket at this price</option>
               <option value="enquiry">Ask for a quote (custom)</option>
             </select>
           </label>

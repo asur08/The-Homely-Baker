@@ -11,6 +11,7 @@ import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 import type { StepHowValues } from '@/components/checkout/StepHow';
 import type { StepWhoValues } from '@/components/checkout/StepWho';
 import { LegalLinks } from '@/components/legal/LegalPage';
+import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 
 interface StepReviewProps {
   shop: ShopConfig;
@@ -147,7 +148,7 @@ export function StepReview({
 
       <LegalLinks lead="By placing this order you agree to the" className="text-[11px] text-ink/70" />
 
-      <div className="flex items-center gap-3 pt-1">
+      <div data-testid="sheet-actions" className={`flex items-center gap-3 ${SHEET_ACTIONS}`}>
         <button
           type="button"
           onClick={onBack}

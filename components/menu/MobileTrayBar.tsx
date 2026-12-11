@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ChevronUp, ShoppingBag, X } from "lucide-react";
 import { formatInr } from "@/lib/format";
 import {
-  countTrayItems,
+  countBasketItems,
   type CheckoutCheck,
   type OpenBoxState,
 } from "@/lib/tray-store";
@@ -31,13 +31,14 @@ interface MobileTrayBarProps {
 }
 
 /**
- * Sticky 375px mobile bottom tray bar with expandable review sheet.
+ * Phone bottom bar: the basket count and total, "Add box" while a box is filling, and "Check out",
+ * which opens the basket first so customers see what they're ordering before the checkout steps.
  */
 export function MobileTrayBar(props: MobileTrayBarProps) {
   const t = useT();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
-  const itemCount = countTrayItems(lines);
+  const itemCount = countBasketItems(lines, openBox);
   const bump = useBump(itemCount, true, true);
 
   useEffect(() => {
@@ -51,7 +52,6 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
 
   if (lines.length === 0 && !openBox) return null;
 
-  const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
   const canSubmit = checkoutState.ok && takingOrders;
   const boxRemaining = openBox
     ? openBox.slots.filter((s) => s === null).length
@@ -61,11 +61,11 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
         .find((b) => b.id === openBox.boxId)
         ?.sizes.find((s) => s.size === openBox.size)?.pricePaise
     : undefined;
-  const showAddBox =
-    !!openBox &&
-    boxRemaining === 0 &&
-    boxPricePaise !== undefined &&
-    !!props.onCommitBox;
+  // One price everywhere: the box being filled counts at its box price.
+  const subtotalPaise =
+    lines.reduce((sum, line) => sum + line.pricePaise, 0) +
+    (openBox && openBox.slots.some(Boolean) ? (boxPricePaise ?? 0) : 0);
+  const showAddBox = !!openBox && boxPricePaise !== undefined && !!props.onCommitBox;
 
   return (
     <>
@@ -108,8 +108,8 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
                     />
                   ))}
                   <span className="ml-1 truncate text-[10px] font-semibold text-ink/75">
-                    Box {openBox.slots.filter(Boolean).length}/{openBox.size}
-                    {boxRemaining > 0 ? ` · ${boxRemaining} more` : ""}
+                    Box: {openBox.slots.filter(Boolean).length} of {openBox.size}
+                    {boxRemaining > 0 ? ` · ${boxRemaining} more` : " · full"}
                   </span>
                 </div>
               ) : (
@@ -132,7 +132,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
               type="button"
               disabled={!takingOrders}
               onClick={() => props.onCommitBox?.(boxPricePaise!)}
-              className="shrink-0 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
+              className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
             >
               {t("addBox")} · {formatInr(boxPricePaise!)}
             </button>
@@ -140,8 +140,8 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             <button
               type="button"
               disabled={!canSubmit}
-              onClick={onCheckout}
-              className="shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
+              onClick={() => setSheetOpen(true)}
+              className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
             >
               {t("checkOut")}
             </button>
@@ -159,14 +159,14 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Review tray"
-            className="motion-sheet max-h-[85vh] w-full overflow-y-auto rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
+            aria-label={t("yourTray")}
+            className="motion-sheet max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
           >
             <div className="mb-3 flex justify-end">
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                aria-label="Close tray review"
+                aria-label="Close basket"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/15 text-ink"
               >
                 <X className="h-4 w-4" />
@@ -174,6 +174,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             </div>
             <TrayContents
               {...props}
+              actionLabel={t("continue")}
               onCheckout={() => {
                 setSheetOpen(false);
                 onCheckout();
