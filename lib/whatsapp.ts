@@ -87,14 +87,15 @@ function formatFulfilmentMethod(
 }
 
 /**
- * Builds a pre-filled WhatsApp URL addressed to the shop with the full order summary.
- * `origin` (e.g. `window.location.origin`) makes the Track & pay link absolute.
+ * The full order summary (who, when, how, items, totals, note, Track & pay link) under `heading`.
+ * Shared by the customer's WhatsApp confirmation and the automatic copy sent to the baker.
  */
-export function buildWhatsAppOrderUrl(
+export function buildOrderMessage(
   config: ShopConfig,
   order: Order,
   products: Product[],
   origin: string,
+  heading = `Hi ${config.name}! New order ${order.code}`,
 ): string {
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(config.boxes.map((b) => [b.id, b]));
@@ -116,8 +117,8 @@ export function buildWhatsAppOrderUrl(
     order.landmark,
   );
 
-  const messageParts = [
-    `Hi ${config.name}! New order ${order.code}`,
+  return [
+    heading,
     `Name: ${order.customerName} (${order.whatsapp})`,
     `When: ${order.fulfilDate} · ${slotLabel}`,
     `Method: ${deliveryDetails}`,
@@ -131,9 +132,59 @@ export function buildWhatsAppOrderUrl(
     ...(order.note ? [`Note: ${order.note}`] : []),
     '',
     trackAndPayLine(config.slug, order, origin),
-  ];
+  ].join('\n');
+}
 
-  return buildWaUrl(config.whatsapp, messageParts.join('\n'));
+/**
+ * Builds a pre-filled WhatsApp URL addressed to the shop with the full order summary.
+ * `origin` (e.g. `window.location.origin`) makes the Track & pay link absolute.
+ */
+export function buildWhatsAppOrderUrl(
+  config: ShopConfig,
+  order: Order,
+  products: Product[],
+  origin: string,
+): string {
+  return buildWaUrl(config.whatsapp, buildOrderMessage(config, order, products, origin));
+}
+
+/** What the customer filled in at checkout, before the order is saved. */
+export interface BackupOrderDraft {
+  customerName: string;
+  whatsapp: string;
+  method: Order['method'];
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  fulfilDate: string;
+  slotId: string | null;
+  lines: TrayLine[];
+  note?: string;
+}
+
+/**
+ * Plan B when our order system can't be reached: a WhatsApp message to the shop with the whole order,
+ * so the customer can still place it by hand. No order code yet; the baker confirms the final total.
+ */
+export function buildWhatsAppBackupOrderUrl(config: ShopConfig, draft: BackupOrderDraft, products: Product[]): string {
+  const productMap = new Map(products.map((p) => [p.id, p]));
+  const boxMap = new Map(config.boxes.map((b) => [b.id, b]));
+  const slotLabel =
+    draft.slotId === null ? 'To be confirmed' : (config.slots.find((s) => s.id === draft.slotId)?.label ?? draft.slotId);
+  const subtotalPaise = draft.lines.reduce((sum, l) => sum + l.pricePaise, 0);
+  const parts = [
+    `Hi ${config.name}! I'd like to place an order (your website couldn't save it, so I'm sending it here)`,
+    `Name: ${draft.customerName} (${draft.whatsapp})`,
+    `When: ${draft.fulfilDate} · ${slotLabel}`,
+    `Method: ${formatFulfilmentMethod(config, draft.method, draft.zone, draft.address, draft.landmark)}`,
+    '',
+    ...draft.lines.map((l) => formatOrderLine(l, productMap, boxMap)),
+    '',
+    `Items total: ${formatInr(subtotalPaise)}${draft.method === 'delivery' ? ' + delivery' : ''}`,
+    ...(draft.note ? [`Note: ${draft.note}`] : []),
+    'Please confirm the order and the final total.',
+  ];
+  return buildWaUrl(config.whatsapp, parts.join('\n'));
 }
 
 /**

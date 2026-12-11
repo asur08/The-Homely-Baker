@@ -14,6 +14,7 @@ import { KitchenBoardView, type DayFilter } from '@/components/kitchen/KitchenBo
 import { KitchenHeader } from '@/components/kitchen/KitchenHeader';
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
+import { DataExportCard } from '@/components/kitchen/DataExportCard';
 import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
@@ -360,12 +361,18 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
           ) : tab === 'share' ? (
             <ShareKitView shop={liveShop} />
           ) : tab === 'settings' ? (
-            admin &&
-            (copy ? (
-              <SettingsView key={String(chime)} shop={liveShop} copy={copy} chime={chime} repo={admin} onSaved={setLiveShop} />
-            ) : (
-              <p className="text-sm">Settings are not available for this shop yet.</p>
-            ))
+            <div className="space-y-6">
+              <DataExportCard
+                ready={loaded}
+                data={{ shop: liveShop, products, orders, enquiries, feedback, offers, expenses: book.expenses, productCosts: book.costs }}
+              />
+              {admin &&
+                (copy ? (
+                  <SettingsView key={String(chime)} shop={liveShop} copy={copy} chime={chime} repo={admin} onSaved={setLiveShop} />
+                ) : (
+                  <p className="text-sm">Settings are not available for this shop yet.</p>
+                ))}
+            </div>
           ) : enquiries.length === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-xs text-ink/70">
               No custom cake enquiries yet.{practice ? ' Submit one on /custom or tap + Simulate enquiry.' : ' They appear here when a customer asks for a custom cake.'}

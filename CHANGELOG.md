@@ -2,6 +2,14 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## [Outage protection] — 2026-12-11
+
+- `/api/health` for uptime monitors: 200 when the site and database are fine, 503 when not, no private details (`lib/server/health.ts`).
+- Checkout plan B: if the order system can't be reached (no connection or a 5xx answer), the customer gets "Send order on WhatsApp" with the whole order; fixable problems still show the usual message (`lib/api-error.ts`, `components/checkout/WhatsAppBackup.tsx`).
+- Automatic copy of every saved order to the baker's WhatsApp, sent after the reply so it never slows or breaks checkout. Off by default; WhatsApp Cloud API template or any https webhook via `ORDER_COPY_PROVIDER` (`lib/server/order-copy.ts`).
+- Kitchen → Settings → "Download my data": orders, customers and menu as spreadsheet-safe CSV, or everything as one JSON backup without order link keys (`lib/data-export.ts`).
+- Owner checklist for backups, alerts, status page and the order copy: `docs/reliability.md`.
+
 ## [Premium motion and tap effects] — 2026-12-11
 
 - Motion feel per design (`lib/motion.ts`, CSS variables from `themeStyle`): calm for formal designs, a little bounce for semi-formal, playful bounce for playful designs.

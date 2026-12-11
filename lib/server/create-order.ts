@@ -25,6 +25,11 @@ export interface OrderDeps {
   /** The Supabase project address; photo links must point into its storage. */
   supabaseUrl: string;
   now(): Date;
+  /**
+   * Sends a copy of the saved order to the baker's phone after the reply goes out (see order-copy.ts).
+   * Optional: left out when no message service is set up. Must not throw or delay the order.
+   */
+  sendOrderCopy?(shop: ShopBundle, order: Order): void;
 }
 
 /** Retries after the first attempt when the generated code is already taken. */
@@ -78,6 +83,11 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
       const order = buildSiteOrder({ ...base, code: generateOrderCode(shop.config.orderPrefix, usedCodes) });
       try {
         await deps.placeOrder(shop.id, order, slotCapacity);
+        try {
+          deps.sendOrderCopy?.(shop, order);
+        } catch (copyError) {
+          console.error('[order-copy] could not schedule the copy', copyError);
+        }
         return { status: 201, body: { order } };
       } catch (e) {
         if (!(e instanceof OrderCodeConflict) || attempt >= MAX_CODE_RETRIES) throw e;
