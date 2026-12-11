@@ -27,6 +27,9 @@ those project files win (see "Design skills" in `AGENTS.md`).
 Each skill was read before copying in (SkillSpector was not available, so this was a manual review).
 - `lenis`, `ui-ux-pro-max`: text and local data only. **APPROVE.**
 - `impeccable`: downloads a pinned, checksum-verified binary from GitHub. **CAUTION** (fine to use).
+  It also sends anonymous usage data and can upload audit and critique reports to impeccable.style.
+  Turn usage data off on each new machine with `.claude/skills/impeccable/scripts/impeccable telemetry off`,
+  and save reports in `docs/audit/` instead of using its `audit-storage` / `critique-storage write` commands.
 - `design-taste-frontend`: its scripts start headless Chrome, and `photos.mjs` can fetch photos from
   Unsplash and Wikimedia. **CAUTION:** do not use the photo scripts here (no stock photos).
 
