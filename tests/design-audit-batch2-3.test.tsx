@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Design audit Batch 2 (F6, F9–F15).
+// Design audit Batches 2 and 3 (F6, F7, F9–F18; F8 waits for the owner).
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -113,5 +113,26 @@ describe('F15 designs page text contrast', () => {
   it('uses steel, not faded ink, for group blurbs', () => {
     const src = readFileSync('app/(platform)/themes/page.tsx', 'utf8');
     expect(src).not.toMatch(/text-ink\/7\d/);
+  });
+});
+
+describe('Batch 3 motion polish and docs (F16–F18)', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+
+  it('F16: reduce motion keeps short fades but no movement', () => {
+    const reduce = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduce).toContain('transition-property: opacity, color, background-color, border-color !important');
+    expect(reduce).toContain('transition-duration: 120ms !important');
+  });
+
+  it('F17: headings start half visible and finish rising early', () => {
+    expect(css).toMatch(/@keyframes motion-reveal \{\s*from \{\s*opacity: 0\.5;/);
+    expect(css).toContain('animation-range: entry 0% entry 30%');
+  });
+
+  it('F18: AGENTS.md no longer says GSAP and Lenis are banned', () => {
+    const agents = readFileSync('AGENTS.md', 'utf8');
+    expect(agents).not.toContain('no GSAP, Lenis');
+    expect(readFileSync('README.md', 'utf8')).toContain('TODO (owner)');
   });
 });
