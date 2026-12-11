@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
 import { BoxSizes } from '@/components/site/BoxSizes';
@@ -41,29 +42,38 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
 
   const featured = activeProducts.filter((p) => p.featured);
   const heroShowcase = featured.length > 0 ? featured : activeProducts;
+  // Customers see the menu before delivery-app links (design audit F9), so deals come after signatures.
   const sections = shop.sections ?? [
     'hero',
-    'deals',
     'occasions',
     'boxes',
     'signatures',
+    'deals',
     'howItWorks',
     'social',
   ];
 
-  const has = (name: string) => sections.includes(name);
+  // Sections render in the shop's own order. Deals and app links share one panel, shown once.
+  const blocks: Record<string, ReactNode> = {
+    hero: <Hero shop={shop} copy={copy} featuredProducts={heroShowcase} />,
+    deals: <DealsAndApps shop={shop} copy={copy} />,
+    occasions: <OccasionTiles shop={shop} copy={copy} />,
+    boxes: <BoxSizes shop={shop} products={activeProducts} />,
+    signatures: <SignatureCarousel shop={shop} copy={copy} products={activeProducts} />,
+    howItWorks: <HowItWorks shop={shop} products={activeProducts} />,
+    social: <SocialMarquee shop={shop} products={activeProducts} />,
+  };
+  const ordered: string[] = [];
+  for (const name of sections) {
+    const key = name === 'appLinks' ? 'deals' : name;
+    if (key in blocks && !ordered.includes(key)) ordered.push(key);
+  }
 
   return (
     <>
-      {has('hero') && <Hero shop={shop} copy={copy} featuredProducts={heroShowcase} />}
-      {(has('deals') || has('appLinks')) && <DealsAndApps shop={shop} copy={copy} />}
-      {has('occasions') && <OccasionTiles shop={shop} copy={copy} />}
-      {has('boxes') && <BoxSizes shop={shop} products={activeProducts} />}
-      {has('signatures') && (
-        <SignatureCarousel shop={shop} copy={copy} products={activeProducts} />
-      )}
-      {has('howItWorks') && <HowItWorks shop={shop} products={activeProducts} />}
-      {has('social') && <SocialMarquee shop={shop} products={activeProducts} />}
+      {ordered.map((key) => (
+        <Fragment key={key}>{blocks[key]}</Fragment>
+      ))}
     </>
   );
 }

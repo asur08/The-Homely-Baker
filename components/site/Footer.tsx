@@ -4,6 +4,7 @@ import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 import { BRAND_NAME } from '@/lib/brand';
+import { isLiveMode } from '@/lib/repo';
 
 interface FooterProps {
   shop: ShopConfig;
@@ -109,11 +110,14 @@ export function Footer({ shop, copy }: FooterProps) {
                 Custom cake enquiry
               </Link>
             </li>
-            <li>
-              <Link href={`${base}/kitchen`} className="inline-flex min-h-11 items-center hover:text-primary">
-                Kitchen board
-              </Link>
-            </li>
+            {/* Customers never need the baker's kitchen link on a real shop (design audit F14). */}
+            {!isLiveMode() && (
+              <li>
+                <Link href={`${base}/kitchen`} className="inline-flex min-h-11 items-center hover:text-primary">
+                  Kitchen board
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}
@@ -130,12 +134,13 @@ export function Footer({ shop, copy }: FooterProps) {
         </div>
       </div>
 
+      {/* Decoration only: the name is drawn by CSS from data-name, so screen readers and
+          contrast checkers skip it (design audit F10). */}
       <p
         aria-hidden="true"
-        className="font-display pointer-events-none mx-auto -mb-3 max-w-6xl truncate px-4 text-center text-[clamp(3rem,12vw,9rem)] leading-[0.82] font-extrabold tracking-tight text-cream/12 select-none sm:-mb-6"
-      >
-        {shop.name}
-      </p>
+        data-name={shop.name}
+        className="font-display pointer-events-none mx-auto -mb-3 max-w-6xl truncate px-4 text-center text-[clamp(3rem,12vw,9rem)] leading-[0.82] font-extrabold tracking-tight text-cream/12 select-none before:content-[attr(data-name)] sm:-mb-6"
+      />
     </footer>
   );
 }

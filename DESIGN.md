@@ -51,9 +51,10 @@ which `[data-platform]` points at this same palette.
 
 ## Components
 
-- **Main button** (`.btn-sticker` + `bg-sienna text-white`): flat pill that presses in slightly.
+- **Main button** (`btn-main`): sienna pill, white text, 48px tall, presses in slightly.
   Focus everywhere: 2px Slate outline with a 2px gap.
-- **Quiet button:** pill, 2px sign border, white fill.
+- **Quiet button** (`btn-quiet`): same pill and height, 2px sign border, white fill. Use only these
+  two; the featured price plan gets the main one, the others the quiet one.
 - **Links:** sign text, sienna underline, 2px offset.
 - **WhatsApp contact:** header, after the FAQ, footer. Reads NEXT_PUBLIC_SUPPORT_WHATSAPP; shows a
   marked placeholder until it is set.

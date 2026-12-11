@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { formatInr } from '@/lib/format';
+import { formatDayDate, formatInr } from '@/lib/format';
 import { describeTrayLine, linePhotoUrls } from '@/lib/tray-format';
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -93,7 +93,7 @@ export function OrderCard({
           <p className="mt-1 text-base font-semibold text-ink">{order.customerName}</p>
           <p className="text-sm text-ink/80">{order.whatsapp}</p>
           <p className="text-sm text-ink/70">
-            {order.fulfilDate} · {slotLabel}
+            {formatDayDate(order.fulfilDate)} · {slotLabel}
           </p>
         </div>
 

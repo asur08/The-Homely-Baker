@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDayDate } from '@/lib/format';
 import { useState } from 'react';
 import { Eye, EyeOff, Plus, Sparkles, Tag, Trash2, Wand2 } from 'lucide-react';
 import { filterHeroActiveOffers } from '@/lib/google-reviews';
@@ -348,7 +349,7 @@ export function OffersManagerView({
                     </span>
                   )}
                   {offer.expiresAt && (
-                    <span className="text-sm text-ink/75">Ends {offer.expiresAt}</span>
+                    <span className="text-sm text-ink/75">Ends {formatDayDate(offer.expiresAt)}</span>
                   )}
                 </div>
                 <p className="text-sm font-semibold text-ink">{offer.title}</p>

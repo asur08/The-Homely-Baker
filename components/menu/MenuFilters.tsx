@@ -64,7 +64,7 @@ export function MenuFilters({
           aria-label="Menu categories"
         >
           <button type="button" aria-pressed={activeCategory === 'all'} onClick={() => onCategoryChange('all')} className={chip(activeCategory === 'all')}>
-            All
+            {t('all')}
           </button>
           {categories.map((cat) => (
             <button
@@ -107,7 +107,7 @@ export function MenuFilters({
           {occasions.length > 0 && (
             <div className="flex flex-wrap gap-2" role="group" aria-label="Occasions">
               <button type="button" aria-pressed={activeOccasion === 'all'} onClick={() => onOccasionChange('all')} className={smallChip(activeOccasion === 'all')}>
-                All occasions
+                {t('allOccasions')}
               </button>
               {occasions.map((occ) => (
                 <button

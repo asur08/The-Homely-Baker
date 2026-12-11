@@ -261,9 +261,10 @@ body {
 
 /* Gentle fade-in as a block scrolls into view (landing page and design gallery). Driven by the
    scroll itself, so it needs no script; browsers without scroll timelines just show the block. */
+/* Starts half-visible and finishes early, so headings are readable while they rise (audit F17). */
 @keyframes motion-reveal {
   from {
-    opacity: 0;
+    opacity: 0.5;
     transform: translateY(24px) scale(0.98);
   }
 }
@@ -272,18 +273,21 @@ body {
     .reveal {
       animation: motion-reveal linear backwards;
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 0% entry 30%;
     }
   }
 }
 
+/* Reduce motion: nothing moves or scales, but short fades (120ms) stay so a change is still
+   visible, e.g. a sheet appearing or a button turning on (audit F16). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 120ms !important;
   }
 }
 
@@ -291,13 +295,6 @@ body {
 /* Sticker: flat colour, ink border and a hard offset shadow, like a printed label. */
 .sticker {
   border: 2px solid var(--color-sign);
-}
-/* Main button: flat Burnt Sienna that presses in slightly. */
-.btn-sticker {
-  transition: transform 120ms var(--motion-ease);
-}
-.btn-sticker:active {
-  transform: translateY(1px) scale(0.98);
 }
 /* One focus ring on every background: 2px Slate with a 2px gap. */
 [data-platform] :focus-visible {
@@ -378,5 +375,21 @@ body {
     width: max(100%, 44px);
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Design audit F7: one main and one quiet button on platform pages, both 48 px tall. */
+@utility btn-main {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full bg-sienna px-6 text-center text-base font-semibold text-white;
+  transition: transform 120ms var(--motion-ease);
+  &:active {
+    transform: translateY(1px) scale(0.98);
+  }
+}
+@utility btn-quiet {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full border-2 border-sign bg-white px-6 text-center text-base font-semibold text-sign;
+  transition: transform 120ms var(--motion-ease);
+  &:active {
+    transform: translateY(1px) scale(0.98);
   }
 }

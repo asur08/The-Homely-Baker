@@ -5,6 +5,7 @@ import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { EnquiryInputSchema } from '@/lib/schemas';
 import { normalizeIndianPhone } from '@/lib/tray-format';
+import { formatDayDate } from '@/lib/format';
 import type { Enquiry, ShopConfig } from '@/lib/types';
 import {
   EnquiryFulfilmentSection,
@@ -79,7 +80,7 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
     event.preventDefault();
     if (submitting) return;
     if (!neededDate || neededDate < minDate) {
-      setError(`Custom cakes require at least ${shop.customLeadDays} days notice (earliest ${minDate}).`);
+      setError(`Custom cakes require at least ${shop.customLeadDays} days notice (earliest ${formatDayDate(minDate)}).`);
       return;
     }
 
@@ -142,7 +143,7 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
         <div className="space-y-1">
           <label htmlFor="enquiry-date" className="block text-xs font-semibold text-ink">Needed date</label>
           <input id="enquiry-date" type="date" min={minDate} value={neededDate} onChange={(e) => setNeededDate(e.target.value)} className={INPUT_CLASS} />
-          <p className="text-[11px] text-ink/75">Minimum {shop.customLeadDays} days notice (earliest {minDate})</p>
+          <p className="text-sm text-ink/75">Minimum {shop.customLeadDays} days notice (earliest {formatDayDate(minDate)})</p>
         </div>
       </div>
 

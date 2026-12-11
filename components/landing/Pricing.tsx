@@ -77,9 +77,7 @@ export function Pricing() {
               </ul>
               <Link
                 href="/signup"
-                className={`mt-6 rounded-full px-5 py-3 text-center text-[15px] font-semibold ${
-                  plan.highlight ? 'border-2 border-sign bg-white' : 'border-2 border-sign/80'
-                }`}
+                className={`mt-6 ${plan.highlight ? 'btn-main' : 'btn-quiet'}`}
               >
                 Start free
               </Link>

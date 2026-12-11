@@ -118,7 +118,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           <Link
             href={canTry ? `/themes/try/${design.id}` : '/themes'}
             prefetch={false}
-            className="shrink-0 rounded-full border-2 border-sign bg-white px-5 py-2.5 text-sm font-semibold"
+            className="btn-quiet shrink-0"
           >
             {canTry ? `Try ${design.name} on a sample shop` : 'See all ten designs'}
           </Link>

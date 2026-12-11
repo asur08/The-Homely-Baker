@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDayDate } from '@/lib/format';
 import Link from 'next/link';
 import { CheckCircle2, MessageCircle } from 'lucide-react';
 import { buildWhatsAppEnquiryUrl } from '@/lib/whatsapp';
@@ -39,7 +40,7 @@ export function EnquirySuccessCard({ shop, enquiry, onReset }: EnquirySuccessCar
         </div>
         <div>
           <dt className="text-ink/75">Needed on</dt>
-          <dd className="font-semibold text-ink">{enquiry.neededDate}</dd>
+          <dd className="font-semibold text-ink">{formatDayDate(enquiry.neededDate)}</dd>
         </div>
         <div>
           <dt className="text-ink/75">Weight & diet</dt>

@@ -18,10 +18,10 @@ export const config: ShopConfig = {
   sections: [
     'preloader',
     'hero',
-    'deals',
     'occasions',
     'boxes',
     'signatures',
+    'deals',
     'howItWorks',
     'appLinks',
     'social',

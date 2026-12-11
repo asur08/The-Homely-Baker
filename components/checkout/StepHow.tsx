@@ -131,8 +131,12 @@ export function StepHow({
         {values.method === 'pickup' && (
           <p className="text-xs text-ink/75">Exact address and map link after the baker confirms.</p>
         )}
+        {/* A calm note while pickup is chosen; the warning colour only once delivery is picked (audit F13). */}
         {hasZones && !deliveryAllowed && (
-          <p className="text-xs text-accent">
+          <p
+            data-testid="delivery-minimum-note"
+            className={`text-sm ${values.method === 'delivery' ? 'font-medium text-accent' : 'text-ink/75'}`}
+          >
             Add {formatInr(shortfallPaise)} more to unlock delivery (minimum{' '}
             {formatInr(shop.minDeliveryOrderPaise)}). Pickup has no minimum.
           </p>

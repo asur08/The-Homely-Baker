@@ -174,7 +174,7 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
 
             <div className="flex flex-col items-end justify-end gap-4 md:col-span-3">
               {/* Vertical dots */}
-              <div className="mb-6 flex flex-col gap-2" role="tablist" aria-label="Signature items">
+              <div className="-mr-4 mb-6 flex flex-col" role="tablist" aria-label="Signature items">
                 {slides.map((slide, idx) => (
                   <button
                     key={slide.id}
@@ -183,10 +183,16 @@ export function SignatureCarousel({ shop, copy, products }: SignatureCarouselPro
                     aria-label={`Show ${slide.name}`}
                     aria-selected={idx === activeIndex}
                     onClick={() => setActiveIndex(idx)}
-                    className={`h-2.5 w-2.5 rounded-full transition-all ${
-                      idx === activeIndex ? 'scale-125 bg-ink' : 'bg-ink/25 hover:bg-ink/50'
-                    }`}
-                  />
+                    className="group inline-flex h-11 w-11 items-center justify-center"
+                  >
+                    {/* The dot stays small; the button around it is a 44px tap area (design audit F11). */}
+                    <span
+                      aria-hidden="true"
+                      className={`h-2.5 w-2.5 rounded-full transition-all ${
+                        idx === activeIndex ? 'scale-125 bg-ink' : 'bg-ink/25 group-hover:bg-ink/50'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
 

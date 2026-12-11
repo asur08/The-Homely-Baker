@@ -151,4 +151,7 @@ You can onboard a new bakery tenant on Stage 1 in under a day by following these
 - **Contact & social:** Real WhatsApp Business number (`whatsapp` in `91XXXXXXXXXX` format), `instagram`, and optional `swiggyUrl` / `zomatoUrl`.
 - **Payments:** Real merchant `upiId` and `upiName`.
 - **Menu & pricing:** Real products, box sizes, customisable option deltas, delivery zones, minimum order thresholds, and verified INR prices in integer paise.
-- **Photography:** Real WebP product and hero images to replace the Stage 1 neutral `ShapePlaceholder` (`product.shape` + `product.bg`) visuals.
+- **Photography:** Real WebP product and hero images to replace the neutral `ShapePlaceholder` (`product.shape` + `product.bg`) visuals.
+
+**Demo photo origin:** `public/tenants/eroor-demo/images/*.webp` are used on the demo shops.
+TODO (owner): write down where these photos came from and that we may use them. Until then, do not reuse them for a real shop.

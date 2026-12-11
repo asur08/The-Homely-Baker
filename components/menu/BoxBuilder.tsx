@@ -6,6 +6,8 @@ import { formatInr } from '@/lib/format';
 import type { OpenBoxState } from '@/lib/tray-store';
 import type { BoxDefinition, Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
+import { useT } from '@/components/i18n/LanguageProvider';
+import { fillIn } from '@/lib/i18n/dictionary';
 
 interface BoxBuilderProps {
   boxes: BoxDefinition[];
@@ -42,6 +44,7 @@ export function BoxBuilder({
   onCommitBox,
   onDiscardBox,
 }: BoxBuilderProps) {
+  const t = useT();
   const activeBoxDef =
     boxes.find((b) => b.id === (openBox?.boxId ?? selectedBoxId)) ?? boxes[0];
 
@@ -87,14 +90,14 @@ export function BoxBuilder({
               <span>{activeBoxDef.name}</span>
             </p>
             <h2 className="mt-0.5 font-display text-lg font-bold leading-tight text-ink sm:text-xl">
-              Box of {sizeOption.size}
+              {fillIn(t('boxOf'), { n: sizeOption.size })}
             </h2>
-            <p className="mt-0.5 text-xs text-ink/80">Sold in boxes of {boxSizesText(activeBoxDef)}</p>
+            <p className="mt-0.5 text-xs text-ink/80">{fillIn(t('soldInBoxesOf'), { sizes: boxSizesText(activeBoxDef) })}</p>
           </div>
 
           <div className="flex items-center gap-1.5">
             <span className="whitespace-nowrap rounded-full bg-cream px-2.5 py-1 text-xs font-bold text-ink shadow-xs">
-              Box: {filledCount} of {slots.length}
+              {fillIn(t('boxProgress'), { filled: filledCount, total: slots.length })}
             </span>
             {openBox && (
               <button
@@ -143,7 +146,7 @@ export function BoxBuilder({
                     : 'border-ink/20 bg-cream text-ink hover:bg-butter'
                 }`}
               >
-                Box of {opt.size} · {formatInr(opt.pricePaise)}
+                {fillIn(t('boxOf'), { n: opt.size })} · {formatInr(opt.pricePaise)}
               </button>
             );
           })}
@@ -154,7 +157,7 @@ export function BoxBuilder({
       <div className={`p-4 ${openBox ? '' : 'hidden lg:block'}`}>
         <div className="rounded-[20px] border border-ink/15 bg-butter/45 p-3.5 shadow-inner">
           <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-ink/70">
-            <span>Tap a treat to add it. Tap a filled slot to take it out.</span>
+            <span>{t('boxHint')}</span>
             {onFillAssortment && remaining > 0 && boxProducts.length > 1 && (
               <button
                 type="button"
@@ -162,7 +165,7 @@ export function BoxBuilder({
                 className="hit-area inline-flex shrink-0 items-center gap-1 rounded-full bg-cream px-2.5 py-1 font-semibold text-accent shadow-xs transition-colors hover:bg-ink hover:text-cream"
               >
                 <Wand2 className="h-3 w-3" />
-                <span>Chef&apos;s mix</span>
+                <span>{t('chefsMix')}</span>
               </button>
             )}
           </div>
@@ -235,22 +238,22 @@ export function BoxBuilder({
               <button
                 type="button"
                 onClick={() => onAddToBox(product.id, activeBoxDef.id, sizeOption.size)}
-                aria-label={`Add one ${product.name}`}
+                aria-label={fillIn(t('addOne'), { name: product.name })}
                 className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-ink/10 bg-butter/30 px-2.5 py-2 text-left hover:bg-butter/60"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-semibold text-ink">{product.name}</span>
-                  <span className="block text-[11px] text-ink/75">{product.eggless ? 'Eggless' : 'Contains egg'}</span>
+                  <span className="block text-[11px] text-ink/75">{product.eggless ? t('eggless') : t('containsEgg')}</span>
                 </span>
                 <Plus className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => onFillBoxWith(product.id, activeBoxDef.id, sizeOption.size)}
-                aria-label={`Fill box with ${product.name}`}
+                aria-label={fillIn(t('fillBoxWith'), { name: product.name })}
                 className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-1 text-xs font-medium text-ink/75 underline underline-offset-2 hover:text-ink"
               >
-                Fill box
+                {t('fillBox')}
               </button>
             </li>
           ))}
@@ -260,8 +263,8 @@ export function BoxBuilder({
         <div className="mt-4 space-y-2 border-t border-ink/10 pt-3">
           <p className="text-center text-xs font-medium text-ink/75">
             {remaining > 0
-              ? `Pick ${remaining} more to fill your box.`
-              : 'Your box is full and ready for the basket.'}
+              ? fillIn(t('pickMore'), { n: remaining })
+              : t('boxFull')}
           </p>
 
           <button
@@ -269,7 +272,7 @@ export function BoxBuilder({
             onClick={() => onCommitBox(sizeOption.pricePaise)}
             className="w-full rounded-full bg-ink px-4 py-3 text-sm font-semibold text-cream transition-transform hover:-translate-y-0.5"
           >
-            Add box to basket · {formatInr(sizeOption.pricePaise)}
+            {t('addBoxToBasket')} · {formatInr(sizeOption.pricePaise)}
           </button>
         </div>
       </div>

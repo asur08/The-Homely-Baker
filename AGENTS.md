@@ -23,9 +23,10 @@ This repository implements `{PLATFORM}`, a multi-tenant pre-order platform for K
 4. **Timezone & Lead-Time**
    - Evaluate all fulfilment dates, same-day cutoffs, and lead-time calculations in `Asia/Kolkata` (`IST`, UTC+5:30).
 
-5. **Stage 1 Scope & Visual Rules**
-   - Use fast Tailwind/CSS transitions only in Stage 1 (no GSAP, Lenis, SVG bite-mark preloader, or 3D box-fold).
-   - Product visuals use neutral SVG/shape placeholders matching `product.shape` (`round | square | tall | wide`) and `product.bg` — never stock or scraped photos.
+5. **Motion & Visual Rules**
+   - GSAP and Lenis are allowed on shop pages, with one frame loop (the GSAP ticker) and full `prefers-reduced-motion` support: Lenis off, nothing moves or scales, only short (≤ 120 ms) fades. Motion uses `transform` and `opacity` only. Sheets and dialogs mark their scroller `data-lenis-prevent` and stop Lenis while open (`usePageScrollLock`).
+   - The SVG bite-mark preloader exists but is off by default (`preloader.enabled: false`); when a shop turns it on it lasts 400–800 ms and never shows on order pages.
+   - Product visuals are neutral SVG/shape placeholders matching `product.shape` (`round | square | tall | wide`) and `product.bg`, or demo photos whose origin is written down in `README.md` — never stock or scraped photos.
    - Ensure `>= 4.5:1` WCAG contrast between `ink` and `cream`/`butter` across all theme presets (`candy`, `heritage`, `fresh`).
 
 6. **Code Hygiene & Verification Gates**

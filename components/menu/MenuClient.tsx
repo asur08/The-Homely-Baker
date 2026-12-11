@@ -483,6 +483,10 @@ export function MenuClient({
         </div>
 
         <div ref={gridRef} className="space-y-8 lg:order-2 lg:col-span-8">
+          {/* Keeps headings in order (h1 page, h2 list, h3 items) for screen readers (audit F11c). */}
+          <h2 className="sr-only">
+            {shop.categories.find((c) => c.id === activeCategory)?.label ?? "All items"}
+          </h2>
           <MenuProductGrid
             shopSlug={shop.slug}
             products={filteredProducts}
