@@ -1,5 +1,8 @@
 import type { Order } from '@/lib/types';
 
+/** Where the demo sign-up and login send a visitor (design audit F5). */
+export const DEMO_KITCHEN = '/s/candy-demo/kitchen';
+
 /**
  * Customer-facing order status path. Includes the secret `?k=` token when the order has one
  * (orders saved before tokens existed have none and get the bare path).

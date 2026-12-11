@@ -5,7 +5,7 @@ import { LandingNav } from '@/components/landing/LandingNav';
 
 export const metadata = { title: 'Start your shop' };
 
-/** Five-screen sign-up for a new home baker. Live mode needs a login first. */
+/** Five-screen sign-up for a new home baker. Live mode needs a login first; the demo saves nothing. */
 export default async function SignupPage() {
   let signedIn = false;
   if (isLiveMode()) {
@@ -19,12 +19,7 @@ export default async function SignupPage() {
       <main className="mx-auto flex max-w-lg flex-col gap-6 p-6 pb-16 text-ink">
         <h1 className="font-display text-4xl font-extrabold">Start your shop</h1>
         {!isLiveMode() ? (
-          <p>
-            Sign-up needs live mode.{' '}
-            <Link href="/s/candy-demo/kitchen" className="font-semibold underline">
-              Open the demo kitchen
-            </Link>
-          </p>
+          <SignupWizard demo />
         ) : !signedIn ? (
           <p>
             First, confirm your phone number.{' '}
