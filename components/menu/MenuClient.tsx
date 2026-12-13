@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
 import { getOrderRepository } from "@/lib/repo";
 import { hasEgglessOption, isProductAllowedInBox } from "@/lib/pricing";
 import { dietMark } from "@/lib/diet";
-import { getTrayApi, useTrayStore } from "@/lib/tray-store";
+import { getTrayApi, useTrayStore, type OpenBoxState } from "@/lib/tray-store";
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
 import { BoxBuilderModal } from "@/components/menu/BoxBuilderModal";
@@ -35,7 +35,8 @@ export interface MenuClientProps {
 }
 
 /**
- * The menu: a box builder and basket on the left (stacked above on phones), cards on the right.
+ * The menu: basket panel on the left (stacked above on phones), product cards on the right,
+ * and an on-demand box builder modal priced by piece sum.
  */
 export function MenuClient({
   shop,
@@ -130,14 +131,60 @@ export function MenuClient({
     };
   }, [shop.slug]);
 
+  const productMap = useMemo(
+    () => new Map(products.map((p) => [p.id, p])),
+    [products],
+  );
+  const boxMap = useMemo(
+    () => new Map(shop.boxes.map((b) => [b.id, b])),
+    [shop.boxes],
+  );
+
+  useEffect(() => {
+    if (!mounted || !tray.openBox) return;
+    const api = getTrayApi(shop.slug);
+    const boxDef = boxMap.get(tray.openBox.boxId);
+    if (!hasBoxEligible || !boxDef) {
+      api.discardOpenBox();
+      return;
+    }
+    tray.openBox.slots.forEach((id, idx) => {
+      if (!id) return;
+      const product = productMap.get(id);
+      if (!product || !isProductAllowedInBox(product, boxDef.group)) {
+        api.removeBoxSlot(idx);
+      }
+    });
+  }, [mounted, hasBoxEligible, tray.openBox, boxMap, productMap, shop.slug]);
+
   const displayLines = useMemo(
     () => (mounted ? tray.lines : []),
     [mounted, tray.lines],
   );
-  const displayOpenBox = mounted ? tray.openBox : null;
-  const checkoutState = mounted
-    ? tray.canCheckout()
-    : { ok: false, reason: "Your basket is empty" };
+  const displayOpenBox = useMemo<OpenBoxState | null>(() => {
+    if (!mounted || !hasBoxEligible || !tray.openBox) return null;
+    const boxDef = boxMap.get(tray.openBox.boxId);
+    if (!boxDef) return null;
+    return {
+      ...tray.openBox,
+      slots: tray.openBox.slots.map((id) => {
+        const product = id ? productMap.get(id) : undefined;
+        return product && isProductAllowedInBox(product, boxDef.group) ? id : null;
+      }),
+    };
+  }, [mounted, hasBoxEligible, tray.openBox, boxMap, productMap]);
+  const checkoutState = useMemo(() => {
+    if (!mounted) return { ok: false, reason: "Your basket is empty" };
+    if (displayOpenBox) {
+      const remaining = displayOpenBox.slots.filter((s) => s === null).length;
+      return remaining > 0
+        ? { ok: false, reason: `Pick ${remaining} more to fill your box` }
+        : { ok: false, reason: "Add your full box to the basket" };
+    }
+    return displayLines.length === 0
+      ? { ok: false, reason: "Your basket is empty" }
+      : { ok: true };
+  }, [mounted, displayOpenBox, displayLines.length]);
 
   const simpleQtyById = useMemo(() => {
     const map = new Map<string, number>();

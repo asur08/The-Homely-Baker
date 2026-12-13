@@ -3,7 +3,7 @@
 import { Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react';
 import { boxSizesText } from '@/lib/box-sizes';
 import { formatInr } from '@/lib/format';
-import { isProductAllowedInBox } from '@/lib/pricing';
+import { calculateOpenBoxTotalPaise, isProductAllowedInBox } from '@/lib/pricing';
 import type { OpenBoxState } from '@/lib/tray-store';
 import type { BoxDefinition, Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -25,8 +25,8 @@ interface BoxBuilderProps {
 }
 
 /**
- * The box being filled: size, the slots, every flavour as a one-tap row, and one "Add box" button.
- * On phones, before a box is started, only the size row shows, so the menu starts sooner.
+ * Box builder rendered inside BoxBuilderModal: size selector, visual slots, baker-approved
+ * treats as one-tap rows, and a piece-sum "Add box to basket" action.
  */
 export function BoxBuilder({
   boxes,
@@ -52,19 +52,17 @@ export function BoxBuilder({
   const sizeOption =
     activeBoxDef.sizes.find((s) => s.size === activeSize) ?? activeBoxDef.sizes[0];
 
-  const slots: (string | null)[] =
+  const boxProducts = products.filter((p) => isProductAllowedInBox(p, activeBoxDef.group));
+  const productMap = new Map(boxProducts.map((p) => [p.id, p]));
+  const rawSlots: (string | null)[] =
     openBox && openBox.boxId === activeBoxDef.id
       ? openBox.slots
       : Array.from({ length: sizeOption.size }, () => null);
+  const slots = rawSlots.map((id) => (id && productMap.has(id) ? id : null));
 
   const filledCount = slots.filter((s) => s !== null).length;
   const remaining = slots.length - filledCount;
-  const productMap = new Map(products.map((p) => [p.id, p]));
-  const boxProducts = products.filter((p) => isProductAllowedInBox(p, activeBoxDef.group));
-  const boxTotalPaise = slots.reduce(
-    (sum, id) => sum + (id ? (productMap.get(id)?.pricePaise ?? 0) : 0),
-    0,
-  );
+  const boxTotalPaise = calculateOpenBoxTotalPaise(slots, productMap);
   const slotShapeClass = activeBoxDef.slotShape === 'circle' ? 'rounded-full' : 'rounded-2xl';
   const gridColsClass =
     sizeOption.size <= 4
@@ -89,9 +87,9 @@ export function BoxBuilder({
               <Sparkles className="h-3 w-3" />
               <span>{activeBoxDef.name}</span>
             </p>
-            <h2 className="mt-0.5 font-display text-lg font-bold leading-tight text-ink sm:text-xl">
+            <h3 className="mt-0.5 font-display text-lg font-bold leading-tight text-ink sm:text-xl">
               Box of {sizeOption.size}
-            </h2>
+            </h3>
             <p className="mt-0.5 text-xs text-ink/80">Sold in boxes of {boxSizesText(activeBoxDef)}</p>
           </div>
 

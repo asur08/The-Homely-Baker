@@ -107,6 +107,17 @@ export function calculateBoxTotalPaise(
   }, 0);
 }
 
+/** Computes the running box price in integer paise from open-box slot IDs. */
+export function calculateOpenBoxTotalPaise(
+  slots: (string | null)[],
+  productMap: Map<string, Product>,
+): number {
+  return slots.reduce(
+    (sum, id) => sum + (id ? (productMap.get(id)?.pricePaise ?? 0) : 0),
+    0,
+  );
+}
+
 function recalculateBoxLine(
   line: Extract<TrayLine, { type: 'box' }>,
   boxMap: Map<string, BoxDefinition>,

@@ -21,7 +21,7 @@ interface ProductCardProps {
   onSetSimpleQty: (productId: string, qty: number) => void;
   onOpenOptions: (product: Product) => void;
   onAddToBox: (product: Product, sourceEl?: HTMLElement | null) => void;
-  /** Box items: the box they come in, so the card shows the box price, not a piece price. */
+  /** Box items: the box definition they belong to, enabling "Add to box" and box-size unit text. */
   box?: BoxDefinition;
   /** How many of this item are in the box being filled. */
   boxQty?: number;
@@ -29,7 +29,7 @@ interface ProductCardProps {
 }
 
 /**
- * Menu product card rendering ShapePlaceholder, dietary/lead-time pills, and order-style CTA.
+ * Menu product card rendering ProductVisual, dietary/lead-time pills, piece price, and order-style CTA.
  */
 export function ProductCard({
   shopSlug,
@@ -171,6 +171,8 @@ export function ProductCard({
             <span>Choose</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
+        ) : product.orderStyle === 'box' && !box ? (
+          <span className="text-xs font-medium text-ink/55">Unavailable for box</span>
         ) : product.orderStyle === 'box' && boxQty > 0 ? (
           <div className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-primary/60 px-2 py-1">
             <button

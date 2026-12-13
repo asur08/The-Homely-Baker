@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronUp, ShoppingBag, X } from "lucide-react";
 import { formatInr } from "@/lib/format";
+import { calculateOpenBoxTotalPaise, isProductAllowedInBox } from "@/lib/pricing";
 import {
   countBasketItems,
   type CheckoutCheck,
@@ -39,7 +40,21 @@ interface MobileTrayBarProps {
 export function MobileTrayBar(props: MobileTrayBarProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
-  const itemCount = countBasketItems(lines, openBox);
+  const productMap = new Map(props.products.map((p) => [p.id, p]));
+  const openBoxDef = openBox
+    ? props.shop.boxes.find((b) => b.id === openBox.boxId)
+    : undefined;
+  const normalizedOpenBox: OpenBoxState | null =
+    openBox && openBoxDef
+      ? {
+          ...openBox,
+          slots: openBox.slots.map((id) => {
+            const product = id ? productMap.get(id) : undefined;
+            return product && isProductAllowedInBox(product, openBoxDef.group) ? id : null;
+          }),
+        }
+      : null;
+  const itemCount = countBasketItems(lines, normalizedOpenBox);
   const bump = useBump(itemCount, true, true);
   usePageScrollLock(sheetOpen);
 
@@ -52,25 +67,21 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [sheetOpen]);
 
-  if (lines.length === 0 && !openBox) return null;
+  if (lines.length === 0 && !normalizedOpenBox) return null;
 
   const canSubmit = checkoutState.ok && takingOrders;
-  const boxRemaining = openBox
-    ? openBox.slots.filter((s) => s === null).length
+  const boxRemaining = normalizedOpenBox
+    ? normalizedOpenBox.slots.filter((s) => s === null).length
     : 0;
-  const productMap = new Map(props.products.map((p) => [p.id, p]));
-  const openBoxPricePaise = openBox
-    ? openBox.slots.reduce(
-        (sum, id) => sum + (id ? (productMap.get(id)?.pricePaise ?? 0) : 0),
-        0,
-      )
+  const openBoxPricePaise = normalizedOpenBox
+    ? calculateOpenBoxTotalPaise(normalizedOpenBox.slots, productMap)
     : 0;
   // One price everywhere: the box being filled counts as the sum of its chosen items.
   const subtotalPaise =
     lines.reduce((sum, line) => sum + line.pricePaise, 0) +
-    (openBox && openBox.slots.some(Boolean) ? openBoxPricePaise : 0);
-  const showAddBox = !!openBox && boxRemaining === 0 && !!props.onCommitBox;
-  const showFinishBox = !!openBox && boxRemaining > 0 && !!props.onOpenBoxBuilder;
+    (normalizedOpenBox && normalizedOpenBox.slots.some(Boolean) ? openBoxPricePaise : 0);
+  const showAddBox = !!normalizedOpenBox && boxRemaining === 0 && !!props.onCommitBox;
+  const showFinishBox = !!normalizedOpenBox && boxRemaining > 0 && !!props.onOpenBoxBuilder;
 
   return (
     <>
@@ -97,12 +108,12 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
                 {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
                 {formatInr(subtotalPaise)}
               </p>
-              {openBox ? (
+              {normalizedOpenBox ? (
                 <div
                   className="mt-0.5 flex items-center gap-1"
                   data-mobile-box-slot
                 >
-                  {openBox.slots.map((slotId, idx) => (
+                  {normalizedOpenBox.slots.map((slotId, idx) => (
                     <span
                       key={idx}
                       className={`inline-block h-2.5 w-2.5 rounded-full border ${
@@ -113,7 +124,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
                     />
                   ))}
                   <span className="ml-1 truncate text-[10px] font-semibold text-ink/75">
-                    Box: {openBox.slots.filter(Boolean).length} of {openBox.size}
+                    Box: {normalizedOpenBox.slots.filter(Boolean).length} of {normalizedOpenBox.size}
                     {boxRemaining > 0 ? ` · ${boxRemaining} more` : " · full"}
                   </span>
                 </div>
@@ -188,6 +199,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             </div>
             <TrayContents
               {...props}
+              openBox={normalizedOpenBox}
               actionLabel="Continue"
               onCheckout={() => {
                 setSheetOpen(false);

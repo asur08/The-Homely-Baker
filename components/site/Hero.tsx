@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { ArrowRight, Clock, Sparkles } from 'lucide-react';
 import { EASE_REVEAL, ensureGsapRegistered, gsap, useGSAP } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
-import { formatInr } from '@/lib/format';
+import { formatInr, formatTime12h } from '@/lib/format';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { HeroOffersMarquee } from '@/components/site/HeroOffersMarquee';
@@ -123,7 +123,7 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs font-medium text-ink/70">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-accent" />
-            Same-day cutoff: {shop.sameDayCutoff} IST
+            Same-day cutoff: {formatTime12h(shop.sameDayCutoff)} IST
           </span>
           <span>{shop.hours}</span>
         </div>

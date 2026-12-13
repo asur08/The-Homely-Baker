@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateBoxTotalPaise,
+  calculateOpenBoxTotalPaise,
   calculateEnquiryTotalPaise,
   calculateOptionLineUnitPaise,
   isProductAllowedInBox,
@@ -418,6 +419,13 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
         productMap,
       ),
     ).toBe(56000);
+
+    expect(
+      calculateOpenBoxTotalPaise(
+        [macaron.id, null, cheesecake.id, 'missing-id'],
+        productMap,
+      ),
+    ).toBe(28000);
 
     // 2 x 13000 + 2 x 15000 = 56000 (differs from boxDef.sizes[0].pricePaise 52000)
     const mixedResult = recalculateOrderTotals(

@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { EASE_REVEAL, ensureGsapRegistered, gsap, ScrollTrigger, useGSAP } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 import { formatInr } from '@/lib/format';
+import { isProductAllowedInBox } from '@/lib/pricing';
 import type { Product, ShopConfig } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -22,9 +23,12 @@ export function BoxSizes({ shop, products }: BoxSizesProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
 
+  const box = shop.boxes[0];
+  const boxProducts = box ? products.filter((p) => isProductAllowedInBox(p, box.group)) : [];
+
   useGSAP(
     () => {
-      if (!ensureGsapRegistered() || reduced || shop.boxes.length === 0) return;
+      if (!ensureGsapRegistered() || reduced || !box || boxProducts.length === 0) return;
 
       ScrollTrigger.create({
         trigger: sectionRef.current,
@@ -52,15 +56,15 @@ export function BoxSizes({ shop, products }: BoxSizesProps) {
       });
       ScrollTrigger.refresh();
     },
-    { scope: sectionRef, dependencies: [reduced, shop.boxes.length] },
+    { scope: sectionRef, dependencies: [reduced, box?.id, boxProducts.length] },
   );
 
-  if (shop.boxes.length === 0) return null;
+  if (!box || boxProducts.length === 0) return null;
 
-  const box = shop.boxes[0];
-  const boxProducts = products.filter(
-    (p) => p.active && p.orderStyle === 'box' && p.boxGroup === box.group,
-  );
+  const prices = boxProducts.map((p) => p.pricePaise);
+  const minPricePaise = Math.min(...prices);
+  const maxPricePaise = Math.max(...prices);
+  const priceVerb = minPricePaise === maxPricePaise ? 'for' : 'from';
 
   return (
     <section ref={sectionRef} className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -75,7 +79,7 @@ export function BoxSizes({ shop, products }: BoxSizesProps) {
 
       <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
         {box.sizes.map((sizeOpt, index) => {
-          const sampleProduct = boxProducts[index % Math.max(1, boxProducts.length)] ?? products[0];
+          const sampleProduct = boxProducts[index % boxProducts.length];
           const tint = NUMERAL_TINTS[index % NUMERAL_TINTS.length];
           return (
             <TransitionLink
@@ -108,7 +112,7 @@ export function BoxSizes({ shop, products }: BoxSizesProps) {
 
               <h3 className="font-heading mt-2 text-lg font-bold text-ink">{sizeOpt.label}</h3>
               <p className="mt-1 text-sm font-semibold text-accent">
-                {sizeOpt.size} treats for {formatInr(sizeOpt.pricePaise)}
+                {sizeOpt.size} treats {priceVerb} {formatInr(minPricePaise * sizeOpt.size)}
               </p>
               <span className="mt-2 text-xs font-medium text-ink/75 group-hover:text-ink">
                 Build this box →
