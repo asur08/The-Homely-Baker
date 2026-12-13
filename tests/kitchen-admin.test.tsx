@@ -166,6 +166,23 @@ describe('SettingsView', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(repo.updateShopConfig).not.toHaveBeenCalled();
   });
+
+  it('SettingsView Offer Build-Your-Own Box toggle adds a default [4, 6, 12] BoxDefinition when enabled', async () => {
+    const repo = fakeAdmin();
+    const noBoxShop = { ...config, boxes: [] };
+    render(<SettingsView shop={noBoxShop} copy={copy} chime repo={repo} />);
+
+    const toggle = screen.getByLabelText(/Offer Build-Your-Own Box/i) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(repo.updateShopConfig).toHaveBeenCalledTimes(1));
+    const saved = vi.mocked(repo.updateShopConfig).mock.calls[0][1];
+    expect(saved.boxes).toHaveLength(1);
+    expect(saved.boxes[0].sizes.map((s) => s.size)).toEqual([4, 6, 12]);
+  });
 });
 
 describe('demo mode', () => {

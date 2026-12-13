@@ -7,7 +7,7 @@ import { ArrowRight, Minus, Plus, Star } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
 import type { BoxDefinition, Product } from '@/lib/types';
-import { boxSizesText, lowestBoxPricePaise } from '@/lib/box-sizes';
+import { boxSizesText } from '@/lib/box-sizes';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { DietMark } from '@/components/ui/DietMark';
 import { useBump } from '@/lib/anim/use-bump';
@@ -51,12 +51,11 @@ export function ProductCard({
   const [boxTaps, setBoxTaps] = useState(0);
   const egglessOption = hasEgglessOption(product);
   const boxed = product.orderStyle === 'box' && box !== undefined;
-  const priceText = boxed
-    ? `from ${formatInr(lowestBoxPricePaise(box))}`
-    : product.orderStyle === 'enquiry'
+  const priceText =
+    product.orderStyle === 'enquiry'
       ? `From ${formatInr(product.pricePaise)}`
       : formatInr(product.pricePaise);
-  const unitText = boxed ? `Boxes of ${boxSizesText(box)}` : product.unit;
+  const unitText = boxed ? `${product.unit} · Boxes of ${boxSizesText(box)}` : product.unit;
 
   const findVisual = (target: EventTarget & HTMLElement) =>
     target.closest('article')?.querySelector<HTMLElement>('[data-product-visual]') ?? null;

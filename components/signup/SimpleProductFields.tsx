@@ -13,6 +13,7 @@ export interface ProductDraft {
   eggless: boolean;
   veg: boolean;
   orderStyle: SimpleProductInput['orderStyle'];
+  allowInBox: boolean;
 }
 
 export const emptyProductDraft = (): ProductDraft => ({
@@ -25,6 +26,7 @@ export const emptyProductDraft = (): ProductDraft => ({
   eggless: false,
   veg: false,
   orderStyle: 'simple',
+  allowInBox: false,
 });
 
 /** A typed item as SimpleProductInput, or the first plain-words problem. */
@@ -44,6 +46,7 @@ export function draftToInput(d: ProductDraft): { input: SimpleProductInput } | {
       eggless: d.eggless,
       veg: d.veg,
       orderStyle: d.orderStyle,
+      ...(d.orderStyle === 'simple' ? { allowInBox: d.allowInBox } : {}),
     },
   };
 }
@@ -112,15 +115,21 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
             <span>Picture colour</span>
             <input type="color" className="h-11 w-full rounded-xl border border-ink/20" value={value.bg} onChange={(e) => set('bg', e.target.value)} />
           </label>
-          <div className="flex gap-5 text-sm sm:col-span-2">
-            <label className="inline-flex items-center gap-2">
+          <div className="flex flex-wrap gap-5 text-sm sm:col-span-2">
+            <label className="inline-flex min-h-11 items-center gap-2">
               <input type="checkbox" checked={value.eggless} onChange={(e) => set('eggless', e.target.checked)} />
               Eggless
             </label>
-            <label className="inline-flex items-center gap-2">
+            <label className="inline-flex min-h-11 items-center gap-2">
               <input type="checkbox" checked={value.veg} onChange={(e) => set('veg', e.target.checked)} />
               No meat or fish
             </label>
+            {value.orderStyle === 'simple' && (
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input type="checkbox" checked={value.allowInBox} onChange={(e) => set('allowInBox', e.target.checked)} />
+                Allow in Build-Your-Own Box
+              </label>
+            )}
           </div>
           <p className="text-sm text-steel sm:col-span-2">
             Items with egg get the brown non-veg mark by law, even with no meat. Eggless items with no meat get the green mark.

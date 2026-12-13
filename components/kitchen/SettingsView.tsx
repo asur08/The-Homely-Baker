@@ -119,6 +119,10 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           <ThemePicker name="settings-theme" value={form.themePreset} onChange={(themePreset) => set({ themePreset })} />
         </section>
         <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">
+          <input type="checkbox" className="h-5 w-5 accent-current" checked={form.offerBox} onChange={(e) => set({ offerBox: e.target.checked })} />
+          Offer Build-Your-Own Box
+        </label>
+        <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">
           <input type="checkbox" className="h-5 w-5 accent-current" checked={form.chime} onChange={(e) => set({ chime: e.target.checked })} />
           Play a sound for new orders
         </label>

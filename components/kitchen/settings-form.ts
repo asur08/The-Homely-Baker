@@ -1,7 +1,7 @@
 import { formatOperatingHours, operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
-import type { ShopConfig, ThemePresetName } from '@/lib/types';
+import type { BoxDefinition, ShopConfig, ThemePresetName } from '@/lib/types';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
 import type { SlotRow, ZoneRow } from '@/components/kitchen/SettingsLists';
 
@@ -18,8 +18,21 @@ export interface SettingsForm {
   policyChoice: PolicyChoice;
   customPolicy: string;
   chime: boolean;
+  offerBox: boolean;
   themePreset: ThemePresetName;
 }
+
+const DEFAULT_CUSTOM_BOX: BoxDefinition = {
+  id: 'custom-box',
+  name: 'Build-Your-Own Box',
+  group: 'custom-box',
+  slotShape: 'square',
+  sizes: [4, 6, 12].map((size) => ({
+    size,
+    label: `Box of ${size}`,
+    pricePaise: 0,
+  })),
+};
 
 export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: boolean): SettingsForm {
   const policy = shop.policies?.cancellation;
@@ -37,6 +50,7 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
     policyChoice: preset >= 0 ? preset : policy ? 'custom' : 'none',
     customPolicy: preset >= 0 ? '' : (policy ?? ''),
     chime,
+    offerBox: shop.boxes.length > 0,
     themePreset: shop.themePreset,
   };
 }
@@ -77,6 +91,7 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     slots: f.slots.map((s) => ({ id: s.id, label: s.label.trim(), capacity: s.capacity })),
     deliveryZones: zones,
     minDeliveryOrderPaise: min.paise,
+    boxes: f.offerBox ? (shop.boxes.length > 0 ? shop.boxes : [DEFAULT_CUSTOM_BOX]) : [],
     themePreset: f.themePreset,
     ...(cancellation ? { policies: { cancellation } } : {}),
   };

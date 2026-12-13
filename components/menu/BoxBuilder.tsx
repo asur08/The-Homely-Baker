@@ -3,6 +3,7 @@
 import { Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react';
 import { boxSizesText } from '@/lib/box-sizes';
 import { formatInr } from '@/lib/format';
+import { isProductAllowedInBox } from '@/lib/pricing';
 import type { OpenBoxState } from '@/lib/tray-store';
 import type { BoxDefinition, Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
@@ -62,8 +63,10 @@ export function BoxBuilder({
   const filledCount = slots.filter((s) => s !== null).length;
   const remaining = slots.length - filledCount;
   const productMap = new Map(products.map((p) => [p.id, p]));
-  const boxProducts = products.filter(
-    (p) => p.orderStyle === 'box' && p.boxGroup === activeBoxDef.group,
+  const boxProducts = products.filter((p) => isProductAllowedInBox(p, activeBoxDef.group));
+  const boxTotalPaise = slots.reduce(
+    (sum, id) => sum + (id ? (productMap.get(id)?.pricePaise ?? 0) : 0),
+    0,
   );
   const slotShapeClass = activeBoxDef.slotShape === 'circle' ? 'rounded-full' : 'rounded-2xl';
   const gridColsClass =
@@ -146,15 +149,15 @@ export function BoxBuilder({
                     : 'border-ink/20 bg-cream text-ink hover:bg-butter'
                 }`}
               >
-                {fillIn(t('boxOf'), { n: opt.size })} · {formatInr(opt.pricePaise)}
+                {fillIn(t('boxOf'), { n: opt.size })}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* The open box. Phones see it once a box is started. */}
-      <div className={`p-4 ${openBox ? '' : 'hidden lg:block'}`}>
+      {/* The open box. */}
+      <div className="p-4">
         <div className="rounded-[20px] border border-ink/15 bg-butter/45 p-3.5 shadow-inner">
           <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-ink/70">
             <span>{t('boxHint')}</span>
@@ -243,7 +246,9 @@ export function BoxBuilder({
               >
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-semibold text-ink">{product.name}</span>
-                  <span className="block text-[11px] text-ink/75">{product.eggless ? t('eggless') : t('containsEgg')}</span>
+                  <span className="block text-[11px] text-ink/75">
+                    {formatInr(product.pricePaise)} · {product.eggless ? t('eggless') : t('containsEgg')}
+                  </span>
                 </span>
                 <Plus className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
               </button>
@@ -269,10 +274,10 @@ export function BoxBuilder({
 
           <button
             type="button"
-            onClick={() => onCommitBox(sizeOption.pricePaise)}
+            onClick={() => onCommitBox(boxTotalPaise)}
             className="w-full rounded-full bg-ink px-4 py-3 text-sm font-semibold text-cream transition-transform hover:-translate-y-0.5"
           >
-            {t('addBoxToBasket')} · {formatInr(sizeOption.pricePaise)}
+            {t('addBoxToBasket')} · {formatInr(boxTotalPaise)}
           </button>
         </div>
       </div>

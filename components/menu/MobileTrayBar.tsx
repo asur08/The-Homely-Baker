@@ -27,6 +27,8 @@ interface MobileTrayBarProps {
   onCheckout: () => void;
   /** Adds the finished box to the tray, so a phone user isn't left with a greyed-out Check out. */
   onCommitBox?: (pricePaise: number) => void;
+  /** Opens the on-demand box builder modal (e.g. to finish an open box). */
+  onOpenBoxBuilder?: () => void;
   /** Products the baker marked sold out, by IST date. */
   soldOutProductIdsByDay?: Record<string, string[]>;
 }
@@ -58,16 +60,19 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
   const boxRemaining = openBox
     ? openBox.slots.filter((s) => s === null).length
     : 0;
-  const boxPricePaise = openBox
-    ? props.shop.boxes
-        .find((b) => b.id === openBox.boxId)
-        ?.sizes.find((s) => s.size === openBox.size)?.pricePaise
-    : undefined;
-  // One price everywhere: the box being filled counts at its box price.
+  const productMap = new Map(props.products.map((p) => [p.id, p]));
+  const openBoxPricePaise = openBox
+    ? openBox.slots.reduce(
+        (sum, id) => sum + (id ? (productMap.get(id)?.pricePaise ?? 0) : 0),
+        0,
+      )
+    : 0;
+  // One price everywhere: the box being filled counts as the sum of its chosen items.
   const subtotalPaise =
     lines.reduce((sum, line) => sum + line.pricePaise, 0) +
-    (openBox && openBox.slots.some(Boolean) ? (boxPricePaise ?? 0) : 0);
-  const showAddBox = !!openBox && boxPricePaise !== undefined && !!props.onCommitBox;
+    (openBox && openBox.slots.some(Boolean) ? openBoxPricePaise : 0);
+  const showAddBox = !!openBox && boxRemaining === 0 && !!props.onCommitBox;
+  const showFinishBox = !!openBox && boxRemaining > 0 && !!props.onOpenBoxBuilder;
 
   return (
     <>
@@ -133,10 +138,18 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             <button
               type="button"
               disabled={!takingOrders}
-              onClick={() => props.onCommitBox?.(boxPricePaise!)}
+              onClick={() => props.onCommitBox?.(openBoxPricePaise)}
               className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
             >
-              {t("addBox")} · {formatInr(boxPricePaise!)}
+              {t("addBox")} · {formatInr(openBoxPricePaise)}
+            </button>
+          ) : showFinishBox ? (
+            <button
+              type="button"
+              onClick={props.onOpenBoxBuilder}
+              className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream"
+            >
+              Finish box
             </button>
           ) : (
             <button
