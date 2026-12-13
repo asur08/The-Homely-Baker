@@ -56,9 +56,9 @@ export function Header({ shop }: HeaderProps) {
 
   return (
     <header
-      className={`glass-bar fixed inset-x-0 top-0 z-40 border-b border-ink/12 transition-transform duration-200 ease-[var(--ease-out)] ${
-        hiddenOnScroll && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
-      }`}
+      data-hidden={hiddenOnScroll && !mobileOpen ? 'true' : undefined}
+      data-open={mobileOpen ? 'true' : undefined}
+      className="glass-bar theme-header fixed inset-x-0 top-0 z-40 border-b border-ink/12 transition-transform duration-200 ease-[var(--ease-out)]"
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
         <nav aria-label="Storefront navigation" className="hidden items-center gap-6 md:flex">
@@ -89,7 +89,7 @@ export function Header({ shop }: HeaderProps) {
           <TransitionLink
             href={`${base}/menu`}
             aria-label={`View basket (${trayCount} items)`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-button)] bg-ink px-3.5 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90 sm:text-sm"
+            className="theme-cta inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-button)] bg-ink px-3.5 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90 sm:text-sm"
           >
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Your basket</span>

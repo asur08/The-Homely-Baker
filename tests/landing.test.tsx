@@ -87,18 +87,18 @@ describe('landing page', () => {
     await renderPage();
     expect(screen.queryByRole('link', { name: 'See a sample order page' })).toBeNull();
     expect(screen.getByRole('link', { name: 'See the shop designs' }).getAttribute('href')).toBe('/themes');
-    expect(screen.getByRole('link', { name: 'See all twelve designs' }).getAttribute('href')).toBe('/themes');
+    expect(screen.getByRole('link', { name: 'See all seven designs' }).getAttribute('href')).toBe('/themes');
   });
 
   it('lets a baker pick a design specimen, which pops in its own motion feel', async () => {
     await renderPage();
-    const rose = screen.getByRole('button', { name: 'Damask Rose, Playful' });
-    expect(rose.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(rose);
-    expect(rose.getAttribute('aria-pressed')).toBe('true');
-    expect(rose.style.getPropertyValue('--motion-press')).toBe('0.96');
-    expect(rose.querySelector('.motion-pop-soft')).not.toBeNull();
-    expect(screen.getByText(/Blush parchment/)).toBeTruthy();
+    const candy = screen.getByRole('button', { name: 'Candy Crumb, Playful' });
+    expect(candy.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(candy);
+    expect(candy.getAttribute('aria-pressed')).toBe('true');
+    expect(candy.style.getPropertyValue('--motion-press')).toBe('0.93');
+    expect(candy.querySelector('.motion-pop')).not.toBeNull();
+    expect(screen.getByText(/Blush rosewater/)).toBeTruthy();
   });
 
   it('replays the hero chat on request', async () => {

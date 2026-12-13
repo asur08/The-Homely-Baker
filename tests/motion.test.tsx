@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // Premium motion: per-design feel, "added" bounces, photo fade-in and page fade-in.
+import { readFileSync } from 'node:fs';
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { MOTION_FEELS, motionStyle } from '@/lib/motion';
 import { THEME_DESIGNS, THEME_IDS, themeStyle } from '@/lib/themes';
 import { endTrayFlight, startTrayFlight, useBump } from '@/lib/anim/use-bump';
@@ -10,6 +11,13 @@ import { markIfLoaded, PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { PageEnter } from '@/components/site/PageEnter';
 import { ThemePicker } from '@/components/themes/ThemePicker';
+import { Header } from '@/components/site/Header';
+import { config as eroorConfig } from '@/tenants/eroor-demo/config';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/s/eroor-demo',
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 afterEach(cleanup);
 
@@ -25,7 +33,9 @@ describe('motion feel per design', () => {
     expect(formal.durationMs).toBeLessThan(playful.durationMs);
     // Formal never overshoots; playful does gently.
     expect(formal.popEase).toBe(formal.ease);
-    expect(playful.popEase).toMatch(/1\.[2-9]/);
+    expect(playful.popEase).toMatch(/1\.[6-9]/);
+    expect(playful.press).toBe(0.93);
+    expect(playful.popScale).toBe(1.2);
   });
 
   it('keeps every move short enough to feel instant on a phone', () => {
@@ -45,7 +55,9 @@ describe('motion feel per design', () => {
       }
     }
     expect((themeStyle(THEME_DESIGNS.maison) as Record<string, string>)['--motion-press']).toBe('0.985');
-    expect((themeStyle(THEME_DESIGNS.rosewater) as Record<string, string>)['--motion-press']).toBe('0.96');
+    expect((themeStyle(THEME_DESIGNS.candy) as Record<string, string>)['--motion-press']).toBe('0.93');
+    expect((themeStyle(THEME_DESIGNS.sunday) as Record<string, string>)['--border-card']).toBe('2px');
+    expect((themeStyle(THEME_DESIGNS.roastery) as Record<string, string>)['--border-card']).toBe('0px');
   });
 });
 
@@ -122,14 +134,32 @@ describe('page fade-in', () => {
 
 describe('design picker', () => {
   it('gives each card its own motion feel and bounces the one just picked', () => {
-    let value: 'verbena' | 'rosewater' = 'verbena';
-    const { container, rerender } = render(<ThemePicker value={value} onChange={(id) => (value = id as 'rosewater')} />);
+    let value: 'verbena' | 'candy' = 'verbena';
+    const { container, rerender } = render(<ThemePicker value={value} onChange={(id) => (value = id as 'candy')} />);
     const labels = Array.from(container.querySelectorAll('label'));
     expect(labels.some((l) => l.className.includes('motion-pop-soft'))).toBe(false);
-    const rosewater = container.querySelector<HTMLInputElement>('input[value="rosewater"]')!;
-    expect(rosewater.closest('label')!.style.getPropertyValue('--motion-press')).toBe('0.96');
-    act(() => rosewater.click());
+    const candy = container.querySelector<HTMLInputElement>('input[value="candy"]')!;
+    expect(candy.closest('label')!.style.getPropertyValue('--motion-press')).toBe('0.93');
+    act(() => candy.click());
     rerender(<ThemePicker value={value} onChange={() => {}} />);
-    expect(rosewater.closest('label')!.className).toContain('motion-pop-soft');
+    expect(candy.closest('label')!.className).toContain('motion-pop-soft');
+  });
+});
+
+describe('chrome header and reduced-motion physics', () => {
+  it('marks floating header with data-open when mobile navigation expands', () => {
+    const { container } = render(<Header shop={eroorConfig} />);
+    const header = container.querySelector('header')!;
+    expect(header.hasAttribute('data-open')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(header.getAttribute('data-open')).toBe('true');
+  });
+
+  it('guards chrome hover/active transforms behind prefers-reduced-motion: no-preference and preserves candy press', () => {
+    const css = readFileSync('app/globals.css', 'utf8');
+    expect(css).toContain(".theme-header[data-open='true']");
+    expect(css).toContain("[data-theme] .theme-cta:not(:disabled):active");
+    const hoverMatch = css.match(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\[data-chrome='poster'\] \.theme-card:hover/);
+    expect(hoverMatch).not.toBeNull();
   });
 });

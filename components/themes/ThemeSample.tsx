@@ -13,14 +13,15 @@ export function ThemeSample({ design, compact = false }: { design: ThemeDesign; 
   return (
     <div
       data-theme={design.id}
+      data-chrome={design.chrome}
       data-display-weight={design.displayWeight ? '' : undefined}
       style={themeStyle(design)}
       className="overflow-hidden bg-cream font-sans text-ink"
       aria-hidden="true"
     >
-      <div className="flex items-center justify-between border-b border-ink/12 px-4 py-3">
+      <div className="theme-sample-header flex items-center justify-between border-b border-ink/12 px-4 py-3">
         <span className="font-display text-base">Your bakery</span>
-        <span className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-cream">Basket · 2</span>
+        <span className="theme-cta rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-cream">Basket · 2</span>
       </div>
 
       {!compact && (
@@ -30,8 +31,8 @@ export function ThemeSample({ design, compact = false }: { design: ThemeDesign; 
             Order by 6 PM for tomorrow. Pick up in Kochi or schedule delivery.
           </p>
           <div className="mt-4 flex gap-2">
-            <span className="rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-semibold text-cream">See the menu</span>
-            <span className="rounded-full border border-ink/25 px-3.5 py-1.5 text-[11px] font-semibold">Custom cake</span>
+            <span className="theme-cta rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-semibold text-cream">See the menu</span>
+            <span className="theme-cta rounded-full border border-ink/25 bg-cream px-3.5 py-1.5 text-[11px] font-semibold">Custom cake</span>
           </div>
         </div>
       )}
@@ -40,7 +41,7 @@ export function ThemeSample({ design, compact = false }: { design: ThemeDesign; 
         {SAMPLE_ITEMS.map((item) => (
           <div
             key={item.name}
-            className="rounded-[var(--radius-card)] border border-ink/12 bg-cream p-2.5"
+            className="theme-card rounded-[var(--radius-card)] bg-cream p-2.5"
           >
             <div className="flex h-14 items-center justify-center rounded-[var(--radius-tile)] bg-primary">
               <span
@@ -51,7 +52,7 @@ export function ThemeSample({ design, compact = false }: { design: ThemeDesign; 
             <p className="text-[11px] text-ink/70">{item.note}</p>
             <div className="mt-2 flex items-center justify-between">
               <span className="text-xs font-semibold tabular-nums">{formatInr(item.pricePaise)}</span>
-              <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-cream">Add</span>
+              <span className="theme-cta rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-cream">Add</span>
             </div>
           </div>
         ))}

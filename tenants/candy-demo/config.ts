@@ -8,7 +8,7 @@ export const config: ShopConfig = {
   cityCode: 'EROOR · KOCHI',
   tagline: 'Demo studio: macarons, malt biscuit cheesecakes, cinnamon rolls & custom cakes',
   orderPrefix: 'CD',
-  themePreset: 'rosewater',
+  themePreset: 'candy',
   themeOverrides: {
     primary: '#F4DCE2',
     ink: '#3B2118',

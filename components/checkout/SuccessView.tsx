@@ -7,6 +7,7 @@ import { CheckCircle2, MessageCircle, QrCode } from 'lucide-react';
 import { browserOrigin, orderStatusPath } from '@/lib/order-links';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, Product, ShopConfig } from '@/lib/types';
+import { OrderGiftAnimation } from '@/components/checkout/OrderGiftAnimation';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 
 interface SuccessViewProps {
@@ -31,10 +32,11 @@ export function SuccessView({ shop, products, order, onClose }: SuccessViewProps
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col items-center rounded-[var(--radius-tile)] border border-success/30 bg-primary/40 px-4 py-4 text-center">
-        <CheckCircle2 className="h-8 w-8 text-success" />
-        <p className="mt-2 text-xs font-semibold text-success-ink">
-          Order placed · Sent to {shop.name}
+      <div className="theme-card flex flex-col items-center rounded-[var(--radius-tile)] bg-primary/40 px-4 py-4 text-center">
+        <OrderGiftAnimation shop={shop} products={products} order={order} />
+        <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-success-ink">
+          <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+          <span>Packed &amp; sent to {shop.name}</span>
         </p>
         <p className="mt-1 font-display text-2xl font-bold tracking-wide text-ink">{order.code}</p>
         <p className="mt-1 text-xs text-ink/75">
