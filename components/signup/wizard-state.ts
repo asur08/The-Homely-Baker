@@ -1,3 +1,4 @@
+import { operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
 import { POLICY_PRESETS, SignupInputSchema, type SignupInput } from '@/lib/schemas';
@@ -19,6 +20,8 @@ export interface WizardState {
   /** Share of each order paid as an advance by UPI once the baker confirms. */
   advancePercent: number;
   closedDays: number[];
+  openTime: string;
+  closeTime: string;
   sameDayCutoff: string;
   slots: { label: string; capacity: number }[];
   zones: { label: string; feeText: string }[];
@@ -40,7 +43,9 @@ export const initialWizardState = (): WizardState => ({
   customLeadDays: 1,
   advancePercent: 50,
   closedDays: [],
-  sameDayCutoff: '12:00',
+  openTime: '10:00',
+  closeTime: '21:00',
+  sameDayCutoff: '18:00',
   slots: [
     { label: 'Morning (10am–1pm)', capacity: 5 },
     { label: 'Evening (4pm–7pm)', capacity: 5 },
@@ -91,6 +96,8 @@ export function toSignupInput(s: WizardState): { input: SignupInput } | { error:
   }
   const policy =
     s.policyChoice === 'custom' ? s.customPolicy.trim() || undefined : s.policyChoice === 'none' ? undefined : POLICY_PRESETS[s.policyChoice];
+  const hoursProblem = operatingHoursError(s.openTime, s.closeTime, s.sameDayCutoff);
+  if (hoursProblem) return { error: hoursProblem };
   const parsed = SignupInputSchema.safeParse({
     shopName: s.shopName,
     slug: s.slug,
@@ -102,6 +109,8 @@ export function toSignupInput(s: WizardState): { input: SignupInput } | { error:
     customLeadDays: s.customLeadDays,
     advancePercent: s.advancePercent,
     closedDays: s.closedDays,
+    openTime: s.openTime,
+    closeTime: s.closeTime,
     sameDayCutoff: s.sameDayCutoff,
     slots: s.slots,
     deliveryZones,
@@ -128,8 +137,19 @@ export function stepProblem(step: number, s: WizardState): string | null {
     case 2:
       return pick(['fssai']);
     case 3: {
-      const area = pick(['area', 'customLeadDays', 'advancePercent', 'closedDays', 'sameDayCutoff', 'slots']);
+      const area = pick([
+        'area',
+        'customLeadDays',
+        'advancePercent',
+        'closedDays',
+        'openTime',
+        'closeTime',
+        'sameDayCutoff',
+        'slots',
+      ]);
       if (area) return area;
+      const hoursProblem = operatingHoursError(s.openTime, s.closeTime, s.sameDayCutoff);
+      if (hoursProblem) return hoursProblem;
       for (const z of s.zones) {
         if (!z.label.trim()) return 'Name each delivery area';
         const fee = feeToPaise(z.feeText);

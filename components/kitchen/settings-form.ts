@@ -1,3 +1,4 @@
+import { formatOperatingHours, operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
 import type { ShopConfig, ThemePresetName } from '@/lib/types';
@@ -7,6 +8,8 @@ import type { SlotRow, ZoneRow } from '@/components/kitchen/SettingsLists';
 export interface SettingsForm {
   customLeadDays: number;
   closedDays: number[];
+  openTime: string;
+  closeTime: string;
   sameDayCutoff: string;
   slots: SlotRow[];
   zones: ZoneRow[];
@@ -24,6 +27,8 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
   return {
     customLeadDays: shop.customLeadDays,
     closedDays: [...shop.closedDays],
+    openTime: shop.openTime ?? '10:00',
+    closeTime: shop.closeTime ?? '21:00',
     sameDayCutoff: shop.sameDayCutoff,
     slots: shop.slots.map((s) => ({ id: s.id, label: s.label, capacity: s.capacity ?? 10 })),
     zones: shop.deliveryZones.map((z) => ({ id: z.id, label: z.label, feeText: String(z.feePaise / 100) })),
@@ -43,6 +48,8 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     return { error: 'Each time slot takes between 1 and 100 orders' };
   if (!Number.isInteger(f.customLeadDays) || f.customLeadDays < 0 || f.customLeadDays > 30)
     return { error: 'Notice must be between 0 and 30 days' };
+  const hoursProblem = operatingHoursError(f.openTime, f.closeTime, f.sameDayCutoff);
+  if (hoursProblem) return { error: hoursProblem };
   const zones: ShopConfig['deliveryZones'] = [];
   for (const z of f.zones) {
     if (!z.label.trim()) return { error: 'Name each delivery area' };
@@ -57,11 +64,15 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
 
   const cancellation =
     f.policyChoice === 'none' ? undefined : f.policyChoice === 'custom' ? f.customPolicy.trim() : POLICY_PRESETS[f.policyChoice];
+  const sortedClosedDays = [...f.closedDays].sort();
   const { policies: _old, ...rest } = shop;
   const next: ShopConfig = {
     ...rest,
     customLeadDays: f.customLeadDays,
-    closedDays: [...f.closedDays].sort(),
+    closedDays: sortedClosedDays,
+    openTime: f.openTime,
+    closeTime: f.closeTime,
+    hours: formatOperatingHours(f.openTime, f.closeTime, sortedClosedDays),
     sameDayCutoff: f.sameDayCutoff,
     slots: f.slots.map((s) => ({ id: s.id, label: s.label.trim(), capacity: s.capacity })),
     deliveryZones: zones,

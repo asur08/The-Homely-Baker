@@ -1,4 +1,4 @@
-import { formatInr } from '@/lib/format';
+import { formatInr, formatOperatingHours, formatTime12h } from '@/lib/format';
 import { THEME_DESIGNS } from '@/lib/themes';
 import type { SignupInput } from '@/lib/schemas';
 import { LegalLinks } from '@/components/legal/LegalPage';
@@ -16,7 +16,10 @@ export function ReviewStep({ input }: { input: SignupInput }) {
     ['Area', input.area],
     ['Notice', `${input.customLeadDays} day${input.customLeadDays === 1 ? '' : 's'}`],
     ['Closed', input.closedDays.length ? input.closedDays.map((d) => DAYS[d]).join(', ') : 'Open every day'],
-    ['Same-day cut-off', input.sameDayCutoff],
+    ...(input.openTime && input.closeTime
+      ? [['Hours', formatOperatingHours(input.openTime, input.closeTime, input.closedDays)] as [string, string]]
+      : []),
+    ['Same-day cut-off', `${formatTime12h(input.sameDayCutoff)} IST`],
     ['Times', input.slots.map((s) => `${s.label} (${s.capacity})`).join(', ')],
     [
       'Delivery',

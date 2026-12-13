@@ -51,6 +51,8 @@ export const config: ShopConfig = {
   area: 'Eroor, Tripunithura',
   mapsUrl: 'https://maps.google.com/?q=Eroor+Tripunithura+Kochi',
   hours: 'Tue–Sun, 10:30 AM – 8:30 PM (Mon closed)',
+  openTime: '10:30',
+  closeTime: '20:30',
   instagram: '@eroorcrumb.demo',
   swiggyUrl: 'https://www.swiggy.com',
   zomatoUrl: 'https://www.zomato.com',

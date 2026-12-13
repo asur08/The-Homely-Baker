@@ -3,7 +3,9 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { handleSignup, handleSlugCheck, SignupConflict, type SignupDeps } from '@/lib/server/signup';
+import { buildShopFromSignup } from '@/lib/shop-builder';
 import { SignupWizard } from '@/components/signup/SignupWizard';
+import { initialWizardState, sampleWizardState, stepProblem, toSignupInput } from '@/components/signup/wizard-state';
 import { validSignup } from './fixtures/signup-input';
 
 const push = vi.fn();
@@ -169,5 +171,81 @@ describe('SignupWizard', () => {
     type(/your link/i, 'admin');
     expect(screen.getByText('That name is reserved. Try another.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('defaults operating hours in wizard state, validates them on RulesStep, and submits them', async () => {
+    const defaults = initialWizardState();
+    expect(defaults).toMatchObject({
+      openTime: '10:00',
+      closeTime: '21:00',
+      sameDayCutoff: '18:00',
+    });
+
+    const readyStep3 = { ...defaults, area: 'Kakkanad' };
+    expect(stepProblem(3, readyStep3)).toBeNull();
+    expect(stepProblem(3, { ...readyStep3, openTime: '21:00', closeTime: '10:00' })).toMatch(/closing time/i);
+    expect(stepProblem(3, { ...readyStep3, closeTime: '19:00', sameDayCutoff: '20:00' })).toMatch(/cut-off/i);
+    expect(
+      toSignupInput({
+        ...sampleWizardState(),
+        openTime: '21:00',
+        closeTime: '10:00',
+      }),
+    ).toEqual({
+      error: expect.stringMatching(/closing time/i),
+    });
+
+    const built = buildShopFromSignup({
+      ...validSignup,
+      openTime: '10:00',
+      closeTime: '21:00',
+      sameDayCutoff: '18:00',
+      closedDays: [1],
+      products: [{ ...validSignup.products[0], allowInBox: true }],
+    });
+    expect(built.config.openTime).toBe('10:00');
+    expect(built.config.closeTime).toBe('21:00');
+    expect(built.config.hours).toBe('Tue–Sun, 10:00 AM – 9:00 PM (Mon closed)');
+    expect(built.products[0].allowInBox).toBe(true);
+
+    const fetchMock = stubFetch();
+    render(<SignupWizard />);
+    type(/shop name/i, 'Amma Cakes');
+    await waitFor(() => expect(screen.getByText(/is free/i)).toBeTruthy(), { timeout: 2000 });
+    next();
+    type(/whatsapp number/i, '98470 12345');
+    type(/upi id/i, 'placeholder.baker@upi');
+    next();
+    type(/fssai number/i, '00000000000000');
+    next();
+
+    // Screen 4: RulesStep
+    type(/your area/i, 'Kakkanad');
+    expect(
+      screen.getByText(
+        'Pickups and deliveries run until closing time. Orders placed after the cut-off schedule for tomorrow or later.',
+      ),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Opens at'), { target: { value: '09:30' } });
+    fireEvent.change(screen.getByLabelText('Closes at'), { target: { value: '20:30' } });
+    fireEvent.change(screen.getByLabelText('Same-day order cut-off'), { target: { value: '17:30' } });
+    next();
+
+    type(/item name/i, 'Plum Cake');
+    type(/price/i, '650');
+    next();
+    next();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    });
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const post = fetchMock.mock.calls.find(([url]) => url === '/api/signup');
+    const body = JSON.parse(String(post?.[1]?.body));
+    expect(body).toMatchObject({
+      openTime: '09:30',
+      closeTime: '20:30',
+      sameDayCutoff: '17:30',
+    });
   });
 });

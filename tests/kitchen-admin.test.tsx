@@ -7,6 +7,7 @@ import { createDemoAdminRepository } from '@/lib/repo/demo-admin';
 import { POLICY_PRESETS } from '@/lib/schemas';
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
+import { formFromShop, shopFromForm } from '@/components/kitchen/settings-form';
 import { config } from '@/tenants/eroor-demo/config';
 import { copy } from '@/tenants/eroor-demo/copy';
 import { products } from '@/tenants/eroor-demo/products';
@@ -100,6 +101,67 @@ describe('SettingsView', () => {
     const repo = fakeAdmin();
     render(<SettingsView shop={config} copy={copy} chime repo={repo} />);
     fireEvent.change(screen.getByLabelText('Orders in slot 1'), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(repo.updateShopConfig).not.toHaveBeenCalled();
+  });
+
+  it('shopFromForm rejects openTime >= closeTime and sameDayCutoff > closeTime and formats shop.hours', () => {
+    const base = formFromShop(config, copy.pausedBanner, true);
+
+    const inverted = shopFromForm(config, { ...base, openTime: '21:00', closeTime: '10:00' });
+    expect(inverted).toEqual({ error: expect.stringMatching(/closing time/i) });
+
+    const equal = shopFromForm(config, { ...base, openTime: '10:00', closeTime: '10:00' });
+    expect(equal).toEqual({ error: expect.stringMatching(/closing time/i) });
+
+    const lateCutoff = shopFromForm(config, { ...base, openTime: '10:00', closeTime: '20:00', sameDayCutoff: '20:30' });
+    expect(lateCutoff).toEqual({ error: expect.stringMatching(/cut-off/i) });
+
+    const valid = shopFromForm(config, {
+      ...base,
+      openTime: '10:00',
+      closeTime: '21:00',
+      sameDayCutoff: '18:00',
+      closedDays: [0],
+    });
+    expect('config' in valid).toBe(true);
+    if ('config' in valid) {
+      expect(valid.config.openTime).toBe('10:00');
+      expect(valid.config.closeTime).toBe('21:00');
+      expect(valid.config.sameDayCutoff).toBe('18:00');
+      expect(valid.config.hours).toBe('Mon–Sat, 10:00 AM – 9:00 PM (Sun closed)');
+    }
+  });
+
+  it('SettingsView renders Opens at, Closes at, Same-day order cut-off and saves formatted hours', async () => {
+    const repo = fakeAdmin();
+    render(<SettingsView shop={config} copy={copy} chime repo={repo} />);
+
+    expect(
+      screen.getByText(
+        'Pickups and deliveries run until closing time. Orders placed after the cut-off schedule for tomorrow or later.',
+      ),
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Opens at'), { target: { value: '10:00' } });
+    fireEvent.change(screen.getByLabelText('Closes at'), { target: { value: '21:00' } });
+    fireEvent.change(screen.getByLabelText('Same-day order cut-off'), { target: { value: '18:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+
+    await waitFor(() => expect(repo.updateShopConfig).toHaveBeenCalledTimes(1));
+    const saved = vi.mocked(repo.updateShopConfig).mock.calls[0][1];
+    expect(saved.openTime).toBe('10:00');
+    expect(saved.closeTime).toBe('21:00');
+    expect(saved.sameDayCutoff).toBe('18:00');
+    expect(saved.hours).toBe('Tue–Sun, 10:00 AM – 9:00 PM (Mon closed)');
+  });
+
+  it('SettingsView blocks saving when closes at is not after opens at', async () => {
+    const repo = fakeAdmin();
+    render(<SettingsView shop={config} copy={copy} chime repo={repo} />);
+    fireEvent.change(screen.getByLabelText('Opens at'), { target: { value: '21:00' } });
+    fireEvent.change(screen.getByLabelText('Closes at'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(repo.updateShopConfig).not.toHaveBeenCalled();

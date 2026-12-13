@@ -54,15 +54,28 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
       {readOnly && <p className="rounded-xl bg-butter/60 p-3 text-sm">{DEMO_EDIT_MESSAGE}</p>}
       <h2 className="font-heading text-lg font-semibold">Shop settings</h2>
       <fieldset disabled={readOnly} className="space-y-5">
-        <div className="grid grid-cols-2 gap-3">
-          <label className={label}>
-            <span>Notice needed (days)</span>
-            <input type="number" className={field} value={form.customLeadDays} onChange={(e) => set({ customLeadDays: Number(e.target.value) })} />
-          </label>
-          <label className={label}>
-            <span>Same-day cut-off</span>
-            <input type="time" className={field} value={form.sameDayCutoff} onChange={(e) => set({ sameDayCutoff: e.target.value })} />
-          </label>
+        <label className={label}>
+          <span>Notice needed (days)</span>
+          <input type="number" className={field} value={form.customLeadDays} onChange={(e) => set({ customLeadDays: Number(e.target.value) })} />
+        </label>
+        <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <label className={label}>
+              <span>Opens at</span>
+              <input type="time" className={field} value={form.openTime} onChange={(e) => set({ openTime: e.target.value })} />
+            </label>
+            <label className={label}>
+              <span>Closes at</span>
+              <input type="time" className={field} value={form.closeTime} onChange={(e) => set({ closeTime: e.target.value })} />
+            </label>
+            <label className={label}>
+              <span>Same-day order cut-off</span>
+              <input type="time" className={field} value={form.sameDayCutoff} onChange={(e) => set({ sameDayCutoff: e.target.value })} />
+            </label>
+          </div>
+          <p className="text-sm text-ink/70">
+            Pickups and deliveries run until closing time. Orders placed after the cut-off schedule for tomorrow or later.
+          </p>
         </div>
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium">Closed on</legend>

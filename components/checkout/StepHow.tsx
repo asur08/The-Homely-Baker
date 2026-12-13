@@ -4,7 +4,7 @@ import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 import { useT } from '@/components/i18n/LanguageProvider';
 import { useState } from 'react';
 import { Clock, Store, Truck } from 'lucide-react';
-import { formatInr } from '@/lib/format';
+import { formatInr, formatTime12h } from '@/lib/format';
 import type { LeadTimeResult } from '@/lib/lead-time';
 import type { SlotAvailability } from '@/lib/slots';
 import type { FulfilmentMethod, ShopConfig } from '@/lib/types';
@@ -163,6 +163,9 @@ export function StepHow({
             </span>
           )}
         </div>
+        <p className="text-[11px] text-ink/70">
+          {shop.hours} · Same-day cut-off {formatTime12h(shop.sameDayCutoff)} IST
+        </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {leadTime.days.slice(0, 9).map((day) => {
             const active = values.fulfilDate === day.date && day.enabled;
