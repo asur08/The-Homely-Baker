@@ -89,6 +89,24 @@ export function calculateOptionLineUnitPaise(
   return Math.max(0, unitPaise);
 }
 
+/** Returns true when a product is active and approved by the baker for the given box group. */
+export function isProductAllowedInBox(product: Product, boxGroup: string): boolean {
+  if (!product.active) return false;
+  if (product.orderStyle === 'box') return product.boxGroup === boxGroup;
+  return product.orderStyle === 'simple' && product.allowInBox === true;
+}
+
+/** Computes canonical box price in integer paise as the sum of selected items' prices. */
+export function calculateBoxTotalPaise(
+  items: { productId: string; qty: number }[],
+  productMap: Map<string, Product>,
+): number {
+  return items.reduce((sum, item) => {
+    const product = productMap.get(item.productId);
+    return sum + (product ? product.pricePaise * item.qty : 0);
+  }, 0);
+}
+
 function recalculateBoxLine(
   line: Extract<TrayLine, { type: 'box' }>,
   boxMap: Map<string, BoxDefinition>,
@@ -112,8 +130,8 @@ function recalculateBoxLine(
     if (!product || !product.active) {
       throw new Error(`Unknown or inactive box product: ${item.productId}`);
     }
-    if (product.orderStyle !== 'box' || product.boxGroup !== boxDef.group) {
-      throw new Error(`Product ${product.id} does not belong to box group ${boxDef.group}`);
+    if (!isProductAllowedInBox(product, boxDef.group)) {
+      throw new Error(`Product ${product.id} is not allowed in box group ${boxDef.group}`);
     }
     totalItems += item.qty;
   }
@@ -128,7 +146,7 @@ function recalculateBoxLine(
     ...line,
     name: boxDef.name,
     items: line.items.map((item) => ({ ...item, name: productMap.get(item.productId)?.name })),
-    pricePaise: sizeOption.pricePaise,
+    pricePaise: calculateBoxTotalPaise(line.items, productMap),
   };
 }
 
