@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { formatDayDate } from '@/lib/format';
-import { en, fillIn, ml } from '@/lib/i18n/dictionary';
 import { Footer } from '@/components/site/Footer';
 import { config as eroor } from '@/tenants/eroor-demo/config';
 import { config as candy } from '@/tenants/candy-demo/config';
@@ -72,17 +71,13 @@ describe('F11 carousel dots', () => {
   });
 });
 
-describe('F12 Malayalam in the box builder and filters', () => {
-  it('fills a name into a message', () => {
-    expect(fillIn(en.fillBoxWith, { name: 'Plum Cake' })).toBe('Fill box with Plum Cake');
-    expect(fillIn(ml.pickMore, { n: 3 })).toContain('3');
-  });
-
-  it('has no hard-coded English left in the box builder', () => {
+describe('F12 plain English in the box builder and filters', () => {
+  it('uses plain English copy directly in BoxBuilder without i18n hooks', () => {
     const src = readFileSync('components/menu/BoxBuilder.tsx', 'utf8');
-    for (const text of ["Chef&apos;s mix", 'Fill box with ${', 'Add one ${', 'Pick ${remaining} more', 'Tap a treat']) {
-      expect(src, text).not.toContain(text);
-    }
+    expect(src).not.toContain('useT');
+    expect(src).not.toContain('fillIn');
+    expect(src).toContain("Chef's mix");
+    expect(src).toContain('Tap a treat to add it.');
   });
 });
 

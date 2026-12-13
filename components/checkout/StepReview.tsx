@@ -1,6 +1,5 @@
 'use client';
 
-import { useT } from '@/components/i18n/LanguageProvider';
 import { useMemo } from 'react';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { recalculateOrderTotals } from '@/lib/pricing';
@@ -50,7 +49,6 @@ export function StepReview({
   onBack,
   onPlaceOrder,
 }: StepReviewProps) {
-  const t = useT();
   const totals = useMemo(() => {
     try {
       return {
@@ -155,7 +153,7 @@ export function StepReview({
           disabled={submitting}
           className="rounded-full border border-ink/20 px-5 py-3 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50"
         >
-          {t('back')}
+          Back
         </button>
         <button
           type="button"
@@ -163,7 +161,7 @@ export function StepReview({
           onClick={onPlaceOrder}
           className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {submitting ? t('placingOrder') : t('placeOrder')}
+          {submitting ? 'Placing order…' : 'Place order'}
         </button>
       </div>
     </div>

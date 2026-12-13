@@ -1,6 +1,5 @@
 'use client';
 
-import { useT } from '@/components/i18n/LanguageProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useToastStore } from '@/components/ui/ToastStack';
@@ -32,7 +31,7 @@ interface CheckoutModalProps {
   soldOutProductIdsByDay?: Record<string, string[]>;
 }
 
-const STEP_TITLES = ['stepHow', 'stepWho', 'stepReview'] as const;
+const STEP_TITLES = ['How & when', 'Your details', 'Review & place order'] as const;
 
 /**
  * Esc-closable 3-step no-account checkout modal saving orders before WhatsApp confirmation.
@@ -47,7 +46,6 @@ export function CheckoutModal({
   onClearTray,
   soldOutProductIdsByDay,
 }: CheckoutModalProps) {
-  const t = useT();
   const [step, setStepValue] = useState<1 | 2 | 3>(1);
   // Which way the last step change went, so the next step slides in from the right side.
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
@@ -222,7 +220,7 @@ export function CheckoutModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="checkout-modal-title" className="font-display text-2xl font-semibold text-ink">
-              {createdOrder ? 'Order placed' : t(STEP_TITLES[step - 1])}
+              {createdOrder ? 'Order placed' : STEP_TITLES[step - 1]}
             </h2>
             {!createdOrder && <p className="mt-0.5 text-xs font-medium text-ink/75">Step {step} of 3</p>}
           </div>

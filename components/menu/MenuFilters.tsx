@@ -1,6 +1,5 @@
 'use client';
 
-import { useT } from '@/components/i18n/LanguageProvider';
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import type { CategoryDef, OccasionDef } from '@/lib/types';
@@ -37,11 +36,10 @@ export function MenuFilters({
   onToggleVeg,
   onToggleSameDay,
 }: MenuFiltersProps) {
-  const t = useT();
   const quickChips = [
-    { label: t('eggless'), active: egglessOnly, toggle: onToggleEggless },
-    { label: t('veg'), active: vegOnly, toggle: onToggleVeg },
-    { label: t('sameDay'), active: sameDayOnly, toggle: onToggleSameDay },
+    { label: 'Eggless', active: egglessOnly, toggle: onToggleEggless },
+    { label: 'Veg', active: vegOnly, toggle: onToggleVeg },
+    { label: 'Same day', active: sameDayOnly, toggle: onToggleSameDay },
   ];
 
   const [open, setOpen] = useState(false);
@@ -64,7 +62,7 @@ export function MenuFilters({
           aria-label="Menu categories"
         >
           <button type="button" aria-pressed={activeCategory === 'all'} onClick={() => onCategoryChange('all')} className={chip(activeCategory === 'all')}>
-            {t('all')}
+            All
           </button>
           {categories.map((cat) => (
             <button
@@ -86,7 +84,7 @@ export function MenuFilters({
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/20 bg-cream px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-butter sm:min-h-9"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('filter')}
+          Filter
           {activeCount > 0 && (
             <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] text-cream">
               {activeCount}
@@ -107,7 +105,7 @@ export function MenuFilters({
           {occasions.length > 0 && (
             <div className="flex flex-wrap gap-2" role="group" aria-label="Occasions">
               <button type="button" aria-pressed={activeOccasion === 'all'} onClick={() => onOccasionChange('all')} className={smallChip(activeOccasion === 'all')}>
-                {t('allOccasions')}
+                All occasions
               </button>
               {occasions.map((occ) => (
                 <button

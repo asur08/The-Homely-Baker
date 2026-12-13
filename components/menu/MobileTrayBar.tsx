@@ -1,6 +1,5 @@
 "use client";
 
-import { useT } from "@/components/i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { ChevronUp, ShoppingBag, X } from "lucide-react";
 import { formatInr } from "@/lib/format";
@@ -38,7 +37,6 @@ interface MobileTrayBarProps {
  * which opens the basket first so customers see what they're ordering before the checkout steps.
  */
 export function MobileTrayBar(props: MobileTrayBarProps) {
-  const t = useT();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
   const itemCount = countBasketItems(lines, openBox);
@@ -123,10 +121,10 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
                 <p className="flex items-center gap-1 truncate text-[11px] text-ink/70">
                   <span>
                     {!takingOrders
-                      ? t("ordersPaused")
+                      ? "Orders paused"
                       : !checkoutState.ok
                         ? checkoutState.reason
-                        : t("reviewTray")}
+                        : "See your basket"}
                   </span>
                   <ChevronUp className="h-3 w-3 shrink-0" />
                 </p>
@@ -141,7 +139,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
               onClick={() => props.onCommitBox?.(openBoxPricePaise)}
               className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
             >
-              {t("addBox")} · {formatInr(openBoxPricePaise)}
+              Add box · {formatInr(openBoxPricePaise)}
             </button>
           ) : showFinishBox ? (
             <button
@@ -158,7 +156,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
               onClick={() => setSheetOpen(true)}
               className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream disabled:cursor-not-allowed disabled:opacity-45"
             >
-              {t("checkOut")}
+              Check out
             </button>
           )}
         </div>
@@ -174,7 +172,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={t("yourTray")}
+            aria-label="Your basket"
             data-lenis-prevent
             className="motion-sheet max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border-t border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)]"
           >
@@ -190,7 +188,7 @@ export function MobileTrayBar(props: MobileTrayBarProps) {
             </div>
             <TrayContents
               {...props}
-              actionLabel={t("continue")}
+              actionLabel="Continue"
               onCheckout={() => {
                 setSheetOpen(false);
                 onCheckout();
