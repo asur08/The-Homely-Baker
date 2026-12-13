@@ -91,10 +91,10 @@ describe('SettingsView', () => {
   it('settings saves a picked shop design', async () => {
     const repo = fakeAdmin();
     render(<SettingsView shop={config} copy={copy} chime repo={repo} />);
-    fireEvent.click(screen.getByRole('radio', { name: /Ganache/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Noir Velvet/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
     await waitFor(() => expect(repo.updateShopConfig).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(repo.updateShopConfig).mock.calls[0][1].themePreset).toBe('ganache');
+    expect(vi.mocked(repo.updateShopConfig).mock.calls[0][1].themePreset).toBe('velvet');
   });
 
   it('invalid settings show the error and do not save', async () => {

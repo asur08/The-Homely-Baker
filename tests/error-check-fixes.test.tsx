@@ -84,17 +84,17 @@ describe('menu filters', () => {
 });
 
 describe('item-coloured panels on dark designs', () => {
-  it('only Ganache counts as a dark design', async () => {
+  it('only Noir Velvet counts as a dark design', async () => {
     const { THEME_DESIGNS, THEME_IDS, isDarkDesign } = await import('@/lib/themes');
-    expect(THEME_IDS.filter((id) => isDarkDesign(THEME_DESIGNS[id]))).toEqual(['ganache']);
+    expect(THEME_IDS.filter((id) => isDarkDesign(THEME_DESIGNS[id]))).toEqual(['velvet']);
   });
 
   it('dark designs blend item colours into the page so light text stays readable', async () => {
     const { THEME_DESIGNS, productPanelBackground, themeStyle } = await import('@/lib/themes');
-    const tint = (id: 'ganache' | 'heritage') =>
+    const tint = (id: 'velvet' | 'maison') =>
       (themeStyle(THEME_DESIGNS[id]) as Record<string, string>)['--product-tint'];
-    expect(tint('ganache')).toBe('14%');
-    expect(tint('heritage')).toBe('100%');
+    expect(tint('velvet')).toBe('14%');
+    expect(tint('maison')).toBe('100%');
     expect(productPanelBackground('#DDE6D5')).toBe(
       'color-mix(in oklab, #DDE6D5 var(--product-tint, 100%), var(--c-cream))',
     );

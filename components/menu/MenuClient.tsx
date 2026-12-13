@@ -457,20 +457,20 @@ export function MenuClient({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         <div
           ref={leftDockRef}
-          className="space-y-5 lg:order-1 lg:col-span-4 lg:sticky lg:top-24"
+          className="space-y-5 lg:order-2 lg:col-span-4 lg:sticky lg:top-24"
         >
           <TrayPanel {...sharedTrayProps} />
         </div>
 
-        <div ref={gridRef} className="space-y-8 lg:order-2 lg:col-span-8">
+        <div ref={gridRef} className="space-y-8 lg:order-1 lg:col-span-8">
           {/* Keeps headings in order (h1 page, h2 list, h3 items) for screen readers (audit F11c). */}
           <h2 className="sr-only">
             {shop.categories.find((c) => c.id === activeCategory)?.label ?? "All items"}
           </h2>
           {hasBoxEligible && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-ink/15 bg-butter/45 px-4 py-3.5 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-ink/15 bg-butter/40 px-4 py-3.5">
               <div className="min-w-0">
-                <p className="font-heading text-sm font-semibold text-ink">
+                <p className="font-heading text-base font-semibold text-ink">
                   Build a custom box
                 </p>
                 <p className="text-xs text-ink/75">
@@ -482,7 +482,7 @@ export function MenuClient({
               <button
                 type="button"
                 onClick={() => setBoxModalOpen(true)}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Build a box</span>

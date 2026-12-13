@@ -1,44 +1,51 @@
 import type { ThemeMood } from '@/lib/themes';
 
 /**
- * How a shop design moves: taps, "added" bounces, sheets and page changes.
- * Formal designs stay calm (short, no overshoot); playful ones bounce. All motion is CSS
- * (app/globals.css) that reads these variables, so it costs no extra download.
+ * How a shop design moves: tactile press feedback, "added" settle, sheets and page changes.
+ * Calibrated to Emil Kowalski's design-engineering timing (<300ms UI) and Apple's critically
+ * damped ease-out curves, while keeping distinct restraint between formal and warm-craft moods.
  */
 export interface MotionFeel {
-  /** How far a button shrinks while pressed (1 = not at all). */
+  /** Scale factor while pointer is pressed down (subtle 0.96-0.985). */
   press: number;
-  /** Base length of a move, in milliseconds. */
+  /** Base transition duration, in milliseconds. */
   durationMs: number;
-  /** Easing for things arriving (sheets, pages, photos). */
+  /** Strong ease-out curve for arriving UI surfaces. */
   ease: string;
-  /** Easing for the "added" bounce; values over 1 overshoot, which reads as a bounce. */
+  /** Subtle overshoot curve for confirmation pops (capped to avoid cartoonish bounce). */
   popEase: string;
-  /** How big the "added" bounce starts. */
+  /** Peak scale for the "added" confirmation pulse. */
   popScale: number;
-  /** How far (px) pages and steps drift in from. */
+  /** Vertical drift distance (px) for gentle arrivals. */
   risePx: number;
 }
 
-const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 export const MOTION_FEELS: Record<ThemeMood, MotionFeel> = {
-  formal: { press: 0.985, durationMs: 220, ease: EASE_OUT, popEase: EASE_OUT, popScale: 1.06, risePx: 6 },
+  formal: {
+    press: 0.985,
+    durationMs: 200,
+    ease: EASE_OUT,
+    popEase: EASE_OUT,
+    popScale: 1.04,
+    risePx: 6,
+  },
   'semi-formal': {
     press: 0.97,
-    durationMs: 260,
+    durationMs: 230,
     ease: EASE_OUT,
-    popEase: 'cubic-bezier(0.34, 1.35, 0.64, 1)',
-    popScale: 1.12,
-    risePx: 10,
+    popEase: 'cubic-bezier(0.34, 1.24, 0.64, 1)',
+    popScale: 1.07,
+    risePx: 8,
   },
   playful: {
-    press: 0.94,
-    durationMs: 300,
-    ease: 'cubic-bezier(0.2, 0.9, 0.3, 1.1)',
-    popEase: 'cubic-bezier(0.34, 1.8, 0.64, 1)',
-    popScale: 1.2,
-    risePx: 14,
+    press: 0.96,
+    durationMs: 260,
+    ease: EASE_OUT,
+    popEase: 'cubic-bezier(0.34, 1.32, 0.64, 1)',
+    popScale: 1.09,
+    risePx: 10,
   },
 };
 

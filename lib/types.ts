@@ -1,14 +1,16 @@
 export type ThemePresetName =
-  | 'heritage'
-  | 'ganache'
-  | 'atelier'
-  | 'spice'
-  | 'fresh'
-  | 'coastal'
-  | 'kaapi'
-  | 'candy'
-  | 'pistachio'
-  | 'sunday';
+  | 'maison'
+  | 'velvet'
+  | 'porcelain'
+  | 'saffron'
+  | 'verbena'
+  | 'monsoon'
+  | 'roastery'
+  | 'orchard'
+  | 'terracotta'
+  | 'matcha'
+  | 'butter'
+  | 'rosewater';
 
 export type DisplayFontName = 'Fraunces' | 'Gluten';
 

@@ -26,7 +26,7 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 /**
- * Mobile-first kitchen order card displaying details, totals, and action controls.
+ * Mobile-first culinary ledger order card displaying customer details, IST slot, tabular totals, and actions.
  */
 export function OrderCard({
   shop,
@@ -67,39 +67,39 @@ export function OrderCard({
   return (
     <article
       data-kitchen-order={order.id}
-      className="space-y-3 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4 shadow-sm"
+      className="space-y-3.5 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-display text-lg font-bold text-ink">{order.code}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-base font-bold tracking-tight text-ink">{order.code}</span>
             {order.source === 'enquiry' && (
-              <span className="rounded-full bg-butter px-2 py-0.5 text-xs font-semibold text-ink">
+              <span className="rounded-[var(--radius-tile)] border border-ink/15 bg-butter px-2 py-0.5 text-xs font-semibold text-ink">
                 Custom
               </span>
             )}
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              className={`rounded-[var(--radius-tile)] px-2.5 py-0.5 text-xs font-semibold ${
                 order.status === 'cancelled'
                   ? 'bg-accent/15 text-accent-ink'
                   : order.status === 'new'
-                    ? 'bg-butter text-ink'
+                    ? 'border border-ink/15 bg-butter text-ink'
                     : 'bg-success/15 text-success-ink'
               }`}
             >
               {STATUS_LABEL[order.status]}
             </span>
           </div>
-          <p className="mt-1 text-base font-semibold text-ink">{order.customerName}</p>
-          <p className="text-sm text-ink/80">{order.whatsapp}</p>
-          <p className="text-sm text-ink/70">
+          <p className="mt-1.5 font-heading text-lg font-semibold text-ink">{order.customerName}</p>
+          <p className="text-sm text-ink/80 tabular-nums">{order.whatsapp}</p>
+          <p className="mt-0.5 text-sm text-ink/70 tabular-nums">
             {formatDayDate(order.fulfilDate)} · {slotLabel}
           </p>
         </div>
 
         <div className="text-right">
-          <p className="font-display text-lg font-bold text-ink">{formatInr(order.totalPaise)}</p>
-          <p className="text-sm font-medium text-ink/70">
+          <p className="font-display text-xl font-bold tabular-nums text-ink">{formatInr(order.totalPaise)}</p>
+          <p className="mt-0.5 text-sm font-medium tabular-nums text-ink/70">
             {order.paymentStatus === 'paid'
               ? 'Paid'
               : order.paymentStatus === 'deposit_paid'
@@ -111,7 +111,7 @@ export function OrderCard({
         </div>
       </div>
 
-      <p className="rounded-[var(--radius-tile)] bg-butter/40 px-3 py-1.5 text-sm text-ink/85">
+      <p className="rounded-[var(--radius-tile)] border border-ink/10 bg-butter/40 px-3 py-2 text-sm text-ink/85">
         {order.method === 'delivery'
           ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${order.address ? ` — ${order.address}` : ''}`
           : `Pickup · ${shop.area}`}
@@ -123,7 +123,7 @@ export function OrderCard({
             <div
               key={`${prod.id}-${idx}`}
               style={{ backgroundColor: prod.bg }}
-              className="h-9 w-9 overflow-hidden rounded-full border border-ink/10 p-0.5"
+              className="h-9 w-9 overflow-hidden rounded-[var(--radius-tile)] border border-ink/12 p-0.5"
             >
               <ProductVisual
                 name={prod.name}
@@ -160,10 +160,17 @@ export function OrderCard({
         )}
         {order.reminder && (
           <p data-testid="order-reminder" className="text-ink/75">
-            Remind next year: {order.reminder.personName}&rsquo;s {order.reminder.kind} ({new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${order.reminder.date}T00:00:00Z`))})
+            Remind next year: {order.reminder.personName}&rsquo;s {order.reminder.kind} (
+            {new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+              new Date(`${order.reminder.date}T00:00:00Z`),
+            )}
+            )
           </p>
         )}
-        <ReferencePhotos urls={order.lines.flatMap((line) => linePhotoUrls(line, productMap))} label="Order reference photo" />
+        <ReferencePhotos
+          urls={order.lines.flatMap((line) => linePhotoUrls(line, productMap))}
+          label="Order reference photo"
+        />
       </div>
 
       <OrderCardActions

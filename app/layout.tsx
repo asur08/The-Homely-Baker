@@ -3,14 +3,19 @@ import {
   Bodoni_Moda,
   Bricolage_Grotesque,
   Cormorant_Garamond,
+  DM_Sans,
   DM_Serif_Display,
   Fraunces,
-  Fredoka,
   Gloock,
-  Gluten,
+  Instrument_Serif,
+  Inter,
   Jost,
+  Libre_Baskerville,
+  Lora,
   Manrope,
   Outfit,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
   Rozha_One,
   Young_Serif,
 } from 'next/font/google';
@@ -18,73 +23,88 @@ import './globals.css';
 import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
 import { BRAND_NAME } from '@/lib/brand';
 
-// Faces for shop designs (lib/themes.ts) and the kitchen. Preload is off, so a page only downloads
-// the faces it actually uses; the platform's own two faces live in app/(platform)/layout.tsx.
-const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 'swap', preload: false });
-const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap', preload: false });
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', preload: false });
-const gluten = Gluten({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-gluten' });
+// Faces for the 12 shop designs (lib/themes.ts) and the kitchen. Preload is off so a page
+// only downloads the faces it actually uses; the platform's own faces live in app/(platform)/layout.tsx.
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   display: 'swap',
   preload: false,
-  weight: ['500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-cormorant',
 });
-const gloock = Gloock({
-  subsets: ['latin'],
-  display: 'swap',
-  preload: false,
-  weight: '400',
-  variable: '--font-gloock',
-});
+const gloock = Gloock({ subsets: ['latin'], display: 'swap', preload: false, weight: '400', variable: '--font-gloock' });
 const bodoni = Bodoni_Moda({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-bodoni' });
-const rozha = Rozha_One({
-  subsets: ['latin'],
-  display: 'swap',
-  preload: false,
-  weight: '400',
-  variable: '--font-rozha',
-});
+const rozha = Rozha_One({ subsets: ['latin'], display: 'swap', preload: false, weight: '400', variable: '--font-rozha' });
+const fraunces = Fraunces({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-fraunces' });
 const dmSerif = DM_Serif_Display({
   subsets: ['latin'],
   display: 'swap',
   preload: false,
   weight: '400',
+  style: ['normal', 'italic'],
   variable: '--font-dmserif',
 });
-const youngSerif = Young_Serif({
+const youngSerif = Young_Serif({ subsets: ['latin'], display: 'swap', preload: false, weight: '400', variable: '--font-youngserif' });
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  style: ['normal', 'italic'],
+  variable: '--font-playfair',
+});
+const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
   display: 'swap',
   preload: false,
   weight: '400',
-  variable: '--font-youngserif',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
 });
-const fredoka = Fredoka({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-fredoka' });
+const lora = Lora({ subsets: ['latin'], display: 'swap', preload: false, style: ['normal', 'italic'], variable: '--font-lora' });
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-bricolage' });
+const libreBaskerville = Libre_Baskerville({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-libre-baskerville',
+});
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-plus-jakarta' });
+const outfit = Outfit({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-outfit' });
 const jost = Jost({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-jost' });
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-manrope' });
+const dmSans = DM_Sans({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-dm-sans' });
+const inter = Inter({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-inter' });
 
 const fontVariables = [
-  outfit,
-  bricolage,
-  fraunces,
-  gluten,
   cormorant,
   gloock,
   bodoni,
   rozha,
+  fraunces,
   dmSerif,
   youngSerif,
-  fredoka,
+  playfair,
+  instrumentSerif,
+  lora,
+  bricolage,
+  libreBaskerville,
+  plusJakarta,
+  outfit,
   jost,
   manrope,
+  dmSans,
+  inter,
 ]
   .map((f) => f.variable)
   .join(' ');
 
 export const metadata: Metadata = {
   title: `${BRAND_NAME} — order links for Kerala home bakers`,
-  description: 'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.',
+  description:
+    'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.',
 };
 
 export default function RootLayout({

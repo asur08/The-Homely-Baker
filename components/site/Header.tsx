@@ -13,7 +13,8 @@ interface HeaderProps {
 }
 
 /**
- * Floating pill navigation bar that hides on scroll down, returns on scroll up, and shows live tray count.
+ * Translucent architectural storefront header (/apple-design material layer) with scroll hide/reveal
+ * and live basket count. Respects prefers-reduced-transparency via .glass-bar.
  */
 export function Header({ shop }: HeaderProps) {
   const pathname = usePathname();
@@ -44,7 +45,6 @@ export function Header({ shop }: HeaderProps) {
   }, []);
 
   const trayCount = mounted ? countBasketItems(lines, openBox) : 0;
-
   const trayBump = useBump(trayCount, mounted, true);
 
   const base = `/s/${shop.slug}`;
@@ -53,24 +53,23 @@ export function Header({ shop }: HeaderProps) {
     { href: `${base}/menu`, label: 'Menu' },
     ...(shop.occasions.length > 0 ? [{ href: `${base}/custom`, label: 'Custom cake' }] : []),
   ];
-  const trayLabel = 'Your basket';
 
   return (
     <header
-      className={`fixed top-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[1200px] -translate-x-1/2 transition-transform duration-300 ${
-        hiddenOnScroll && !mobileOpen ? '-translate-y-24' : 'translate-y-0'
+      className={`glass-bar fixed inset-x-0 top-0 z-40 border-b border-ink/12 transition-transform duration-200 ease-[var(--ease-out)] ${
+        hiddenOnScroll && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
-      <div className="flex h-16 items-center justify-between gap-3 rounded-full border border-ink/10 bg-cream/95 px-4 shadow-[var(--shadow-warm)] backdrop-blur sm:px-6">
-        <nav aria-label="Storefront navigation" className="hidden items-center gap-5 md:flex">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
+        <nav aria-label="Storefront navigation" className="hidden items-center gap-6 md:flex">
           {navLinks.map((item) => {
             const isActive = pathname === item.href;
             return (
               <TransitionLink
                 key={item.href}
                 href={item.href}
-                className={`inline-flex min-h-11 items-center text-sm font-medium transition-colors ${
-                  isActive ? 'text-accent underline decoration-2 underline-offset-4' : 'text-ink/80 hover:text-ink'
+                className={`editorial-link inline-flex min-h-11 items-center text-sm font-medium transition-colors ${
+                  isActive ? 'font-semibold text-accent' : 'text-ink/75 hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -80,24 +79,24 @@ export function Header({ shop }: HeaderProps) {
         </nav>
 
         <TransitionLink href={base} className="group flex flex-col md:items-center">
-          <span className="font-display text-base font-bold tracking-tight text-ink transition-colors group-hover:text-accent sm:text-xl">
+          <span className="font-display text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent sm:text-xl">
             {shop.name}
           </span>
-          <span className="text-[11px] text-ink/75 md:hidden">{shop.area}</span>
+          <span className="text-[11px] text-ink/70 md:hidden">{shop.area}</span>
         </TransitionLink>
 
         <div className="flex items-center gap-2">
           <TransitionLink
             href={`${base}/menu`}
             aria-label={`View basket (${trayCount} items)`}
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-200 hover:-translate-y-0.5 sm:text-sm"
+            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-button)] bg-ink px-3.5 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90 sm:text-sm"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{trayLabel}</span>
+            <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Your basket</span>
             <span
               key={trayBump}
               data-testid="header-tray-count"
-              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-ink ${
+              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold tabular-nums text-ink ${
                 trayBump > 0 ? 'motion-pop' : ''
               }`}
             >
@@ -110,9 +109,9 @@ export function Header({ shop }: HeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="hit-area inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-cream text-ink md:hidden"
+            className="hit-area inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-button)] border border-ink/15 bg-cream text-ink md:hidden"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -120,7 +119,7 @@ export function Header({ shop }: HeaderProps) {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="mt-2 rounded-[24px] border border-ink/10 bg-cream p-3 shadow-[var(--shadow-warm)] md:hidden"
+          className="motion-rise border-t border-ink/10 bg-cream px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
             {navLinks.map((item) => (
@@ -128,7 +127,7 @@ export function Header({ shop }: HeaderProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-ink hover:bg-butter/60"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-tile)] px-3 text-sm font-medium text-ink hover:bg-butter/60"
               >
                 {item.label}
               </TransitionLink>

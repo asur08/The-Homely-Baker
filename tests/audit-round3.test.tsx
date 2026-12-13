@@ -35,11 +35,11 @@ async function renderLanding() {
   return render(<PlatformPage />);
 }
 
-describe('V1–V3: the Wada No. 243 Brand Kit colours, one look across our own pages', () => {
+describe('V1–V3: Ecru, Espresso & Burnished Brass editorial tokens across platform pages', () => {
   const css = readFileSync('app/globals.css', 'utf8');
 
-  it('uses Slate Color, Raw Sienna, Ivory Buff, Olive Green and Paper Ground', () => {
-    for (const hex of ['#34454c', '#bb7125', '#ebd3a2', '#58771e', '#f7f2e6']) expect(css.toLowerCase()).toContain(hex);
+  it('uses Espresso Ink, Terracotta Bordeaux, Sandstone, Olive and Ecru Linen Paper', () => {
+    for (const hex of ['#181310', '#7d3222', '#ede6d8', '#2d5a3f', '#f6f2ea']) expect(css.toLowerCase()).toContain(hex);
     expect(css.toLowerCase()).not.toContain('#ffd447');
   });
 
@@ -49,15 +49,15 @@ describe('V1–V3: the Wada No. 243 Brand Kit colours, one look across our own p
     );
   });
 
-  it('wraps every platform page in the shared look with Brand Kit typography', () => {
+  it('wraps every platform page in the shared look with Editorial Atelier typography', () => {
     const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
     expect(layout).toContain('data-platform');
-    expect(layout).toContain('Fraunces');
-    expect(layout).toContain('DM_Sans');
-    expect(layout).toContain('IBM_Plex_Mono');
+    expect(layout).toContain('Cormorant_Garamond');
+    expect(layout).toContain('Plus_Jakarta_Sans');
+    expect(layout).toContain('JetBrains_Mono');
   });
 
-  it('uses only Fraunces, DM_Sans, and IBM_Plex_Mono in the platform layout without Malayalam local fonts', () => {
+  it('uses only Cormorant_Garamond, Plus_Jakarta_Sans, and JetBrains_Mono in the platform layout without Malayalam local fonts', () => {
     const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
     expect(layout).not.toContain('localFont');
     expect(layout).not.toContain('baloo-chettan-2-800-malayalam');
@@ -124,7 +124,7 @@ describe('Speed: theme fonts only when the jars are near', () => {
     const { DesignShelf } = await import('@/components/landing/DesignShelf');
     render(<DesignShelf canTry />);
     const faces = [...document.querySelectorAll<HTMLElement>('[data-jar-face]')].map((el) => el.style.fontFamily);
-    expect(faces.length).toBe(10);
+    expect(faces.length).toBe(12);
     for (const face of faces) expect(face).not.toMatch(/--font-/);
   });
 });

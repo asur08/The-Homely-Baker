@@ -10,7 +10,7 @@ export const config: ShopConfig = {
   tagline: 'Small-batch macarons, mini cheesecakes & celebration bakes in Eroor',
   heroImage: '/tenants/eroor-demo/images/hero-spread.webp',
   orderPrefix: 'ED',
-  themePreset: 'fresh',
+  themePreset: 'verbena',
   displayFont: 'Fraunces',
   // Off: customers on WhatsApp links should see the shop at once (design audit F1).
   preloader: { enabled: false, bites: true },

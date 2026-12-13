@@ -39,7 +39,7 @@ export const initialWizardState = (): WizardState => ({
   upiId: '',
   fssai: '',
   area: '',
-  themePreset: 'fresh',
+  themePreset: 'verbena',
   customLeadDays: 1,
   advancePercent: 50,
   closedDays: [],

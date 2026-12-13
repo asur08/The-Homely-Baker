@@ -8,7 +8,7 @@ export const validSignup: SignupInput = {
   upiId: 'placeholder.baker@upi',
   fssai: '00000000000000',
   area: 'Kakkanad',
-  themePreset: 'candy',
+  themePreset: 'rosewater',
   customLeadDays: 2,
   closedDays: [1],
   sameDayCutoff: '12:00',

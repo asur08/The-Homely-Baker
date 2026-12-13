@@ -2,6 +2,7 @@
 
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { OrderCard } from '@/components/kitchen/OrderCard';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 
 export type DayFilter = 'all' | 'today' | 'tomorrow';
 
@@ -15,14 +16,14 @@ interface KitchenBoardViewProps {
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
 }
 
-const FILTER_PILLS: { id: DayFilter; label: string }[] = [
+const FILTER_OPTIONS: { id: DayFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'today', label: 'Today' },
   { id: 'tomorrow', label: 'Tomorrow' },
 ];
 
 /**
- * Order board tab with Today / Tomorrow / All IST day filter pills and OrderCard list.
+ * Order board tab with sliding segmented All / Today / Tomorrow filter and OrderCard ledger.
  */
 export function KitchenBoardView({
   shop,
@@ -34,28 +35,20 @@ export function KitchenBoardView({
   onUpdatePayment,
 }: KitchenBoardViewProps) {
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        {FILTER_PILLS.map((pill) => (
-          <button
-            key={pill.id}
-            type="button"
-            aria-pressed={dayFilter === pill.id}
-            onClick={() => onDayFilterChange(pill.id)}
-            className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors ${
-              dayFilter === pill.id
-                ? 'border-ink bg-primary text-ink'
-                : 'border-ink/15 bg-cream text-ink/75 hover:bg-butter'
-            }`}
-          >
-            {pill.label}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-4">
+      <SegmentedTabs
+        ariaLabel="Filter orders by fulfilment day"
+        options={FILTER_OPTIONS}
+        value={dayFilter}
+        onChange={onDayFilterChange}
+      />
 
       {orders.length === 0 ? (
-        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-sm text-ink/70">
-          No orders for this view yet.{process.env.NEXT_PUBLIC_DATA_MODE === 'live' ? ' New orders from your shop page show up here.' : ' Place an order on the storefront or tap + Simulate order.'}
+        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-7 text-center text-sm text-ink/75">
+          No orders for this view yet.
+          {process.env.NEXT_PUBLIC_DATA_MODE === 'live'
+            ? ' New orders from your shop page show up here.'
+            : ' Place an order on the storefront or tap + Simulate order.'}
         </div>
       ) : (
         <div className="space-y-3">

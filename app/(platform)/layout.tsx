@@ -1,28 +1,30 @@
-import { DM_Sans, Fraunces, IBM_Plex_Mono } from 'next/font/google';
+import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 
-// Brand Kit typography (Fraunces headlines, DM Sans body/UI, IBM Plex Mono labels).
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-platform-fraunces',
-  display: 'swap',
-});
-const dmSans = DM_Sans({
+// Editorial Atelier typography: Cormorant Garamond (display + italic accents),
+// Plus Jakarta Sans (clean body/UI), and JetBrains Mono (tabular prices, dates, codes).
+const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-platform-dm-sans',
+  style: ['normal', 'italic'],
+  variable: '--font-platform-display',
   display: 'swap',
 });
-const ibmPlexMono = IBM_Plex_Mono({
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-platform-sans',
+  display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-platform-mono',
   display: 'swap',
 });
 
-const fontVars = [fraunces, dmSans, ibmPlexMono].map((f) => f.variable).join(' ');
+const fontVars = [cormorant, plusJakarta, jetbrainsMono].map((f) => f.variable).join(' ');
 
-/** One shared look for the landing page, sign-up, login, designs and legal pages. */
+/** Shared editorial look for the landing page, explore directory, themes, sign-up, login and legal pages. */
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
   return (
     <div data-platform className={`${fontVars} min-h-screen bg-paper font-sans text-sign`}>

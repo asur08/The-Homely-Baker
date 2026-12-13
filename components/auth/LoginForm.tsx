@@ -13,8 +13,8 @@ interface LoginFormProps {
 }
 
 const RESEND_SECONDS = 30;
-const field = 'w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base';
-const button = 'w-full rounded-full bg-sienna px-5 py-3 font-semibold text-white disabled:opacity-50';
+const field = 'w-full rounded border border-sign/20 bg-ivory px-4 py-3 text-base text-sign focus:border-sign focus:outline-none';
+const button = 'btn-main w-full disabled:opacity-50';
 
 /** Baker login: 1-tap Google OAuth primary with Email/Phone one-time-code fallback. */
 export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {

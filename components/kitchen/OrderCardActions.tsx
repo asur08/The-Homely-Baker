@@ -17,7 +17,7 @@ interface OrderCardActionsProps {
 
 type NextStep = { next: OrderStatus; label: string };
 
-/** The one main button for each order: the next step in the kitchen. */
+/** The single main button for each order: the next kitchen workflow step. */
 export function nextStepFor(order: Pick<Order, 'status' | 'method'>): NextStep | null {
   switch (order.status) {
     case 'new':
@@ -34,11 +34,10 @@ export function nextStepFor(order: Pick<Order, 'status' | 'method'>): NextStep |
 }
 
 const QUIET =
-  'inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink/20 px-4 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50';
+  'inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50';
 
 /**
- * One main button for the next step, WhatsApp one tap away, and the rest (payments, order page,
- * cancel) under "More". Cancel still asks first.
+ * One main button for the next step, WhatsApp one tap away, and secondary actions under "More".
  */
 export function OrderCardActions({
   shop,
@@ -54,7 +53,6 @@ export function OrderCardActions({
   const open = order.status !== 'cancelled';
   const canMarkDeposit = open && order.paymentStatus === 'unpaid' && order.depositPaise > 0;
   const canMarkPaid = open && order.paymentStatus !== 'paid';
-  // A handed-over order that is still unpaid: "Mark Paid" becomes the main button.
   const paidIsMain = !nextStep && canMarkPaid;
 
   const runAction = async (fn: () => Promise<unknown>) => {
@@ -68,6 +66,7 @@ export function OrderCardActions({
       setBusy(false);
     }
   };
+
   const markPaid = () =>
     void runAction(async () => {
       await onUpdatePayment(order.id, 'paid', order.totalPaise);
@@ -76,7 +75,7 @@ export function OrderCardActions({
 
   return (
     <>
-      <div className="space-y-2 border-t border-ink/10 pt-3">
+      <div className="space-y-2 border-t border-ink/10 pt-3.5">
         <div className="flex items-center gap-2">
           {(nextStep || paidIsMain) && (
             <button
@@ -102,7 +101,7 @@ export function OrderCardActions({
                       })
                   : markPaid
               }
-              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink px-5 text-base font-semibold text-cream disabled:opacity-50"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[var(--radius-button)] bg-ink px-5 text-sm font-semibold text-cream transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {nextStep ? nextStep.label : 'Mark Paid'}
             </button>
@@ -119,11 +118,11 @@ export function OrderCardActions({
         </div>
 
         <details className="group">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full px-2 text-sm font-semibold text-ink/80 hover:text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-[var(--radius-button)] px-2 text-sm font-semibold text-ink/80 hover:text-ink [&::-webkit-details-marker]:hidden">
             More
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {canMarkDeposit && (
               <button
                 type="button"
@@ -152,7 +151,7 @@ export function OrderCardActions({
               <button
                 type="button"
                 onClick={() => setConfirmCancel(true)}
-                className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-accent-ink hover:bg-accent/10"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] px-4 text-sm font-semibold text-accent-ink hover:bg-accent/10"
               >
                 Cancel
               </button>
@@ -176,14 +175,14 @@ export function OrderCardActions({
                   }
                 })
               }
-              className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 font-semibold text-cream"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] bg-accent px-4 font-semibold text-cream"
             >
               Yes, cancel
             </button>
             <button
               type="button"
               onClick={() => setConfirmCancel(false)}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink/20 bg-cream px-4 font-semibold text-ink"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 font-semibold text-ink"
             >
               Keep
             </button>

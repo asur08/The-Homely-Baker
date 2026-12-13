@@ -1,7 +1,7 @@
 import type { StaticImageData } from 'next/image';
 import { FadeImage } from '@/components/landing/FadeImage';
 
-/** A real app screenshot in a simple phone bezel. */
+/** Sleek obsidian bezel frame for real application screenshots. */
 export function PhoneFrame({
   src,
   alt,
@@ -14,12 +14,15 @@ export function PhoneFrame({
   sizes?: string;
 }) {
   return (
-    <div className={`self-start overflow-hidden rounded-[30px] border-[6px] border-sign bg-sign ${className}`}>
+    <div
+      className={`self-start overflow-hidden rounded-[22px] border border-brass/40 bg-[#221D1A] p-1.5 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] ${className}`}
+    >
       <FadeImage
         src={src}
         alt={alt}
         sizes={sizes}
-        className="block h-auto w-full rounded-[24px]"
+        loading="eager"
+        className="block h-auto w-full rounded-[16px]"
       />
     </div>
   );

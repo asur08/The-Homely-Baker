@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X } from 'lucide-react';
 import { useToastStore } from '@/components/ui/ToastStack';
-import { usePageScrollLock } from '@/components/site/SmoothScrollProvider';
+import { SwipeSheet } from '@/components/ui/SwipeSheet';
 import { isOutageError } from '@/lib/api-error';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
@@ -105,16 +104,6 @@ export function CheckoutModal({
     }));
   }, [open, shop.deliveryZones, leadTime.earliestDate]);
 
-  // While the sheet is open the page behind it stays still (scrolling moves the sheet, not the menu).
-  usePageScrollLock(open);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
   const effectiveDate = leadTime.days.some((d) => d.date === how.fulfilDate && d.enabled)
     ? how.fulfilDate
     : (leadTime.earliestDate ?? '');
@@ -206,94 +195,74 @@ export function CheckoutModal({
     shop.slots.find((s) => s.id === effectiveHow.slotId)?.label ?? effectiveHow.slotId;
 
   return (
-    <div
-      className="motion-scrim fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+    <SwipeSheet
+      open={open}
+      onClose={onClose}
+      titleId="checkout-modal-title"
+      title={createdOrder ? 'Order placed' : STEP_TITLES[step - 1]}
+      subtitle={!createdOrder ? `Step ${step} of 3` : undefined}
+      closeLabel="Close checkout"
     >
+      {!createdOrder && (
+        <div className="mb-4 grid grid-cols-3 gap-1.5" aria-hidden="true">
+          {[1, 2, 3].map((seg) => (
+            <div
+              key={seg}
+              className={`h-1 rounded-full transition-colors duration-300 ${seg <= step ? 'bg-accent' : 'bg-ink/15'}`}
+            />
+          ))}
+        </div>
+      )}
+
       <div
-        role="dialog"
-        aria-modal="true"
+        key={createdOrder ? 'done' : step}
         data-lenis-prevent
-        aria-labelledby="checkout-modal-title"
-        className="motion-sheet max-h-[92dvh] w-full max-w-lg overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+        data-direction={direction}
+        className={createdOrder ? 'motion-rise' : 'motion-step'}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="checkout-modal-title" className="font-display text-2xl font-semibold text-ink">
-              {createdOrder ? 'Order placed' : STEP_TITLES[step - 1]}
-            </h2>
-            {!createdOrder && <p className="mt-0.5 text-xs font-medium text-ink/75">Step {step} of 3</p>}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close checkout"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink hover:bg-butter"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {!createdOrder && (
-          <div className="mt-3 grid grid-cols-3 gap-1.5" aria-hidden="true">
-            {[1, 2, 3].map((seg) => (
-              <div
-                key={seg}
-                className={`h-1.5 rounded-full transition-colors duration-500 ${seg <= step ? 'bg-accent' : 'bg-ink/15'}`}
-              />
-            ))}
-          </div>
+        {createdOrder ? (
+          <SuccessView shop={shop} products={products} order={createdOrder} onClose={onClose} />
+        ) : step === 1 ? (
+          <StepHow
+            shop={shop}
+            subtotalPaise={subtotalPaise}
+            leadTime={leadTime}
+            slots={slots}
+            values={effectiveHow}
+            onChange={(patch) => setHow((prev) => ({ ...prev, ...patch }))}
+            onNext={() => setStep(2)}
+          />
+        ) : step === 2 ? (
+          <StepWho
+            shopName={shop.name}
+            fulfilDate={effectiveHow.fulfilDate}
+            values={who}
+            onChange={(patch) => setWho((prev) => ({ ...prev, ...patch }))}
+            onBack={() => setStep(1)}
+            onNext={() => setStep(3)}
+          />
+        ) : (
+          <StepReview
+            shop={shop}
+            products={products}
+            lines={lines}
+            how={effectiveHow}
+            who={who}
+            dateLabel={dateLabel}
+            slotLabel={slotLabel}
+            takingOrders={takingOrders}
+            submitting={submitting}
+            submitError={submitError}
+            onBack={() => setStep(2)}
+            policyAccepted={policyAccepted}
+            onPolicyChange={setPolicyAccepted}
+            onPlaceOrder={handlePlaceOrder}
+          />
         )}
-
-        <div
-          key={createdOrder ? 'done' : step}
-          data-direction={direction}
-          className={`mt-5 ${createdOrder ? 'motion-rise' : 'motion-step'}`}
-        >
-          {createdOrder ? (
-            <SuccessView shop={shop} products={products} order={createdOrder} onClose={onClose} />
-          ) : step === 1 ? (
-            <StepHow
-              shop={shop}
-              subtotalPaise={subtotalPaise}
-              leadTime={leadTime}
-              slots={slots}
-              values={effectiveHow}
-              onChange={(patch) => setHow((prev) => ({ ...prev, ...patch }))}
-              onNext={() => setStep(2)}
-            />
-          ) : step === 2 ? (
-            <StepWho
-              shopName={shop.name}
-              fulfilDate={effectiveHow.fulfilDate}
-              values={who}
-              onChange={(patch) => setWho((prev) => ({ ...prev, ...patch }))}
-              onBack={() => setStep(1)}
-              onNext={() => setStep(3)}
-            />
-          ) : (
-            <StepReview
-              shop={shop}
-              products={products}
-              lines={lines}
-              how={effectiveHow}
-              who={who}
-              dateLabel={dateLabel}
-              slotLabel={slotLabel}
-              takingOrders={takingOrders}
-              submitting={submitting}
-              submitError={submitError}
-              onBack={() => setStep(2)}
-              policyAccepted={policyAccepted}
-              onPolicyChange={setPolicyAccepted}
-              onPlaceOrder={handlePlaceOrder}
-            />
-          )}
-          {!createdOrder && step === 3 && backupDraft && (
-            <WhatsAppBackup shop={shop} products={products} draft={backupDraft} />
-          )}
-        </div>
+        {!createdOrder && step === 3 && backupDraft && (
+          <WhatsAppBackup shop={shop} products={products} draft={backupDraft} />
+        )}
       </div>
-    </div>
+    </SwipeSheet>
   );
 }

@@ -6,11 +6,11 @@ import { THEME_DESIGNS, THEME_IDS } from '@/lib/themes';
 import type { ThemePresetName } from '@/lib/types';
 import { ThemeSample } from '@/components/themes/ThemeSample';
 
-const MOOD_LABEL = { formal: 'Formal', 'semi-formal': 'Semi-formal', playful: 'Playful' } as const;
+const MOOD_LABEL = { formal: 'Formal', 'semi-formal': 'Semi-formal', playful: 'Warm craft' } as const;
 
 /**
- * Ten designs as radio cards, each with a small live sample. Used in sign-up and Settings.
- * Picking a card gives it a small bounce in that design's own motion feel (calm to playful).
+ * Twelve designs as radio cards, each with a live miniature storefront preview.
+ * Used in sign-up and Settings.
  */
 export function ThemePicker({
   value,
@@ -33,8 +33,8 @@ export function ThemePicker({
             <label
               key={id}
               style={motionStyle(design.mood) as CSSProperties}
-              className={`block cursor-pointer overflow-hidden rounded-2xl border-2 transition-colors focus-within:ring-2 focus-within:ring-ink/40 ${
-                checked ? 'border-ink' : 'border-ink/10 hover:border-ink/30'
+              className={`block cursor-pointer overflow-hidden rounded border transition-colors focus-within:ring-2 focus-within:ring-ink/40 ${
+                checked ? 'border-ink ring-1 ring-ink' : 'border-ink/15 hover:border-ink/40'
               } ${picked === id ? 'motion-pop-soft' : ''}`}
             >
               <input
@@ -50,9 +50,9 @@ export function ThemePicker({
                 aria-label={`${design.name}, ${MOOD_LABEL[design.mood]}`}
               />
               <ThemeSample design={design} compact />
-              <span className="flex items-baseline justify-between gap-2 border-t border-ink/10 bg-white px-3 py-2">
-                <span className="text-sm font-semibold">{design.name}</span>
-                <span className="text-xs text-ink/75">{MOOD_LABEL[design.mood]}</span>
+              <span className="flex items-baseline justify-between gap-2 border-t border-ink/12 bg-white px-3 py-2">
+                <span className="text-sm font-semibold text-ink">{design.name}</span>
+                <span className="font-mono text-[11px] text-ink/70">{MOOD_LABEL[design.mood]}</span>
               </span>
             </label>
           );

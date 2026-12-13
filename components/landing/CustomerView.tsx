@@ -1,50 +1,74 @@
 import Link from 'next/link';
-import { CalendarCheck, Cake, IndianRupee } from 'lucide-react';
+import { ArrowRight, Cake, CalendarCheck, IndianRupee } from 'lucide-react';
 import { PhoneFrame } from '@/components/landing/PhoneFrame';
 import orderOptions from '@/public/landing/order-options.png';
 import orderDates from '@/public/landing/order-dates.png';
 
 const FEATURES = [
-  { icon: CalendarCheck, title: 'Only dates you can bake for', body: 'Notice days, closed days, cut-off times and sold-out dates are greyed out for them.' },
-  { icon: Cake, title: 'Cake options, priced as they pick', body: 'Weight, flavour, eggless and the message on the cake, with the price updating as they go.' },
-  { icon: IndianRupee, title: 'Advance by UPI, straight to you', body: 'Once you confirm, they get a UPI link for the exact advance and pay from any UPI app, straight to your account.' },
+  {
+    icon: CalendarCheck,
+    title: 'Only dates you can bake for',
+    body: 'Notice days, closed days, cut-off times and sold-out dates are greyed out for them.',
+  },
+  {
+    icon: Cake,
+    title: 'Cake options, priced as they pick',
+    body: 'Weight, flavour, eggless and the message on the cake, with the price updating as they go.',
+  },
+  {
+    icon: IndianRupee,
+    title: 'Advance by UPI, straight to you',
+    body: 'Once you confirm, they get a UPI link for the exact advance and pay from any UPI app, straight to your account.',
+  },
 ];
 
-/** The customer's side, shown with real screens from the order page. */
+/** High-contrast espresso showcase band for the customer ordering experience. */
 export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
   return (
-    <section className="bg-mint">
-      <div className="mx-auto grid max-w-[1120px] gap-12 px-5 py-18 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:py-28">
+    <section className="bg-espresso text-bone">
+      <div className="mx-auto grid max-w-[1160px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.08fr] lg:items-center lg:py-28">
         <div className="reveal grid grid-cols-2 gap-4 sm:gap-6">
-          <PhoneFrame src={orderOptions} alt="The order page: choosing cake weight, flavour and the message on the cake." />
+          <PhoneFrame
+            src={orderOptions}
+            alt="The order page: choosing cake weight, flavour and the message on the cake."
+          />
           <PhoneFrame
             src={orderDates}
             alt="Checkout: picking pickup or delivery and a date, with closed and past-cut-off days greyed out."
             className="mt-10"
           />
         </div>
+
         <div className="reveal">
-          <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
-            What your customers see
-          </h2>
-          <p className="mt-4 max-w-[32rem] text-[17px] leading-[1.55] text-sign sm:text-lg">
-            A fast, simple order page that works on any phone, opened straight from your Instagram or WhatsApp.
+          <p className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">
+            03 · The Customer Experience
           </p>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+          <h2 className="font-heading mt-3 text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.02em] text-bone sm:text-[2.75rem]">
+            What your <em className="font-normal italic text-brass">customers</em> see
+          </h2>
+          <p className="mt-4 max-w-[32rem] text-[16px] leading-[1.62] text-bone/75 sm:text-[17px]">
+            A fast, calm order page that works on any phone, opened straight from your Instagram or WhatsApp.
+          </p>
+
+          <ul className="mt-8 divide-y divide-bone/12 border-y border-bone/12">
             {FEATURES.map(({ icon: Icon, title, body }) => (
-              <li key={title}>
-                <Icon className="h-6 w-6 text-sienna" strokeWidth={1.75} aria-hidden="true" />
-                <h3 className="mt-2 font-heading text-lg font-semibold">{title}</h3>
-                <p className="mt-1 text-[15px] leading-[1.55] text-sign">{body}</p>
+              <li key={title} className="flex gap-4 py-4">
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brass" strokeWidth={1.6} aria-hidden="true" />
+                <div>
+                  <h3 className="font-heading text-xl font-semibold text-bone">{title}</h3>
+                  <p className="mt-1 text-[15px] leading-[1.58] text-bone/75">{body}</p>
+                </div>
               </li>
             ))}
           </ul>
+
           {sampleHref && (
             <Link
               href={sampleHref}
-              className="mt-6 inline-flex min-h-11 items-center font-semibold underline decoration-sienna decoration-2 underline-offset-4"
+              className="editorial-link mt-7 inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-[0.1em] text-brass uppercase"
             >
-              Try the sample order page
+              <span>Try the sample order page</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           )}
         </div>

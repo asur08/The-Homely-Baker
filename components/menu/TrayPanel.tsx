@@ -18,14 +18,12 @@ interface TrayContentsProps {
   onRemoveLine: (index: number) => void;
   onClearTray: () => void;
   onCheckout: () => void;
-  /** Products the baker marked sold out, by IST date. */
   soldOutProductIdsByDay?: Record<string, string[]>;
-  /** The main button's words ("Check out" on the side panel, "Continue" in the phone sheet). */
   actionLabel?: string;
 }
 
 /**
- * Shared tray body rendered inside desktop TrayPanel and mobile review sheet.
+ * Shared order-ledger basket rendered inside desktop TrayPanel and mobile review sheet.
  */
 export function TrayContents({
   shop,
@@ -53,16 +51,16 @@ export function TrayContents({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-ink/10 pb-3">
         <div className="flex items-center gap-2">
-          <ShoppingBag className="h-4 w-4 text-accent" />
+          <ShoppingBag className="h-4 w-4 text-accent" aria-hidden="true" />
           <h2 className="font-heading text-base font-semibold text-ink">Your basket</h2>
         </div>
         {(lines.length > 0 || openBox) && (
           <button
             type="button"
             onClick={onClearTray}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-medium text-ink/75 underline-offset-2 hover:text-accent hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-medium text-ink/70 underline-offset-2 hover:text-accent hover:underline"
           >
             Clear
           </button>
@@ -71,7 +69,7 @@ export function TrayContents({
 
       {openBox && (
         <div className="rounded-[var(--radius-tile)] border border-accent/35 bg-accent/10 px-3.5 py-2.5 text-xs text-ink">
-          <p className="font-semibold">
+          <p className="font-semibold tabular-nums">
             Box: {openBox.slots.filter(Boolean).length} of {openBox.size}
           </p>
           <p className="mt-0.5 text-ink/80">
@@ -83,8 +81,8 @@ export function TrayContents({
       )}
 
       {lines.length === 0 ? (
-        <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/15 bg-cream/60 px-3.5 py-5 text-center text-xs text-ink/75">
-          Your basket is empty. Add bakes, cakes, or build a box.
+        <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/18 bg-butter/30 px-3.5 py-6 text-center text-xs leading-relaxed text-ink/75">
+          Your basket is empty. Add bakes, cakes, or build a custom box.
         </p>
       ) : (
         <ul className="divide-y divide-ink/10">
@@ -104,14 +102,14 @@ export function TrayContents({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-xs font-bold text-ink">{formatInr(line.pricePaise)}</span>
+                    <span className="text-xs font-bold tabular-nums text-ink">{formatInr(line.pricePaise)}</span>
                     <button
                       type="button"
                       onClick={() => onRemoveLine(index)}
                       aria-label="Remove box from basket"
                       className="hit-area p-1 text-ink/50 hover:text-accent"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </li>
@@ -128,39 +126,39 @@ export function TrayContents({
                   <p className="font-semibold text-ink">{product?.name ?? line.productId}</p>
                   {summary && <p className="mt-0.5 text-ink/70">{summary}</p>}
                   {line.type === 'simple' ? (
-                    <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-ink/15">
+                    <div className="mt-1.5 inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-ink/15">
                       <button
                         type="button"
                         onClick={() => onSetSimpleQty(line.productId, line.qty - 1)}
                         aria-label={`Decrease ${product?.name ?? 'item'}`}
-                        className="hit-area inline-flex h-9 w-9 items-center justify-center rounded-full hover:text-accent"
+                        className="hit-area inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] hover:text-accent"
                       >
-                        <Minus className="h-3 w-3" />
+                        <Minus className="h-3 w-3" aria-hidden="true" />
                       </button>
-                      <span className="min-w-5 text-center text-sm font-semibold">{line.qty}</span>
+                      <span className="min-w-5 text-center text-xs font-semibold tabular-nums">{line.qty}</span>
                       <button
                         type="button"
                         onClick={() => onSetSimpleQty(line.productId, line.qty + 1)}
                         aria-label={`Increase ${product?.name ?? 'item'}`}
-                        className="hit-area inline-flex h-9 w-9 items-center justify-center rounded-full hover:text-accent"
+                        className="hit-area inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] hover:text-accent"
                       >
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </div>
                   ) : (
-                    <p className="mt-0.5 text-ink/70">Qty {line.qty}</p>
+                    <p className="mt-0.5 text-ink/70 tabular-nums">Qty {line.qty}</p>
                   )}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-xs font-bold text-ink">{formatInr(line.pricePaise)}</span>
+                  <span className="text-xs font-bold tabular-nums text-ink">{formatInr(line.pricePaise)}</span>
                   <button
                     type="button"
                     onClick={() => onRemoveLine(index)}
                     aria-label={`Remove ${product?.name ?? 'item'}`}
                     className="hit-area p-1 text-ink/50 hover:text-accent"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </li>
@@ -174,7 +172,7 @@ export function TrayContents({
       <div className="space-y-1.5 border-t border-ink/10 pt-3 text-xs">
         <div className="flex items-center justify-between text-sm font-bold text-ink">
           <span>Subtotal</span>
-          <span>{formatInr(subtotalPaise)}</span>
+          <span className="tabular-nums">{formatInr(subtotalPaise)}</span>
         </div>
         <p className="text-ink/70">
           {subtotalPaise > 0 && subtotalPaise < shop.minDeliveryOrderPaise
@@ -188,7 +186,7 @@ export function TrayContents({
           type="button"
           disabled={!canSubmit}
           onClick={onCheckout}
-          className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
+          className="min-h-11 w-full rounded-[var(--radius-button)] bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
         >
           {actionLabel ?? 'Check out'}
         </button>
@@ -201,7 +199,7 @@ export function TrayContents({
 }
 
 /**
- * Desktop sticky tray summary panel.
+ * Desktop sticky advance-order rail.
  */
 export function TrayPanel(props: TrayContentsProps) {
   return (

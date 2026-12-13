@@ -13,12 +13,17 @@ export const THEME_FONTS = {
   fraunces: 'var(--font-fraunces)',
   dmSerif: 'var(--font-dmserif)',
   youngSerif: 'var(--font-youngserif)',
-  gluten: 'var(--font-gluten)',
-  fredoka: 'var(--font-fredoka)',
+  playfair: 'var(--font-playfair)',
+  instrumentSerif: 'var(--font-instrument-serif)',
+  lora: 'var(--font-lora)',
   bricolage: 'var(--font-bricolage)',
+  libreBaskerville: 'var(--font-libre-baskerville)',
+  plusJakarta: 'var(--font-plus-jakarta)',
   outfit: 'var(--font-outfit)',
   jost: 'var(--font-jost)',
   manrope: 'var(--font-manrope)',
+  dmSans: 'var(--font-dm-sans)',
+  inter: 'var(--font-inter)',
 } as const;
 export type ThemeFont = keyof typeof THEME_FONTS;
 
@@ -26,7 +31,7 @@ export interface ThemeDesign {
   id: ThemePresetName;
   name: string;
   mood: ThemeMood;
-  /** One line for the gallery and pickers. */
+  /** One editorial line for the gallery and pickers. */
   description: string;
   tokens: ThemeTokens;
   displayFont: ThemeFont;
@@ -39,141 +44,258 @@ export interface ThemeDesign {
   shadow: string;
 }
 
-const PILL = 9999;
-const soft = (rgb: string) => `0 24px 48px -28px rgb(${rgb} / 0.35)`;
+const atelierShadow = (rgb: string) =>
+  `0 1px 2px rgb(${rgb} / 0.04), 0 14px 32px -18px rgb(${rgb} / 0.16)`;
 
 export const THEME_DESIGNS: Record<ThemePresetName, ThemeDesign> = {
-  heritage: {
-    id: 'heritage',
-    name: 'Heritage',
+  // ---------------- Formal / Haute Patisserie ----------------
+  maison: {
+    id: 'maison',
+    name: 'Maison Ivory',
     mood: 'formal',
-    description: 'Oxblood and gold on ivory, like an old Fort Kochi patisserie.',
-    tokens: { primary: '#E7D3A8', ink: '#3A1520', cream: '#FBF7EF', butter: '#F1E6D2', accent: '#7E2436', success: '#2E6B4A' },
+    description: 'Warm alabaster, deep espresso and oxblood with classic Roman proportions.',
+    tokens: {
+      primary: '#E5DDD0',
+      ink: '#1B1613',
+      cream: '#FAF7F2',
+      butter: '#F1ECE3',
+      accent: '#7A2834',
+      success: '#28593F',
+    },
     displayFont: 'cormorant',
     bodyFont: 'jost',
     headingFont: 'cormorant',
     displayWeight: 600,
-    radius: { card: 6, tile: 4, modal: 10, button: 4 },
-    shadow: soft('58 21 32'),
+    radius: { card: 4, tile: 3, modal: 8, button: 3 },
+    shadow: atelierShadow('27 22 19'),
   },
-  ganache: {
-    id: 'ganache',
-    name: 'Ganache',
+  velvet: {
+    id: 'velvet',
+    name: 'Noir Velvet',
     mood: 'formal',
-    description: 'A dark chocolate page with soft gold, for evening cakes and gifting.',
-    tokens: { primary: '#4A3328', ink: '#F2E7D6', cream: '#1C1411', butter: '#2A1E19', accent: '#D4AE63', success: '#8BC3A0' },
+    description: 'Deep cacao obsidian and burnished brass, crafted for evening patisseries.',
+    tokens: {
+      primary: '#332620',
+      ink: '#F4ECE1',
+      cream: '#14100E',
+      butter: '#211A16',
+      accent: '#D6AE68',
+      success: '#7EC297',
+    },
     displayFont: 'gloock',
-    bodyFont: 'jost',
-    headingFont: 'jost',
+    bodyFont: 'plusJakarta',
+    headingFont: 'gloock',
     displayWeight: 400,
-    radius: { card: 4, tile: 2, modal: 6, button: 2 },
-    shadow: '0 28px 56px -28px rgb(0 0 0 / 0.7)',
+    radius: { card: 4, tile: 2, modal: 8, button: 3 },
+    shadow: '0 24px 48px -24px rgb(0 0 0 / 0.65)',
   },
-  atelier: {
-    id: 'atelier',
-    name: 'Atelier',
+  porcelain: {
+    id: 'porcelain',
+    name: 'Porcelain Bleu',
     mood: 'formal',
-    description: 'Porcelain white and navy with crisp corners, a Paris-style pastry counter.',
-    tokens: { primary: '#E6D6D0', ink: '#1E2A44', cream: '#F8F6F3', butter: '#EEE8E2', accent: '#8C5A47', success: '#2F6B55' },
+    description: 'Fine bone porcelain and Prussian navy with high-contrast copper accents.',
+    tokens: {
+      primary: '#DCE3E8',
+      ink: '#18253D',
+      cream: '#F8F7F4',
+      butter: '#ECEAE4',
+      accent: '#8C3D27',
+      success: '#255B48',
+    },
     displayFont: 'bodoni',
-    bodyFont: 'jost',
+    bodyFont: 'manrope',
     headingFont: 'bodoni',
     displayWeight: 500,
-    radius: { card: 2, tile: 2, modal: 4, button: 2 },
-    shadow: soft('30 42 68'),
+    radius: { card: 2, tile: 2, modal: 6, button: 2 },
+    shadow: atelierShadow('24 37 61'),
   },
-  spice: {
-    id: 'spice',
-    name: 'Spice Route',
+  saffron: {
+    id: 'saffron',
+    name: 'Malabar Gold',
     mood: 'formal',
-    description: 'Peacock teal and saffron, after the Malabar spice trade.',
-    tokens: { primary: '#CFE0D6', ink: '#0E3B3A', cream: '#FBF8F1', butter: '#F3E9D4', accent: '#9A5B12', success: '#2C6E49' },
+    description: 'Silk ivory, deep cardamom teal and saffron inspired by old spice ledgers.',
+    tokens: {
+      primary: '#D8E5DD',
+      ink: '#0E3632',
+      cream: '#FBF8F0',
+      butter: '#F2EBDB',
+      accent: '#8C4D0E',
+      success: '#245D3D',
+    },
     displayFont: 'rozha',
-    bodyFont: 'manrope',
+    bodyFont: 'dmSans',
     headingFont: 'manrope',
     displayWeight: 400,
-    radius: { card: 14, tile: 10, modal: 18, button: PILL },
-    shadow: soft('14 59 58'),
+    radius: { card: 6, tile: 4, modal: 10, button: 4 },
+    shadow: atelierShadow('14 54 50'),
   },
-  fresh: {
-    id: 'fresh',
-    name: 'Garden',
+
+  // ---------------- Semi-formal / Provenance & Cafe ----------------
+  verbena: {
+    id: 'verbena',
+    name: 'Verbena Linen',
     mood: 'semi-formal',
-    description: 'Sage and forest green with a beetroot accent, calm and bright.',
-    tokens: { primary: '#DCE6D3', ink: '#22342B', cream: '#FAFBF8', butter: '#F1E8D8', accent: '#8E3B5A', success: '#2F7A54' },
+    description: 'Botanical sage linen and terracotta on warm stone, unhurried and crisp.',
+    tokens: {
+      primary: '#DDE4D9',
+      ink: '#1E2E26',
+      cream: '#F6F5F0',
+      butter: '#ECEAE1',
+      accent: '#8C3B28',
+      success: '#295E42',
+    },
     displayFont: 'fraunces',
     bodyFont: 'outfit',
-    headingFont: 'bricolage',
-    radius: { card: 20, tile: 16, modal: 28, button: PILL },
-    shadow: soft('34 52 43'),
-  },
-  coastal: {
-    id: 'coastal',
-    name: 'Backwater',
-    mood: 'semi-formal',
-    description: 'Lagoon blue, sand and coral, light like a morning by the water.',
-    tokens: { primary: '#D3E3EA', ink: '#14344A', cream: '#F6F8F8', butter: '#EDE4D3', accent: '#B2402F', success: '#2B6E58' },
-    displayFont: 'dmSerif',
-    bodyFont: 'manrope',
-    headingFont: 'manrope',
-    displayWeight: 400,
-    radius: { card: 14, tile: 12, modal: 20, button: 10 },
-    shadow: soft('20 52 74'),
-  },
-  kaapi: {
-    id: 'kaapi',
-    name: 'Kaapi',
-    mood: 'semi-formal',
-    description: 'Filter-coffee browns and a deep green, for cafés that bake.',
-    tokens: { primary: '#E2C9A6', ink: '#33211A', cream: '#F7F1E8', butter: '#EEE0CC', accent: '#2F5D50', success: '#2F6E4C' },
-    displayFont: 'youngSerif',
-    bodyFont: 'manrope',
-    headingFont: 'manrope',
-    displayWeight: 400,
-    radius: { card: 16, tile: 12, modal: 22, button: PILL },
-    shadow: soft('51 33 26'),
-  },
-  candy: {
-    id: 'candy',
-    name: 'Candy',
-    mood: 'playful',
-    description: 'Pink and plum with a hand-drawn font, sweet and friendly.',
-    tokens: { primary: '#F2C4DC', ink: '#4A2C22', cream: '#FBF6F1', butter: '#F3E3B5', accent: '#A8456F', success: '#3E7D55' },
-    displayFont: 'gluten',
-    bodyFont: 'outfit',
-    headingFont: 'bricolage',
-    radius: { card: 28, tile: 20, modal: 32, button: PILL },
-    shadow: soft('74 44 34'),
-  },
-  pistachio: {
-    id: 'pistachio',
-    name: 'Pistachio',
-    mood: 'playful',
-    description: 'Pistachio green and raspberry, soft round shapes for cakes and cookies.',
-    tokens: { primary: '#CFE2B6', ink: '#2D2640', cream: '#FBFBF4', butter: '#F4EDCF', accent: '#B32E63', success: '#2E6E46' },
-    displayFont: 'fredoka',
-    bodyFont: 'outfit',
-    headingFont: 'fredoka',
+    headingFont: 'fraunces',
     displayWeight: 600,
-    radius: { card: 32, tile: 24, modal: 36, button: PILL },
-    shadow: soft('45 38 64'),
+    radius: { card: 8, tile: 6, modal: 12, button: 6 },
+    shadow: atelierShadow('30 46 38'),
   },
-  sunday: {
-    id: 'sunday',
-    name: 'Sunday',
+  monsoon: {
+    id: 'monsoon',
+    name: 'Backwater Slate',
+    mood: 'semi-formal',
+    description: 'Sea-salt mist, deep harbour slate and coral clay for coastal bakehouses.',
+    tokens: {
+      primary: '#D6E2E8',
+      ink: '#152E3D',
+      cream: '#F5F7F7',
+      butter: '#EAECEF',
+      accent: '#983828',
+      success: '#245D4B',
+    },
+    displayFont: 'dmSerif',
+    bodyFont: 'inter',
+    headingFont: 'dmSerif',
+    displayWeight: 400,
+    radius: { card: 8, tile: 6, modal: 12, button: 6 },
+    shadow: atelierShadow('21 46 61'),
+  },
+  roastery: {
+    id: 'roastery',
+    name: 'Single Origin',
+    mood: 'semi-formal',
+    description: 'Roasted espresso, oat parchment and forest moss for coffee & viennoiserie bars.',
+    tokens: {
+      primary: '#E5D6C3',
+      ink: '#2C1C15',
+      cream: '#F6EFE6',
+      butter: '#ECE1D2',
+      accent: '#265344',
+      success: '#285E40',
+    },
+    displayFont: 'youngSerif',
+    bodyFont: 'plusJakarta',
+    headingFont: 'plusJakarta',
+    displayWeight: 400,
+    radius: { card: 8, tile: 6, modal: 12, button: 6 },
+    shadow: atelierShadow('44 28 21'),
+  },
+  orchard: {
+    id: 'orchard',
+    name: 'Fig & Olive',
+    mood: 'semi-formal',
+    description: 'Cream vellum, charcoal ink and ripe fig accents for orchard tart kitchens.',
+    tokens: {
+      primary: '#DCE3CE',
+      ink: '#23241F',
+      cream: '#F8F6EE',
+      butter: '#EEEADF',
+      accent: '#742D4B',
+      success: '#2C5E3B',
+    },
+    displayFont: 'playfair',
+    bodyFont: 'manrope',
+    headingFont: 'playfair',
+    displayWeight: 600,
+    radius: { card: 6, tile: 4, modal: 10, button: 4 },
+    shadow: atelierShadow('35 36 31'),
+  },
+
+  // ---------------- Playful / Warm Modern Craft ----------------
+  terracotta: {
+    id: 'terracotta',
+    name: 'Kiln & Clay',
     mood: 'playful',
-    description: 'Butter yellow and cobalt with bold type and a cut-out shadow.',
-    tokens: { primary: '#F7D774', ink: '#1B2A6B', cream: '#FFFCF3', butter: '#FBEFC9', accent: '#B83B1E', success: '#2B6B45' },
-    displayFont: 'bricolage',
+    description: 'Sunlit plaster and kiln terracotta with tall, expressive editorial serifs.',
+    tokens: {
+      primary: '#EEDACA',
+      ink: '#2B1F1B',
+      cream: '#FAF4EC',
+      butter: '#F2E7DA',
+      accent: '#94351F',
+      success: '#2B5E41',
+    },
+    displayFont: 'instrumentSerif',
+    bodyFont: 'dmSans',
+    headingFont: 'instrumentSerif',
+    displayWeight: 400,
+    radius: { card: 10, tile: 8, modal: 14, button: 8 },
+    shadow: atelierShadow('43 31 27'),
+  },
+  matcha: {
+    id: 'matcha',
+    name: 'Kyoto Matcha',
+    mood: 'playful',
+    description: 'Warm rice paper, sumi ink and ceremonial matcha paired with plum berry.',
+    tokens: {
+      primary: '#D6E2C8',
+      ink: '#1C241E',
+      cream: '#F8F8F2',
+      butter: '#EDEFE4',
+      accent: '#88294B',
+      success: '#285C3A',
+    },
+    displayFont: 'lora',
     bodyFont: 'outfit',
+    headingFont: 'lora',
+    displayWeight: 600,
+    radius: { card: 12, tile: 8, modal: 16, button: 8 },
+    shadow: atelierShadow('28 36 30'),
+  },
+  butter: {
+    id: 'butter',
+    name: 'Beurre Noisette',
+    mood: 'playful',
+    description: 'Whipped cream, roasted chestnut and brioche gold with lively modern character.',
+    tokens: {
+      primary: '#EFE0B8',
+      ink: '#2B1E17',
+      cream: '#FCF8EE',
+      butter: '#F4EBDA',
+      accent: '#963022',
+      success: '#285C3E',
+    },
+    displayFont: 'bricolage',
+    bodyFont: 'plusJakarta',
     headingFont: 'bricolage',
-    displayWeight: 800,
-    radius: { card: 18, tile: 14, modal: 24, button: 12 },
-    shadow: '6px 6px 0 0 rgb(27 42 107)',
+    displayWeight: 700,
+    radius: { card: 12, tile: 8, modal: 16, button: 8 },
+    shadow: atelierShadow('43 30 23'),
+  },
+  rosewater: {
+    id: 'rosewater',
+    name: 'Damask Rose',
+    mood: 'playful',
+    description: 'Blush parchment, plum espresso and rosewood for modern celebration cakes.',
+    tokens: {
+      primary: '#EED5DA',
+      ink: '#341B22',
+      cream: '#FBF5F4',
+      butter: '#F4E8E8',
+      accent: '#8C2C49',
+      success: '#2B5E42',
+    },
+    displayFont: 'libreBaskerville',
+    bodyFont: 'jost',
+    headingFont: 'libreBaskerville',
+    displayWeight: 700,
+    radius: { card: 12, tile: 8, modal: 16, button: 8 },
+    shadow: atelierShadow('52 27 34'),
   },
 };
 
-/** Gallery order: formal first, then semi-formal, then playful. */
+/** Gallery order: formal first, then semi-formal, then warm modern craft. */
 export const THEME_IDS = Object.keys(THEME_DESIGNS) as ThemePresetName[];
 
 /** Colour tokens per design (kept for older callers). */
@@ -185,9 +307,9 @@ export function resolveThemeTokens(config: Pick<ShopConfig, 'themePreset' | 'the
   return designFor(config).tokens;
 }
 
-/** The shop's design, with its own colour overrides applied. Unknown ids fall back to Garden. */
+/** The shop's design, with its own colour overrides applied. Unknown ids fall back to Verbena Linen. */
 export function designFor(config: Pick<ShopConfig, 'themePreset' | 'themeOverrides'>): ThemeDesign {
-  const base = THEME_DESIGNS[config.themePreset] ?? THEME_DESIGNS.fresh;
+  const base = THEME_DESIGNS[config.themePreset] ?? THEME_DESIGNS.verbena;
   return { ...base, tokens: { ...base.tokens, ...(config.themeOverrides ?? {}) } };
 }
 
@@ -212,12 +334,11 @@ export function themeStyle(design: ThemeDesign): CSSProperties {
     // Dark designs only take a hint of an item's own colour on big panels, so light text stays readable.
     '--product-tint': isDarkDesign(design) ? '14%' : '100%',
     ...(design.displayWeight ? { '--display-weight': String(design.displayWeight) } : {}),
-    // Calm motion for formal designs, bouncier for playful ones (lib/motion.ts).
     ...motionStyle(design.mood),
   } as CSSProperties;
 }
 
-/** True when the page background is darker than the text (Ganache). */
+/** True when the page background is darker than the text (Noir Velvet). */
 export function isDarkDesign(design: Pick<ThemeDesign, 'tokens'>): boolean {
   return relativeLuminance(design.tokens.cream) < relativeLuminance(design.tokens.ink);
 }

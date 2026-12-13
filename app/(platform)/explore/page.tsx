@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: ExplorePageProps): Prom
   return buildExploreMetadata(params);
 }
 
-/** Kochi home-bakery discovery marketplace (`/explore`). */
+/** Kochi home-bakery discovery directory (`/explore`). */
 export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   const params = await searchParams;
   const shops = await getShopRepository().listMarketplaceShops();
@@ -23,17 +23,18 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   return (
     <>
       <LandingNav />
-      <main className="mx-auto max-w-[1120px] space-y-8 px-5 py-8 sm:px-8 sm:py-12">
-        <header className="space-y-4">
-          <p className="inline-flex items-center rounded-full bg-mint px-3.5 py-1 font-mono text-xs font-semibold text-sign">
-            KOCHI HOME BAKERS
+      <main className="mx-auto max-w-[1160px] space-y-10 px-5 py-10 sm:px-8 sm:py-14">
+        <header className="space-y-4 border-b border-sign/12 pb-8">
+          <p className="inline-flex items-center gap-2 border border-sign/15 bg-ivory px-3 py-1 font-mono text-[11px] font-medium tracking-[0.14em] text-steel uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-sienna" aria-hidden="true" />
+            <span>Kochi Home Bakers</span>
           </p>
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl space-y-2">
-              <h1 className="font-heading text-4xl leading-[1.08] font-bold tracking-[-0.02em] text-sign sm:text-5xl">
-                Find a home baker near you in Kochi
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl space-y-3">
+              <h1 className="font-heading text-4xl leading-[1.02] font-semibold tracking-[-0.025em] text-sign sm:text-5xl">
+                Find a home baker <em className="font-normal italic text-sienna">near you</em> in Kochi
               </h1>
-              <p className="text-base leading-relaxed text-steel sm:text-lg">
+              <p className="text-[16px] leading-[1.6] text-steel sm:text-[17px]">
                 Browse FSSAI-registered local kitchens by neighbourhood, occasion, and today&apos;s baking slots — and
                 order directly with zero middleman markups.
               </p>

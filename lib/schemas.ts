@@ -35,16 +35,18 @@ const FulfilmentFields = {
 };
 
 export const ThemePresetSchema = z.enum([
-  'heritage',
-  'ganache',
-  'atelier',
-  'spice',
-  'fresh',
-  'coastal',
-  'kaapi',
-  'candy',
-  'pistachio',
-  'sunday',
+  'maison',
+  'velvet',
+  'porcelain',
+  'saffron',
+  'verbena',
+  'monsoon',
+  'roastery',
+  'orchard',
+  'terracotta',
+  'matcha',
+  'butter',
+  'rosewater',
 ]);
 
 export const ThemeTokensSchema = z.object({

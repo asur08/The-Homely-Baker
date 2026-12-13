@@ -27,16 +27,22 @@ const QUESTIONS = [
   },
 ];
 
-/** Answers to the worries bakers raise before signing up, with explicit aria-expanded state. */
+/** Editorial hairline FAQ accordion with explicit aria-expanded state. */
 export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
+    <section className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 lg:py-28">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-        <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
-          Questions bakers ask
-        </h2>
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.14em] text-steel uppercase">
+            07 · Common Questions
+          </p>
+          <h2 className="font-heading mt-3 text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.02em] text-sign sm:text-[2.75rem]">
+            Questions bakers <em className="font-normal italic text-sienna">ask</em>
+          </h2>
+        </div>
+
         <div>
           <div className="divide-y divide-sign/15 border-y border-sign/15">
             {QUESTIONS.map(({ q, a }, idx) => {
@@ -51,25 +57,26 @@ export function Faq() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
-                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-lg py-4 text-left font-heading text-lg font-semibold"
+                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 py-4 text-left font-heading text-xl font-semibold text-sign transition-colors hover:text-sienna"
                   >
                     <span>{q}</span>
                     <span
                       aria-hidden="true"
-                      className={`text-2xl leading-none transition-transform duration-200 ${isOpen ? 'rotate-45' : ''}`}
+                      className={`font-mono text-xl leading-none text-brass transition-transform duration-200 ${isOpen ? 'rotate-45' : ''}`}
                     >
                       +
                     </span>
                   </button>
                   <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
-                    <p className="max-w-[68ch] pb-5 text-[16px] leading-[1.55] text-steel">{a}</p>
+                    <p className="max-w-[65ch] pb-5 text-[15.5px] leading-[1.6] text-steel">{a}</p>
                   </div>
                 </div>
               );
             })}
           </div>
+
           <div className="pt-8">
-            <p className="text-[16px]">Another question? Ask the person who built it.</p>
+            <p className="text-[15.5px] text-steel">Another question? Ask the person who built it.</p>
             <div className="mt-3">
               <WhatsAppContact variant="block" />
             </div>

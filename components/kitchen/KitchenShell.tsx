@@ -201,11 +201,11 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
 
   return (
     <div className="min-h-screen bg-cream pb-10 lg:flex">
-      <aside className="hidden w-64 shrink-0 flex-col justify-between bg-ink p-5 text-cream lg:flex print:hidden">
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-ink/12 bg-ink p-5 text-cream lg:flex print:hidden">
         <div className="space-y-6">
-          <div>
+          <div className="border-b border-cream/15 pb-4">
             <h1 className="font-display text-xl font-bold text-cream">{shop.name}</h1>
-            <p className="text-sm text-cream/65">Kitchen</p>
+            <p className="mt-0.5 text-sm text-cream/65">Kitchen Workbench</p>
           </div>
 
           <KitchenSidebarTabs tabs={tabs} tab={tab} onSelect={setTab} />
@@ -215,7 +215,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
           <button
             type="button"
             onClick={() => void handleToggleTakingOrders()}
-            className="flex w-full items-center justify-between rounded-xl bg-cream/10 px-3.5 py-2.5 text-sm font-semibold text-cream hover:bg-cream/15"
+            className="flex w-full items-center justify-between rounded-[var(--radius-tile)] bg-cream/10 px-3.5 py-2.5 text-sm font-semibold text-cream hover:bg-cream/15"
           >
             <span className="inline-flex items-center gap-2">
               <span
@@ -228,7 +228,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
             <button
               type="button"
               onClick={() => void handleSimulateOrder()}
-              className="w-full rounded-full bg-primary px-4 py-2 text-sm font-bold text-ink hover:opacity-90"
+              className="w-full rounded-[var(--radius-button)] bg-primary px-4 py-2 text-sm font-bold text-ink hover:opacity-90"
             >
               + Quick demo order
             </button>
@@ -269,7 +269,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
                 <button
                   type="button"
                   onClick={() => void handleSimulateOrder()}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
                 >
                   <Plus className="h-3.5 w-3.5 text-accent" />
                   Simulate order
@@ -277,7 +277,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
                 <button
                   type="button"
                   onClick={() => void handleSimulateEnquiry()}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
                 >
                   <Plus className="h-3.5 w-3.5 text-accent" />
                   Simulate enquiry

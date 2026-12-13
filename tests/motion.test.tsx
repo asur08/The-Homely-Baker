@@ -23,9 +23,9 @@ describe('motion feel per design', () => {
     expect(formal.popScale).toBeLessThan(semi.popScale);
     expect(semi.popScale).toBeLessThan(playful.popScale);
     expect(formal.durationMs).toBeLessThan(playful.durationMs);
-    // Formal never overshoots; playful does.
+    // Formal never overshoots; playful does gently.
     expect(formal.popEase).toBe(formal.ease);
-    expect(playful.popEase).toMatch(/1\.[5-9]/);
+    expect(playful.popEase).toMatch(/1\.[2-9]/);
   });
 
   it('keeps every move short enough to feel instant on a phone', () => {
@@ -44,8 +44,8 @@ describe('motion feel per design', () => {
         expect(style[key], `${id} ${key}`).toBe(value);
       }
     }
-    expect((themeStyle(THEME_DESIGNS.heritage) as Record<string, string>)['--motion-press']).toBe('0.985');
-    expect((themeStyle(THEME_DESIGNS.candy) as Record<string, string>)['--motion-press']).toBe('0.94');
+    expect((themeStyle(THEME_DESIGNS.maison) as Record<string, string>)['--motion-press']).toBe('0.985');
+    expect((themeStyle(THEME_DESIGNS.rosewater) as Record<string, string>)['--motion-press']).toBe('0.96');
   });
 });
 
@@ -122,14 +122,14 @@ describe('page fade-in', () => {
 
 describe('design picker', () => {
   it('gives each card its own motion feel and bounces the one just picked', () => {
-    let value: 'fresh' | 'candy' = 'fresh';
-    const { container, rerender } = render(<ThemePicker value={value} onChange={(id) => (value = id as 'candy')} />);
+    let value: 'verbena' | 'rosewater' = 'verbena';
+    const { container, rerender } = render(<ThemePicker value={value} onChange={(id) => (value = id as 'rosewater')} />);
     const labels = Array.from(container.querySelectorAll('label'));
     expect(labels.some((l) => l.className.includes('motion-pop-soft'))).toBe(false);
-    const candy = container.querySelector<HTMLInputElement>('input[value="candy"]')!;
-    expect(candy.closest('label')!.style.getPropertyValue('--motion-press')).toBe('0.94');
-    act(() => candy.click());
+    const rosewater = container.querySelector<HTMLInputElement>('input[value="rosewater"]')!;
+    expect(rosewater.closest('label')!.style.getPropertyValue('--motion-press')).toBe('0.96');
+    act(() => rosewater.click());
     rerender(<ThemePicker value={value} onChange={() => {}} />);
-    expect(candy.closest('label')!.className).toContain('motion-pop-soft');
+    expect(rosewater.closest('label')!.className).toContain('motion-pop-soft');
   });
 });
