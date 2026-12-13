@@ -55,9 +55,9 @@
   --c-butter: #ebd3a2;
   --c-accent: #9a5615;
   --c-success: #58771e;
-  --font-display: var(--font-platform-fraunces), var(--font-baloo-ml), Georgia, serif;
-  --font-heading: var(--font-platform-fraunces), var(--font-baloo-ml), Georgia, serif;
-  --font-body: var(--font-platform-dm-sans), var(--font-noto-ml), system-ui, sans-serif;
+  --font-display: var(--font-platform-fraunces), Georgia, serif;
+  --font-heading: var(--font-platform-fraunces), Georgia, serif;
+  --font-body: var(--font-platform-dm-sans), system-ui, sans-serif;
   --font-mono: var(--font-platform-mono), ui-monospace, monospace;
 }
 

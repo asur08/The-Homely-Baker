@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ensureGsapRegistered, Flip, gsap } from "@/lib/anim/gsap";
+import { Sparkles } from "lucide-react";
+import { ensureGsapRegistered, Flip } from "@/lib/anim/gsap";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
 import { getOrderRepository } from "@/lib/repo";
-import { hasEgglessOption } from "@/lib/pricing";
+import { hasEgglessOption, isProductAllowedInBox } from "@/lib/pricing";
 import { dietMark } from "@/lib/diet";
-import { getTrayApi, useTrayStore } from "@/lib/tray-store";
+import { getTrayApi, useTrayStore, type OpenBoxState } from "@/lib/tray-store";
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
-import { BoxBuilder } from "@/components/menu/BoxBuilder";
+import { BoxBuilderModal } from "@/components/menu/BoxBuilderModal";
 import { CheckoutModal } from "@/components/checkout/CheckoutModal";
 import { launchFlyToTray, launchRollToBox } from "@/components/menu/FlyToTray";
 import { MenuFilters } from "@/components/menu/MenuFilters";
@@ -34,7 +35,8 @@ export interface MenuClientProps {
 }
 
 /**
- * The menu: a box builder and basket on the left (stacked above on phones), cards on the right.
+ * The menu: basket panel on the left (stacked above on phones), product cards on the right,
+ * and an on-demand box builder modal priced by piece sum.
  */
 export function MenuClient({
   shop,
@@ -83,6 +85,17 @@ export function MenuClient({
       ? initialSize
       : (defaultBox?.sizes[0]?.size ?? 4),
   );
+  const hasBoxEligible = useMemo(
+    () =>
+      shop.boxes.length > 0 &&
+      shop.boxes.some((box) =>
+        products.some((p) => isProductAllowedInBox(p, box.group)),
+      ),
+    [shop.boxes, products],
+  );
+  const [boxModalOpen, setBoxModalOpen] = useState(
+    () => Boolean(initialBox) && hasBoxEligible,
+  );
 
   const leftDockRef = useRef<HTMLDivElement>(null);
 
@@ -118,14 +131,60 @@ export function MenuClient({
     };
   }, [shop.slug]);
 
+  const productMap = useMemo(
+    () => new Map(products.map((p) => [p.id, p])),
+    [products],
+  );
+  const boxMap = useMemo(
+    () => new Map(shop.boxes.map((b) => [b.id, b])),
+    [shop.boxes],
+  );
+
+  useEffect(() => {
+    if (!mounted || !tray.openBox) return;
+    const api = getTrayApi(shop.slug);
+    const boxDef = boxMap.get(tray.openBox.boxId);
+    if (!hasBoxEligible || !boxDef) {
+      api.discardOpenBox();
+      return;
+    }
+    tray.openBox.slots.forEach((id, idx) => {
+      if (!id) return;
+      const product = productMap.get(id);
+      if (!product || !isProductAllowedInBox(product, boxDef.group)) {
+        api.removeBoxSlot(idx);
+      }
+    });
+  }, [mounted, hasBoxEligible, tray.openBox, boxMap, productMap, shop.slug]);
+
   const displayLines = useMemo(
     () => (mounted ? tray.lines : []),
     [mounted, tray.lines],
   );
-  const displayOpenBox = mounted ? tray.openBox : null;
-  const checkoutState = mounted
-    ? tray.canCheckout()
-    : { ok: false, reason: "Your basket is empty" };
+  const displayOpenBox = useMemo<OpenBoxState | null>(() => {
+    if (!mounted || !hasBoxEligible || !tray.openBox) return null;
+    const boxDef = boxMap.get(tray.openBox.boxId);
+    if (!boxDef) return null;
+    return {
+      ...tray.openBox,
+      slots: tray.openBox.slots.map((id) => {
+        const product = id ? productMap.get(id) : undefined;
+        return product && isProductAllowedInBox(product, boxDef.group) ? id : null;
+      }),
+    };
+  }, [mounted, hasBoxEligible, tray.openBox, boxMap, productMap]);
+  const checkoutState = useMemo(() => {
+    if (!mounted) return { ok: false, reason: "Your basket is empty" };
+    if (displayOpenBox) {
+      const remaining = displayOpenBox.slots.filter((s) => s === null).length;
+      return remaining > 0
+        ? { ok: false, reason: `Pick ${remaining} more to fill your box` }
+        : { ok: false, reason: "Add your full box to the basket" };
+    }
+    return displayLines.length === 0
+      ? { ok: false, reason: "Your basket is empty" }
+      : { ok: true };
+  }, [mounted, displayOpenBox, displayLines.length]);
 
   const simpleQtyById = useMemo(() => {
     const map = new Map<string, number>();
@@ -167,13 +226,6 @@ export function MenuClient({
     ],
   );
 
-  const showBoxBuilder =
-    shop.boxes.length > 0 &&
-    (activeCategory === "all" ||
-      activeCategory === "boxes" ||
-      displayOpenBox !== null ||
-      Boolean(initialBox));
-
   const ensureBoxAndRun = (boxId: string, size: number, action: () => void) => {
     if (!tray.openBox || tray.openBox.boxId !== boxId)
       tray.startBox(boxId, size);
@@ -199,27 +251,9 @@ export function MenuClient({
     setInFlightSlots((prev) => prev.filter((idx) => idx !== slotIdx));
   };
 
-  const pulseLeftBox = () => {
-    if (noMotion() || !ensureGsapRegistered()) return;
-    const boxEl = leftDockRef.current?.querySelector<HTMLElement>(
-      '[data-testid="box-builder"]',
-    );
-    if (!boxEl) return;
-    gsap.fromTo(
-      boxEl,
-      { scale: 0.97 },
-      {
-        scale: 1,
-        duration: 0.32,
-        ease: "back.out(1.6)",
-        clearProps: "transform",
-      },
-    );
-  };
-
   const handleCardAddToBox = (
     product: Product,
-    sourceEl?: HTMLElement | null,
+    _sourceEl?: HTMLElement | null,
   ) => {
     const matchingBox =
       shop.boxes.find((b) => b.group === product.boxGroup) ?? shop.boxes[0];
@@ -231,30 +265,10 @@ export function MenuClient({
     setSelectedBoxId(matchingBox.id);
     setSelectedSize(sizeToStart);
 
-    const targetIdx = getNextSlotIndex(matchingBox.id, sizeToStart);
-    const shouldAnimate =
-      targetIdx !== null &&
-      Boolean(sourceEl) &&
-      !noMotion() &&
-      ensureGsapRegistered();
-
-    if (shouldAnimate && targetIdx !== null) {
-      markSlotInFlight(targetIdx);
-      ensureBoxAndRun(matchingBox.id, sizeToStart, () =>
-        tray.addToBox(product.id),
-      );
-      launchRollToBox({
-        sourceEl: sourceEl ?? null,
-        product,
-        targetSlotIndex: targetIdx,
-        onLanded: () => clearSlotInFlight(targetIdx),
-      });
-    } else {
-      ensureBoxAndRun(matchingBox.id, sizeToStart, () =>
-        tray.addToBox(product.id),
-      );
-    }
-
+    ensureBoxAndRun(matchingBox.id, sizeToStart, () =>
+      tray.addToBox(product.id),
+    );
+    setBoxModalOpen(true);
     showBoxCount();
   };
 
@@ -271,18 +285,18 @@ export function MenuClient({
     );
   };
 
-  // "Add box" stays tappable: with empty slots it says how many more and shows the box.
+  // "Add box" stays tappable: with empty slots it says how many more and opens the box builder.
   const commitOrNudge = (pricePaise: number) => {
     const box = getTrayApi(shop.slug).openBox;
     const remaining = box ? box.slots.filter((s) => s === null).length : selectedSize;
     if (!box || remaining > 0) {
       pushToast(`Pick ${remaining} more to fill your box`, "accent");
-      document.getElementById("box-builder")?.scrollIntoView?.({ behavior: noMotion() ? "auto" : "smooth", block: "start" });
-      pulseLeftBox();
+      setBoxModalOpen(true);
       return;
     }
     setInFlightSlots([]);
     tray.commitBox(pricePaise);
+    setBoxModalOpen(false);
     pushToast("Your box is in the basket", "success");
   };
 
@@ -322,9 +336,7 @@ export function MenuClient({
   const handleFillAssortment = (boxId: string, size: number) => {
     const boxDef = shop.boxes.find((b) => b.id === boxId);
     if (!boxDef) return;
-    const candidates = products.filter(
-      (p) => p.active && p.orderStyle === "box" && p.boxGroup === boxDef.group,
-    );
+    const candidates = products.filter((p) => isProductAllowedInBox(p, boxDef.group));
     if (candidates.length === 0) return;
 
     const currentSlots =
@@ -413,14 +425,9 @@ export function MenuClient({
           Menu &amp; pre-order
         </h1>
         <p className="text-sm text-ink/75">
-          {shop.boxes.length > 0 ? (
-            <>
-              <span className="lg:hidden">Pick a box size, then tap treats below.</span>
-              <span className="hidden lg:inline">Pick a box size, then tap treats on the right.</span>
-            </>
-          ) : (
-            "Tap a cake or bake to add it to your basket."
-          )}
+          {hasBoxEligible
+            ? "Tap any bake to add it to your basket, or build a custom box."
+            : "Tap a cake or bake to add it to your basket."}
         </p>
       </div>
 
@@ -452,38 +459,6 @@ export function MenuClient({
           ref={leftDockRef}
           className="space-y-5 lg:order-1 lg:col-span-4 lg:sticky lg:top-24"
         >
-          {showBoxBuilder && (
-            <BoxBuilder
-              boxes={shop.boxes}
-              products={products}
-              openBox={displayOpenBox}
-              selectedBoxId={displayOpenBox?.boxId ?? selectedBoxId}
-              selectedSize={displayOpenBox?.size ?? selectedSize}
-              inFlightSlots={inFlightSlots}
-              onSelectBoxSize={(boxId, size) => {
-                setSelectedBoxId(boxId);
-                setSelectedSize(size);
-                setInFlightSlots([]);
-                if (tray.openBox) tray.startBox(boxId, size);
-                pulseLeftBox();
-              }}
-              onAddToBox={handleBoxQuickAdd}
-              onRemoveSlot={tray.removeBoxSlot}
-              onFillBoxWith={(productId, boxId, size) =>
-                ensureBoxAndRun(boxId, size, () => {
-                  setInFlightSlots([]);
-                  tray.fillBoxWith(productId, size);
-                })
-              }
-              onFillAssortment={handleFillAssortment}
-              onCommitBox={commitOrNudge}
-              onDiscardBox={() => {
-                setInFlightSlots([]);
-                tray.discardOpenBox();
-              }}
-            />
-          )}
-
           <TrayPanel {...sharedTrayProps} />
         </div>
 
@@ -492,6 +467,28 @@ export function MenuClient({
           <h2 className="sr-only">
             {shop.categories.find((c) => c.id === activeCategory)?.label ?? "All items"}
           </h2>
+          {hasBoxEligible && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-ink/15 bg-butter/45 px-4 py-3.5 shadow-xs">
+              <div className="min-w-0">
+                <p className="font-heading text-sm font-semibold text-ink">
+                  Build a custom box
+                </p>
+                <p className="text-xs text-ink/75">
+                  {displayOpenBox
+                    ? `Box in progress: ${displayOpenBox.slots.filter(Boolean).length} of ${displayOpenBox.size} picked`
+                    : "Pick a box size and mix your favourite bakes."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBoxModalOpen(true)}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform hover:-translate-y-0.5"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Build a box</span>
+              </button>
+            </div>
+          )}
           <MenuProductGrid
             shopSlug={shop.slug}
             products={filteredProducts}
@@ -525,7 +522,41 @@ export function MenuClient({
       <MobileTrayBar
         {...sharedTrayProps}
         onCommitBox={commitOrNudge}
+        onOpenBoxBuilder={hasBoxEligible ? () => setBoxModalOpen(true) : undefined}
       />
+
+      {hasBoxEligible && (
+        <BoxBuilderModal
+          open={boxModalOpen}
+          onClose={() => setBoxModalOpen(false)}
+          boxes={shop.boxes}
+          products={products}
+          openBox={displayOpenBox}
+          selectedBoxId={displayOpenBox?.boxId ?? selectedBoxId}
+          selectedSize={displayOpenBox?.size ?? selectedSize}
+          inFlightSlots={inFlightSlots}
+          onSelectBoxSize={(boxId, size) => {
+            setSelectedBoxId(boxId);
+            setSelectedSize(size);
+            setInFlightSlots([]);
+            if (tray.openBox) tray.startBox(boxId, size);
+          }}
+          onAddToBox={handleBoxQuickAdd}
+          onRemoveSlot={tray.removeBoxSlot}
+          onFillBoxWith={(productId, boxId, size) =>
+            ensureBoxAndRun(boxId, size, () => {
+              setInFlightSlots([]);
+              tray.fillBoxWith(productId, size);
+            })
+          }
+          onFillAssortment={handleFillAssortment}
+          onCommitBox={commitOrNudge}
+          onDiscardBox={() => {
+            setInFlightSlots([]);
+            tray.discardOpenBox();
+          }}
+        />
+      )}
 
       <ProductSheet
         shopSlug={shop.slug}

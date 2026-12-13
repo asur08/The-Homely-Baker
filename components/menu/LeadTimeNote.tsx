@@ -1,6 +1,7 @@
 'use client';
 
 import { Clock } from 'lucide-react';
+import { formatTime12h } from '@/lib/format';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 
@@ -13,7 +14,7 @@ interface LeadTimeNoteProps {
 }
 
 /**
- * Displays the earliest eligible pickup/delivery date and lead-time reason for the current tray.
+ * Displays the earliest eligible pickup/delivery date, operating hours, and cut-off for the current tray.
  */
 export function LeadTimeNote({ shop, products, lines, soldOutProductIdsByDay }: LeadTimeNoteProps) {
   const result = calculateEarliestDates({ config: shop, products, lines, soldOutProductIdsByDay });
@@ -29,13 +30,14 @@ export function LeadTimeNote({ shop, products, lines, soldOutProductIdsByDay }: 
           ) : (
             <p className="font-semibold">No open slots in the next {shop.bookingWindowDays} days</p>
           )}
-          {lines.length > 0 && result.reasonItemName && result.reasonHours > 0 ? (
+          {lines.length > 0 && result.reasonItemName && result.reasonHours > 0 && (
             <p className="text-ink/75">
               {result.reasonItemName} needs {result.reasonHours}h notice.
             </p>
-          ) : (
-            <p className="text-ink/75">Same-day cutoff is {shop.sameDayCutoff} IST.</p>
           )}
+          <p className="text-ink/75">
+            {shop.hours} · Same-day cut-off {formatTime12h(shop.sameDayCutoff)} IST.
+          </p>
         </div>
       </div>
     </div>

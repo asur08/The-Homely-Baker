@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateBoxTotalPaise,
+  calculateOpenBoxTotalPaise,
   calculateEnquiryTotalPaise,
   calculateOptionLineUnitPaise,
+  isProductAllowedInBox,
   recalculateOrderTotals,
 } from '@/lib/pricing';
+import {
+  ProductSchema,
+  ShopConfigSchema,
+  SignupInputSchema,
+  SimpleProductInputSchema,
+} from '@/lib/schemas';
 import { buildUpiLink } from '@/lib/upi';
 import {
   buildWhatsAppEnquiryUrl,
@@ -13,7 +22,8 @@ import {
 import { generateOrderCode } from '@/lib/order-code';
 import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
-import type { Enquiry } from '@/lib/types';
+import { validSignup } from '@/tests/fixtures/signup-input';
+import type { Enquiry, Product } from '@/lib/types';
 
 describe('pricing, order codes, UPI and WhatsApp builders', () => {
   it('recomputes tray line prices from canonical config/products and ignores tampered client prices', () => {
@@ -379,5 +389,140 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
     expect(
       decodeURIComponent(buildWhatsAppEnquiryUrl(config, { ...base, photoUrls: [] })),
     ).not.toContain('Reference photo');
+  });
+
+  it('prices box lines by sum of selected items (ignoring client pricePaise) and checks allowInBox', () => {
+    const boxDef = config.boxes[0];
+    const macaron = products.find((p) => p.id === 'macaron-pistachio-rose')!; // 13000
+    const cheesecake = products.find((p) => p.id === 'mini-speculoos-cheesecake')!; // 15000
+    const simpleBase = products.find((p) => p.orderStyle === 'simple')!;
+    const optionsProd = products.find((p) => p.orderStyle === 'options')!;
+    const approvedSimple: Product = { ...simpleBase, id: 'approved-simple', pricePaise: 12000, allowInBox: true };
+    const unapprovedSimple: Product = { ...simpleBase, id: 'unapproved-simple', allowInBox: false };
+    const catalog = [...products, approvedSimple, unapprovedSimple];
+
+    expect(isProductAllowedInBox(macaron, boxDef.group)).toBe(true);
+    expect(isProductAllowedInBox({ ...macaron, active: false }, boxDef.group)).toBe(false);
+    expect(isProductAllowedInBox(macaron, 'other-group')).toBe(false);
+    expect(isProductAllowedInBox(approvedSimple, boxDef.group)).toBe(true);
+    expect(isProductAllowedInBox(simpleBase, boxDef.group)).toBe(false);
+    expect(isProductAllowedInBox(unapprovedSimple, boxDef.group)).toBe(false);
+    expect(isProductAllowedInBox(optionsProd, boxDef.group)).toBe(false);
+
+    const productMap = new Map(catalog.map((p) => [p.id, p]));
+    expect(
+      calculateBoxTotalPaise(
+        [
+          { productId: macaron.id, qty: 2 },
+          { productId: cheesecake.id, qty: 2 },
+        ],
+        productMap,
+      ),
+    ).toBe(56000);
+
+    expect(
+      calculateOpenBoxTotalPaise(
+        [macaron.id, null, cheesecake.id, 'missing-id'],
+        productMap,
+      ),
+    ).toBe(28000);
+
+    // 2 x 13000 + 2 x 15000 = 56000 (differs from boxDef.sizes[0].pricePaise 52000)
+    const mixedResult = recalculateOrderTotals(
+      config,
+      catalog,
+      [
+        {
+          type: 'box',
+          boxId: boxDef.id,
+          size: 4,
+          items: [
+            { productId: macaron.id, qty: 2 },
+            { productId: cheesecake.id, qty: 2 },
+          ],
+          pricePaise: 100,
+        },
+      ],
+      'pickup',
+    );
+    expect(mixedResult.lines[0].pricePaise).toBe(56000);
+    expect(mixedResult.subtotalPaise).toBe(56000);
+
+    // Accepts simple item with allowInBox: true
+    const approvedResult = recalculateOrderTotals(
+      config,
+      catalog,
+      [
+        {
+          type: 'box',
+          boxId: boxDef.id,
+          size: 4,
+          items: [
+            { productId: macaron.id, qty: 2 },
+            { productId: approvedSimple.id, qty: 2 },
+          ],
+          pricePaise: 0,
+        },
+      ],
+      'pickup',
+    );
+    expect(approvedResult.lines[0].pricePaise).toBe(2 * 13000 + 2 * 12000);
+
+    // Rejects simple item without allowInBox: true
+    expect(() =>
+      recalculateOrderTotals(
+        config,
+        catalog,
+        [
+          {
+            type: 'box',
+            boxId: boxDef.id,
+            size: 4,
+            items: [{ productId: simpleBase.id, qty: 4 }],
+            pricePaise: 0,
+          },
+        ],
+        'pickup',
+      ),
+    ).toThrow(/box|allowed/i);
+
+    // Rejects options item in box
+    expect(() =>
+      recalculateOrderTotals(
+        config,
+        catalog,
+        [
+          {
+            type: 'box',
+            boxId: boxDef.id,
+            size: 4,
+            items: [{ productId: optionsProd.id, qty: 4 }],
+            pricePaise: 0,
+          },
+        ],
+        'pickup',
+      ),
+    ).toThrow(/box|allowed/i);
+  });
+
+  it('validates allowInBox on product schemas and openTime/closeTime on shop/signup schemas', () => {
+    const simpleProd = products.find((p) => p.orderStyle === 'simple')!;
+    expect(ProductSchema.parse({ ...simpleProd, allowInBox: true }).allowInBox).toBe(true);
+    expect(ProductSchema.parse({ ...simpleProd, allowInBox: false }).allowInBox).toBe(false);
+    expect(ProductSchema.parse(simpleProd).allowInBox).toBeUndefined();
+
+    const simpleInput = validSignup.products[0];
+    expect(SimpleProductInputSchema.parse({ ...simpleInput, allowInBox: true }).allowInBox).toBe(true);
+    expect(SimpleProductInputSchema.parse({ ...simpleInput, allowInBox: false }).allowInBox).toBe(false);
+
+    const parsedShop = ShopConfigSchema.parse({ ...config, openTime: '10:00', closeTime: '21:00' });
+    expect(parsedShop.openTime).toBe('10:00');
+    expect(parsedShop.closeTime).toBe('21:00');
+    expect(ShopConfigSchema.safeParse({ ...config, openTime: '9am' }).success).toBe(false);
+    expect(ShopConfigSchema.safeParse({ ...config, closeTime: '25:00' }).success).toBe(false);
+
+    const parsedSignup = SignupInputSchema.parse({ ...validSignup, openTime: '09:30', closeTime: '20:30' });
+    expect(parsedSignup.openTime).toBe('09:30');
+    expect(parsedSignup.closeTime).toBe('20:30');
   });
 });

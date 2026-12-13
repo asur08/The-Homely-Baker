@@ -1,7 +1,5 @@
 'use client';
 
-import { useT } from '@/components/i18n/LanguageProvider';
-import type { MessageKey } from '@/lib/i18n/dictionary';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
@@ -28,12 +26,12 @@ export const ORDER_REFRESH_MS = 30_000;
 /** Orders that will not change any more: the page stops refreshing. */
 const FINAL_STATUSES = new Set<OrderStatus>(['handed', 'cancelled']);
 
-const PROGRESS_STEPS: { id: OrderStatus; label: MessageKey }[] = [
-  { id: 'new', label: 'statusPlaced' },
-  { id: 'confirmed', label: 'statusConfirmed' },
-  { id: 'preparing', label: 'statusBaking' },
-  { id: 'ready', label: 'statusReady' },
-  { id: 'handed', label: 'statusHanded' },
+const PROGRESS_STEPS: { id: OrderStatus; label: string }[] = [
+  { id: 'new', label: 'Placed' },
+  { id: 'confirmed', label: 'Confirmed' },
+  { id: 'preparing', label: 'Baking' },
+  { id: 'ready', label: 'Ready' },
+  { id: 'handed', label: 'Handed over' },
 ];
 
 const PAYMENT_LABELS: Record<PaymentStatus, string> = {
@@ -48,7 +46,6 @@ const UPI_ELIGIBLE_STATUSES = new Set<OrderStatus>(['confirmed', 'preparing', 'r
  * Live order tracking & UPI QR/deep-link payment view backed by OrderRepository subscriptions.
  */
 export function OrderStatusClient({ shop, products, code, accessToken }: OrderStatusClientProps) {
-  const t = useT();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [existingFeedback, setExistingFeedback] = useState<OrderFeedback | null>(null);
   const syncRef = useRef<() => void>(() => undefined);
@@ -140,7 +137,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
       <div className="rounded-[var(--radius-card)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">{t('orderCode')}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink/75">Order code</p>
             <h1 className="font-display text-3xl font-bold tracking-wide text-ink">{order.code}</h1>
             <p className="mt-1 text-xs text-ink/75">
               {formatDayDate(order.fulfilDate)} · {slotLabel}
@@ -163,7 +160,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
                 <li key={step.id} className="space-y-1 text-center">
                   <div className={`h-1.5 rounded-full ${reached ? 'bg-success' : 'bg-ink/15'}`} />
                   <span className={`block text-[11px] font-medium ${reached ? 'text-ink' : 'text-ink/45'}`}>
-                    {t(step.label)}
+                    {step.label}
                   </span>
                 </li>
               );

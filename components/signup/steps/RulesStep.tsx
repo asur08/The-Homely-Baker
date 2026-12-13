@@ -1,15 +1,17 @@
 'use client';
 
+import { operatingHoursError } from '@/lib/format';
 import { fieldClass, hintClass, labelClass, type StepProps } from '@/components/signup/steps/ui';
 import { PolicyPicker } from '@/components/signup/PolicyPicker';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const small = 'rounded-lg border border-ink/20 bg-white px-2 py-2 text-sm';
 
-/** Screen 4: area, notice, closed days, cut-off, time slots, delivery areas and cancellation policy. */
+/** Screen 4: area, notice, closed days, operating hours, cut-off, time slots, delivery areas and cancellation policy. */
 export function RulesStep({ state, update }: StepProps) {
   const toggleDay = (d: number) =>
     update({ closedDays: state.closedDays.includes(d) ? state.closedDays.filter((x) => x !== d) : [...state.closedDays, d] });
+  const hoursProblem = operatingHoursError(state.openTime, state.closeTime, state.sameDayCutoff);
 
   return (
     <div className="space-y-5">
@@ -18,22 +20,46 @@ export function RulesStep({ state, update }: StepProps) {
         <input className={fieldClass} placeholder="e.g. Kakkanad" value={state.area} onChange={(e) => update({ area: e.target.value })} />
       </label>
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className={labelClass}>
-          <span>Notice needed (days)</span>
-          <input
-            type="number"
-            min={0}
-            max={30}
-            className={fieldClass}
-            value={state.customLeadDays}
-            onChange={(e) => update({ customLeadDays: Math.max(0, Math.min(30, Number(e.target.value) || 0)) })}
-          />
-        </label>
-        <label className={labelClass}>
-          <span>Same-day cut-off</span>
-          <input type="time" className={fieldClass} value={state.sameDayCutoff} onChange={(e) => update({ sameDayCutoff: e.target.value })} />
-        </label>
+      <label className={labelClass}>
+        <span>Notice needed (days)</span>
+        <input
+          type="number"
+          min={0}
+          max={30}
+          className={fieldClass}
+          value={state.customLeadDays}
+          onChange={(e) => update({ customLeadDays: Math.max(0, Math.min(30, Number(e.target.value) || 0)) })}
+        />
+      </label>
+
+      <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className={labelClass}>
+            <span>Opens at</span>
+            <input type="time" className={fieldClass} value={state.openTime} onChange={(e) => update({ openTime: e.target.value })} />
+          </label>
+          <label className={labelClass}>
+            <span>Closes at</span>
+            <input type="time" className={fieldClass} value={state.closeTime} onChange={(e) => update({ closeTime: e.target.value })} />
+          </label>
+          <label className={labelClass}>
+            <span>Same-day order cut-off</span>
+            <input
+              type="time"
+              className={fieldClass}
+              value={state.sameDayCutoff}
+              onChange={(e) => update({ sameDayCutoff: e.target.value })}
+            />
+          </label>
+        </div>
+        <p className={hintClass}>
+          Pickups and deliveries run until closing time. Orders placed after the cut-off schedule for tomorrow or later.
+        </p>
+        {hoursProblem && (
+          <p role="alert" className="text-sm font-medium text-accent">
+            {hoursProblem}
+          </p>
+        )}
       </div>
 
       <label className={labelClass}>

@@ -69,18 +69,18 @@ describe('C3: the sample link opens a celebration cake', () => {
 });
 
 describe('C4 and O2–O7: a simpler box', () => {
-  it('says up front that treats come in boxes, and shows the box price on the card', () => {
+  it('says up front that treats come in boxes, and shows per-piece price on the card', () => {
     renderMenu();
+    expect(within(macaronCard()).getByText(/Boxes of 4, 6 or 12/)).toBeTruthy();
+    expect(within(macaronCard()).getByText('₹130')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Build a box/i }));
     expect(screen.getByTestId('box-builder').textContent).toMatch(/Sold in boxes of 4, 6 or 12/);
-    expect(within(macaronCard()).getByText('Boxes of 4, 6 or 12')).toBeTruthy();
-    expect(within(macaronCard()).getByText('from ₹520')).toBeTruthy();
-    expect(within(macaronCard()).queryByText('₹130')).toBeNull();
   });
 
   it('gives the right instructions on every screen size', () => {
     renderMenu();
     expect(document.body.textContent).not.toMatch(/on the left and tap treats on the right/);
-    expect(document.body.textContent).toMatch(/Pick a box size, then tap treats below/);
+    expect(document.body.textContent).toMatch(/Tap any bake to add it to your basket, or build a custom box\./);
   });
 
   it('keeps the header and the bottom bar counting the same thing', async () => {
@@ -89,7 +89,7 @@ describe('C4 and O2–O7: a simpler box', () => {
     await waitFor(() => expect(screen.getByLabelText('View basket (1 items)')).toBeTruthy());
     const bar = screen.getByTestId('mobile-tray-bar');
     expect(bar.textContent).toMatch(/Box: 1 of 4/);
-    expect(bar.textContent).toMatch(/₹520/);
+    expect(bar.textContent).toMatch(/₹130/);
     expect(bar.textContent).not.toMatch(/0 items/);
   });
 
@@ -114,6 +114,7 @@ describe('C4 and O2–O7: a simpler box', () => {
 
   it('lists every flavour with no inner scroll, one tap adds one', () => {
     renderMenu();
+    fireEvent.click(screen.getByRole('button', { name: /Build a box/i }));
     const builder = screen.getByTestId('box-builder');
     const list = within(builder).getByTestId('quick-pick');
     expect(list.className).not.toMatch(/overflow-y-auto|max-h-/);

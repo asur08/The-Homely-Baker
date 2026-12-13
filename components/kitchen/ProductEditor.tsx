@@ -27,6 +27,7 @@ const draftOf = (p: Product): ProductDraft => ({
   eggless: p.eggless,
   veg: p.veg,
   orderStyle: p.orderStyle === 'enquiry' ? 'enquiry' : 'simple',
+  allowInBox: Boolean(p.allowInBox),
 });
 
 /** Add or edit one menu item. Items with option groups or boxes keep those parts as they are. */
@@ -49,10 +50,11 @@ export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onS
       next = { ...product, name: input.name, pricePaise: input.pricePaise, description: input.description };
       if (!input.description) delete next.description;
     } else {
-      const { description: _old, ...rest } = product;
+      const { description: _old, allowInBox: _oldAllowInBox, ...rest } = product;
       next = {
         ...rest,
         ...(input.description ? { description: input.description, tagline: input.description } : {}),
+        ...(input.orderStyle === 'simple' && input.allowInBox !== undefined ? { allowInBox: input.allowInBox } : {}),
         name: input.name,
         pricePaise: input.pricePaise,
         category: input.category,

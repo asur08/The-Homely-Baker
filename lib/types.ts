@@ -112,6 +112,8 @@ export interface ShopConfig {
   area: string;
   mapsUrl: string;
   hours: string;
+  openTime?: string;
+  closeTime?: string;
   instagram?: string;
   instagramUrl?: string;
   swiggyUrl?: string;
@@ -177,6 +179,7 @@ export interface Product {
   unit: string;
   options?: OptionGroup[];
   boxGroup?: string;
+  allowInBox?: boolean;
   tags: string[];
   allergens?: string[];
   eggless: boolean;

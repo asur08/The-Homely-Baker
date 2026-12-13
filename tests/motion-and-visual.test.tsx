@@ -107,12 +107,13 @@ describe('motion safety, ProductVisual fallback, and PrepListView aggregation', 
     expect(view.textContent).not.toContain('7');
   });
 
-  it('renders left-docked box slots and supports Chef mix assortment fill for candy-demo', () => {
+  it('opens BoxBuilderModal with box slots and supports Chef mix assortment fill for candy-demo', () => {
     window.localStorage.clear();
     const { container } = render(
       <MenuClient shop={candyConfig} products={candyProducts.filter((p) => p.active)} />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Build a box/i }));
     fireEvent.click(screen.getByRole('button', { name: /Box of 6/i }));
     const slots = container.querySelectorAll('[data-box-slot-index]');
     expect(slots).toHaveLength(6);

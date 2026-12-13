@@ -1,9 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { formatOperatingHours, formatTime12h } from '@/lib/format';
 import { calculateEarliestDates, toIstDateString } from '@/lib/lead-time';
 import { getSlotAvailability } from '@/lib/slots';
 import type { Order, Product, ShopConfig } from '@/lib/types';
 import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
+
+describe('formatTime12h and formatOperatingHours', () => {
+  it('formats 24h HH:mm strings to 12-hour AM/PM strings', () => {
+    expect(formatTime12h('00:00')).toBe('12:00 AM');
+    expect(formatTime12h('10:00')).toBe('10:00 AM');
+    expect(formatTime12h('10:30')).toBe('10:30 AM');
+    expect(formatTime12h('12:00')).toBe('12:00 PM');
+    expect(formatTime12h('18:00')).toBe('6:00 PM');
+    expect(formatTime12h('20:30')).toBe('8:30 PM');
+    expect(formatTime12h('21:00')).toBe('9:00 PM');
+    expect(formatTime12h('bad')).toBe('bad');
+  });
+
+  it('formats operating hours with open/close times and closedDays', () => {
+    expect(formatOperatingHours('10:00', '21:00', [])).toBe('Every day, 10:00 AM – 9:00 PM');
+    expect(formatOperatingHours('10:30', '20:30', [1])).toBe('Tue–Sun, 10:30 AM – 8:30 PM (Mon closed)');
+    expect(formatOperatingHours('10:00', '20:00', [0, 6])).toBe('Mon–Fri, 10:00 AM – 8:00 PM (Sun, Sat closed)');
+    expect(formatOperatingHours('10:00', '20:00', [1, 4])).toBe('10:00 AM – 8:00 PM (Mon, Thu closed)');
+  });
+});
 
 describe('toIstDateString', () => {
   it('converts UTC instants near midnight into Asia/Kolkata YYYY-MM-DD', () => {
@@ -158,6 +179,36 @@ describe('IST lead-time calculation', () => {
     expect(res.reasonItemName).toBeNull();
     expect(res.reasonHours).toBe(0);
     expect(res.days).toHaveLength(config.bookingWindowDays);
+  });
+
+  it('disables today after 18:00 IST cut-off even when closing time is 21:00, leaving tomorrow enabled', () => {
+    const sameDayItem = { ...products.find((p) => p.orderStyle === 'simple')!, leadHours: 0 };
+    const cfg: ShopConfig = {
+      ...config,
+      openTime: '10:00',
+      closeTime: '21:00',
+      sameDayCutoff: '18:00',
+      closedDays: [],
+    };
+    const at1830Ist = new Date('2026-12-04T13:00:00Z'); // 18:30 IST
+
+    const res = calculateEarliestDates({
+      config: cfg,
+      products: [sameDayItem],
+      lines: [{ type: 'simple', productId: sameDayItem.id, qty: 1, pricePaise: sameDayItem.pricePaise }],
+      now: at1830Ist,
+    });
+
+    expect(res.days[0]).toMatchObject({
+      date: '2026-12-04',
+      enabled: false,
+      disabledReason: 'Past 18:00 cutoff',
+    });
+    expect(res.days[1]).toMatchObject({
+      date: '2026-12-05',
+      enabled: true,
+    });
+    expect(res.earliestDate).toBe('2026-12-05');
   });
 });
 

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // UX audit, round 3 ("made for Kerala bakers"): one look, a person to talk to, the product in the
-// hero, Malayalam shown off, and no theme fonts until they're needed.
+// hero, English-only storefront, and no theme fonts until they're needed.
 import React from 'react';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
@@ -57,10 +57,11 @@ describe('V1–V3: the Wada No. 243 Brand Kit colours, one look across our own p
     expect(layout).toContain('IBM_Plex_Mono');
   });
 
-  it('keeps local Malayalam fallback fonts in the repo', () => {
-    for (const f of ['baloo-chettan-2-800-malayalam', 'noto-sans-malayalam-malayalam']) {
-      expect(existsSync(`app/(platform)/fonts/${f}.woff2`)).toBe(true);
-    }
+  it('uses only Fraunces, DM_Sans, and IBM_Plex_Mono in the platform layout without Malayalam local fonts', () => {
+    const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
+    expect(layout).not.toContain('localFont');
+    expect(layout).not.toContain('baloo-chettan-2-800-malayalam');
+    expect(layout).not.toContain('noto-sans-malayalam-malayalam');
   });
 });
 
@@ -95,18 +96,19 @@ describe('L4 and L5: the product in the hero', () => {
   });
 });
 
-describe('L11: Malayalam shown off', () => {
-  it('shows the order page in Malayalam on the landing page', async () => {
+describe('English-only storefront and landing page', () => {
+  it('contains no Malayalam toggle card on the landing page', async () => {
     await renderLanding();
-    expect(screen.getByAltText(/in Malayalam/)).toBeTruthy();
+    expect(screen.queryByAltText(/in Malayalam/)).toBeNull();
+    expect(screen.queryByText(/മലയാളം/)).toBeNull();
   });
 
-  it('keeps the Malayalam switch in view on phones', async () => {
+  it('renders no language toggle in the storefront header', async () => {
     const { Header } = await import('@/components/site/Header');
     const { config } = await import('@/tenants/eroor-demo/config');
     render(<Header shop={config} />);
-    const toggle = screen.getByRole('button', { name: 'മലയാളം' });
-    expect(toggle.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(screen.queryByRole('button', { name: 'മലയാളം' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'English' })).toBeNull();
   });
 });
 

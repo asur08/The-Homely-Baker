@@ -1,8 +1,6 @@
-import localFont from 'next/font/local';
 import { DM_Sans, Fraunces, IBM_Plex_Mono } from 'next/font/google';
 
-// Brand Kit typography (Fraunces headlines, DM Sans body/UI, IBM Plex Mono labels) with
-// local Malayalam fallbacks so Malayalam script renders cleanly on every platform page.
+// Brand Kit typography (Fraunces headlines, DM Sans body/UI, IBM Plex Mono labels).
 const fraunces = Fraunces({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
@@ -21,24 +19,8 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: '--font-platform-mono',
   display: 'swap',
 });
-const balooMalayalam = localFont({
-  src: './fonts/baloo-chettan-2-800-malayalam.woff2',
-  weight: '800',
-  variable: '--font-baloo-ml',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: false,
-});
-const notoMalayalam = localFont({
-  src: './fonts/noto-sans-malayalam-malayalam.woff2',
-  weight: '400 600',
-  variable: '--font-noto-ml',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: false,
-});
 
-const fontVars = [fraunces, dmSans, ibmPlexMono, balooMalayalam, notoMalayalam].map((f) => f.variable).join(' ');
+const fontVars = [fraunces, dmSans, ibmPlexMono].map((f) => f.variable).join(' ');
 
 /** One shared look for the landing page, sign-up, login, designs and legal pages. */
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {

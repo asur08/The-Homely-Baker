@@ -11,11 +11,14 @@ import {
 } from "@testing-library/react";
 import { getTrayApi } from "@/lib/tray-store";
 import { formatInr } from "@/lib/format";
+import type { Product } from "@/lib/types";
 import { config } from "@/tenants/eroor-demo/config";
 import { products } from "@/tenants/eroor-demo/products";
 import MenuPage from "@/app/s/[slug]/(site)/menu/page";
 import { Header } from "@/components/site/Header";
 import { MenuClient } from "@/components/menu/MenuClient";
+import { ProductEditor } from "@/components/kitchen/ProductEditor";
+import { ProductCard } from "@/components/menu/ProductCard";
 
 const mockNotFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
@@ -124,6 +127,8 @@ describe("TrayStore box validation and multi-shop keys", () => {
 describe("/menu page & 4 order styles UI", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    getTrayApi("eroor-demo").clearTray();
+    getTrayApi("other-shop").clearTray();
     mockNotFound.mockClear();
   });
 
@@ -149,7 +154,7 @@ describe("/menu page & 4 order styles UI", () => {
     });
 
     render(tree);
-    expect(screen.getByText("Box of 6")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Box of 6" })).toBeTruthy();
     expect(screen.getByText("Box: 0 of 6")).toBeTruthy();
   });
 
@@ -356,10 +361,12 @@ describe("/menu page & 4 order styles UI", () => {
     );
 
     // Clicking box size pill before adding box items should only preview size, not block checkout
+    fireEvent.click(screen.getByRole("button", { name: /Build a box/i }));
     fireEvent.click(screen.getByRole("button", { name: /Box of 6/i }));
-    expect(screen.getByText("Box of 6")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Box of 6" })).toBeTruthy();
     expect(getTrayApi("eroor-demo").openBox).toBeNull();
     expect(getTrayApi("eroor-demo").canCheckout()).toEqual({ ok: true });
+    fireEvent.click(screen.getByRole("button", { name: "Close box builder" }));
 
     // Open MobileTrayBar review sheet and verify Escape closes it
     const mobileBar = screen.getByTestId("mobile-tray-bar");
@@ -420,5 +427,196 @@ describe("/menu page & 4 order styles UI", () => {
     } finally {
       setItemSpy.mockRestore();
     }
+  });
+
+  it("does not render box-builder inline on initial render and opens BoxBuilderModal on demand with baker-approved items and sum-of-items total", async () => {
+    const activeProducts = products
+      .filter((p) => p.active)
+      .map((p) =>
+        p.id === "wheat-cinnamon-rolls-4" ? { ...p, allowInBox: true } : p,
+      );
+
+    render(<MenuClient shop={config} products={activeProducts} />);
+
+    // Box builder dialog is NOT open/visible in the sidebar initially
+    expect(screen.queryByTestId("box-builder")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    // Clicking "Build a box" opens a role="dialog" window showing only isProductAllowedInBox items
+    fireEvent.click(screen.getByRole("button", { name: /Build a box/i }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.hasAttribute("data-lenis-prevent")).toBe(true);
+
+    const quickPick = within(dialog).getByTestId("quick-pick");
+    expect(within(quickPick).getByText("Pistachio & Rose Macaron")).toBeTruthy();
+    expect(within(quickPick).getByText("Mini Speculoos Crunch Cheesecake")).toBeTruthy();
+    expect(within(quickPick).getByText("Whole-Wheat Cinnamon Rolls (Pack of 4)")).toBeTruthy();
+    // Unapproved simple item & options item are excluded
+    expect(within(quickPick).queryByText("Malabar Cardamom & Almond Loaf")).toBeNull();
+    expect(within(quickPick).queryByText("Signature Celebration Cake")).toBeNull();
+
+    // Adding 2 x ₹130 macarons + 2 x ₹150 cheesecakes = ₹560 (56000 paise)
+    const addMacaron = within(quickPick).getByRole("button", {
+      name: /Add one Pistachio & Rose Macaron/i,
+    });
+    const addCheesecake = within(quickPick).getByRole("button", {
+      name: /Add one Mini Speculoos Crunch Cheesecake/i,
+    });
+    fireEvent.click(addMacaron);
+    fireEvent.click(addMacaron);
+    fireEvent.click(addCheesecake);
+    fireEvent.click(addCheesecake);
+
+    const commitBtn = within(dialog).getByRole("button", {
+      name: /Add box to basket · ₹560/i,
+    });
+    expect(commitBtn).toBeTruthy();
+    fireEvent.click(commitBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    const lines = getTrayApi("eroor-demo").lines;
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      type: "box",
+      pricePaise: 56000,
+    });
+  });
+
+  it("ProductEditor toggles Allow in Build-Your-Own Box and saves allowInBox: true on a simple product", async () => {
+    const simpleProd = products.find((p) => p.orderStyle === "simple")!;
+    const onSave = vi.fn(async (_product: Product) => true);
+
+    render(
+      <ProductEditor
+        shop={config}
+        product={simpleProd}
+        takenIds={new Set(products.map((p) => p.id))}
+        nextSort={products.length + 1}
+        disabled={false}
+        onSave={onSave}
+        onCancel={() => {}}
+      />,
+    );
+
+    const checkbox = screen.getByLabelText(/Allow in Build-Your-Own Box/i) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save item" }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      id: simpleProd.id,
+      allowInBox: true,
+    });
+  });
+
+  it("BoxBuilderModal shows empty ₹0 state and keeps first 4 items on 6 -> 4 resize with recalculated sum", () => {
+    const activeProducts = products.filter((p) => p.active);
+    render(<MenuClient shop={config} products={activeProducts} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Build a box/i }));
+    const dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByRole("button", { name: /Add box to basket · ₹0/i }),
+    ).toBeTruthy();
+
+    // Switch to Box of 6
+    fireEvent.click(within(dialog).getByRole("button", { name: "Box of 6" }));
+    expect(within(dialog).getByText("Box: 0 of 6")).toBeTruthy();
+
+    const quickPick = within(dialog).getByTestId("quick-pick");
+    const addMacaron = within(quickPick).getByRole("button", {
+      name: /Add one Pistachio & Rose Macaron/i,
+    }); // 13000
+    const addCheesecake = within(quickPick).getByRole("button", {
+      name: /Add one Mini Speculoos Crunch Cheesecake/i,
+    }); // 15000
+
+    // Fill 5 slots: [macaron, macaron, cheesecake, cheesecake, macaron]
+    fireEvent.click(addMacaron);
+    fireEvent.click(addMacaron);
+    fireEvent.click(addCheesecake);
+    fireEvent.click(addCheesecake);
+    fireEvent.click(addMacaron);
+    expect(within(dialog).getByText("Box: 5 of 6")).toBeTruthy();
+    // 3 * 130 + 2 * 150 = 690
+    expect(
+      within(dialog).getByRole("button", { name: /Add box to basket · ₹690/i }),
+    ).toBeTruthy();
+
+    // Resize 6 -> 4: keeps first 4 items [130, 130, 150, 150] = ₹560
+    fireEvent.click(within(dialog).getByRole("button", { name: "Box of 4" }));
+    expect(within(dialog).getByText("Box: 4 of 4")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("button", { name: /Add box to basket · ₹560/i }),
+    ).toBeTruthy();
+  });
+
+  it("ProductCard hides dead Add-to-box button when shop disabled boxes and MenuClient ignores stale openBox on checkout", async () => {
+    const boxProd = products.find((p) => p.active && p.orderStyle === "box")!;
+    render(
+      <ProductCard
+        shopSlug={config.slug}
+        product={boxProd}
+        simpleQty={0}
+        onAddSimple={vi.fn()}
+        onSetSimpleQty={vi.fn()}
+        onOpenOptions={vi.fn()}
+        onAddToBox={vi.fn()}
+        box={undefined}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Add to box/i })).toBeNull();
+    expect(screen.getByText(/Unavailable for box/i)).toBeTruthy();
+
+    cleanup();
+
+    // Leftover openBox in localStorage when shop has boxes: [] should not block checkout
+    const simpleProd = products.find((p) => p.active && p.orderStyle === "simple")!;
+    const api = getTrayApi("eroor-demo");
+    api.addSimple(simpleProd);
+    api.startBox(config.boxes[0].id, 4);
+    api.addToBox(boxProd.id);
+
+    render(
+      <MenuClient
+        shop={{ ...config, boxes: [] }}
+        products={products.filter((p) => p.active)}
+      />,
+    );
+
+    const trayPanel = screen.getByTestId("tray-panel");
+    await waitFor(() => {
+      const btn = within(trayPanel).getByRole("button", {
+        name: "Check out",
+      }) as HTMLButtonElement;
+      expect(btn.disabled).toBe(false);
+    });
+  });
+
+  it("ignores stale deactivated product IDs in openBox from localStorage", async () => {
+    const boxProd = products.find((p) => p.active && p.orderStyle === "box")!;
+    const api = getTrayApi("eroor-demo");
+    api.startBox(config.boxes[0].id, 4);
+    api.addToBox("stale-deactivated-id");
+    api.addToBox(boxProd.id);
+
+    render(
+      <MenuClient shop={config} products={products.filter((p) => p.active)} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Build a box/i }));
+    const dialog = screen.getByRole("dialog");
+    await waitFor(() => {
+      expect(within(dialog).getByText("Box: 1 of 4")).toBeTruthy();
+      expect(
+        within(dialog).getByRole("button", {
+          name: new RegExp(`Add box to basket · ${formatInr(boxProd.pricePaise)}`),
+        }),
+      ).toBeTruthy();
+    });
   });
 });

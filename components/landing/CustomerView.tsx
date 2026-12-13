@@ -3,7 +3,6 @@ import { CalendarCheck, Cake, IndianRupee } from 'lucide-react';
 import { PhoneFrame } from '@/components/landing/PhoneFrame';
 import orderOptions from '@/public/landing/order-options.png';
 import orderDates from '@/public/landing/order-dates.png';
-import orderMalayalam from '@/public/landing/order-malayalam.png';
 
 const FEATURES = [
   { icon: CalendarCheck, title: 'Only dates you can bake for', body: 'Notice days, closed days, cut-off times and sold-out dates are greyed out for them.' },
@@ -40,23 +39,6 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex flex-col items-start gap-5 rounded-3xl bg-paper p-5 sm:flex-row sm:items-center">
-            <PhoneFrame
-              src={orderMalayalam}
-              alt="The same order page in Malayalam, with the menu, buttons and basket in Malayalam."
-              className="w-[112px] shrink-0 sm:w-[132px]"
-              sizes="132px"
-            />
-            <div>
-              <h3 className="font-heading text-lg font-semibold">
-                <span lang="ml">മലയാളം</span> or English
-              </h3>
-              <p className="mt-1 text-[15px] leading-[1.55]">
-                One tap switches the whole order page, buttons and all, so every customer can order in the language
-                they read best.
-              </p>
-            </div>
-          </div>
           {sampleHref && (
             <Link
               href={sampleHref}

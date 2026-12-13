@@ -1,13 +1,12 @@
 'use client';
 
-import { useT } from '@/components/i18n/LanguageProvider';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, Minus, Plus, Star } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { hasEgglessOption } from '@/lib/pricing';
 import type { BoxDefinition, Product } from '@/lib/types';
-import { boxSizesText, lowestBoxPricePaise } from '@/lib/box-sizes';
+import { boxSizesText } from '@/lib/box-sizes';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { DietMark } from '@/components/ui/DietMark';
 import { useBump } from '@/lib/anim/use-bump';
@@ -22,7 +21,7 @@ interface ProductCardProps {
   onSetSimpleQty: (productId: string, qty: number) => void;
   onOpenOptions: (product: Product) => void;
   onAddToBox: (product: Product, sourceEl?: HTMLElement | null) => void;
-  /** Box items: the box they come in, so the card shows the box price, not a piece price. */
+  /** Box items: the box definition they belong to, enabling "Add to box" and box-size unit text. */
   box?: BoxDefinition;
   /** How many of this item are in the box being filled. */
   boxQty?: number;
@@ -30,7 +29,7 @@ interface ProductCardProps {
 }
 
 /**
- * Menu product card rendering ShapePlaceholder, dietary/lead-time pills, and order-style CTA.
+ * Menu product card rendering ProductVisual, dietary/lead-time pills, piece price, and order-style CTA.
  */
 export function ProductCard({
   shopSlug,
@@ -45,18 +44,16 @@ export function ProductCard({
   boxQty = 0,
   onRemoveFromBox,
 }: ProductCardProps) {
-  const t = useT();
   // "Added" bounces: the quantity pops each time it goes up; the box button's plus pops per tap.
   const qtyBump = useBump(simpleQty);
   const [boxTaps, setBoxTaps] = useState(0);
   const egglessOption = hasEgglessOption(product);
   const boxed = product.orderStyle === 'box' && box !== undefined;
-  const priceText = boxed
-    ? `from ${formatInr(lowestBoxPricePaise(box))}`
-    : product.orderStyle === 'enquiry'
+  const priceText =
+    product.orderStyle === 'enquiry'
       ? `From ${formatInr(product.pricePaise)}`
       : formatInr(product.pricePaise);
-  const unitText = boxed ? `Boxes of ${boxSizesText(box)}` : product.unit;
+  const unitText = boxed ? `${product.unit} · Boxes of ${boxSizesText(box)}` : product.unit;
 
   const findVisual = (target: EventTarget & HTMLElement) =>
     target.closest('article')?.querySelector<HTMLElement>('[data-product-visual]') ?? null;
@@ -83,7 +80,7 @@ export function ProductCard({
               className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-cream shadow-sm"
             >
               <Star className="h-3 w-3 fill-primary text-primary" aria-hidden="true" />
-              {t('bestseller')}
+              Bestseller
             </span>
           )}
         </div>
@@ -95,11 +92,11 @@ export function ProductCard({
               product.eggless ? 'bg-success/15 text-success-ink' : 'bg-butter text-ink/80'
             }`}
           >
-            {product.eggless ? t('eggless') : t('containsEgg')}
+            {product.eggless ? 'Eggless' : 'Contains egg'}
           </span>
           {egglessOption && (
             <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-ink/80">
-              {t('egglessOption')}
+              Eggless option
             </span>
           )}
           {product.leadHours > 24 && (
@@ -163,7 +160,7 @@ export function ProductCard({
             className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{t('add')}</span>
+            <span>Add</span>
           </button>
         ) : product.orderStyle === 'options' ? (
           <button
@@ -171,9 +168,11 @@ export function ProductCard({
             onClick={() => onOpenOptions(product)}
             className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
-            <span>{t('choose')}</span>
+            <span>Choose</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
+        ) : product.orderStyle === 'box' && !box ? (
+          <span className="text-xs font-medium text-ink/55">Unavailable for box</span>
         ) : product.orderStyle === 'box' && boxQty > 0 ? (
           <div className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-primary/60 px-2 py-1">
             <button
@@ -209,14 +208,14 @@ export function ProductCard({
             className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{t('addToBox')}</span>
+            <span>Add to box</span>
           </button>
         ) : (
           <Link
             href={`/s/${shopSlug}/custom`}
             className="inline-flex items-center gap-1 rounded-full border border-ink/25 bg-butter/70 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-butter"
           >
-            <span>{t('enquire')}</span>
+            <span>Enquire</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )}

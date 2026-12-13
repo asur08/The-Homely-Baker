@@ -3,7 +3,7 @@ import { normalizeIndianPhone } from '@/lib/phone';
 
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected 6-digit hex color');
 const IntPaiseSchema = z.number().int().nonnegative();
-const TimeHHMM = z.string().regex(/^\d{2}:\d{2}$/, 'Expected HH:mm time');
+const TimeHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm time');
 /** True when a YYYY-MM-DD string names a real calendar day (rejects 2026-02-30, 2026-13-45). */
 function isCalendarDate(value: string): boolean {
   const [y, m, d] = value.split('-').map(Number);
@@ -145,6 +145,8 @@ export const ShopConfigSchema = z.object({
   area: z.string().min(1),
   mapsUrl: z.string().url(),
   hours: z.string().min(1),
+  openTime: TimeHHMM.optional(),
+  closeTime: TimeHHMM.optional(),
   instagram: z.string().optional(),
   instagramUrl: z.string().url().optional(),
   swiggyUrl: z.string().url().optional(),
@@ -238,6 +240,7 @@ export const ProductSchema = z.object({
   unit: z.string().min(1),
   options: z.array(OptionGroupSchema).optional(),
   boxGroup: z.string().min(1).optional(),
+  allowInBox: z.boolean().optional(),
   tags: z.array(z.string()),
   allergens: z.array(z.string()).optional(),
   eggless: z.boolean(),
@@ -378,6 +381,7 @@ export const SimpleProductInputSchema = z.object({
   eggless: z.boolean(),
   veg: z.boolean(),
   orderStyle: z.enum(['simple', 'enquiry']),
+  allowInBox: z.boolean().optional(),
 });
 
 /** Everything the five sign-up screens collect, checked once on the server. */
@@ -395,6 +399,8 @@ export const SignupInputSchema = z.object({
   advancePercent: z.number().int().min(0, 'Advance is 0 to 100%').max(100, 'Advance is 0 to 100%').optional(),
   closedDays: z.array(z.number().int().min(0).max(6)),
   sameDayCutoff: TimeHHMM,
+  openTime: TimeHHMM.optional(),
+  closeTime: TimeHHMM.optional(),
   slots: z
     .array(z.object({ label: z.string().trim().min(1, 'Name each time slot'), capacity: z.number().int().min(1).max(100) }))
     .min(1, 'Add at least one time slot')

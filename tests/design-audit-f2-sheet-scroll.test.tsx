@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import type Lenis from 'lenis';
 import { LenisContext } from '@/components/site/SmoothScrollProvider';
+import { BoxBuilderModal } from '@/components/menu/BoxBuilderModal';
 import { ProductSheet } from '@/components/menu/ProductSheet';
+import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
 
 function fakeLenis() {
@@ -43,6 +45,7 @@ describe('F2 sheets scroll on their own', () => {
       'components/menu/ProductSheet.tsx',
       'components/menu/MobileTrayBar.tsx',
       'components/checkout/CheckoutModal.tsx',
+      'components/menu/BoxBuilderModal.tsx',
     ]) {
       expect(readFileSync(file, 'utf8'), file).toContain('data-lenis-prevent');
     }
@@ -64,5 +67,38 @@ describe('F2 sheets scroll on their own', () => {
     const { unmount } = render(<Harness lenis={lenis} />);
     unmount();
     expect(lenis.start).toHaveBeenCalled();
+  });
+
+  it('stops page smooth-scroll while BoxBuilderModal is open and restarts it on close', () => {
+    const lenis = fakeLenis();
+    function BoxHarness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <LenisContext.Provider value={lenis}>
+          <BoxBuilderModal
+            open={open}
+            onClose={() => setOpen(false)}
+            boxes={config.boxes}
+            products={products}
+            openBox={null}
+            selectedBoxId={config.boxes[0].id}
+            selectedSize={4}
+            onSelectBoxSize={() => {}}
+            onAddToBox={() => {}}
+            onRemoveSlot={() => {}}
+            onFillBoxWith={() => {}}
+            onCommitBox={() => {}}
+            onDiscardBox={() => {}}
+          />
+        </LenisContext.Provider>
+      );
+    }
+    const { getByRole, getByLabelText } = render(<BoxHarness />);
+    expect(getByRole('dialog').hasAttribute('data-lenis-prevent')).toBe(true);
+    expect(lenis.stop).toHaveBeenCalled();
+    expect(document.body.style.overflow).toBe('hidden');
+    fireEvent.click(getByLabelText('Close box builder'));
+    expect(lenis.start).toHaveBeenCalled();
+    expect(document.body.style.overflow).toBe('');
   });
 });

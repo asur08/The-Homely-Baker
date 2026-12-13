@@ -1,3 +1,4 @@
+import { formatOperatingHours } from '@/lib/format';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { normalizeSlug } from '@/lib/slug';
 import type { SignupInput, SimpleProductInput } from '@/lib/schemas';
@@ -31,6 +32,7 @@ export function productFromInput(input: SimpleProductInput, id: string, sort: nu
     category: input.category,
     occasions: [],
     orderStyle: input.orderStyle,
+    ...(input.orderStyle === 'simple' && input.allowInBox !== undefined ? { allowInBox: input.allowInBox } : {}),
     pricePaise: input.pricePaise,
     unit: 'each',
     tags: [],
@@ -75,6 +77,10 @@ export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; c
     return productFromInput(p, id, sort, leadHours);
   });
 
+  const openTime = input.openTime ?? '10:00';
+  const closeTime = input.closeTime ?? '21:00';
+  const closedDays = [...input.closedDays].sort();
+
   const config: ShopConfig = {
     id: input.slug,
     slug: input.slug,
@@ -90,9 +96,11 @@ export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; c
     address: `${area}, Kochi`,
     area,
     mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(`${area} Kochi`)}`,
-    hours: 'Orders by pre-booking',
+    hours: formatOperatingHours(openTime, closeTime, closedDays),
+    openTime,
+    closeTime,
     sameDayCutoff: input.sameDayCutoff,
-    closedDays: [...input.closedDays].sort(),
+    closedDays,
     bookingWindowDays: 30,
     customLeadDays: input.customLeadDays,
     ...(input.advancePercent !== undefined ? { advancePercent: input.advancePercent } : {}),

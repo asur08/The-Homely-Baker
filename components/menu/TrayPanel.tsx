@@ -1,6 +1,5 @@
 'use client';
 
-import { useT } from '@/components/i18n/LanguageProvider';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { summarizeOptionChoices } from '@/lib/tray-format';
@@ -42,13 +41,12 @@ export function TrayContents({
   soldOutProductIdsByDay,
   actionLabel,
 }: TrayContentsProps) {
-  const t = useT();
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(shop.boxes.map((b) => [b.id, b]));
   const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
   const canSubmit = checkoutState.ok && takingOrders;
   const blockedReason = !takingOrders
-    ? t('ordersPaused')
+    ? 'Orders paused'
     : !checkoutState.ok
       ? checkoutState.reason
       : null;
@@ -58,7 +56,7 @@ export function TrayContents({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShoppingBag className="h-4 w-4 text-accent" />
-          <h2 className="font-heading text-base font-semibold text-ink">{t('yourTray')}</h2>
+          <h2 className="font-heading text-base font-semibold text-ink">Your basket</h2>
         </div>
         {(lines.length > 0 || openBox) && (
           <button
@@ -86,7 +84,7 @@ export function TrayContents({
 
       {lines.length === 0 ? (
         <p className="rounded-[var(--radius-tile)] border border-dashed border-ink/15 bg-cream/60 px-3.5 py-5 text-center text-xs text-ink/75">
-          {t('trayEmpty')}
+          Your basket is empty. Add bakes, cakes, or build a box.
         </p>
       ) : (
         <ul className="divide-y divide-ink/10">
@@ -175,7 +173,7 @@ export function TrayContents({
 
       <div className="space-y-1.5 border-t border-ink/10 pt-3 text-xs">
         <div className="flex items-center justify-between text-sm font-bold text-ink">
-          <span>{t('subtotal')}</span>
+          <span>Subtotal</span>
           <span>{formatInr(subtotalPaise)}</span>
         </div>
         <p className="text-ink/70">
@@ -192,7 +190,7 @@ export function TrayContents({
           onClick={onCheckout}
           className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {actionLabel ?? t('checkOut')}
+          {actionLabel ?? 'Check out'}
         </button>
         {blockedReason && (
           <p className="text-center text-xs font-medium text-accent">{blockedReason}</p>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Clock, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/BrandIcons';
+import { formatTime12h } from '@/lib/format';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 import { BRAND_NAME } from '@/lib/brand';
@@ -50,10 +51,15 @@ export function Footer({ shop, copy }: FooterProps) {
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <span>{shop.address}</span>
           </p>
-          <p className="flex items-center gap-2 text-cream/85">
-            <Clock className="h-4 w-4 shrink-0 text-primary" />
-            <span>{shop.hours}</span>
-          </p>
+          <div className="flex items-start gap-2 text-cream/85">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <div>
+              <p>{shop.hours}</p>
+              <p className="text-xs text-cream/70">
+                Same-day orders close at {formatTime12h(shop.sameDayCutoff)} IST
+              </p>
+            </div>
+          </div>
           <p className="flex items-center gap-2 text-cream/85">
             <Phone className="h-4 w-4 shrink-0 text-primary" />
             <a

@@ -58,6 +58,8 @@ export const config: ShopConfig = {
   area: 'Eroor South, Thrippunithura',
   mapsUrl: 'https://maps.google.com/?q=Eroor+South+Kochi',
   hours: 'Every day, 10:30 AM – 8:00 PM',
+  openTime: '10:30',
+  closeTime: '20:00',
   instagram: '@candycrumb.demo',
   swiggyUrl: 'https://www.swiggy.com',
   zomatoUrl: 'https://www.zomato.com',
