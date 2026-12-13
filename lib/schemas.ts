@@ -34,20 +34,47 @@ const FulfilmentFields = {
   landmark: z.string().trim().max(120).optional(),
 };
 
-export const ThemePresetSchema = z.enum([
+export const CANONICAL_THEME_IDS = [
   'maison',
   'velvet',
-  'porcelain',
-  'saffron',
+  'malabar',
   'verbena',
-  'monsoon',
   'roastery',
-  'orchard',
-  'terracotta',
-  'matcha',
-  'butter',
-  'rosewater',
-]);
+  'sunday',
+  'candy',
+] as const;
+
+export const LEGACY_THEME_MAP: Record<string, (typeof CANONICAL_THEME_IDS)[number]> = {
+  maison: 'maison',
+  porcelain: 'maison',
+  heritage: 'maison',
+  atelier: 'maison',
+  velvet: 'velvet',
+  ganache: 'velvet',
+  malabar: 'malabar',
+  saffron: 'malabar',
+  spice: 'malabar',
+  verbena: 'verbena',
+  monsoon: 'verbena',
+  orchard: 'verbena',
+  matcha: 'verbena',
+  fresh: 'verbena',
+  roastery: 'roastery',
+  terracotta: 'roastery',
+  sunday: 'sunday',
+  butter: 'sunday',
+  candy: 'candy',
+  rosewater: 'candy',
+};
+
+export function normalizeThemePreset(value: string): (typeof CANONICAL_THEME_IDS)[number] | null {
+  return LEGACY_THEME_MAP[value] ?? null;
+}
+
+export const ThemePresetSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? normalizeThemePreset(value) ?? value : value),
+  z.enum(CANONICAL_THEME_IDS),
+);
 
 export const ThemeTokensSchema = z.object({
   primary: HexColorSchema,

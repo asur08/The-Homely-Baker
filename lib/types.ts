@@ -1,16 +1,20 @@
 export type ThemePresetName =
   | 'maison'
   | 'velvet'
-  | 'porcelain'
-  | 'saffron'
+  | 'malabar'
   | 'verbena'
-  | 'monsoon'
   | 'roastery'
-  | 'orchard'
-  | 'terracotta'
-  | 'matcha'
-  | 'butter'
-  | 'rosewater';
+  | 'sunday'
+  | 'candy';
+
+export type ThemeChrome =
+  | 'editorial'
+  | 'nocturne'
+  | 'heritage'
+  | 'botanical'
+  | 'craft'
+  | 'poster'
+  | 'candy';
 
 export type DisplayFontName = 'Fraunces' | 'Gluten';
 
