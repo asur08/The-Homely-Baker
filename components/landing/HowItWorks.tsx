@@ -59,16 +59,16 @@ export function HowItWorks() {
 
   return (
     <section className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
-      <h2 className="reveal max-w-[40rem] font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
+      <h2 className="reveal max-w-[40rem] font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
         From sign-up to your first order in three steps
       </h2>
       <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
         {steps.map((step, i) => (
           <li key={step.title} className="reveal flex flex-col">
-            <span aria-hidden="true" className="font-heading text-5xl leading-none font-extrabold text-sienna">
+            <span aria-hidden="true" className="font-heading text-5xl leading-none font-semibold text-sienna tabular-nums">
               {i + 1}
             </span>
-            <h3 className="mt-4 font-heading text-xl font-extrabold">{step.title}</h3>
+            <h3 className="mt-4 font-heading text-xl font-semibold">{step.title}</h3>
             <p className="mt-2 text-[16px] leading-[1.55] text-steel">{step.body}</p>
             <div className="mt-5 rounded-3xl bg-mint p-4">{step.picture}</div>
           </li>

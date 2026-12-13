@@ -53,7 +53,7 @@ export function ToastStack() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed right-4 bottom-24 z-50 flex max-w-sm flex-col gap-2 lg:bottom-5"
+      className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 lg:top-auto lg:bottom-5 lg:max-w-sm"
     >
       {toasts.map((item) => {
         const toneClasses =

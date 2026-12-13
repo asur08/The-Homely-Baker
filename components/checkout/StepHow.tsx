@@ -154,8 +154,8 @@ export function StepHow({
       )}
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Select date</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-ink/75">Select date</p>
           {leadTime.reasonItemName && leadTime.reasonHours > 0 && (
             <span className="inline-flex items-center gap-1 text-[11px] text-ink/70">
               <Clock className="h-3 w-3 text-accent" />
@@ -173,7 +173,7 @@ export function StepHow({
                 disabled={!day.enabled}
                 aria-pressed={active}
                 onClick={() => onChange({ fulfilDate: day.date })}
-                className={`flex flex-col items-start rounded-[var(--radius-tile)] border px-3 py-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:bg-ink/5 disabled:opacity-55 ${
+                className={`flex min-h-14 flex-col items-start justify-center rounded-[var(--radius-tile)] border px-3 py-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:bg-ink/5 disabled:opacity-55 ${
                   active
                     ? 'border-ink bg-ink text-cream'
                     : 'border-ink/15 bg-cream text-ink hover:bg-butter/50'
@@ -190,7 +190,7 @@ export function StepHow({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Select slot</p>
+        <p className="text-xs font-semibold text-ink/75">Select slot</p>
         <div className="flex flex-wrap gap-2">
           {slots.map((slot) => {
             const active = values.slotId === slot.id && !slot.full;

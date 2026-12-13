@@ -15,7 +15,7 @@ export function BakerSide() {
   return (
     <section className="mx-auto grid max-w-[1120px] gap-12 px-5 py-18 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-28">
       <div className="reveal">
-        <h2 className="font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
+        <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
           Your side of the counter
         </h2>
         <p className="mt-4 max-w-[32rem] text-[17px] leading-[1.55] text-steel sm:text-lg">

@@ -14,7 +14,7 @@ export function PhoneFrame({
   sizes?: string;
 }) {
   return (
-    <div className={`overflow-hidden rounded-[30px] border-[6px] border-sign bg-sign ${className}`}>
+    <div className={`self-start overflow-hidden rounded-[30px] border-[6px] border-sign bg-sign ${className}`}>
       <FadeImage
         src={src}
         alt={alt}
