@@ -120,9 +120,10 @@ describe('Batch 3 motion polish and docs (F16–F18)', () => {
     expect(reduce).toContain('transition-duration: 120ms !important');
   });
 
-  it('F17: headings start half visible and finish rising early', () => {
-    expect(css).toMatch(/@keyframes motion-reveal \{\s*from \{\s*opacity: 0\.5;/);
-    expect(css).toContain('animation-range: entry 0% entry 30%');
+  it('F17: progressive-enhancement reveal animates from hidden and rises smoothly', () => {
+    expect(css).toContain('[data-reveal-ready] .reveal:not([data-revealed=\'true\'])');
+    expect(css).toContain('transform: translateY(18px)');
+    expect(css).toContain('[data-reveal-ready] .reveal[data-revealed=\'true\']');
   });
 
   it('F18: AGENTS.md no longer says GSAP and Lenis are banned', () => {
