@@ -68,7 +68,11 @@ export function OrderCardActions({
       setBusy(false);
     }
   };
-  const markPaid = () => void runAction(() => onUpdatePayment(order.id, 'paid', order.totalPaise));
+  const markPaid = () =>
+    void runAction(async () => {
+      await onUpdatePayment(order.id, 'paid', order.totalPaise);
+      pushToast('Paid in full — recorded', 'success');
+    });
 
   return (
     <>
@@ -80,7 +84,23 @@ export function OrderCardActions({
               disabled={busy}
               data-main-action
               onClick={
-                nextStep ? () => void runAction(() => onUpdateStatus(order.id, nextStep.next)) : markPaid
+                nextStep
+                  ? () =>
+                      void runAction(async () => {
+                        const ok = await onUpdateStatus(order.id, nextStep.next);
+                        if (ok !== false) {
+                          const winNote: Record<OrderStatus, string> = {
+                            new: 'Updated',
+                            confirmed: 'Order confirmed — advance link is ready',
+                            preparing: 'Baking started',
+                            ready: 'Ready for hand-over',
+                            handed: 'Order completed — nice work',
+                            cancelled: 'Order cancelled',
+                          };
+                          pushToast(winNote[nextStep.next], 'success');
+                        }
+                      })
+                  : markPaid
               }
               className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink px-5 text-base font-semibold text-cream disabled:opacity-50"
             >
@@ -108,7 +128,12 @@ export function OrderCardActions({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void runAction(() => onUpdatePayment(order.id, 'deposit_paid', order.depositPaise))}
+                onClick={() =>
+                  void runAction(async () => {
+                    await onUpdatePayment(order.id, 'deposit_paid', order.depositPaise);
+                    pushToast('Advance recorded', 'success');
+                  })
+                }
                 className={QUIET}
               >
                 Mark Deposit Paid

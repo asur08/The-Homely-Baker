@@ -25,10 +25,10 @@ export function EnquirySuccessCard({ shop, enquiry, onReset }: EnquirySuccessCar
           <CheckCircle2 className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="font-display text-2xl font-semibold text-ink">Enquiry saved</h2>
+          <h2 className="font-display text-2xl font-semibold text-ink">Request sent to {shop.name}</h2>
           <p className="mt-1 text-sm text-ink/75">
-            Thank you, {enquiry.customerName}. Send your details on WhatsApp so {shop.name} can
-            reply with a custom quote.
+            Every detail is noted, {enquiry.customerName}. Send it on WhatsApp so {shop.name} can
+            reply with your custom quote.
           </p>
         </div>
       </div>

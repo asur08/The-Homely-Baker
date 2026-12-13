@@ -94,7 +94,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }
     if (textToCopy && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard
         .writeText(textToCopy)
-        .then(() => pushToast('Copied your note! Paste it into Google.', 'info'))
+        .then(() => pushToast('Copied — paste it into Google to support this bakery', 'success'))
         .catch(() => {
           // Clipboard optional in restricted contexts
         });
@@ -143,7 +143,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }
         {feedbackToDisplay && (
           <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-semibold text-success-ink">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Saved
+            Thank you — sent
           </span>
         )}
       </div>

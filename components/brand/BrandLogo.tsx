@@ -56,8 +56,8 @@ export function BrandPrimaryMark({
         <span className={`font-heading text-base font-semibold tracking-tight whitespace-nowrap sm:text-[1.125rem] ${inkClass}`}>
           {BRAND_NAME}
         </span>
-        <span className={`mt-1 text-[11px] font-medium ${accentClass}`}>
-          Home baked
+        <span className={`mt-1 text-[11px] font-medium whitespace-nowrap ${accentClass}`}>
+          Fresh from home ovens
         </span>
       </span>
     </span>
@@ -74,7 +74,7 @@ export function BrandSealMark({ className = 'h-16 w-16' }: { className?: string 
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label={`${BRAND_NAME} — Home Baked`}
+      aria-label={`${BRAND_NAME} — Fresh from home ovens`}
       className={className}
     >
       <defs>
@@ -87,9 +87,9 @@ export function BrandSealMark({ className = 'h-16 w-16' }: { className?: string 
           THE HOMELY BAKER
         </textPath>
       </text>
-      <text fill="#BB7125" fontSize="9.5" fontWeight="700" letterSpacing="2" fontFamily="sans-serif">
+      <text fill="#BB7125" fontSize="9" fontWeight="700" letterSpacing="1.8" fontFamily="sans-serif">
         <textPath href="#thb-seal-bottom" startOffset="50%" textAnchor="middle">
-          HOME BAKED
+          BAKED TO ORDER
         </textPath>
       </text>
       <g transform="translate(40, 40)">

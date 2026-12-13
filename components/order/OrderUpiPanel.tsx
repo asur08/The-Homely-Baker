@@ -43,8 +43,8 @@ export function OrderUpiPanel({ shop, order }: OrderUpiPanelProps) {
     <div className="space-y-4 rounded-[var(--radius-card)] border border-ink/15 bg-primary/35 p-5 sm:p-6">
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2 text-center sm:text-left">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">
-            UPI Payment Ready
+          <p className="text-xs font-semibold text-success-ink">
+            Confirmed — ready for your UPI advance
           </p>
           <p className="font-display text-2xl font-bold text-ink">
             {formatInr(Math.round(upi.amountRupees * 100))}

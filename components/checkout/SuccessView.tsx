@@ -33,12 +33,15 @@ export function SuccessView({ shop, products, order, onClose }: SuccessViewProps
     <div className="space-y-4">
       <div className="flex flex-col items-center rounded-[var(--radius-tile)] border border-success/30 bg-primary/40 px-4 py-4 text-center">
         <CheckCircle2 className="h-8 w-8 text-success" />
-        <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink/70">
-          Order saved · Awaiting confirmation
+        <p className="mt-2 text-xs font-semibold text-success-ink">
+          Order placed · Sent to {shop.name}
         </p>
         <p className="mt-1 font-display text-2xl font-bold tracking-wide text-ink">{order.code}</p>
         <p className="mt-1 text-xs text-ink/75">
           {formatDayDate(order.fulfilDate)} · {slotLabel}
+        </p>
+        <p className="mt-1.5 text-xs text-ink/75">
+          Say hi on WhatsApp below — {shop.name} will confirm and share your UPI link.
         </p>
       </div>
 

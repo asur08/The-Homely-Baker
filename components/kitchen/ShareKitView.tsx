@@ -10,7 +10,7 @@ import { QrCard } from '@/components/kitchen/QrCard';
 async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    pushToast('Copied', 'info');
+    pushToast('Copied — ready to paste in WhatsApp or Instagram', 'success');
   } catch {
     pushToast('Could not copy. Press and hold the text to copy it.', 'accent');
   }

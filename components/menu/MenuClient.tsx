@@ -263,7 +263,12 @@ export function MenuClient({
     const box = getTrayApi(shop.slug).openBox;
     if (!box) return;
     const filled = box.slots.filter(Boolean).length;
-    pushToast(filled === box.size ? `Box full: ${filled} of ${box.size}. Add it to your basket.` : `Box: ${filled} of ${box.size}`, "info");
+    pushToast(
+      filled === box.size
+        ? `Box full (${filled}/${box.size}) — ready for your basket`
+        : `Box: ${filled} of ${box.size} picked`,
+      filled === box.size ? "success" : "info",
+    );
   };
 
   // "Add box" stays tappable: with empty slots it says how many more and shows the box.
@@ -278,7 +283,7 @@ export function MenuClient({
     }
     setInFlightSlots([]);
     tray.commitBox(pricePaise);
-    pushToast("Box added to your basket", "success");
+    pushToast("Your box is in the basket", "success");
   };
 
   const handleBoxQuickAdd = (
@@ -495,7 +500,7 @@ export function MenuClient({
             onAddSimple={(item, sourceEl) => {
               if (!lite) launchFlyToTray(sourceEl ?? null, item, "tray");
               tray.addSimple(item);
-              pushToast(`Added ${item.name}`, "success");
+              pushToast(`${item.name} added to your basket`, "success");
             }}
             onSetSimpleQty={tray.setSimpleQty}
             onOpenOptions={setSheetProduct}
@@ -529,7 +534,7 @@ export function MenuClient({
         onConfirm={(product, choices, qty) => {
           tray.addOptionsLine(product, choices, qty);
           setSheetProduct(null);
-          pushToast(`Added ${product.name} to your basket`, "success");
+          pushToast(`${product.name} added — great pick`, "success");
         }}
       />
 
