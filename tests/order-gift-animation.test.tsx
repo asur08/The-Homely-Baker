@@ -55,6 +55,8 @@ const SAMPLE_ORDER: Order = {
   deliveryPaise: 0,
   totalPaise: eroorProducts[0].pricePaise + eroorProducts[1].pricePaise,
   source: 'site',
+  createdAt: '2026-12-13T12:00:00Z',
+  statusChangedAt: '2026-12-13T12:00:00Z',
 };
 
 describe('OrderGiftAnimation and SuccessView', () => {
