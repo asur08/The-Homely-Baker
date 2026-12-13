@@ -82,32 +82,32 @@ export function PageTransitionProvider({
 
         tl.to([left, right], {
           rotationY: 0,
-          duration: 0.48,
+          duration: 0.26,
           ease: EASE_TRANSITION,
         })
           .to(seal, {
             autoAlpha: 1,
             scale: 1,
             rotation: 0,
-            duration: 0.24,
+            duration: 0.14,
             ease: EASE_POP,
           })
           .add(() => {
             router.push(href);
           })
-          .to({}, { duration: 0.26 })
+          .to({}, { duration: 0.1 })
           .set(seal, { autoAlpha: 0 })
           .set([leftHalf, rightHalf], { autoAlpha: 1 })
           .to(left, {
             rotationY: -104,
-            duration: 0.45,
+            duration: 0.24,
             ease: EASE_TRANSITION,
           })
           .to(
             right,
             {
               rotationY: 104,
-              duration: 0.45,
+              duration: 0.24,
               ease: EASE_TRANSITION,
             },
             '<',

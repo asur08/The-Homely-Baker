@@ -248,7 +248,7 @@ body {
   }
 }
 .motion-page {
-  animation: motion-fade calc(var(--motion-dur) * 1.1) var(--ease-out) backwards;
+  animation: motion-rise calc(var(--motion-dur) * 1.25) var(--ease-out) backwards;
 }
 .motion-rise {
   animation: motion-rise calc(var(--motion-dur) * 1.15) var(--ease-out) backwards;
@@ -273,25 +273,29 @@ body {
   }
 }
 
-/* Scroll-driven architectural hairline & editorial reveal (CSS view-timeline, progressive enhancement). */
-@keyframes motion-reveal {
-  from {
-    opacity: 0.5;
-    transform: translateY(16px);
-  }
-}
+/* Scroll-driven architectural hairline & cross-browser .reveal observer entrances. */
 @keyframes rule-draw {
   from {
     transform: scaleX(0);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-ready] .reveal:not([data-revealed='true']) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  [data-reveal-ready] .reveal {
+    transition:
+      opacity 480ms var(--ease-out),
+      transform 520ms var(--ease-out);
+  }
+  [data-reveal-ready] .reveal[data-revealed='true'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: motion-reveal linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
     .hairline-draw {
       transform-origin: left center;
       animation: rule-draw linear backwards;

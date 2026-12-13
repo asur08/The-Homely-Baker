@@ -1,4 +1,5 @@
 import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { ScrollRevealObserver } from '@/components/ui/ScrollRevealObserver';
 
 // Editorial Atelier typography: Cormorant Garamond (display + italic accents),
 // Plus Jakarta Sans (clean body/UI), and JetBrains Mono (tabular prices, dates, codes).
@@ -28,6 +29,7 @@ const fontVars = [cormorant, plusJakarta, jetbrainsMono].map((f) => f.variable).
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
   return (
     <div data-platform className={`${fontVars} min-h-screen bg-paper font-sans text-sign`}>
+      <ScrollRevealObserver />
       {children}
     </div>
   );

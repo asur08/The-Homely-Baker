@@ -13,8 +13,8 @@ const MOODS: { mood: ThemeMood; label: string }[] = [
 ];
 
 /**
- * The 12 curated shop designs displayed as paper swatch specimens.
- * Picking a specimen applies that design's own motion feel (calm for formal, warmer for craft).
+ * The 7 distinct Theme Archetypes displayed as live tactile specimens.
+ * Picking a specimen applies that archetype's real border, shadow, corner shape, and motion bounce.
  */
 export function DesignShelf({ canTry }: { canTry: boolean }) {
   const [picked, setPicked] = useState<ThemePresetName>('verbena');
@@ -47,97 +47,112 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
       <div className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 lg:py-28">
         <div className="max-w-[42rem]">
           <p className="font-mono text-[11px] tracking-[0.14em] text-steel uppercase">
-            04 · Storefront Editions
+            04 · Storefront Archetypes
           </p>
           <h2 className="reveal font-heading mt-3 text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.02em] text-sign sm:text-[2.75rem]">
-            Twelve looks to match your <em className="font-normal italic text-sienna">cakes</em>
+            Seven looks to match your <em className="font-normal italic text-sienna">cakes</em>
           </h2>
           <p className="reveal mt-4 max-w-[36rem] text-[16px] leading-[1.6] text-steel sm:text-[17px]">
-            From formal patisserie editions to warm craft studios. Tap a specimen to preview its palette, typography,
-            and tactile feel. Switch any time in Settings.
+            From quiet patisserie hairlines to dark ganache, bold Sunday posters, and bubbly candy pills. Tap a specimen
+            to feel its shape, shadow, and spring.
           </p>
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-3">
-          {MOODS.map(({ mood, label }) => (
-            <div key={mood} className="min-w-0 space-y-3 border-t border-sign/15 pt-4">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-steel uppercase">{label}</p>
-                <span className="font-mono text-[11px] text-steel/70">4 editions</span>
-              </div>
+          {MOODS.map(({ mood, label }) => {
+            const groupIds = THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood);
+            return (
+              <div key={mood} className="min-w-0 space-y-3 border-t border-sign/15 pt-4">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-steel uppercase">{label}</p>
+                  <span className="font-mono text-[11px] text-steel/70">{groupIds.length} looks</span>
+                </div>
 
-              <div className="grid grid-cols-2 gap-3" role="group" aria-label={`${label} designs`}>
-                {THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood).map((id) => {
-                  const d = THEME_DESIGNS[id];
-                  const on = id === picked;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={on}
-                      aria-label={`${d.name}, ${label}`}
-                      onClick={() => {
-                        setPicked(id);
-                        setTaps((n) => n + 1);
-                      }}
-                      style={motionStyle(d.mood) as CSSProperties}
-                      className="group flex flex-col text-left"
-                    >
-                      <span
-                        key={on ? taps : 0}
-                        className={`atelier-card-hover flex h-[112px] w-full flex-col justify-between overflow-hidden rounded border p-3 transition-colors ${
-                          on
-                            ? 'border-sign ring-1 ring-sign'
-                            : 'border-sign/15 hover:border-sign/45'
-                        } ${on && taps > 0 ? 'motion-pop-soft' : ''}`}
-                        style={{ background: d.tokens.cream, color: d.tokens.ink }}
+                <div className="grid grid-cols-2 gap-3" role="group" aria-label={`${label} designs`}>
+                  {groupIds.map((id) => {
+                    const d = THEME_DESIGNS[id];
+                    const on = id === picked;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={on}
+                        aria-label={`${d.name}, ${label}`}
+                        onClick={() => {
+                          setPicked(id);
+                          setTaps((n) => n + 1);
+                        }}
+                        style={motionStyle(d.mood) as CSSProperties}
+                        className="group flex flex-col text-left"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <span
-                            data-jar-face
-                            className="block text-[22px] leading-none"
-                            style={{
-                              fontFamily: near ? THEME_FONTS[d.displayFont] : 'Georgia, serif',
-                              fontWeight: d.displayWeight ?? 600,
-                            }}
-                          >
-                            Aa
-                          </span>
-                          <span
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 rounded-full border border-current/20"
-                            style={{ background: d.tokens.accent }}
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <span
-                            aria-hidden="true"
-                            className="block h-2 w-full rounded-[2px]"
-                            style={{ background: d.tokens.primary }}
-                          />
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="flex gap-1">
-                              {[d.tokens.ink, d.tokens.accent, d.tokens.success].map((c) => (
-                                <span key={c} className="h-2 w-2 rounded-full" style={{ background: c }} />
-                              ))}
+                        <span
+                          key={on ? taps : 0}
+                          className={`atelier-card-hover flex h-[116px] w-full flex-col justify-between overflow-hidden p-3 transition-all ${
+                            on ? 'ring-2 ring-sign ring-offset-2 ring-offset-paper' : ''
+                          } ${on && taps > 0 ? 'motion-pop' : ''}`}
+                          style={{
+                            background: d.tokens.cream,
+                            color: d.tokens.ink,
+                            borderRadius: `${Math.min(d.radius.card, 20)}px`,
+                            borderWidth: `${Math.max(1, d.borderWidth)}px`,
+                            borderStyle: 'solid',
+                            borderColor: d.borderWidth >= 2 ? d.tokens.ink : 'color-mix(in oklab, currentColor 18%, transparent)',
+                            boxShadow: d.shadow,
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              data-jar-face
+                              className="block text-[24px] leading-none"
+                              style={{
+                                fontFamily: near ? THEME_FONTS[d.displayFont] : 'Georgia, serif',
+                                fontWeight: d.displayWeight ?? 600,
+                              }}
+                            >
+                              Aa
                             </span>
-                            <span className="truncate font-mono text-[10px] tracking-[0.06em] uppercase opacity-75">
-                              {d.radius.card}px
-                            </span>
+                            <span
+                              aria-hidden="true"
+                              className="h-3 w-3 border border-current/25"
+                              style={{
+                                background: d.tokens.accent,
+                                borderRadius: d.radius.button >= 9999 ? '9999px' : `${d.radius.button}px`,
+                              }}
+                            />
                           </div>
-                        </div>
-                      </span>
 
-                      <span className={`mt-1.5 text-xs ${on ? 'font-semibold text-sign' : 'text-steel'}`}>
-                        {d.name}
-                      </span>
-                    </button>
-                  );
-                })}
+                          <div className="space-y-1.5">
+                            <span
+                              aria-hidden="true"
+                              className="block h-2.5 w-full"
+                              style={{
+                                background: d.tokens.primary,
+                                borderRadius: d.radius.button >= 9999 ? '9999px' : `${Math.min(d.radius.tile, 6)}px`,
+                              }}
+                            />
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="flex gap-1">
+                                {[d.tokens.ink, d.tokens.accent, d.tokens.success].map((c) => (
+                                  <span key={c} className="h-2 w-2 rounded-full" style={{ background: c }} />
+                                ))}
+                              </span>
+                              <span className="truncate font-mono text-[10px] tracking-[0.06em] uppercase opacity-80">
+                                {d.chrome}
+                              </span>
+                            </div>
+                          </div>
+                        </span>
+
+                        <span className={`mt-2 text-xs ${on ? 'font-semibold text-sign' : 'text-steel'}`}>
+                          {d.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div
@@ -153,7 +168,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
             prefetch={false}
             className="btn-quiet shrink-0"
           >
-            {canTry ? `Try ${design.name} on a sample shop` : 'See all twelve designs'}
+            {canTry ? `Try ${design.name} on a sample shop` : 'See all seven designs'}
           </Link>
         </div>
       </div>

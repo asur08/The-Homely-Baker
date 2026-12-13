@@ -6,10 +6,10 @@ import { THEME_DESIGNS, THEME_IDS } from '@/lib/themes';
 import type { ThemePresetName } from '@/lib/types';
 import { ThemeSample } from '@/components/themes/ThemeSample';
 
-const MOOD_LABEL = { formal: 'Formal', 'semi-formal': 'Semi-formal', playful: 'Warm craft' } as const;
+const MOOD_LABEL = { formal: 'Formal', 'semi-formal': 'Semi-formal', playful: 'Playful' } as const;
 
 /**
- * Twelve designs as radio cards, each with a live miniature storefront preview.
+ * Seven distinct Theme Archetypes as radio cards, each with a live miniature storefront preview.
  * Used in sign-up and Settings.
  */
 export function ThemePicker({

@@ -21,10 +21,10 @@ afterEach(() => {
 });
 
 describe('shop design gallery', () => {
-  it('shows all twelve designs with a Try it link in demo mode', () => {
+  it('shows all seven archetypes with a Try it link in demo mode', () => {
     render(<ThemesPage />);
     for (const id of THEME_IDS) expect(screen.getByTestId(`theme-card-${id}`)).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: 'Try it' })).toHaveLength(12);
+    expect(screen.getAllByRole('link', { name: 'Try it' })).toHaveLength(7);
   });
 
   it('hides Try it in live mode', () => {
@@ -36,8 +36,8 @@ describe('shop design gallery', () => {
   });
 
   it('previewTheme accepts known designs in demo mode only', () => {
-    expect(previewTheme('porcelain', { live: false })).toBe('porcelain');
-    expect(previewTheme('porcelain', { live: true })).toBeNull();
+    expect(previewTheme('maison', { live: false })).toBe('maison');
+    expect(previewTheme('maison', { live: true })).toBeNull();
     expect(previewTheme('nope', { live: false })).toBeNull();
     expect(previewTheme(undefined, { live: false })).toBeNull();
   });
