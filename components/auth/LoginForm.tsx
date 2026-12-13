@@ -4,23 +4,25 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { parseLoginTarget, type LoginTarget, type OtpAuth } from '@/lib/auth/otp';
 import { safeNextPath } from '@/lib/auth/access';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 interface LoginFormProps {
   auth: OtpAuth;
   next: string | null;
+  initialError?: string | null;
 }
 
 const RESEND_SECONDS = 30;
 const field = 'w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base';
 const button = 'w-full rounded-full bg-sienna px-5 py-3 font-semibold text-white disabled:opacity-50';
 
-/** Two-step login: phone or email, then the one-time code. */
-export function LoginForm({ auth, next }: LoginFormProps) {
+/** Baker login: 1-tap Google OAuth primary with Email/Phone one-time-code fallback. */
+export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
   const router = useRouter();
   const [raw, setRaw] = useState('');
   const [target, setTarget] = useState<LoginTarget | null>(null);
   const [code, setCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
 
@@ -29,6 +31,18 @@ export function LoginForm({ auth, next }: LoginFormProps) {
     const timer = setTimeout(() => setWait((w) => w - 1), 1000);
     return () => clearTimeout(timer);
   }, [wait]);
+
+  async function onGoogle() {
+    if (!auth.signInWithGoogle) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await auth.signInWithGoogle(next);
+    } catch {
+      setError("We couldn't start Google sign-in. Try a one-time code below.");
+      setBusy(false);
+    }
+  }
 
   async function send(t: LoginTarget) {
     setBusy(true);
@@ -70,6 +84,16 @@ export function LoginForm({ auth, next }: LoginFormProps) {
 
   return (
     <div className="space-y-4">
+      {!target && auth.signInWithGoogle && (
+        <>
+          <GoogleSignInButton disabled={busy} onClick={() => void onGoogle()} />
+          <div className="flex items-center gap-3 text-xs font-medium text-steel">
+            <span className="h-px flex-1 bg-sign/15" aria-hidden="true" />
+            <span>or use a one-time code</span>
+            <span className="h-px flex-1 bg-sign/15" aria-hidden="true" />
+          </div>
+        </>
+      )}
       {!target ? (
         <form onSubmit={onSend} className="space-y-3">
           <label className="block space-y-1.5 text-sm font-medium">

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { isLiveMode } from '@/lib/repo';
 import { SignupWizard } from '@/components/signup/SignupWizard';
 import { LandingNav } from '@/components/landing/LandingNav';
+import { LiveGoogleButton } from '@/components/auth/LiveGoogleButton';
 
 export const metadata = { title: 'Start your shop' };
 
@@ -21,12 +22,16 @@ export default async function SignupPage() {
         {!isLiveMode() ? (
           <SignupWizard demo />
         ) : !signedIn ? (
-          <p>
-            First, confirm your phone number.{' '}
-            <Link href="/login?next=/signup" className="font-semibold underline">
-              Get a login code
-            </Link>
-          </p>
+          <div className="space-y-4 rounded-2xl border border-sign/15 bg-white p-6">
+            <p className="text-base font-medium text-sign">Sign in first so your shop is tied to your account.</p>
+            <LiveGoogleButton next="/signup" />
+            <p className="text-sm text-steel">
+              Prefer a one-time code?{' '}
+              <Link href="/login?next=/signup" className="font-semibold text-sign underline underline-offset-2">
+                Use email or phone instead
+              </Link>
+            </p>
+          </div>
         ) : (
           <SignupWizard />
         )}

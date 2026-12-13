@@ -6,7 +6,7 @@ import { createSupabaseOtpAuth } from '@/lib/auth/otp';
 import { LoginForm } from '@/components/auth/LoginForm';
 
 /** The login form wired to the real Supabase browser client. */
-export function LiveLogin({ next }: { next: string | null }) {
+export function LiveLogin({ next, initialError }: { next: string | null; initialError?: string | null }) {
   const auth = useMemo(() => createSupabaseOtpAuth(getSupabaseClient()), []);
-  return <LoginForm auth={auth} next={next} />;
+  return <LoginForm auth={auth} next={next} initialError={initialError} />;
 }

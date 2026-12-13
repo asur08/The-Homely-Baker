@@ -1,5 +1,5 @@
 export const RESERVED_SLUGS: readonly string[] = [
-  'www', 'app', 'api', 'admin', 'login', 'logout', 'signup', 'kitchen', 's', 'static', 'assets',
+  'www', 'app', 'api', 'admin', 'login', 'logout', 'signup', 'explore', 'kitchen', 's', 'static', 'assets',
   'help', 'support', 'mail', 'candy-demo', 'eroor-demo',
 ];
 

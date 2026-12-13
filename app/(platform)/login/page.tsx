@@ -5,14 +5,15 @@ import { LandingNav } from '@/components/landing/LandingNav';
 import { DEMO_KITCHEN } from '@/lib/order-links';
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }
 
 export const metadata = { title: 'Log in' };
 
-/** One-time-code login for bakers. Demo mode needs no login. */
+/** Baker login: Google OAuth or one-time code. Demo mode needs no login. */
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
+  const initialError = error === 'oauth' ? "Google sign-in didn't finish. Try again or use a one-time code." : null;
   return (
     <>
       <LandingNav />
@@ -20,8 +21,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <h1 className="font-display text-4xl font-extrabold">Log in</h1>
         {isLiveMode() ? (
           <>
-            <p className="text-sm text-ink/75">We&apos;ll send a one-time code to your phone or email.</p>
-            <LiveLogin next={next ?? null} />
+            <p className="text-sm text-steel">Continue with Google in one tap, or get a one-time code on your email or phone.</p>
+            <LiveLogin next={next ?? null} initialError={initialError} />
             <p className="text-sm">
               New here?{' '}
               <Link href="/signup" className="font-semibold underline">

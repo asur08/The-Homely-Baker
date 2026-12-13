@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { safeNextPath } from '@/lib/auth/access';
 import { normalizeIndianPhone } from '@/lib/phone';
 
 export type LoginTarget = { kind: 'phone'; phone: string } | { kind: 'email'; email: string };
@@ -16,11 +17,35 @@ export function parseLoginTarget(raw: string): LoginTarget | null {
   return /^[6-9]\d{9}$/.test(local) ? { kind: 'phone', phone: `+91${local}` } : null;
 }
 
-/** The one-time-code steps the login form needs; faked in tests. */
+/** Triggers Supabase PKCE Google OAuth and sends the user back through `/auth/callback`. */
+export async function signInWithGoogle(supabase: SupabaseClient, next: string | null): Promise<void> {
+  const safeNext = safeNextPath(next);
+  const redirectTo = `${window.location.origin}/auth/callback${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ''}`;
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo },
+  });
+  if (error) throw error;
+}
+
+/** Reads the signed-in user's shop slugs from `staff` (works in browser and server clients). */
+export async function fetchUserShopSlugs(supabase: SupabaseClient): Promise<string[]> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return [];
+  const { data, error } = await supabase.from('staff').select('shops!inner(slug)').eq('user_id', auth.user.id);
+  if (error) throw error;
+  return (data ?? []).flatMap((row) => {
+    const shops = (row as { shops: { slug: string } | { slug: string }[] }).shops;
+    return Array.isArray(shops) ? shops.map((s) => s.slug) : [shops.slug];
+  });
+}
+
+/** The login steps the login form needs; faked in tests. */
 export interface OtpAuth {
   sendCode(t: LoginTarget): Promise<void>;
   verifyCode(t: LoginTarget, code: string): Promise<void>;
   myShopSlugs(): Promise<string[]>;
+  signInWithGoogle?(next: string | null): Promise<void>;
 }
 
 /** OtpAuth backed by Supabase Auth on the signed-in browser client. */
@@ -40,15 +65,7 @@ export function createSupabaseOtpAuth(supabase: SupabaseClient): OtpAuth {
           : await supabase.auth.verifyOtp({ email: t.email, token: code, type: 'email' });
       if (error) throw error;
     },
-    async myShopSlugs() {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return [];
-      const { data, error } = await supabase.from('staff').select('shops!inner(slug)').eq('user_id', auth.user.id);
-      if (error) throw error;
-      return (data ?? []).flatMap((row) => {
-        const shops = (row as { shops: { slug: string } | { slug: string }[] }).shops;
-        return Array.isArray(shops) ? shops.map((s) => s.slug) : [shops.slug];
-      });
-    },
+    myShopSlugs: () => fetchUserShopSlugs(supabase),
+    signInWithGoogle: (next) => signInWithGoogle(supabase, next),
   };
 }
