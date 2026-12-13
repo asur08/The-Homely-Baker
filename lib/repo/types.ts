@@ -1,3 +1,4 @@
+import type { MarketplaceShopSummary } from '@/lib/marketplace';
 import type {
   Enquiry,
   FulfilmentMethod,
@@ -98,7 +99,11 @@ export interface ShopRepository {
   getShopByDomain(host: string): Promise<ShopConfig | null>;
   /** Sold-out product ids by IST date, for days from..to inclusive (always {} in demo mode). */
   listSoldOut(slug: string, fromDay: string, toDay: string): Promise<Record<string, string[]>>;
+  /** Public directory of active, listed Kochi bakers for `/explore`. */
+  listMarketplaceShops(): Promise<MarketplaceShopSummary[]>;
 }
+
+export type { MarketplaceShopSummary };
 
 /** How full a day is, as customers may see it: counts per slot and that day's sold-out products. */
 export interface DayAvailability {

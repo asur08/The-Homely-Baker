@@ -130,6 +130,11 @@ export function Footer({ shop, copy }: FooterProps) {
               </Link>
             </li>
             <li>
+              <Link href="/explore" className="inline-flex min-h-11 items-center hover:text-primary">
+                Discover more bakers on {BRAND_NAME}
+              </Link>
+            </li>
+            <li>
               <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}
               </Link>

@@ -1,3 +1,4 @@
+import { buildMarketplaceSummary } from '@/lib/marketplace';
 import type { ShopRepository } from '@/lib/repo/types';
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
@@ -51,6 +52,11 @@ export function createDemoShopRepository(
     },
     async listSoldOut() {
       return {};
+    },
+    async listMarketplaceShops() {
+      return Object.values(tenants)
+        .map((t) => buildMarketplaceSummary({ config: t.config, products: t.products, takingOrders: true }))
+        .filter((s): s is NonNullable<typeof s> => s !== null);
     },
   };
 }

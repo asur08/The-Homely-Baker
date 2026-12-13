@@ -19,6 +19,7 @@ export interface SettingsForm {
   customPolicy: string;
   chime: boolean;
   offerBox: boolean;
+  listedInDirectory: boolean;
   themePreset: ThemePresetName;
 }
 
@@ -51,6 +52,7 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
     customPolicy: preset >= 0 ? '' : (policy ?? ''),
     chime,
     offerBox: shop.boxes.length > 0,
+    listedInDirectory: shop.listedInDirectory !== false,
     themePreset: shop.themePreset,
   };
 }
@@ -92,6 +94,7 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     deliveryZones: zones,
     minDeliveryOrderPaise: min.paise,
     boxes: f.offerBox ? (shop.boxes.length > 0 ? shop.boxes : [DEFAULT_CUSTOM_BOX]) : [],
+    listedInDirectory: f.listedInDirectory,
     themePreset: f.themePreset,
     ...(cancellation ? { policies: { cancellation } } : {}),
   };

@@ -1,4 +1,5 @@
 import { formatOperatingHours } from '@/lib/format';
+import { normalizeLocality } from '@/lib/marketplace';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { normalizeSlug } from '@/lib/slug';
 import type { SignupInput, SimpleProductInput } from '@/lib/schemas';
@@ -95,6 +96,8 @@ export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; c
     fssai: input.fssai.trim(),
     address: `${area}, Kochi`,
     area,
+    locality: normalizeLocality(area).id,
+    listedInDirectory: true,
     mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(`${area} Kochi`)}`,
     hours: formatOperatingHours(openTime, closeTime, closedDays),
     openTime,

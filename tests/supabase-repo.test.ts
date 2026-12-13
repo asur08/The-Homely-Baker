@@ -4,6 +4,7 @@ import { orderToRow } from '@/lib/repo/supabase-mappers';
 import { postToApi } from '@/lib/repo/supabase-orders';
 import type { Order } from '@/lib/types';
 import { config } from '@/tenants/eroor-demo/config';
+import { products } from '@/tenants/eroor-demo/products';
 
 const SHOP_ID = '9e0c3b2a-1d4f-4a5b-8c6d-7e8f9a0b1c2d';
 const SHOP_ROW = { id: SHOP_ID, slug: 'eroor-demo', config };
@@ -51,6 +52,27 @@ describe('live ShopRepository', () => {
     expect(calls[0].table).toBe('shops');
     expect(has(calls[0], 'eq', 'custom_domain', 'cakes.example.com')).toBe(true);
     expect(has(calls[0], 'eq', 'active', true)).toBe(true);
+  });
+
+  it('listMarketplaceShops calls get_marketplace_directory RPC and maps summaries', async () => {
+    const { client, rpcCalls } = fakeClient(basic, () => ({
+      data: [
+        {
+          id: SHOP_ID,
+          slug: 'eroor-demo',
+          plan: 'free',
+          config,
+          taking_orders: true,
+          products: products.slice(0, 2).map((p) => ({ product_id: p.id, details: p })),
+        },
+      ],
+      error: null,
+    }));
+    const list = await createSupabaseShopRepository(client).listMarketplaceShops();
+    expect(rpcCalls[0]).toEqual(['get_marketplace_directory', undefined]);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ slug: 'eroor-demo', localityId: 'eroor-tripunithura', takingOrders: true });
+    expect(list[0].featuredProducts).toHaveLength(2);
   });
 });
 

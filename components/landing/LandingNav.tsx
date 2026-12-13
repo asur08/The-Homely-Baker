@@ -23,6 +23,9 @@ export function LandingNav() {
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-1 text-[15px] font-semibold whitespace-nowrap sm:gap-2">
+          <Link href="/explore" className="hidden min-h-11 items-center rounded-full px-3 hover:bg-mint md:inline-flex">
+            Find a baker
+          </Link>
           <Link href="/themes" className="hidden min-h-11 items-center rounded-full px-3 hover:bg-mint md:inline-flex">
             Designs
           </Link>
@@ -57,6 +60,13 @@ export function LandingNav() {
           aria-label="Mobile navigation"
           className="mt-3 flex flex-col gap-1 rounded-2xl border border-sign/15 bg-white p-3 text-[15px] font-semibold md:hidden"
         >
+          <Link
+            href="/explore"
+            onClick={() => setMenuOpen(false)}
+            className="inline-flex min-h-11 items-center rounded-xl px-3 hover:bg-mint"
+          >
+            Find a baker
+          </Link>
           <Link
             href="/themes"
             onClick={() => setMenuOpen(false)}

@@ -132,6 +132,12 @@ export interface ShopConfig {
   policies?: { cancellation: string };
   /** Share of the order paid by UPI as an advance once the baker confirms (0–100). */
   advancePercent?: number;
+  /** Whether this shop is shown on the public Kochi `/explore` directory (defaults to true). */
+  listedInDirectory?: boolean;
+  /** Curated baker specialties shown on `/explore` cards. */
+  specialties?: string[];
+  /** Normalized Kochi locality hub id for `/explore` filtering. */
+  locality?: string;
   plan?: 'free' | 'baker' | 'pro';
 }
 

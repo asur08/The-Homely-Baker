@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { buildMarketplaceSummary } from '@/lib/marketplace';
 import { productFromRow, shopFromRow } from '@/lib/repo/supabase-mappers';
 import type { ShopRepository } from '@/lib/repo/types';
 import type { ShopCopy } from '@/lib/types';
@@ -100,6 +101,29 @@ export function createSupabaseShopRepository(client: SupabaseClient): ShopReposi
         await client.from('sold_out').select('day, product_ids').eq('shop_id', shopId).gte('day', fromDay).lte('day', toDay),
       );
       return Object.fromEntries(((rows ?? []) as { day: string; product_ids: string[] }[]).map((r) => [r.day, r.product_ids]));
+    },
+
+    async listMarketplaceShops() {
+      const rows = unwrap('listMarketplaceShops', await client.rpc('get_marketplace_directory'));
+      type DirectoryRow = {
+        id: string;
+        slug: string;
+        plan: string;
+        config: unknown;
+        taking_orders?: boolean;
+        products?: { product_id?: string; details: unknown }[];
+      };
+      return ((rows ?? []) as DirectoryRow[])
+        .map((row) => {
+          const shop = shopFromRow(row);
+          const products = (Array.isArray(row.products) ? row.products : []).map(productFromRow);
+          return buildMarketplaceSummary({
+            config: shop,
+            products,
+            takingOrders: row.taking_orders ?? true,
+          });
+        })
+        .filter((s): s is NonNullable<typeof s> => s !== null);
     },
   };
 }

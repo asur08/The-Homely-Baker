@@ -123,6 +123,15 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           Offer Build-Your-Own Box
         </label>
         <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-current"
+            checked={form.listedInDirectory}
+            onChange={(e) => set({ listedInDirectory: e.target.checked })}
+          />
+          Show my shop on the Kochi Explore page
+        </label>
+        <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">
           <input type="checkbox" className="h-5 w-5 accent-current" checked={form.chime} onChange={(e) => set({ chime: e.target.checked })} />
           Play a sound for new orders
         </label>

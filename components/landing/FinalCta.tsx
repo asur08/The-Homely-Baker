@@ -24,6 +24,9 @@ export function FinalCta() {
             <BrandPrimaryMark />
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 font-semibold text-sign">
+            <Link href="/explore" className="inline-flex min-h-11 items-center">
+              Find a baker
+            </Link>
             <Link href="/themes" className="inline-flex min-h-11 items-center">
               Designs
             </Link>
