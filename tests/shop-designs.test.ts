@@ -17,6 +17,7 @@ describe('seven distinct theme archetypes', () => {
       const t = THEME_DESIGNS[id].tokens;
       for (const bg of [t.cream, t.butter, t.primary]) expect(contrastRatio(t.ink, bg), id).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(t.accent, t.cream), id).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(t.accent, t.primary), `${id} accent/primary`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(t.success, t.cream), id).toBeGreaterThanOrEqual(4.5);
     }
   });

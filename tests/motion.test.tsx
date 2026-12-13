@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // Premium motion: per-design feel, "added" bounces, photo fade-in and page fade-in.
+import { readFileSync } from 'node:fs';
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { MOTION_FEELS, motionStyle } from '@/lib/motion';
 import { THEME_DESIGNS, THEME_IDS, themeStyle } from '@/lib/themes';
 import { endTrayFlight, startTrayFlight, useBump } from '@/lib/anim/use-bump';
@@ -10,6 +11,13 @@ import { markIfLoaded, PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { PageEnter } from '@/components/site/PageEnter';
 import { ThemePicker } from '@/components/themes/ThemePicker';
+import { Header } from '@/components/site/Header';
+import { config as eroorConfig } from '@/tenants/eroor-demo/config';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/s/eroor-demo',
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 afterEach(cleanup);
 
@@ -135,5 +143,23 @@ describe('design picker', () => {
     act(() => candy.click());
     rerender(<ThemePicker value={value} onChange={() => {}} />);
     expect(candy.closest('label')!.className).toContain('motion-pop-soft');
+  });
+});
+
+describe('chrome header and reduced-motion physics', () => {
+  it('marks floating header with data-open when mobile navigation expands', () => {
+    const { container } = render(<Header shop={eroorConfig} />);
+    const header = container.querySelector('header')!;
+    expect(header.hasAttribute('data-open')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(header.getAttribute('data-open')).toBe('true');
+  });
+
+  it('guards chrome hover/active transforms behind prefers-reduced-motion: no-preference and preserves candy press', () => {
+    const css = readFileSync('app/globals.css', 'utf8');
+    expect(css).toContain(".theme-header[data-open='true']");
+    expect(css).toContain("[data-theme] .theme-cta:not(:disabled):active");
+    const hoverMatch = css.match(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\[data-chrome='poster'\] \.theme-card:hover/);
+    expect(hoverMatch).not.toBeNull();
   });
 });

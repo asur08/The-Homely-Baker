@@ -7,6 +7,7 @@ import { products as eroorProducts } from '@/tenants/eroor-demo/products';
 import type { Order } from '@/lib/types';
 import { OrderGiftAnimation } from '@/components/checkout/OrderGiftAnimation';
 import { SuccessView } from '@/components/checkout/SuccessView';
+import { gsap } from '@/lib/anim/gsap';
 
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; [k: string]: unknown }) => (
@@ -67,15 +68,28 @@ describe('OrderGiftAnimation and SuccessView', () => {
     const stage = container.querySelector('[data-testid="order-gift-stage"]');
     expect(stage?.getAttribute('aria-hidden')).toBe('true');
     expect(stage?.textContent).toContain(eroorConfig.monogram);
-    expect(container.querySelectorAll('[data-gift-treat]').length).toBe(2);
+    const treats = Array.from(container.querySelectorAll('[data-gift-treat]'));
+    expect(treats.length).toBe(2);
+    for (const treat of treats) {
+      expect(treat.getAttribute('transform')).toBeNull();
+      expect(treat.parentElement?.getAttribute('transform')).toContain('translate(');
+    }
+    const bow = container.querySelector('[data-gift-bow]');
+    const seal = container.querySelector('[data-gift-seal]');
+    expect(bow?.getAttribute('transform')).toBeNull();
+    expect(bow?.parentElement?.getAttribute('transform')).toContain('translate(');
+    expect(seal?.getAttribute('transform')).toBeNull();
+    expect(seal?.parentElement?.getAttribute('transform')).toContain('translate(');
   });
 
-  it('falls back to orderPrefix when shop monogram is absent and settles immediately on reduced motion', () => {
+  it('falls back to orderPrefix when shop monogram is absent and skips GSAP immediately on reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({
       matches: true,
       addEventListener() {},
       removeEventListener() {},
     }));
+    const setSpy = vi.spyOn(gsap, 'set');
+    const tlSpy = vi.spyOn(gsap, 'timeline');
     const noMonogramShop = { ...eroorConfig, monogram: undefined };
     const { container } = render(
       <OrderGiftAnimation shop={noMonogramShop} products={eroorProducts} order={SAMPLE_ORDER} />,
@@ -83,6 +97,10 @@ describe('OrderGiftAnimation and SuccessView', () => {
     const stage = container.querySelector('[data-testid="order-gift-stage"]');
     expect(stage?.getAttribute('data-settled')).toBe('true');
     expect(stage?.textContent).toContain(eroorConfig.orderPrefix);
+    expect(setSpy).not.toHaveBeenCalled();
+    expect(tlSpy).not.toHaveBeenCalled();
+    setSpy.mockRestore();
+    tlSpy.mockRestore();
   });
 
   it('keeps Confirm on WhatsApp and Track & Pay via UPI immediately clickable in SuccessView', () => {

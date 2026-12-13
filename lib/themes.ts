@@ -179,11 +179,11 @@ export const THEME_DESIGNS: Record<ThemePresetName, ThemeDesign> = {
     borderWidth: 2,
     description: 'Saturated butter yellow, cobalt ink, thick graphic borders and hard cut-out shadows.',
     tokens: {
-      primary: '#93B4F5',
+      primary: '#AEC8F8',
       ink: '#162768',
       cream: '#FCE68A',
       butter: '#FFF8DC',
-      accent: '#A82414',
+      accent: '#7E190D',
       success: '#1E5734',
     },
     displayFont: 'bricolage',

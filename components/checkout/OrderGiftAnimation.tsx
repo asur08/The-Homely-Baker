@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { EASE_POP, EASE_TRANSITION, ensureGsapRegistered, gsap, useGSAP } from '@/lib/anim/gsap';
-import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
+import { prefersReducedMotion, usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
 import type { Order, Product, ProductShape, ShopConfig } from '@/lib/types';
 
 interface OrderGiftAnimationProps {
@@ -63,7 +63,7 @@ export function OrderGiftAnimation({ shop, products, order }: OrderGiftAnimation
 
   useGSAP(
     () => {
-      if (reduced || !ensureGsapRegistered()) {
+      if (reduced || prefersReducedMotion() || !ensureGsapRegistered()) {
         setSettled(true);
         return;
       }
@@ -187,27 +187,29 @@ export function OrderGiftAnimation({ shop, products, order }: OrderGiftAnimation
             const cx = startX + idx * 20;
             const cy = 44;
             return (
-              <g key={treat.key} data-gift-treat={idx} transform={`translate(${cx}, ${cy})`}>
-                {treat.shape === 'round' ? (
-                  <>
-                    <circle r="10" fill={treat.tint} stroke="var(--c-ink)" strokeWidth="1.6" />
-                    <circle r="4" fill="var(--c-cream)" opacity="0.7" />
-                  </>
-                ) : (
-                  <>
-                    <rect
-                      x="-9"
-                      y="-9"
-                      width="18"
-                      height="18"
-                      rx="4"
-                      fill={treat.tint}
-                      stroke="var(--c-ink)"
-                      strokeWidth="1.6"
-                    />
-                    <line x1="-5" y1="-2" x2="5" y2="-2" stroke="var(--c-ink)" strokeWidth="1.3" opacity="0.55" />
-                  </>
-                )}
+              <g key={treat.key} transform={`translate(${cx}, ${cy})`}>
+                <g data-gift-treat={idx}>
+                  {treat.shape === 'round' ? (
+                    <>
+                      <circle r="10" fill={treat.tint} stroke="var(--c-ink)" strokeWidth="1.6" />
+                      <circle r="4" fill="var(--c-cream)" opacity="0.7" />
+                    </>
+                  ) : (
+                    <>
+                      <rect
+                        x="-9"
+                        y="-9"
+                        width="18"
+                        height="18"
+                        rx="4"
+                        fill={treat.tint}
+                        stroke="var(--c-ink)"
+                        strokeWidth="1.6"
+                      />
+                      <line x1="-5" y1="-2" x2="5" y2="-2" stroke="var(--c-ink)" strokeWidth="1.3" opacity="0.55" />
+                    </>
+                  )}
+                </g>
               </g>
             );
           })}
@@ -246,20 +248,22 @@ export function OrderGiftAnimation({ shop, products, order }: OrderGiftAnimation
         <rect data-gift-ribbon-v x="85" y="32" width="10" height="74" fill="var(--c-accent)" opacity="0.92" />
 
         {/* Ribbon bow at top edge */}
-        <g data-gift-bow transform="translate(90, 30)">
-          <path
-            d="M0 2 C-12 -12 -22 -4 -14 4 C-8 9 -2 5 0 2 Z"
-            fill="var(--c-accent)"
-            stroke="var(--c-ink)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M0 2 C12 -12 22 -4 14 4 C8 9 2 5 0 2 Z"
-            fill="var(--c-accent)"
-            stroke="var(--c-ink)"
-            strokeWidth="1.5"
-          />
-          <circle r="4" fill="var(--c-accent)" stroke="var(--c-ink)" strokeWidth="1.5" />
+        <g transform="translate(90, 30)">
+          <g data-gift-bow>
+            <path
+              d="M0 2 C-12 -12 -22 -4 -14 4 C-8 9 -2 5 0 2 Z"
+              fill="var(--c-accent)"
+              stroke="var(--c-ink)"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M0 2 C12 -12 22 -4 14 4 C8 9 2 5 0 2 Z"
+              fill="var(--c-accent)"
+              stroke="var(--c-ink)"
+              strokeWidth="1.5"
+            />
+            <circle r="4" fill="var(--c-accent)" stroke="var(--c-ink)" strokeWidth="1.5" />
+          </g>
         </g>
 
         {/* Celebratory seal burst ring */}
@@ -275,26 +279,28 @@ export function OrderGiftAnimation({ shop, products, order }: OrderGiftAnimation
         />
 
         {/* Monogram stamp seal */}
-        <g data-gift-seal transform="translate(90, 68)">
-          <circle r="17" fill="var(--c-cream)" stroke="var(--c-ink)" strokeWidth="2" />
-          <circle
-            r="13.5"
-            fill="none"
-            stroke="var(--c-accent)"
-            strokeWidth="1.2"
-            strokeDasharray="2.5 2"
-          />
-          <text
-            x="0"
-            y="4"
-            textAnchor="middle"
-            fill="var(--c-ink)"
-            fontSize="10.5"
-            fontWeight="700"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            {monogram}
-          </text>
+        <g transform="translate(90, 68)">
+          <g data-gift-seal>
+            <circle r="17" fill="var(--c-cream)" stroke="var(--c-ink)" strokeWidth="2" />
+            <circle
+              r="13.5"
+              fill="none"
+              stroke="var(--c-accent)"
+              strokeWidth="1.2"
+              strokeDasharray="2.5 2"
+            />
+            <text
+              x="0"
+              y="4"
+              textAnchor="middle"
+              fill="var(--c-ink)"
+              fontSize="10.5"
+              fontWeight="700"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {monogram}
+            </text>
+          </g>
         </g>
       </svg>
     </div>

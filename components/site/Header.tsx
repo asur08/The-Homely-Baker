@@ -57,6 +57,7 @@ export function Header({ shop }: HeaderProps) {
   return (
     <header
       data-hidden={hiddenOnScroll && !mobileOpen ? 'true' : undefined}
+      data-open={mobileOpen ? 'true' : undefined}
       className="glass-bar theme-header fixed inset-x-0 top-0 z-40 border-b border-ink/12 transition-transform duration-200 ease-[var(--ease-out)]"
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
