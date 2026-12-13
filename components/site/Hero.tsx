@@ -100,7 +100,7 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
           >
             <TransitionLink
               href={`/s/${shop.slug}/menu`}
-              className="group inline-flex min-h-12 items-center gap-2.5 rounded-[var(--radius-button)] bg-ink px-6 py-3 text-sm font-semibold text-cream transition-opacity hover:opacity-90"
+              className="theme-cta group inline-flex min-h-12 items-center gap-2.5 rounded-[var(--radius-button)] bg-ink px-6 py-3 text-sm font-semibold text-cream transition-opacity hover:opacity-90"
             >
               <span>{copy.heroPrimaryCta}</span>
               <ArrowRight
@@ -111,7 +111,7 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
 
             <TransitionLink
               href={`/s/${shop.slug}/custom`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-button)] border border-ink/25 bg-cream px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-butter"
+              className="theme-cta inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-button)] border border-ink/25 bg-cream px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-butter"
             >
               <span>{copy.heroSecondaryCta}</span>
             </TransitionLink>
@@ -129,7 +129,7 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
         {/* Architectural showcase ledger frame */}
         <div
           data-hero-plate
-          className="mt-10 rounded-[var(--radius-card)] border border-ink/15 bg-butter/40 p-4 shadow-[var(--shadow-warm)] sm:mt-12 sm:p-6"
+          className="theme-card mt-10 rounded-[var(--radius-card)] bg-butter/40 p-4 sm:mt-12 sm:p-6"
         >
           {shop.heroImage ? (
             <div className="grid items-center gap-5 md:grid-cols-12">
@@ -154,7 +154,7 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
                         ? `/s/${shop.slug}/custom`
                         : `/s/${shop.slug}/menu?category=${product.category}`
                     }
-                    className="atelier-card-hover group rounded-[var(--radius-card)] border border-ink/12 bg-cream p-3 text-left hover:border-ink/35"
+                    className="theme-card atelier-card-hover group rounded-[var(--radius-card)] bg-cream p-3 text-left"
                   >
                     <ProductVisual
                       productId={product.id}
@@ -185,7 +185,7 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
                       ? `/s/${shop.slug}/custom`
                       : `/s/${shop.slug}/menu?category=${product.category}`
                   }
-                  className="atelier-card-hover group flex flex-col items-center rounded-[var(--radius-card)] border border-ink/12 bg-cream p-4 text-center hover:border-ink/35"
+                  className="theme-card atelier-card-hover group flex flex-col items-center rounded-[var(--radius-card)] bg-cream p-4 text-center"
                 >
                   <ProductVisual
                     productId={product.id}

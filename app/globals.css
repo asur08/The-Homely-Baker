@@ -330,6 +330,145 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------------------------------
+   Theme Archetype Chrome & Interaction Physics (data-chrome on [data-theme])
+   ------------------------------------------------------------------------------------------ */
+.theme-header {
+  transform: translateY(0);
+}
+.theme-header[data-hidden='true'] {
+  transform: translateY(-110%);
+}
+[data-chrome='heritage'] .theme-header,
+[data-chrome='heritage'] .theme-sample-header {
+  border-bottom: 2px solid color-mix(in oklab, var(--c-ink) 22%, transparent);
+  box-shadow: 0 3px 0 0 color-mix(in oklab, var(--c-accent) 28%, transparent);
+}
+[data-chrome='candy'] .theme-header,
+[data-chrome='botanical'] .theme-header {
+  top: 0.75rem;
+  left: 50%;
+  right: auto;
+  width: calc(100% - 1.5rem);
+  max-width: 1200px;
+  transform: translate(-50%, 0);
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--c-ink) 14%, transparent);
+  box-shadow: var(--shadow-card, var(--shadow-warm));
+}
+[data-chrome='candy'] .theme-header[data-hidden='true'],
+[data-chrome='botanical'] .theme-header[data-hidden='true'] {
+  transform: translate(-50%, -140%);
+}
+[data-chrome='poster'] .theme-header {
+  top: 0.75rem;
+  left: 50%;
+  right: auto;
+  width: calc(100% - 1.5rem);
+  max-width: 1200px;
+  transform: translate(-50%, 0);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--c-ink);
+  background-color: var(--c-butter);
+  backdrop-filter: none;
+  box-shadow: var(--shadow-card);
+}
+[data-chrome='poster'] .theme-header[data-hidden='true'] {
+  transform: translate(-50%, -140%);
+}
+[data-chrome='poster'] .theme-sample-header {
+  background-color: var(--c-butter);
+  border-bottom: 2px solid var(--c-ink);
+}
+[data-chrome='candy'] .theme-sample-header {
+  margin: 0.625rem 0.625rem 0;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--c-ink) 14%, transparent);
+  background-color: var(--c-butter);
+}
+
+.theme-card {
+  border-width: var(--border-card, 1px);
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--c-ink) 13%, transparent);
+  box-shadow: var(--shadow-card, none);
+  transition:
+    transform var(--motion-dur, 220ms) var(--motion-ease, var(--ease-out)),
+    border-color 180ms var(--ease-out),
+    box-shadow var(--motion-dur, 220ms) var(--ease-out),
+    background-color 180ms var(--ease-out);
+}
+[data-chrome='nocturne'] .theme-card {
+  border-color: color-mix(in oklab, var(--c-accent) 26%, transparent);
+}
+[data-chrome='heritage'] .theme-card {
+  border-color: color-mix(in oklab, var(--c-ink) 24%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--c-accent) 20%, transparent);
+  outline-offset: -4px;
+}
+[data-chrome='craft'] .theme-card {
+  border-width: 0;
+  background-color: var(--c-butter);
+}
+[data-chrome='poster'] .theme-card {
+  border-color: var(--c-ink);
+}
+
+.theme-cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-btn, none);
+  transition:
+    transform var(--motion-dur, 220ms) var(--motion-pop-ease, var(--ease-out)),
+    box-shadow 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+[data-chrome='poster'] .theme-cta {
+  border: 2px solid var(--c-ink);
+}
+[data-chrome='editorial'] .theme-cta::after,
+[data-chrome='nocturne'] .theme-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 0.22) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-chrome='poster'] .theme-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 0 var(--c-ink);
+  }
+  [data-chrome='candy'] .theme-card:hover {
+    transform: translateY(-4px) scale(1.012);
+  }
+  [data-chrome='craft'] .theme-card:hover {
+    transform: translateY(-2px);
+    background-color: color-mix(in oklab, var(--c-butter) 72%, var(--c-primary));
+  }
+  [data-chrome='poster'] .theme-cta:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 0 var(--c-ink);
+  }
+  [data-chrome='candy'] .theme-cta:hover {
+    transform: translateY(-2px) scale(1.035);
+  }
+  [data-chrome='editorial'] .theme-cta:hover::after,
+  [data-chrome='nocturne'] .theme-cta:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+[data-chrome='poster'] .theme-cta:not(:disabled):active {
+  transform: translate(2px, 2px) scale(var(--motion-press));
+  box-shadow: 1px 1px 0 0 var(--c-ink);
+  transition-duration: 60ms;
+}
+
 /* Translucent floating surface with reduced-transparency fallback (/apple-design §12 & §14). */
 .glass-bar {
   background-color: color-mix(in oklab, var(--c-cream) 86%, transparent);

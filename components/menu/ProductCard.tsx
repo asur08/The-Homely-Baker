@@ -57,7 +57,7 @@ export function ProductCard({
   return (
     <article
       data-menu-card={product.id}
-      className="atelier-card-hover group flex flex-col justify-between rounded-[var(--radius-card)] border border-ink/12 bg-cream p-4 hover:border-ink/35 hover:shadow-[var(--shadow-warm)]"
+      className="theme-card atelier-card-hover group flex flex-col justify-between rounded-[var(--radius-card)] bg-cream p-4"
     >
       <div>
         <div className="relative">
@@ -153,7 +153,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={(e) => onAddSimple(product, findVisual(e.currentTarget))}
-            className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
+            className="theme-cta inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add</span>
@@ -162,7 +162,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onOpenOptions(product)}
-            className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
+            className="theme-cta inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
           >
             <span>Choose</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function ProductCard({
               setBoxTaps((n) => n + 1);
               onAddToBox(product, findVisual(e.currentTarget));
             }}
-            className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
+            className="theme-cta inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] bg-ink px-4 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add to box</span>
@@ -213,7 +213,7 @@ export function ProductCard({
         ) : (
           <Link
             href={`/s/${shopSlug}/custom`}
-            className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] border border-ink/25 bg-butter/70 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-butter"
+            className="theme-cta inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-button)] border border-ink/25 bg-butter/70 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-butter"
           >
             <span>Enquire</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -57,6 +57,7 @@ export default async function ShopLayout({ children, params }: ShopLayoutProps) 
     <div
       data-shop-slug={shop.slug}
       data-theme={design.id}
+      data-chrome={design.chrome}
       data-display-weight={design.displayWeight ? '' : undefined}
       style={themeStyle(design)}
       className="min-h-screen bg-cream font-sans text-ink antialiased"

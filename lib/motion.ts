@@ -2,17 +2,16 @@ import type { ThemeMood } from '@/lib/themes';
 
 /**
  * How a shop design moves: tactile press feedback, "added" settle, sheets and page changes.
- * Calibrated to Emil Kowalski's design-engineering timing (<300ms UI) and Apple's critically
- * damped ease-out curves, while keeping distinct restraint between formal and warm-craft moods.
+ * Formal designs stay calm (short, no overshoot); playful ones snap and bounce with real spring overshoot.
  */
 export interface MotionFeel {
-  /** Scale factor while pointer is pressed down (subtle 0.96-0.985). */
+  /** Scale factor while pointer is pressed down (0.93-0.985). */
   press: number;
   /** Base transition duration, in milliseconds. */
   durationMs: number;
   /** Strong ease-out curve for arriving UI surfaces. */
   ease: string;
-  /** Subtle overshoot curve for confirmation pops (capped to avoid cartoonish bounce). */
+  /** Overshoot curve for confirmation pops (calm ease-out for formal, lively spring for playful). */
   popEase: string;
   /** Peak scale for the "added" confirmation pulse. */
   popScale: number;
@@ -25,27 +24,27 @@ const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 export const MOTION_FEELS: Record<ThemeMood, MotionFeel> = {
   formal: {
     press: 0.985,
-    durationMs: 200,
+    durationMs: 210,
     ease: EASE_OUT,
     popEase: EASE_OUT,
-    popScale: 1.04,
+    popScale: 1.05,
     risePx: 6,
   },
   'semi-formal': {
-    press: 0.97,
-    durationMs: 230,
+    press: 0.965,
+    durationMs: 240,
     ease: EASE_OUT,
-    popEase: 'cubic-bezier(0.34, 1.24, 0.64, 1)',
-    popScale: 1.07,
-    risePx: 8,
+    popEase: 'cubic-bezier(0.34, 1.38, 0.64, 1)',
+    popScale: 1.12,
+    risePx: 10,
   },
   playful: {
-    press: 0.96,
-    durationMs: 260,
-    ease: EASE_OUT,
-    popEase: 'cubic-bezier(0.34, 1.32, 0.64, 1)',
-    popScale: 1.09,
-    risePx: 10,
+    press: 0.93,
+    durationMs: 280,
+    ease: 'cubic-bezier(0.2, 0.9, 0.3, 1.08)',
+    popEase: 'cubic-bezier(0.34, 1.75, 0.64, 1)',
+    popScale: 1.2,
+    risePx: 14,
   },
 };
 
