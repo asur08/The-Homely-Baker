@@ -14,8 +14,8 @@ export function ChatLosses() {
     <section className="bg-mint">
       <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-18 sm:px-8 lg:grid-cols-2 lg:items-center lg:py-28">
         <div className="reveal">
-          <h2 className="font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
-            Chats are great for talking. Not for keeping orders.
+          <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
+            Chats are great for talking. Not for keeping orders
           </h2>
           <p className="mt-5 max-w-[32rem] text-[17px] leading-[1.55] text-sign sm:text-lg">
             Dates get mixed up, the message for the cake is buried 40 messages up, and advances go unpaid. {BRAND_NAME}{' '}

@@ -46,7 +46,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
   return (
     <section ref={shelfRef} className="[content-visibility:auto] [contain-intrinsic-size:auto_900px]">
       <div className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
-        <h2 className="reveal max-w-[40rem] font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
+        <h2 className="reveal max-w-[40rem] font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
           Ten looks to match your cakes
         </h2>
         <p className="reveal mt-4 max-w-[34rem] text-[17px] leading-[1.55] text-steel sm:text-lg">
@@ -113,7 +113,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
 
         <div className="mt-8 flex flex-col gap-3 rounded-3xl bg-mint p-5 sm:flex-row sm:items-center sm:justify-between" aria-live="polite">
           <p className="text-[16px] leading-[1.5]">
-            <span className="font-heading text-lg font-extrabold">{design.name}.</span> {design.description}
+            <span className="font-heading text-lg font-semibold">{design.name}.</span> {design.description}
           </p>
           <Link
             href={canTry ? `/themes/try/${design.id}` : '/themes'}

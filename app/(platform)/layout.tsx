@@ -5,7 +5,7 @@ import { DM_Sans, Fraunces, IBM_Plex_Mono } from 'next/font/google';
 // local Malayalam fallbacks so Malayalam script renders cleanly on every platform page.
 const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
+  weight: ['500', '600', '700'],
   variable: '--font-platform-fraunces',
   display: 'swap',
 });

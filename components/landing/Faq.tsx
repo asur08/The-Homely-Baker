@@ -34,7 +34,7 @@ export function Faq() {
   return (
     <section className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-        <h2 className="font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
+        <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
           Questions bakers ask
         </h2>
         <div>
@@ -51,7 +51,7 @@ export function Faq() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
-                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-lg py-4 text-left font-heading text-lg font-extrabold"
+                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-lg py-4 text-left font-heading text-lg font-semibold"
                   >
                     <span>{q}</span>
                     <span

@@ -25,7 +25,7 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
           />
         </div>
         <div className="reveal">
-          <h2 className="font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
+          <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
             What your customers see
           </h2>
           <p className="mt-4 max-w-[32rem] text-[17px] leading-[1.55] text-sign sm:text-lg">
@@ -35,7 +35,7 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <li key={title}>
                 <Icon className="h-6 w-6 text-sienna" strokeWidth={1.75} aria-hidden="true" />
-                <h3 className="mt-2 font-heading text-lg font-extrabold">{title}</h3>
+                <h3 className="mt-2 font-heading text-lg font-semibold">{title}</h3>
                 <p className="mt-1 text-[15px] leading-[1.55] text-sign">{body}</p>
               </li>
             ))}
@@ -48,7 +48,7 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
               sizes="132px"
             />
             <div>
-              <h3 className="font-heading text-lg font-extrabold">
+              <h3 className="font-heading text-lg font-semibold">
                 <span lang="ml">മലയാളം</span> or English
               </h3>
               <p className="mt-1 text-[15px] leading-[1.55]">

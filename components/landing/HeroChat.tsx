@@ -36,7 +36,7 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
         </div>
 
         {/* The moment in between: the customer ordering on the page. */}
-        <div className="hero-step flex items-center gap-4" style={at(0.5)}>
+        <div className="hero-step flex items-center gap-4" style={at(0.15)}>
           <div className="w-[116px] shrink-0 overflow-hidden rounded-[20px] border-[5px] border-sign bg-sign sm:w-[132px]">
             <FadeImage
               src={orderOptions}
@@ -50,9 +50,9 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
           </p>
         </div>
 
-        <div className="hero-step mt-1 rounded-2xl border-2 border-sign bg-white p-4" style={at(1.6)}>
+        <div className="hero-step mt-1 rounded-2xl border border-sign/15 bg-white p-4" style={at(0.45)}>
           <div className="flex items-center justify-between gap-3">
-            <p className="font-heading text-lg font-extrabold">New order</p>
+            <p className="font-heading text-lg font-semibold">New order</p>
             <span className="flex items-center gap-1.5 text-sm font-semibold">
               <span className="h-2.5 w-2.5 rounded-full bg-sienna" aria-hidden="true" />
               Just now
@@ -72,7 +72,7 @@ export function HeroChat({ orderLink }: { orderLink: string }) {
 
         <div
           className="hero-step-pop flex items-center gap-2 self-start rounded-full bg-sign px-4 py-2 text-sm font-semibold text-white"
-          style={at(2.6)}
+          style={at(0.8)}
         >
           <BellRing className="h-4 w-4 text-cinnamon" aria-hidden="true" />
           Added to your kitchen board

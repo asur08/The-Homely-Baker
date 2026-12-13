@@ -9,7 +9,7 @@ export function FinalCta() {
     <>
       <section className="px-5 pb-18 sm:px-8 lg:pb-28">
         <div className="sticker mx-auto flex max-w-[1120px] flex-col items-start gap-6 rounded-[32px] bg-cinnamon px-6 py-12 sm:px-12 lg:flex-row lg:items-center lg:justify-between">
-          <h2 className="max-w-[36rem] font-heading text-[2.125rem] leading-[1.08] font-extrabold sm:text-5xl">
+          <h2 className="max-w-[36rem] font-heading text-[2.125rem] leading-[1.08] font-bold tracking-[-0.015em] sm:text-5xl">
             Start taking orders in one link today
           </h2>
           <Link href="/signup" className="btn-main shrink-0">

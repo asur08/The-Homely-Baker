@@ -155,7 +155,7 @@ export function StepHow({
 
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Select date</p>
+          <p className="text-xs font-semibold text-ink/75">Select date</p>
           {leadTime.reasonItemName && leadTime.reasonHours > 0 && (
             <span className="inline-flex items-center gap-1 text-[11px] text-ink/70">
               <Clock className="h-3 w-3 text-accent" />
@@ -190,7 +190,7 @@ export function StepHow({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Select slot</p>
+        <p className="text-xs font-semibold text-ink/75">Select slot</p>
         <div className="flex flex-wrap gap-2">
           {slots.map((slot) => {
             const active = values.slotId === slot.id && !slot.full;

@@ -38,30 +38,30 @@ export function Pricing() {
   return (
     <section id="pricing" className="scroll-mt-6 bg-mint">
       <div className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
-        <h2 className="font-heading text-[1.875rem] leading-[1.1] font-extrabold sm:text-[2.375rem]">
-          Start free. Pay when it&apos;s working for you.
+        <h2 className="font-heading text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.01em] sm:text-[2.375rem]">
+          Start free. Pay when it&apos;s working for you
         </h2>
         <p className="mt-4 max-w-[34rem] text-[17px] leading-[1.55] sm:text-lg">
           No commission on any order. Customers pay you directly by UPI.
         </p>
-        <ul className="mt-10 grid gap-5 lg:grid-cols-3 lg:items-start">
+        <ul className="mt-10 grid gap-5 lg:grid-cols-3 lg:items-stretch">
           {PLANS.map((plan) => (
             <li
               key={plan.name}
-              className={`flex flex-col rounded-3xl p-6 ${
+              className={`flex h-full flex-col rounded-3xl p-6 ${
                 plan.highlight ? 'sticker bg-cinnamon' : 'border border-sign/15 bg-white'
               }`}
             >
-              <h3 className="font-heading text-2xl font-extrabold">{plan.name}</h3>
+              <h3 className="font-heading text-2xl font-semibold">{plan.name}</h3>
               <p className={`mt-1 text-[15px] ${plan.highlight ? '' : 'text-steel'}`}>{plan.who}</p>
-              <p className="mt-5 text-[15px]">
-                <span className="font-heading text-[2rem] font-extrabold [&_[data-placeholder]]:text-xl">{plan.price}</span>{' '}
+              <p className="mt-5 text-[15px] tabular-nums">
+                <span className="font-heading text-[2rem] font-semibold tabular-nums">{plan.price}</span>{' '}
                 <span className={plan.highlight ? '' : 'text-steel'}>{plan.note}</span>
               </p>
-              <ul className="mt-5 space-y-2.5">
+              <ul className="mt-5 flex-1 space-y-2.5">
                 {plan.features.map((feature, i) => (
-                  <li key={i} className="flex gap-2 text-[15px] leading-[1.45]">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-sienna" strokeWidth={2.5} aria-hidden="true" />
+                  <li key={i} className="flex gap-2 text-[15px] leading-[1.45] tabular-nums">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-sienna" strokeWidth={2} aria-hidden="true" />
                     <span>{feature}</span>
                   </li>
                 ))}

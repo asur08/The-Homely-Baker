@@ -53,11 +53,11 @@ export function BrandPrimaryMark({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <BrandBundtIcon className="h-8 w-8 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className={`font-heading text-[1.125rem] font-extrabold tracking-tight ${inkClass}`}>
+        <span className={`font-heading text-base font-semibold tracking-tight whitespace-nowrap sm:text-[1.125rem] ${inkClass}`}>
           {BRAND_NAME}
         </span>
-        <span className={`mt-0.5 font-mono text-[10px] font-medium tracking-[0.16em] uppercase ${accentClass}`}>
-          Home Baked
+        <span className={`mt-1 text-[11px] font-medium ${accentClass}`}>
+          Home baked
         </span>
       </span>
     </span>
