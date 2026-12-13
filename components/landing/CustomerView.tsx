@@ -40,7 +40,7 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex items-center gap-5 rounded-3xl bg-paper p-4 sm:p-5">
+          <div className="mt-10 flex flex-col items-start gap-5 rounded-3xl bg-paper p-5 sm:flex-row sm:items-center">
             <PhoneFrame
               src={orderMalayalam}
               alt="The same order page in Malayalam, with the menu, buttons and basket in Malayalam."
@@ -58,7 +58,10 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
             </div>
           </div>
           {sampleHref && (
-            <Link href={sampleHref} className="mt-8 inline-block font-semibold underline decoration-sienna decoration-2 underline-offset-4">
+            <Link
+              href={sampleHref}
+              className="mt-6 inline-flex min-h-11 items-center font-semibold underline decoration-sienna decoration-2 underline-offset-4"
+            >
               Try the sample order page
             </Link>
           )}

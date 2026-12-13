@@ -1,15 +1,6 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 
-/** Values Anand has not confirmed yet: shown marked, never as real numbers. */
-function Placeholder({ children }: { children: string }) {
-  return (
-    <span data-placeholder className="rounded bg-cinnamon/50 px-1 underline decoration-dashed decoration-sign/40 underline-offset-4">
-      {children}
-    </span>
-  );
-}
-
 const PLANS = [
   {
     name: 'Free',
@@ -20,21 +11,21 @@ const PLANS = [
       'Your own order page and link',
       'Kitchen board and daily bake list',
       'UPI links for advances',
-      <Placeholder key="limit">[Up to 20 orders a month]</Placeholder>,
+      'Up to 20 orders a month',
     ],
     highlight: false,
   },
   {
     name: 'Home Baker',
-    price: <Placeholder>[Price coming soon]</Placeholder>,
-    note: 'a month',
+    price: <span className="text-xl sm:text-2xl">Early access</span>,
+    note: 'free in beta',
     who: 'For bakers taking orders every week.',
     features: ['Everything in Free', 'Unlimited orders', 'Custom-cake quotes with advances'],
     highlight: true,
   },
   {
     name: 'Pro',
-    price: <Placeholder>[Price coming soon]</Placeholder>,
+    price: <span className="text-xl sm:text-2xl">Custom</span>,
     note: 'for bakeries and cafés',
     who: 'For shops that want a full website.',
     features: ['Everything in Home Baker', 'A full branded website in your chosen design', 'Showcase home page with smooth page changes'],

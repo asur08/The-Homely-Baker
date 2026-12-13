@@ -35,11 +35,11 @@ async function renderLanding() {
   return render(<PlatformPage />);
 }
 
-describe('V1–V3: the Wada No. 263 colours, one look across our own pages', () => {
+describe('V1–V3: the Wada No. 243 Brand Kit colours, one look across our own pages', () => {
   const css = readFileSync('app/globals.css', 'utf8');
 
-  it('uses Slate, Burnt Sienna, Pinkish Cinnamon, Turquoise Green and Paper', () => {
-    for (const hex of ['#34454c', '#ae5224', '#eeb480', '#b5decc', '#fbf6ef']) expect(css.toLowerCase()).toContain(hex);
+  it('uses Slate Color, Raw Sienna, Ivory Buff, Olive Green and Paper Ground', () => {
+    for (const hex of ['#34454c', '#bb7125', '#ebd3a2', '#58771e', '#f7f2e6']) expect(css.toLowerCase()).toContain(hex);
     expect(css.toLowerCase()).not.toContain('#ffd447');
   });
 
@@ -49,21 +49,16 @@ describe('V1–V3: the Wada No. 263 colours, one look across our own pages', () 
     );
   });
 
-  it('wraps every platform page in the shared look', () => {
+  it('wraps every platform page in the shared look with Brand Kit typography', () => {
     const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
     expect(layout).toContain('data-platform');
-    expect(layout).toContain('baloo-chettan-2-800-latin.woff2');
+    expect(layout).toContain('Fraunces');
+    expect(layout).toContain('DM_Sans');
+    expect(layout).toContain('IBM_Plex_Mono');
   });
 
-  it('keeps its fonts in the repo so the build never waits on Google Fonts', () => {
-    const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
-    expect(layout).not.toContain('next/font/google');
-    for (const f of [
-      'baloo-chettan-2-800-latin',
-      'baloo-chettan-2-800-malayalam',
-      'noto-sans-malayalam-latin',
-      'noto-sans-malayalam-malayalam',
-    ]) {
+  it('keeps local Malayalam fallback fonts in the repo', () => {
+    for (const f of ['baloo-chettan-2-800-malayalam', 'noto-sans-malayalam-malayalam']) {
       expect(existsSync(`app/(platform)/fonts/${f}.woff2`)).toBe(true);
     }
   });
@@ -78,11 +73,13 @@ describe('L1: a person to talk to', () => {
     for (const link of links) expect(link.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919000000000/);
   });
 
-  it('shows a marked placeholder until the number is set, never a broken link', async () => {
+  it('links to the support form until the WhatsApp number is set, never a placeholder', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPPORT_WHATSAPP', '');
     await renderLanding();
     expect(screen.queryAllByRole('link', { name: /WhatsApp/ })).toHaveLength(0);
-    expect(document.querySelectorAll('[data-placeholder="whatsapp"]').length).toBe(3);
+    expect(document.querySelectorAll('[data-placeholder="whatsapp"]').length).toBe(0);
+    const supportLinks = document.querySelectorAll('a[href="/report?from=/"]');
+    expect(supportLinks.length).toBe(4);
   });
 });
 

@@ -58,16 +58,16 @@ interface LegalLinksProps {
  */
 export function LegalLinks({ lead, className = '' }: LegalLinksProps) {
   return (
-    <p className={className}>
-      {lead ? `${lead} ` : ''}
-      <a href="/terms" target="_blank" rel="noopener" className="font-semibold underline">
+    <p className={`flex flex-wrap items-center gap-x-1.5 ${className}`}>
+      {lead ? <span>{lead}</span> : null}
+      <a href="/terms" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold underline">
         Terms
-      </a>{' '}
-      and{' '}
-      <a href="/privacy" target="_blank" rel="noopener" className="font-semibold underline">
+      </a>
+      <span>and</span>
+      <a href="/privacy" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold underline">
         Privacy Policy
       </a>
-      .
+      <span>.</span>
     </p>
   );
 }

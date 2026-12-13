@@ -62,7 +62,11 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           You can ask to see, correct or delete your details. For an order, message the baker on WhatsApp; for
-          anything else, contact {BRAND_NAME} at {'{SUPPORT_CONTACT}'}. We aim to follow India&apos;s Digital
+          anything else, contact {BRAND_NAME} via{' '}
+          <a href="/report?from=/privacy" className="font-semibold underline">
+            our support form
+          </a>
+          . We aim to follow India&apos;s Digital
           Personal Data Protection Act, 2023.
         </p>
         <p>

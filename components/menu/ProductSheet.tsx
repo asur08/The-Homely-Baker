@@ -95,9 +95,9 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
         aria-modal="true"
         aria-labelledby="product-sheet-title"
         data-lenis-prevent
-        className="motion-sheet max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream p-5 shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)] sm:p-6"
+        className="motion-sheet flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[var(--radius-modal)] border border-ink/15 bg-cream shadow-[var(--shadow-warm)] sm:rounded-[var(--radius-modal)]"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/10 px-5 py-4 sm:px-6">
           <div>
             <h2 id="product-sheet-title" className="font-display text-2xl font-semibold text-ink">
               {product.name}
@@ -108,46 +108,48 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
             type="button"
             onClick={onClose}
             aria-label="Close options"
-            className="hit-area inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:bg-butter"
+            className="hit-area inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:bg-butter"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="relative mt-4">
-          <ProductVisual
-            productId={product.id}
-            name={product.name}
-            shape={product.shape}
-            bg={product.bg}
-            image={product.image}
-            className="h-36 w-full"
-          />
-          {textGroup && (
-            <div
-              data-testid="cake-plaque-preview"
-              className="pointer-events-none absolute inset-x-6 bottom-3 z-20 mx-auto max-w-[80%] truncate rounded-full border border-ink/20 bg-ink/90 px-3 py-1 text-center font-display text-xs font-medium text-cream shadow-sm"
-            >
-              {plaqueText.trim() ? plaqueText : 'Your plaque message'}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
+            <div className="relative">
+              <ProductVisual
+                productId={product.id}
+                name={product.name}
+                shape={product.shape}
+                bg={product.bg}
+                image={product.image}
+                className="h-36 w-full"
+              />
+              {textGroup && (
+                <div
+                  data-testid="cake-plaque-preview"
+                  className="pointer-events-none absolute inset-x-6 bottom-3 z-20 mx-auto max-w-[80%] truncate rounded-full border border-ink/20 bg-ink/90 px-3 py-1 text-center font-display text-xs font-medium text-cream shadow-sm"
+                >
+                  {plaqueText.trim() ? plaqueText : 'Your plaque message'}
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-          {(product.options ?? []).map((group) => (
-            <OptionGroupField
-              key={group.id}
-              shopSlug={shopSlug}
-              group={group}
-              value={choices[group.id]}
-              onChange={(val) => setChoices((prev) => ({ ...prev, [group.id]: val }))}
-              onError={setError}
-            />
-          ))}
+            {(product.options ?? []).map((group) => (
+              <OptionGroupField
+                key={group.id}
+                shopSlug={shopSlug}
+                group={group}
+                value={choices[group.id]}
+                onChange={(val) => setChoices((prev) => ({ ...prev, [group.id]: val }))}
+                onError={setError}
+              />
+            ))}
 
-          {error && <p className="text-xs font-medium text-accent">{error}</p>}
+            {error && <p className="text-xs font-medium text-accent">{error}</p>}
+          </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-ink/10 pt-4">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-ink/10 bg-cream px-5 py-4 sm:px-6">
             <div className="inline-flex items-center gap-1 rounded-full border border-ink/20">
               <button
                 type="button"
@@ -170,7 +172,7 @@ export function ProductSheet({ shopSlug, product, onClose, onConfirm }: ProductS
 
             <button
               type="submit"
-              className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
+              className="min-h-11 flex-1 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5"
             >
               Add to basket · {formatInr(unitPaise * qty)}
             </button>

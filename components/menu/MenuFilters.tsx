@@ -47,11 +47,11 @@ export function MenuFilters({
   const [open, setOpen] = useState(false);
   const activeCount = quickChips.filter((c) => c.active).length + (activeOccasion === 'all' ? 0 : 1);
   const chip = (on: boolean) =>
-    `shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+    `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:min-h-9 ${
       on ? 'bg-ink text-cream' : 'border border-ink/15 bg-cream text-ink hover:bg-butter'
     }`;
   const smallChip = (on: boolean) =>
-    `rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+    `inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-xs font-semibold transition-colors sm:min-h-9 ${
       on ? 'border-ink bg-ink text-cream' : 'border-ink/15 bg-cream text-ink/80 hover:bg-butter/60'
     }`;
 
@@ -83,7 +83,7 @@ export function MenuFilters({
           aria-expanded={open}
           aria-controls="menu-filter-panel"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink/20 bg-cream px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-butter"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/20 bg-cream px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-butter sm:min-h-9"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
           {t('filter')}

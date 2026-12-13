@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LegalLinks } from '@/components/legal/LegalPage';
-import { BRAND_NAME } from '@/lib/brand';
+import { BrandPrimaryMark, BrandSealMark } from '@/components/brand/BrandLogo';
 import { WhatsAppContact } from '@/components/landing/WhatsAppContact';
 
 /** The last call to start, then the footer. */
@@ -19,7 +19,10 @@ export function FinalCta() {
       </section>
       <footer className="border-t border-sign/15">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-5 py-8 text-sm text-steel sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p className="font-heading text-base font-extrabold text-sign">{BRAND_NAME}</p>
+          <div className="flex items-center gap-3">
+            <BrandSealMark className="h-12 w-12 shrink-0" />
+            <BrandPrimaryMark />
+          </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 font-semibold text-sign">
             <Link href="/themes" className="inline-flex min-h-11 items-center">
               Designs

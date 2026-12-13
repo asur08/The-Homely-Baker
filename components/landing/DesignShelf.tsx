@@ -53,10 +53,10 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           From calm and classic to bright and bouncy. Tap a jar to see how it feels. You can change it any time.
         </p>
 
-        <div className="-mx-5 mt-10 flex snap-x gap-8 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-[4fr_3fr_3fr] lg:overflow-visible lg:px-0">
+        <div className="mt-10 grid gap-6 lg:grid-cols-[4fr_3fr_3fr] lg:gap-8">
           {MOODS.map(({ mood, label }) => (
-            <div key={mood} className="shrink-0 snap-start">
-              <div className="flex items-end gap-3" role="group" aria-label={`${label} designs`}>
+            <div key={mood} className="min-w-0">
+              <div className="flex flex-wrap items-end gap-2.5 sm:gap-3" role="group" aria-label={`${label} designs`}>
                 {THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood).map((id) => {
                   const d = THEME_DESIGNS[id];
                   const on = id === picked;

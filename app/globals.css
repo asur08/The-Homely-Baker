@@ -33,29 +33,40 @@
   --font-display: var(--font-display), ui-serif, Georgia, serif;
 }
 
-/* Platform pages (DESIGN.md): Sanzo Wada combination No. 263, baked crust, caramel and mint. */
+/* Platform pages (The Homely Baker Brand Kit): Sanzo Wada combination No. 243. */
 @theme {
-  --color-sign: #34454c; /* Slate: text, headings, focus ring */
-  --color-paper: #fbf6ef; /* page background */
-  --color-sienna: #ae5224; /* Burnt Sienna: main buttons and links only */
-  --color-cinnamon: #eeb480; /* Pinkish Cinnamon: warm cards, featured plan, final call */
-  --color-mint: #b5decc; /* Turquoise Green: calm sections, chat bubbles */
+  --color-sign: #34454c; /* Slate Color: text, headings, focus ring */
+  --color-paper: #f7f2e6; /* Paper Ground: page background */
+  --color-sienna: #9a5615; /* Accessible Raw Sienna for white-text buttons & links (5.38:1) */
+  --color-raw-sienna: #bb7125; /* Raw Sienna brand swatch: marks, borders, accents */
+  --color-cinnamon: #ebd3a2; /* Ivory Buff: warm cards, featured plan, final call */
+  --color-mint: #e5ebd9; /* Soft Olive-Sage tint for calm sections */
+  --color-olive: #58771e; /* Olive Green: brand swatch & badges */
   --color-halwa: #b3261e; /* errors only */
-  --color-steel: #5e6b70; /* secondary text */
+  --color-steel: #536268; /* secondary text (5.6:1 on paper) */
 }
 
 /* Sign-up, login, designs and legal pages use the shop tokens (ink, cream, accent…): on platform
-   pages those point at the same palette and faces, so every platform page looks like one site. */
+   pages those point at the same Wada No. 243 palette and Brand Kit faces. */
 [data-platform] {
-  --c-primary: #b5decc;
+  --c-primary: #e5ebd9;
   --c-ink: #34454c;
-  --c-cream: #fbf6ef;
-  --c-butter: #f6dcc3;
-  --c-accent: #ae5224;
-  --c-success: #2c6650;
-  --font-display: var(--font-baloo-latin), var(--font-baloo-ml);
-  --font-heading: var(--font-baloo-latin), var(--font-baloo-ml);
-  --font-body: var(--font-noto-latin), var(--font-noto-ml);
+  --c-cream: #f7f2e6;
+  --c-butter: #ebd3a2;
+  --c-accent: #9a5615;
+  --c-success: #58771e;
+  --font-display: var(--font-platform-fraunces), var(--font-baloo-ml), Georgia, serif;
+  --font-heading: var(--font-platform-fraunces), var(--font-baloo-ml), Georgia, serif;
+  --font-body: var(--font-platform-dm-sans), var(--font-noto-ml), system-ui, sans-serif;
+  --font-mono: var(--font-platform-mono), ui-monospace, monospace;
+}
+
+[data-platform] :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+[data-platform] p {
+  text-wrap: pretty;
 }
 /* Shop samples inside platform pages keep their own design. */
 [data-platform] [data-theme] {

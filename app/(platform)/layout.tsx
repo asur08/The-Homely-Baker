@@ -1,14 +1,24 @@
 import localFont from 'next/font/local';
+import { DM_Sans, Fraunces, IBM_Plex_Mono } from 'next/font/google';
 
-// The platform's own two faces (DESIGN.md): Baloo Chettan 2 for headings, Noto Sans Malayalam for text.
-// Both are kept in ./fonts (SIL Open Font License) instead of being fetched from Google Fonts at
-// build time, because that download sometimes fails and stops the whole build.
-// Each face comes as a small English file (preloaded) and a Malayalam file that the browser only
-// fetches when Malayalam letters are on the page.
-const balooLatin = localFont({
-  src: './fonts/baloo-chettan-2-800-latin.woff2',
-  weight: '800',
-  variable: '--font-baloo-latin',
+// Brand Kit typography (Fraunces headlines, DM Sans body/UI, IBM Plex Mono labels) with
+// local Malayalam fallbacks so Malayalam script renders cleanly on every platform page.
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-platform-fraunces',
+  display: 'swap',
+});
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-platform-dm-sans',
+  display: 'swap',
+});
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-platform-mono',
   display: 'swap',
 });
 const balooMalayalam = localFont({
@@ -19,12 +29,6 @@ const balooMalayalam = localFont({
   preload: false,
   adjustFontFallback: false,
 });
-const notoLatin = localFont({
-  src: './fonts/noto-sans-malayalam-latin.woff2',
-  weight: '400 600',
-  variable: '--font-noto-latin',
-  display: 'swap',
-});
 const notoMalayalam = localFont({
   src: './fonts/noto-sans-malayalam-malayalam.woff2',
   weight: '400 600',
@@ -34,7 +38,7 @@ const notoMalayalam = localFont({
   adjustFontFallback: false,
 });
 
-const fontVars = [balooLatin, balooMalayalam, notoLatin, notoMalayalam].map((f) => f.variable).join(' ');
+const fontVars = [fraunces, dmSans, ibmPlexMono, balooMalayalam, notoMalayalam].map((f) => f.variable).join(' ');
 
 /** One shared look for the landing page, sign-up, login, designs and legal pages. */
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {

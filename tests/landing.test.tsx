@@ -29,21 +29,23 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('one place for the name and web address', () => {
-  it('keeps the name a placeholder until it is final', () => {
-    expect(BRAND_NAME).toBe('{PLATFORM}');
+  it('uses The Homely Baker brand name and default domain', () => {
+    expect(BRAND_NAME).toBe('The Homely Baker');
+    expect(DOMAIN_PLACEHOLDER).toBe('thehomelybaker.com');
   });
 
-  it('never types the name in pages or components', () => {
-    const offenders = [...sourceFiles('app'), ...sourceFiles('components')].filter((file) =>
-      readFileSync(file, 'utf8').includes('{PLATFORM}'),
-    );
+  it('leaves no unreplaced {PLATFORM} or {DOMAIN} placeholders in pages or components', () => {
+    const offenders = [...sourceFiles('app'), ...sourceFiles('components')].filter((file) => {
+      const content = readFileSync(file, 'utf8');
+      return content.includes('{PLATFORM}') || content.includes('{DOMAIN}');
+    });
     expect(offenders).toEqual([]);
   });
 
-  it('uses the real domain once it is set, and a placeholder before', () => {
+  it('uses the real domain when set, and thehomelybaker.com by default', () => {
     vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', '');
-    expect(brandDomain()).toBe(DOMAIN_PLACEHOLDER);
-    expect(sampleOrderLink()).toBe(`yourshop.${DOMAIN_PLACEHOLDER}`);
+    expect(brandDomain()).toBe('thehomelybaker.com');
+    expect(sampleOrderLink()).toBe('yourshop.thehomelybaker.com');
     vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', ' Example.IN ');
     expect(sampleOrderLink('ammas')).toBe('ammas.example.in');
   });
@@ -64,11 +66,11 @@ describe('landing page', () => {
     expect(screen.getByRole('img', { name: /order link yourshop\./ })).toBeTruthy();
   });
 
-  it('shows unconfirmed prices and limits as marked placeholders, never made-up numbers', async () => {
+  it('shows clear pricing tiers without bracket placeholders or commission claims', async () => {
     const { container } = await renderPage();
     const pricing = container.querySelector('#pricing') as HTMLElement;
-    const placeholders = Array.from(pricing.querySelectorAll('[data-placeholder]')).map((el) => el.textContent);
-    expect(placeholders).toEqual(['[Up to 20 orders a month]', '[Price coming soon]', '[Price coming soon]']);
+    expect(pricing.querySelectorAll('[data-placeholder]').length).toBe(0);
+    expect(pricing.textContent).not.toMatch(/\[.*coming soon\]/i);
     const rupees = pricing.textContent!.match(/₹\s?[\d,]+/g) ?? [];
     expect(rupees).toEqual(['₹0']);
     expect(within(pricing).getByText(/No commission on any order/)).toBeTruthy();

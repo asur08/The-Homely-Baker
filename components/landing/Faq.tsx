@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { BRAND_NAME } from '@/lib/brand';
 import { WhatsAppContact } from '@/components/landing/WhatsAppContact';
 
@@ -24,8 +27,10 @@ const QUESTIONS = [
   },
 ];
 
-/** Answers to the worries bakers raise before signing up. Native details: works without JavaScript. */
+/** Answers to the worries bakers raise before signing up, with explicit aria-expanded state. */
 export function Faq() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
   return (
     <section className="mx-auto max-w-[1120px] px-5 py-18 sm:px-8 lg:py-28">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
@@ -34,20 +39,34 @@ export function Faq() {
         </h2>
         <div>
           <div className="divide-y divide-sign/15 border-y border-sign/15">
-            {QUESTIONS.map(({ q, a }) => (
-              <details key={q} className="group py-1">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 font-heading text-lg font-extrabold [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <span
-                    aria-hidden="true"
-                    className="text-2xl leading-none transition-transform duration-200 group-open:rotate-45"
+            {QUESTIONS.map(({ q, a }, idx) => {
+              const isOpen = openIndex === idx;
+              const panelId = `faq-panel-${idx}`;
+              const buttonId = `faq-button-${idx}`;
+              return (
+                <div key={q} className="py-1">
+                  <button
+                    id={buttonId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
+                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-lg py-4 text-left font-heading text-lg font-extrabold"
                   >
-                    +
-                  </span>
-                </summary>
-                <p className="max-w-[68ch] pb-5 text-[16px] leading-[1.55] text-steel">{a}</p>
-              </details>
-            ))}
+                    <span>{q}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`text-2xl leading-none transition-transform duration-200 ${isOpen ? 'rotate-45' : ''}`}
+                    >
+                      +
+                    </span>
+                  </button>
+                  <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
+                    <p className="max-w-[68ch] pb-5 text-[16px] leading-[1.55] text-steel">{a}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <div className="pt-8">
             <p className="text-[16px]">Another question? Ask the person who built it.</p>

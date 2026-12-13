@@ -44,14 +44,14 @@ export function OptionGroupField({ shopSlug, group, value, onChange, onError }: 
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onChange(choice.id)}
-                className={`flex items-center justify-between rounded-[var(--radius-tile)] border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
+                className={`flex items-center justify-between gap-2 rounded-[var(--radius-tile)] border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
                   selected
                     ? 'border-ink bg-primary/70 text-ink'
                     : 'border-ink/15 bg-cream text-ink/80 hover:bg-butter/50'
                 }`}
               >
                 <span>{choice.label}</span>
-                <span className="font-semibold">
+                <span className="shrink-0 font-semibold whitespace-nowrap">
                   {choice.priceDeltaPaise === 0 ? 'Included' : `+${formatInr(choice.priceDeltaPaise)}`}
                 </span>
               </button>
