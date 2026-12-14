@@ -49,15 +49,17 @@ describe('V1–V3: Ecru, Espresso & Burnished Brass editorial tokens across plat
     );
   });
 
-  it('wraps every platform page in the shared look with Editorial Atelier typography', () => {
+  it('wraps every platform page in the warm bakery look of the landing page', () => {
     const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
     expect(layout).toContain('data-platform');
-    expect(layout).toContain('Cormorant_Garamond');
-    expect(layout).toContain('Plus_Jakarta_Sans');
-    expect(layout).toContain('JetBrains_Mono');
+    expect(layout).toContain('data-landing');
+    expect(layout).toContain("import './warm.css'");
+    const warm = readFileSync('app/(platform)/warm.css', 'utf8');
+    expect(warm).toContain('--font-heading: var(--font-landing-display)');
+    expect(warm).toContain('--color-sign: var(--color-bk-ink)');
   });
 
-  it('uses only Cormorant_Garamond, Plus_Jakarta_Sans, and JetBrains_Mono in the platform layout without Malayalam local fonts', () => {
+  it('loads no Malayalam local fonts in the platform layout', () => {
     const layout = readFileSync('app/(platform)/layout.tsx', 'utf8');
     expect(layout).not.toContain('localFont');
     expect(layout).not.toContain('baloo-chettan-2-800-malayalam');

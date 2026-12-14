@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BRAND_NAME } from '@/lib/brand';
+import { WarmPage } from '@/components/landing/WarmPage';
 
 export interface LegalSection {
   heading: string;
@@ -14,60 +13,25 @@ interface LegalPageProps {
   sections: LegalSection[];
 }
 
-/** Plain-language legal page on the main site (Terms, Privacy). */
+/** Plain-language legal page on the main site (Terms, Privacy), in the warm platform frame. */
 export function LegalPage({ title, updated, intro, sections }: LegalPageProps) {
   return (
-    <main className="min-h-screen bg-cream text-ink">
-      <article className="mx-auto max-w-2xl space-y-6 px-6 py-12 text-sm leading-relaxed">
-        <p>
-          <Link href="/" className="text-xs font-semibold underline">
-            ← {BRAND_NAME}
-          </Link>
+    <WarmPage note="in plain words" title={title} band="mint" width="medium" intro={<p>Last updated {updated}</p>}>
+      <article className="space-y-7 rounded-[32px] bg-white p-6 text-[16px] leading-[1.7] text-bk-cocoa shadow-[0_22px_44px_-26px_rgba(59,34,24,0.45)] sm:p-10">
+        <p className="rounded-[20px] bg-bk-butter px-4 py-3 text-[14px] font-bold text-bk-honey-ink">
+          Draft for the pilot. A lawyer should check this page before public launch.
         </p>
-        <header className="space-y-2">
-          <h1 className="font-display text-3xl font-semibold">{title}</h1>
-          <p className="text-xs text-ink/75">Last updated {updated}</p>
-          <p className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-medium text-accent-ink">
-            Draft for the pilot. A lawyer should check this page before public launch.
-          </p>
-        </header>
-        <div className="text-ink/85">{intro}</div>
+        <div className="text-[17px] text-bk-ink">{intro}</div>
         {sections.map((section) => (
           <section key={section.heading} className="space-y-2">
-            <h2 className="font-display text-lg font-semibold">{section.heading}</h2>
-            <div className="space-y-2 text-ink/85">{section.body}</div>
+            <h2 className="bk-soft font-bake text-[1.4rem] font-bold text-bk-ink">{section.heading}</h2>
+            <div className="space-y-3">{section.body}</div>
           </section>
         ))}
-        <footer className="border-t border-ink/10 pt-4 text-xs">
-          <LegalLinks />
-        </footer>
       </article>
-    </main>
+    </WarmPage>
   );
 }
 
-interface LegalLinksProps {
-  /** Text before the links, e.g. "By placing this order you agree to our". */
-  lead?: string;
-  className?: string;
-}
-
-/**
- * Links to the Terms and Privacy pages. Plain <a> tags with absolute paths, so they reach the
- * main site from personal shop links too (the middleware sends /terms and /privacy there).
- */
-export function LegalLinks({ lead, className = '' }: LegalLinksProps) {
-  return (
-    <p className={`flex flex-wrap items-center gap-x-1.5 ${className}`}>
-      {lead ? <span>{lead}</span> : null}
-      <a href="/terms" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold underline">
-        Terms
-      </a>
-      <span>and</span>
-      <a href="/privacy" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold underline">
-        Privacy Policy
-      </a>
-      <span>.</span>
-    </p>
-  );
-}
+// Kept here too so existing imports keep working.
+export { LegalLinks } from '@/components/legal/LegalLinks';

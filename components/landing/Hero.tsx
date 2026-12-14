@@ -2,20 +2,23 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { SliceWord } from '@/components/landing/CakeSlice';
-import { HeroArt } from '@/components/landing/HeroArt';
+import { HeroChat } from '@/components/landing/HeroChat';
 
 const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
 
-/** First screen: the promise with its piped-icing underline, two buttons and the drawn bakes. */
+/** First screen: the promise with its piped-icing underline, two buttons, and a phone showing the chat mess that the shop link fixes. */
 export function Hero({ sampleHref }: { sampleHref: string | null }) {
   return (
     <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-5 pt-6 pb-16 sm:px-6 lg:pt-9 lg:pb-[70px]">
-      <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-6">
+      <div className="flex min-w-0 flex-[1_1_540px] flex-col gap-6">
         <h1
-          className="bk-in bk-soft-xl font-bake text-[clamp(2.9rem,5.6vw,4.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink"
+          className="bk-in bk-soft-xl font-bake text-[clamp(2.5rem,4.2vw,3.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink"
           style={delay(0.12)}
         >
-          <SliceWord text="Fresh from home ovens," after="from h" sprinkles />{' '}
+          {/* Two deliberate lines on laptops so "home ovens" never splits from its sentence. */}
+          <span className="block [text-wrap:balance]">
+            <SliceWord text="Fresh from home ovens," after="from h" sprinkles />
+          </span>{' '}
           <span className="relative inline-block text-bk-terra italic">
             into one link
             <svg
@@ -56,8 +59,8 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
         </p>
       </div>
 
-      <div className="bk-in min-w-0 flex-[1_1_440px]" style={delay(0.2)}>
-        <HeroArt />
+      <div className="bk-in min-w-0 flex-[1_1_380px]" style={delay(0.2)}>
+        <HeroChat />
       </div>
     </section>
   );

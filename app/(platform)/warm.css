@@ -1,0 +1,123 @@
+/*
+ * Every platform page (find a baker, designs, sign-up, log in, report, terms, privacy) wears the
+ * landing page's warm, rounded look (DESIGN.md, "Landing page"). The platform layout sets
+ * `data-landing` beside `data-platform`, so the `[data-landing]` buttons and motion in globals.css
+ * apply everywhere, and the older editorial tokens below are pointed at the bakery colours and
+ * faces. Shop samples (`[data-theme]`) keep their own design.
+ */
+[data-platform][data-landing] {
+  /* Old platform colour names, now frosting and chocolate. */
+  --color-sign: var(--color-bk-ink);
+  --color-paper: var(--color-bk-cream);
+  --color-ivory: #ffffff;
+  --color-espresso: var(--color-bk-ink);
+  --color-bone: var(--color-bk-sugar);
+  --color-brass: var(--color-bk-terra);
+  --color-sienna: var(--color-bk-terra);
+  --color-raw-sienna: var(--color-bk-terra);
+  --color-cinnamon: var(--color-bk-blush);
+  --color-mint: var(--color-bk-mint);
+  --color-olive: var(--color-bk-mint-ink);
+  --color-steel: var(--color-bk-cocoa);
+
+  /* Shared form parts (report form, theme picker) read the shop variables. */
+  --c-primary: var(--color-bk-blush);
+  --c-ink: var(--color-bk-ink);
+  --c-cream: var(--color-bk-cream);
+  --c-butter: var(--color-bk-butter);
+  --c-accent: var(--color-bk-terra);
+  --c-success: var(--color-bk-mint-ink);
+  --radius-card: 28px;
+  --radius-tile: 18px;
+  --radius-modal: 32px;
+  --radius-button: 999px;
+
+  /* Soft Fraunces for headings, rounded Nunito for everything you read (prices and codes too). */
+  --font-display: var(--font-landing-display), ui-serif, Georgia, serif;
+  --font-heading: var(--font-landing-display), ui-serif, Georgia, serif;
+  --font-body: var(--font-landing-sans), ui-rounded, system-ui, sans-serif;
+  --font-mono: var(--font-landing-sans), ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-body);
+  background: var(--color-bk-cream);
+  color: var(--color-bk-ink);
+}
+
+/* Headings get the soft, slightly wonky Fraunces shapes. */
+[data-platform][data-landing] :is(h1, h2, h3, .font-heading, .font-display):not(.bk-soft-xl, [data-theme], [data-theme] *) {
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+/* Square corners left anywhere outside shop samples turn friendly. */
+[data-platform][data-landing] :is(.rounded, .rounded-md, .rounded-lg):not([data-theme], [data-theme] *) {
+  border-radius: 18px;
+}
+
+/* Text fields and pickers: round, white, with a soft chocolate edge and a pink glow on focus. */
+[data-platform][data-landing]
+  :is(input:not([type='radio'], [type='checkbox'], [type='color']), textarea, select):not([data-theme] *) {
+  border: 2px solid color-mix(in oklab, var(--color-bk-ink) 22%, transparent);
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+[data-platform][data-landing]
+  :is(input:not([type='radio'], [type='checkbox'], [type='color']), textarea, select):not([data-theme] *):focus {
+  border-color: var(--color-bk-ink);
+  box-shadow: 0 0 0 4px var(--color-bk-blush);
+  outline: none;
+}
+[data-platform][data-landing]
+  :is(input:not([type='radio'], [type='checkbox'], [type='color']), textarea, select):not([data-theme] *, .rounded-full) {
+  border-radius: 18px;
+}
+[data-platform][data-landing] :is(input[type='radio'], input[type='checkbox']) {
+  accent-color: var(--color-bk-terra);
+}
+
+/* Disabled buttons fade but don't hop. */
+[data-platform][data-landing] :is(.btn-main, .btn-quiet):disabled {
+  translate: none;
+  rotate: none;
+  cursor: not-allowed;
+}
+
+/* Underlined links in body copy: chocolate with a terracotta wavy underline. */
+[data-platform][data-landing] :is(p, li, span) > a.underline:not([data-theme] *) {
+  text-decoration-color: var(--color-bk-terra);
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* Choice chips (filters, collections): pills that hop on hover, like the landing page's buttons.
+   Pressing adds no extra animation. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  [data-landing] .bk-chip {
+    transition:
+      translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  [data-landing] .bk-chip:hover {
+    translate: 0 -3px;
+  }
+}
+
+/* Hero chat: messages pop in one by one, then the order card lands. Reduced motion shows them all at once. */
+@keyframes bk-msg {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+}
+@keyframes bk-order {
+  from { opacity: 0; transform: translateY(40px) rotate(4deg) scale(0.9); }
+  70% { transform: translateY(-4px) rotate(-3deg) scale(1.02); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-landing] .bk-msg {
+    animation: bk-msg 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--bk-delay, 0s);
+    transform-origin: 50% 100%;
+  }
+  [data-landing] .bk-order {
+    animation: bk-order 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--bk-delay, 0s);
+  }
+}

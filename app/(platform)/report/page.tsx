@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LandingNav } from '@/components/landing/LandingNav';
+import { WarmPage } from '@/components/landing/WarmPage';
 import { ReportForm } from '@/components/report/ReportForm';
 
 export const metadata: Metadata = { title: 'Report a problem', robots: { index: false } };
@@ -16,15 +16,14 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
   // "?shop=" is taken by the middleware's old shop redirect, so the shop comes from the page path.
   const shop = from ? /^\/s\/([a-z0-9-]{1,63})(?:\/|$)/.exec(from)?.[1] : undefined;
   return (
-    <>
-      <LandingNav />
-      <main className="mx-auto flex max-w-xl flex-col gap-6 p-6 pt-10 pb-16 text-ink">
-        <div className="space-y-2">
-          <h1 className="font-display text-4xl font-extrabold">Report a problem</h1>
-          <p className="text-ink/80">Something not working? Tell us in a few words and we&apos;ll fix it.</p>
-        </div>
-        <ReportForm from={from} shop={shop} />
-      </main>
-    </>
+    <WarmPage
+      note="something not working?"
+      title="Report a problem"
+      band="butter"
+      width="medium"
+      intro={<p>Tell us in a few words and we&apos;ll fix it.</p>}
+    >
+      <ReportForm from={from} shop={shop} />
+    </WarmPage>
   );
 }

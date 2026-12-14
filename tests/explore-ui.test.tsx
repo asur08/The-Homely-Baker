@@ -6,8 +6,8 @@ import { buildMarketplaceSummary } from '@/lib/marketplace';
 import { config as eroorConfig } from '@/tenants/eroor-demo/config';
 import { copy as eroorCopy } from '@/tenants/eroor-demo/copy';
 import { products as eroorProducts } from '@/tenants/eroor-demo/products';
-import { LandingNav } from '@/components/landing/LandingNav';
-import { FinalCta } from '@/components/landing/FinalCta';
+import { WarmNav } from '@/components/landing/WarmNav';
+import { WarmFooter } from '@/components/landing/WarmFooter';
 import { Footer } from '@/components/site/Footer';
 import { ExploreClient } from '@/components/explore/ExploreClient';
 import { BRAND_NAME } from '@/lib/brand';
@@ -89,11 +89,11 @@ describe('ExploreClient', () => {
 });
 
 describe('cross-discovery navigation links', () => {
-  it('links to /explore from LandingNav, FinalCta, and storefront Footer', () => {
+  it('links to /explore from WarmNav, WarmFooter, and storefront Footer', () => {
     render(
       <>
-        <LandingNav />
-        <FinalCta />
+        <WarmNav />
+        <WarmFooter />
         <Footer shop={eroorConfig} copy={eroorCopy} />
       </>,
     );

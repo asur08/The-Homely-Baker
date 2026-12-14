@@ -51,7 +51,7 @@ describe('where the form is linked from', () => {
   const read = (p: string) => readFileSync(p, 'utf8');
   it('shop footer, landing footer and kitchen header all link to it', () => {
     expect(read('components/site/Footer.tsx')).toContain('href={`${base}/report`}');
-    expect(read('components/landing/FinalCta.tsx')).toContain('href="/report?from=/"');
+    expect(read('components/landing/WarmFooter.tsx')).toContain('href="/report?from=/"');
     expect(read('components/kitchen/KitchenHeader.tsx')).toContain('/report?from=/s/${shop.slug}/kitchen');
   });
 });

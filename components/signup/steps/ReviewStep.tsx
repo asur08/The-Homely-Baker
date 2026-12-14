@@ -1,7 +1,7 @@
 import { formatInr, formatOperatingHours, formatTime12h } from '@/lib/format';
 import { THEME_DESIGNS } from '@/lib/themes';
 import type { SignupInput } from '@/lib/schemas';
-import { LegalLinks } from '@/components/legal/LegalPage';
+import { LegalLinks } from '@/components/legal/LegalLinks';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 

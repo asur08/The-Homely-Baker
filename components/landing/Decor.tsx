@@ -106,3 +106,6 @@ export function Eyebrow({ children, className = 'text-bk-terra' }: { children: R
 
 export const sectionTitle =
   'bk-soft font-bake text-[clamp(2.1rem,4vw,3.25rem)] leading-[1.1] font-bold tracking-[-0.01em] text-bk-ink';
+
+/** A soft white card with big round corners, the way the landing page holds things. */
+export const warmCard = 'rounded-[32px] bg-white p-6 shadow-[0_22px_44px_-26px_rgba(59,34,24,0.45)] sm:p-8';

@@ -1,33 +1,13 @@
-import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import './warm.css';
 
-// Editorial Atelier typography: Cormorant Garamond (display + italic accents),
-// Plus Jakarta Sans (clean body/UI), and JetBrains Mono (tabular prices, dates, codes).
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-platform-display',
-  display: 'swap',
-});
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-platform-sans',
-  display: 'swap',
-});
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-platform-mono',
-  display: 'swap',
-});
-
-const fontVars = [cormorant, plusJakarta, jetbrainsMono].map((f) => f.variable).join(' ');
-
-/** Shared editorial look for the landing page, explore directory, themes, sign-up, login and legal pages. */
+/**
+ * Shared warm bakery look for the landing page, explore directory, designs, sign-up, login, report
+ * and legal pages (see DESIGN.md, "Landing page"). The faces (soft Fraunces, Nunito, Caveat) are
+ * loaded in app/layout.tsx; `data-landing` turns on the round buttons and gentle motion everywhere.
+ */
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div data-platform className={`${fontVars} min-h-screen bg-paper font-sans text-sign`}>
+    <div data-platform data-landing className="min-h-screen bg-bk-cream font-cosy text-bk-ink">
       {children}
     </div>
   );

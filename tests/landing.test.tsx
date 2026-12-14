@@ -114,14 +114,11 @@ describe('landing page', () => {
     expect(heroStart.className).toContain('bk-big');
   });
 
-  it('shades the redrawn bakes instead of flat fills', () => {
-    const cake = readFileSync('components/landing/HeroCake.tsx', 'utf8');
+  it('shades the cupcake mascots instead of flat fills', () => {
     const cupcake = readFileSync('components/landing/Decor.tsx', 'utf8');
     // A darker frosting tone for the shadow side and white shines for highlights.
-    for (const art of [cake, cupcake]) {
-      expect(art).toContain('#DD7C95');
-      expect(art).toMatch(/fill="#fff"/);
-    }
+    expect(cupcake).toContain('#DD7C95');
+    expect(cupcake).toMatch(/fill="#fff"/);
   });
 
   it('speaks to every home baker, not only ones in one state', async () => {
@@ -130,11 +127,22 @@ describe('landing page', () => {
     expect(readFileSync('app/layout.tsx', 'utf8')).not.toMatch(/Kerala home bakers/);
   });
 
-  it('draws the hero cake and cookie without faces (only the cupcakes further down smile)', () => {
-    const hero = readFileSync('components/landing/HeroArt.tsx', 'utf8') + readFileSync('components/landing/HeroCake.tsx', 'utf8');
-    // The cupcake's eyes and smile use this dark colour; the hero bakes must not.
-    expect(hero).not.toContain('#2A160F');
-    expect(readFileSync('components/landing/Decor.tsx', 'utf8')).toContain('#2A160F');
+  it('shows the hero as a chat about one order that ends in a neat order card, with no app branding', async () => {
+    await renderPage();
+    const art = screen.getByRole('img', { name: /new order pops up/ });
+    expect(art.textContent).toContain('Did you see the name I sent for the cake?');
+    expect(art.textContent).toContain('Message buried');
+    expect(art.textContent).toContain('Happy Birthday Ammu');
+    expect(art.textContent).toContain('paid by UPI');
+    expect(art.textContent).not.toMatch(/WhatsApp/);
+    const hero = readFileSync('components/landing/HeroChat.tsx', 'utf8');
+    expect(hero).not.toMatch(/WhatsApp/i);
+    expect(hero).toContain('formatInr(');
+  });
+
+  it('keeps "Fresh from home ovens," together on its own line', () => {
+    const hero = readFileSync('components/landing/Hero.tsx', 'utf8');
+    expect(hero).toMatch(/<span className="block \[text-wrap:balance\]">\s*<SliceWord text="Fresh from home ovens,"/);
   });
 });
 

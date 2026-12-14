@@ -76,9 +76,9 @@ export function SignupWizard({ demo = false }: { demo?: boolean }) {
 
   if (demoDone) {
     return (
-      <div role="status" className="space-y-4 rounded-2xl bg-mint p-5">
-        <p className="font-heading text-xl font-extrabold text-sign">This is a demo: nothing was saved.</p>
-        <p className="text-sign">See what your kitchen board would look like with a few sample orders.</p>
+      <div role="status" className="space-y-4 rounded-[32px] bg-mint p-6 sm:p-8">
+        <p className="font-heading text-2xl font-bold text-sign">This is a demo: nothing was saved.</p>
+        <p className="text-bk-pine">See what your kitchen board would look like with a few sample orders.</p>
         <Link href={DEMO_KITCHEN} className={primary}>
           Open the demo kitchen
         </Link>
@@ -88,15 +88,30 @@ export function SignupWizard({ demo = false }: { demo?: boolean }) {
 
   const Step = STEPS[step];
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 rounded-[32px] bg-white p-6 shadow-[0_22px_44px_-26px_rgba(59,34,24,0.45)] sm:p-8">
       {demo && (
-        <p className="rounded-2xl bg-cinnamon/40 px-4 py-3 text-sm text-sign">
+        <p className="rounded-[20px] bg-bk-butter px-4 py-3 text-[15px] font-semibold text-bk-honey-ink">
           Demo: try the steps with sample details. Nothing you type is saved.
         </p>
       )}
-      <p className="text-xs font-semibold uppercase tracking-wide text-steel">
-        {step < REVIEW ? `Step ${step + 1} of ${STEPS.length} · ${STEP_TITLES[step]}` : 'Check and finish'}
-      </p>
+      <div>
+        <p className="font-hand text-[26px] leading-none text-bk-terra">
+          {step < REVIEW ? `step ${step + 1} of ${STEPS.length}` : 'last step'}
+        </p>
+        <p className="bk-soft mt-1 font-bake text-2xl font-bold text-bk-ink">
+          {step < REVIEW ? STEP_TITLES[step] : 'Check and finish'}
+        </p>
+        {step < REVIEW && (
+          <div className="mt-3 flex gap-1.5" aria-hidden="true">
+            {STEPS.map((_, i) => (
+              <span
+                key={i}
+                className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= step ? 'bg-bk-terra' : 'bg-bk-blush'}`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
       <div key={step} data-direction={direction} className="motion-step">
         {Step ? <Step state={state} update={update} demo={demo} /> : built && 'input' in built && <ReviewStep input={built.input} />}
       </div>
@@ -109,7 +124,7 @@ export function SignupWizard({ demo = false }: { demo?: boolean }) {
 
       <div className="flex items-center justify-between gap-3">
         {step > 0 ? (
-          <button type="button" className="font-semibold underline" onClick={() => setStep(step - 1)} disabled={sending}>
+          <button type="button" className="btn-quiet bk-small" onClick={() => setStep(step - 1)} disabled={sending}>
             Back
           </button>
         ) : (

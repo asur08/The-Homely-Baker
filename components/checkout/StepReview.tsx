@@ -9,7 +9,7 @@ import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 import type { StepHowValues } from '@/components/checkout/StepHow';
 import type { StepWhoValues } from '@/components/checkout/StepWho';
-import { LegalLinks } from '@/components/legal/LegalPage';
+import { LegalLinks } from '@/components/legal/LegalLinks';
 import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 
 interface StepReviewProps {
