@@ -31,9 +31,9 @@ export function WarmPage({ note, title, intro, aside, band = 'blush', width = 'w
     <>
       <WarmNav />
       <main>
-        <header className={`relative z-[1] ${BAND_BG[band]} px-5 pt-12 pb-10 sm:px-6 sm:pt-16 sm:pb-12`}>
-          <div className={`mx-auto flex flex-wrap items-end justify-between gap-6 ${WIDTH[width === 'narrow' ? 'medium' : width]}`}>
-            <div className="bk-in min-w-0 max-w-2xl flex-[1_1_420px]">
+        <header className={`relative z-[1] ${BAND_BG[band]} pt-12 pb-10 sm:pt-16 sm:pb-12`}>
+          <div className={`mx-auto flex flex-wrap items-end justify-between gap-6 px-5 sm:px-6 ${WIDTH[width]}`}>
+            <div className="bk-in min-w-0 max-w-3xl flex-[1_1_420px]">
               {note && <Eyebrow>{note}</Eyebrow>}
               <h1 className="bk-soft mt-2 font-bake text-[clamp(2.4rem,5vw,3.6rem)] leading-[1.05] font-bold tracking-[-0.01em] text-bk-ink">
                 {title}

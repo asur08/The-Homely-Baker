@@ -42,7 +42,7 @@ export function HeroChat() {
     <div
       role="img"
       aria-label={`A chat on a phone: a customer asks for a 1 kg eggless chocolate cake for Saturday, asks the price twice, the baker mixes up which Saturday and misses the name for the cake. Then a new order pops up from ${BRAND_NAME} with everything filled in: chocolate truffle, 1 kg, eggless, this Saturday 4 to 6 PM, pickup, Happy Birthday Ammu on the cake, and the advance paid by UPI.`}
-      className="relative mx-auto w-full max-w-[400px] pb-24 sm:pb-20"
+      className="relative mx-auto w-full max-w-[400px] pb-[150px]"
     >
       <div aria-hidden="true" className="bk-glow absolute top-6 left-1/2 aspect-square w-[440px] max-w-[110%] -translate-x-1/2 rounded-full" />
 
@@ -63,7 +63,7 @@ export function HeroChat() {
             </span>
           </div>
 
-          <ul className="flex flex-col gap-2.5 px-3 pt-3 pb-5 text-[13.5px] leading-snug text-bk-ink">
+          <ul className="flex flex-col gap-2.5 px-3 pt-3 pb-14 text-[13.5px] leading-snug text-bk-ink">
             {CHAT.map(({ from, text, time, snag }, i) => (
               <li
                 key={text}
@@ -100,9 +100,10 @@ export function HeroChat() {
           </span>
         </div>
         <p className="bk-soft mt-1.5 font-bake text-[18px] leading-tight font-bold text-bk-ink">
-          Chocolate truffle · 1 kg · eggless
+          Chocolate truffle cake
         </p>
-        <p className="mt-1 text-[13px] text-bk-cocoa">This Saturday · 4 to 6 PM · pickup</p>
+        <p className="mt-1 text-[13px] text-bk-cocoa">1 kg · eggless · pickup</p>
+        <p className="text-[13px] text-bk-cocoa">This Saturday · 4 to 6 PM</p>
         <p className="text-[13px] text-bk-cocoa">On the cake: &ldquo;Happy Birthday Ammu&rdquo;</p>
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-bk-mint px-3 py-1 text-[12.5px] font-extrabold text-bk-mint-ink">
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
