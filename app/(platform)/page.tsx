@@ -1,6 +1,8 @@
 import { isLiveMode } from '@/lib/repo';
-import { LandingNav } from '@/components/landing/LandingNav';
+import { WarmNav } from '@/components/landing/WarmNav';
+import { Sprinkles } from '@/components/landing/Decor';
 import { Hero } from '@/components/landing/Hero';
+import { ProofStrip } from '@/components/landing/ProofStrip';
 import { ChatLosses } from '@/components/landing/ChatLosses';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { CustomerView } from '@/components/landing/CustomerView';
@@ -8,10 +10,10 @@ import { DesignShelf } from '@/components/landing/DesignShelf';
 import { BakerSide } from '@/components/landing/BakerSide';
 import { Pricing } from '@/components/landing/Pricing';
 import { Faq } from '@/components/landing/Faq';
-import { FinalCta } from '@/components/landing/FinalCta';
+import { WarmFooter } from '@/components/landing/WarmFooter';
 
 /**
- * The platform's landing page, for Kerala home bakers (see DESIGN.md for the look).
+ * The platform's landing page for home bakers, in its own warm, rounded look (see DESIGN.md, "Landing page").
  * Sample-shop links only appear in demo mode, where the sample shops exist.
  */
 export default function PlatformPage() {
@@ -20,9 +22,13 @@ export default function PlatformPage() {
   const sampleHref = demo ? '/s/eroor-demo/menu?category=cakes&product=signature-celebration-cake' : null;
 
   return (
-    <main data-landing className="min-h-screen bg-paper font-sans text-sign antialiased">
-      <LandingNav />
-      <Hero sampleHref={sampleHref} />
+    <main data-landing className="min-h-screen bg-bk-cream font-cosy text-bk-ink antialiased">
+      <WarmNav />
+      <div className="relative overflow-hidden">
+        <Sprinkles />
+        <Hero sampleHref={sampleHref} />
+      </div>
+      <ProofStrip />
       <ChatLosses />
       <HowItWorks />
       <CustomerView sampleHref={sampleHref} />
@@ -30,7 +36,7 @@ export default function PlatformPage() {
       <BakerSide />
       <Pricing />
       <Faq />
-      <FinalCta />
+      <WarmFooter />
     </main>
   );
 }

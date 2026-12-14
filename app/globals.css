@@ -425,3 +425,271 @@ body {
     transform: scale(0.97);
   }
 }
+
+/* ---------------- Landing page: the warm bakery look (see DESIGN.md, "Landing page") ----------------
+   Rounded shapes, frosting colours and small drawn bakes. Only the landing page (`[data-landing]`)
+   uses these; sign-up, login, designs and the other platform pages keep the editorial look above.
+   Buttons bounce and tilt on hover but do nothing extra when pressed. With reduced motion,
+   nothing moves at all. */
+@theme static {
+  --color-bk-cream: #FFF8EF;      /* page ground */
+  --color-bk-ink: #3B2218;        /* chocolate ink (13.9:1 on cream) */
+  --color-bk-cocoa: #5A3A2E;      /* body copy (9.6:1 on cream) */
+  --color-bk-umber: #6B4A3C;      /* small print (7.5:1 on cream) */
+  --color-bk-terra: #B5462E;      /* main action (5.4:1 with white) */
+  --color-bk-terra-deep: #7A2E1D; /* button ledge */
+  --color-bk-pink: #F4A6B8;       /* frosting */
+  --color-bk-blush: #FDE7EC;      /* "how it works" band */
+  --color-bk-butter: #FFF1C9;     /* designs band */
+  --color-bk-mint: #DFF0E7;       /* pricing band */
+  --color-bk-pine: #2F4A3C;       /* copy on mint (8.2:1) */
+  --color-bk-cherry: #C8323C;
+  --color-bk-sky: #9DB7E8;
+  --color-bk-honey: #F6D58E;
+  --color-bk-honey-deep: #C99A2E;
+  --color-bk-crust: #E9B872;
+  --color-bk-peach: #FCE3D6;
+  --color-bk-pistachio: #8FC7B0;
+  --color-bk-sugar: #FFF3D6;      /* light text on chocolate (13.3:1) */
+  --color-bk-rose-tint: #FDE2E7;
+  --color-bk-rose-ink: #8A2238;   /* 7.3:1 on rose tint */
+  --color-bk-honey-ink: #7A5200;  /* 6.2:1 on butter */
+  --color-bk-mint-ink: #1F5A3E;   /* 6.9:1 on mint */
+}
+
+@theme inline {
+  --font-bake: var(--font-landing-display), ui-serif, Georgia, serif;
+  --font-cosy: var(--font-landing-sans), ui-rounded, system-ui, sans-serif;
+  --font-hand: var(--font-landing-hand), 'Comic Sans MS', cursive;
+}
+
+[data-landing] {
+  background: var(--color-bk-cream);
+  color: var(--color-bk-ink);
+}
+[data-landing] .bk-soft {
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+[data-landing] .bk-soft-xl {
+  font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+}
+
+/* Buttons: round, with a small ledge underneath. The base .btn-main/.btn-quiet press effect is switched off here. */
+[data-landing] :is(.btn-main, .btn-quiet) {
+  min-height: 3.25rem;
+  border-radius: 999px;
+  padding-inline: 1.6rem;
+  font-family: var(--font-cosy);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  overflow: visible;
+}
+[data-landing] .btn-main {
+  background: var(--color-bk-terra);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--color-bk-terra-deep);
+}
+[data-landing] .btn-main:hover {
+  background: #A63E28;
+}
+[data-landing] .btn-quiet {
+  border: 2.5px solid var(--color-bk-ink);
+  background: #fff;
+  color: var(--color-bk-ink);
+}
+[data-landing] .btn-quiet:hover {
+  border-color: var(--color-bk-ink);
+  background: var(--color-bk-blush);
+}
+[data-landing] .btn-main.bk-honey {
+  background: var(--color-bk-honey);
+  color: var(--color-bk-ink);
+  box-shadow: 0 4px 0 var(--color-bk-honey-deep);
+}
+[data-landing] .btn-main.bk-honey:hover {
+  background: #F2CB72;
+}
+[data-landing] :is(.btn-main, .btn-quiet).bk-small {
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  font-size: 0.95rem;
+}
+[data-landing] :is(.btn-main, .btn-quiet):active {
+  transform: none;
+}
+
+@keyframes bk-fall {
+  from { transform: translateY(-40px) rotate(0deg); }
+  to { transform: translateY(820px) rotate(540deg); }
+}
+@keyframes bk-slice {
+  0%, 30%, 100% { transform: translate(0, 0); }
+  45%, 80% { transform: translate(7px, -7px); }
+}
+@keyframes bk-steam {
+  0% { transform: translateY(10px); opacity: 0; }
+  40% { opacity: 0.75; }
+  100% { transform: translateY(-36px); opacity: 0; }
+}
+@keyframes bk-flame {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.82, 1.14); }
+}
+@keyframes bk-bob {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-12px) rotate(6deg); }
+}
+@keyframes bk-pop {
+  0%, 10% { transform: translateY(24px) scale(0.7); opacity: 0; }
+  18%, 86% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-10px) scale(1); opacity: 0; }
+}
+@keyframes bk-pipe {
+  0% { stroke-dashoffset: 460; }
+  45%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes bk-in {
+  from { opacity: 0; transform: translateY(30px); }
+}
+@keyframes bk-wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes bk-rise {
+  from { opacity: 0; transform: translateY(60px) scale(0.94); }
+}
+@keyframes bk-wave {
+  from { transform: scaleY(0.15); }
+}
+@keyframes bk-bounce {
+  0% { opacity: 0; transform: translateY(-6px); }
+  60% { opacity: 1; transform: translateY(2px); }
+}
+
+[data-landing] .bk-wave {
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-landing] .bk-in {
+    animation: bk-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--bk-delay, 0s);
+  }
+  [data-landing] .bk-sprinkle {
+    animation: bk-fall var(--bk-dur, 10s) linear infinite;
+    animation-delay: var(--bk-delay, 0s);
+  }
+  [data-landing] .bk-slice {
+    animation: bk-slice 4s ease-in-out infinite;
+  }
+  [data-landing] .bk-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: bk-flame 0.9s ease-in-out infinite;
+  }
+  [data-landing] .bk-steam {
+    animation: bk-steam 3s ease-out infinite;
+    animation-delay: var(--bk-delay, 0s);
+  }
+  [data-landing] .bk-bob {
+    animation: bk-bob 3.4s ease-in-out infinite;
+  }
+  [data-landing] .bk-pop {
+    transform-origin: 80% 100%;
+    animation: bk-pop 6s ease-in-out infinite;
+  }
+  [data-landing] .bk-pipe {
+    stroke-dasharray: 460;
+    animation: bk-pipe 5s ease-in-out infinite;
+  }
+  [data-landing] .bk-wiggle {
+    animation: bk-wiggle var(--bk-dur, 2.6s) ease-in-out infinite;
+  }
+  [data-landing] .bk-answer {
+    animation: bk-bounce 0.45s ease-out;
+  }
+
+  /* Hover: a springy hop and tilt. Pointer devices only, so nothing sticks on phones. */
+  @media (hover: hover) and (pointer: fine) {
+    [data-landing] :is(.btn-main, .btn-quiet, .bk-hop) {
+      transition:
+        translate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        rotate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease;
+    }
+    [data-landing] :is(.btn-main, .btn-quiet):hover {
+      translate: 0 -4px;
+      rotate: -1.5deg;
+    }
+    [data-landing] :is(.btn-main, .btn-quiet) svg {
+      transition: translate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    [data-landing] :is(.btn-main, .btn-quiet):hover svg {
+      translate: 0 -3px;
+      rotate: 12deg;
+    }
+    [data-landing] .bk-link {
+      transition: translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+    }
+    [data-landing] .bk-link:hover {
+      translate: 0 -3px;
+    }
+    [data-landing] .bk-card {
+      transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.35s ease;
+    }
+    [data-landing] .bk-card:hover {
+      translate: 0 -8px;
+      rotate: -0.8deg;
+    }
+    [data-landing] .bk-mac {
+      transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.3s ease;
+    }
+    [data-landing] button:hover > .bk-mac {
+      rotate: -14deg;
+      scale: 1.12;
+    }
+    [data-landing] .bk-pill {
+      transition: translate 0.25s ease, background-color 0.25s ease;
+    }
+    [data-landing] .bk-pill:hover {
+      translate: 0 -3px;
+    }
+    [data-landing] .bk-faq {
+      transition: translate 0.25s ease;
+    }
+    [data-landing] .bk-faq:hover {
+      translate: 4px 0;
+    }
+    [data-landing] .bk-plus {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+}
+
+/* Sections rise in and wavy edges swell as they scroll into view (where the browser supports it). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-landing] .bk-rise {
+      animation: bk-rise ease-out backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    [data-landing] .bk-wave {
+      animation: bk-wave linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-landing] *,
+  [data-landing] *::before,
+  [data-landing] *::after {
+    animation: none !important;
+  }
+  [data-landing] .bk-sprinkle {
+    display: none;
+  }
+}

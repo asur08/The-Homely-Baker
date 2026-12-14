@@ -85,14 +85,12 @@ describe('L1: a person to talk to', () => {
 });
 
 describe('L4 and L5: the product in the hero', () => {
-  it('shows both chat bubbles at once and the order page before the new order', async () => {
+  it('shows a new order arriving in the hero and the order page further down', async () => {
     await renderLanding();
-    const chat = screen.getByTestId('hero-chat');
-    const bubbles = chat.querySelectorAll('[data-bubble]');
-    expect(bubbles).toHaveLength(2);
-    bubbles.forEach((b) => expect(b.className).not.toMatch(/hero-step/));
-    const phone = chat.querySelector('img');
-    expect(phone?.getAttribute('alt')).toMatch(/order page/i);
+    const hero = screen.getByRole('img', { name: /new order pops up/ });
+    expect(hero.textContent).toMatch(/Chocolate truffle · 1 kg/);
+    expect(hero.textContent).toMatch(/Happy Birthday Ammu/);
+    expect(screen.getByRole('img', { name: /order page on a phone/i })).toBeTruthy();
   });
 });
 

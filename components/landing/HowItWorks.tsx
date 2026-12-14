@@ -1,99 +1,97 @@
-import { BellRing, ClipboardList, MessageCircle } from 'lucide-react';
-import { InstagramIcon } from '@/components/ui/BrandIcons';
-import { BentoGrid, BentoGridItem } from '@/components/ui/BentoGrid';
+import type { CSSProperties, ReactNode } from 'react';
 import { sampleOrderLink } from '@/lib/brand';
+import { Cupcake, Eyebrow, Wave, sectionTitle } from '@/components/landing/Decor';
 
-/** Three architectural steps from sign-up to first confirmed order using re-skinned BentoGrid. */
+const ink = 'var(--color-bk-ink)';
+
+const STEPS: { title: string; body: string; tint: string; icon: ReactNode }[] = [
+  {
+    title: 'Set up your shop in about 5 minutes',
+    body: 'Add your shop name, WhatsApp number, UPI ID, notice days and your first items (up to 10 to start).',
+    tint: 'bg-bk-butter',
+    icon: (
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="h-[38px] w-[38px]" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round">
+        <rect x="12" y="18" width="24" height="12" rx="6" fill="var(--color-bk-crust)" />
+        <path d="M4 24 L12 24 M36 24 L44 24" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Share your link where customers already are',
+    body: 'Add it to your Instagram bio and send it in WhatsApp replies. Customers order without downloading anything.',
+    tint: 'bg-bk-mint',
+    icon: (
+      <svg viewBox="0 0 48 48" aria-hidden="true" className="h-9 w-9" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="14" y="4" width="20" height="40" rx="6" fill="#fff" />
+        <path d="M21 38 L27 38" />
+        <path d="M19 16 Q24 22 29 16" stroke="var(--color-bk-terra)" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Orders land on your board with a ding',
+    body: 'Each one arrives with the date, slot, flavour and message filled in. Mark it paid, baking or ready.',
+    tint: 'bg-bk-rose-tint',
+    icon: (
+      <svg
+        viewBox="0 0 48 48"
+        aria-hidden="true"
+        className="bk-wiggle h-9 w-9 origin-[50%_10%]"
+        style={{ '--bk-dur': '1.2s' } as CSSProperties}
+        fill="none"
+        stroke={ink}
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 34 C12 20 14 10 24 10 C34 10 36 20 36 34 Z" fill="var(--color-bk-honey)" />
+        <path d="M8 34 L40 34" />
+        <path d="M20 40 Q24 44 28 40" />
+      </svg>
+    ),
+  },
+];
+
+/** Three rounded step cards on a blush band, with a wiggling cupcake. */
 export function HowItWorks() {
   const link = sampleOrderLink();
 
   return (
-    <section className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 lg:py-28">
-      <div className="hairline-draw mb-8 h-px w-full bg-sign/15" aria-hidden="true" />
-      <div className="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="max-w-[42rem]">
-          <p className="font-mono text-[11px] tracking-[0.14em] text-steel uppercase">
-            02 · Workflow Architecture
-          </p>
-          <h2 className="font-heading mt-3 text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.02em] text-sign sm:text-[2.75rem]">
-            From sign-up to your first order in <em className="font-normal italic text-sienna">three steps</em>
-          </h2>
+    <>
+      <Wave from="cream" to="blush" />
+      <section className="relative z-[1] bg-bk-blush px-5 pt-[70px] pb-[90px] sm:px-6">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="bk-rise flex min-w-0 flex-[1_1_480px] flex-col gap-2.5">
+              <Eyebrow>how it works</Eyebrow>
+              <h2 className={sectionTitle}>From sign-up to your first order in three easy steps</h2>
+            </div>
+            <Cupcake className="w-[110px]" />
+          </div>
+
+          <ol className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+            {STEPS.map(({ title, body, tint, icon }, idx) => (
+              <li
+                key={title}
+                className="bk-rise bk-card flex flex-col gap-3.5 rounded-[32px] border-[2.5px] border-bk-ink bg-white p-7 shadow-[0_6px_0_var(--color-bk-ink)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`flex h-16 w-16 items-center justify-center rounded-full ${tint}`}>{icon}</span>
+                  <span className="font-hand text-[30px] leading-none text-bk-terra">step {idx + 1}</span>
+                </div>
+                <h3 className="bk-soft font-bake text-2xl leading-tight font-semibold">{title}</h3>
+                <p className="text-base leading-[1.6] text-bk-cocoa">{body}</p>
+                {idx === 1 && (
+                  <p className="self-start rounded-full bg-bk-rose-tint px-3.5 py-2 text-sm font-extrabold break-all text-bk-rose-ink">
+                    {link}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
-        <p className="max-w-[22rem] text-sm leading-relaxed text-steel">
-          No spreadsheets, no DM chasing. Every pre-order lands with slot, plaque text, and UPI advance ready.
-        </p>
-      </div>
-
-      <BentoGrid className="reveal mt-10">
-        <BentoGridItem
-          indexLabel="Step 01"
-          icon={<ClipboardList className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />}
-          title="Set up your shop in about 5 minutes"
-          description="Add your shop name, WhatsApp number, UPI ID, notice days and your first items (up to 10 to start)."
-          footerLabel="Setup time · ~5 min"
-          header={
-            <div className="space-y-1.5 text-xs">
-              {['Shop name', 'WhatsApp number', 'UPI ID', 'Notice days'].map((field) => (
-                <div
-                  key={field}
-                  className="flex items-center justify-between rounded border border-sign/12 bg-paper px-3 py-2 font-mono text-steel"
-                >
-                  <span>{field}</span>
-                  <span className="text-[10px] tracking-[0.1em] uppercase opacity-60">Required</span>
-                </div>
-              ))}
-            </div>
-          }
-        />
-
-        <BentoGridItem
-          indexLabel="Step 02"
-          icon={<MessageCircle className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />}
-          title="Put your link where customers already are"
-          description="Add it to your Instagram bio and send it in WhatsApp replies. Customers order without downloading anything."
-          footerLabel="Zero app downloads"
-          header={
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2.5 rounded border border-sign/12 bg-paper px-3 py-2.5">
-                <InstagramIcon className="h-4 w-4 shrink-0 text-sienna" />
-                <span className="truncate font-mono font-medium text-sienna">{link}</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded border border-sign/12 bg-paper px-3 py-2.5">
-                <MessageCircle className="h-4 w-4 shrink-0 text-sienna" aria-hidden="true" />
-                <span className="truncate text-steel">Order here: {link}</span>
-              </div>
-            </div>
-          }
-        />
-
-        <BentoGridItem
-          indexLabel="Step 03"
-          icon={<BellRing className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />}
-          title="Orders land on your board with a sound"
-          description="Each one arrives with the date, slot, flavour and message filled in. Mark it paid, baking or ready."
-          footerLabel="Live IST bake schedule"
-          header={
-            <div className="space-y-1.5 text-xs">
-              {[
-                ['Sat · 4–6 PM', 'Chocolate truffle', true],
-                ['Sat · 6–8 PM', 'Plum cake', false],
-                ['Sun · 10–12 AM', 'Brownie box', false],
-              ].map(([when, what, fresh]) => (
-                <div
-                  key={String(when)}
-                  className="flex items-center justify-between gap-2 rounded border border-sign/12 bg-paper px-3 py-2"
-                >
-                  <span className="truncate">
-                    <span className="font-mono font-medium text-sign tabular-nums">{when}</span>{' '}
-                    <span className="text-steel">{what}</span>
-                  </span>
-                  {fresh && <BellRing className="h-3.5 w-3.5 shrink-0 text-sienna" aria-label="New" />}
-                </div>
-              ))}
-            </div>
-          }
-        />
-      </BentoGrid>
-    </section>
+      </section>
+      <Wave from="blush" to="cream" />
+    </>
   );
 }

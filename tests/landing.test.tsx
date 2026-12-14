@@ -59,11 +59,11 @@ describe('landing page', () => {
 
   it('leads with the promise and one main action', async () => {
     await renderPage();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/out of the chat and into one link/);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fresh from home ovens, into one link');
     const starts = screen.getAllByRole('link', { name: 'Start free' });
     expect(starts.length).toBeGreaterThanOrEqual(3);
     for (const link of starts) expect(link.getAttribute('href')).toBe('/signup');
-    expect(screen.getByRole('img', { name: /order link yourshop\./ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /new order pops up/ })).toBeTruthy();
   });
 
   it('shows clear pricing tiers without bracket placeholders or commission claims', async () => {
@@ -90,21 +90,48 @@ describe('landing page', () => {
     expect(screen.getByRole('link', { name: 'See all twelve designs' }).getAttribute('href')).toBe('/themes');
   });
 
-  it('lets a baker pick a design specimen, which pops in its own motion feel', async () => {
+  it('lets a baker pick a design from the tray of macarons', async () => {
     await renderPage();
     const rose = screen.getByRole('button', { name: 'Damask Rose, Playful' });
     expect(rose.getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(rose);
     expect(rose.getAttribute('aria-pressed')).toBe('true');
-    expect(rose.style.getPropertyValue('--motion-press')).toBe('0.96');
-    expect(rose.querySelector('.motion-pop-soft')).not.toBeNull();
     expect(screen.getByText(/Blush parchment/)).toBeTruthy();
+    expect(screen.getByText('Fun and playful')).toBeTruthy();
   });
 
-  it('replays the hero chat on request', async () => {
-    await renderPage();
-    const before = screen.getByTestId('hero-chat');
-    fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
-    expect(screen.getByTestId('hero-chat')).not.toBe(before);
+  it('speaks to every home baker, not only ones in one state', async () => {
+    const { container } = await renderPage();
+    expect(container.textContent).not.toMatch(/Kerala/);
+    expect(readFileSync('app/layout.tsx', 'utf8')).not.toMatch(/Kerala home bakers/);
+  });
+
+  it('draws the hero cake and cookie without faces (only the cupcakes further down smile)', () => {
+    const hero = readFileSync('components/landing/HeroArt.tsx', 'utf8');
+    // The cupcake's eyes and smile use this dark colour; the hero bakes must not.
+    expect(hero).not.toContain('#2A160F');
+    expect(readFileSync('components/landing/Decor.tsx', 'utf8')).toContain('#2A160F');
+  });
+});
+
+describe('landing page motion', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  const landing = css.slice(css.indexOf('Landing page: the warm bakery look'));
+
+  it('bounces buttons on hover but adds nothing when they are pressed', () => {
+    expect(landing).toMatch(/\[data-landing\] :is\(\.btn-main, \.btn-quiet\):active \{\s*transform: none;/);
+    expect(landing).toMatch(/:is\(\.btn-main, \.btn-quiet\):hover \{\s*translate: 0 -4px;\s*rotate: -1\.5deg;/);
+    expect(landing).not.toMatch(/:active[^{]*\{[^}]*(scale|translate|rotate)\s*:/);
+  });
+
+  it('keeps every movement behind the reduced-motion preference', () => {
+    const reduce = landing.slice(landing.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduce).toMatch(/animation: none !important/);
+    expect(reduce).toMatch(/\.bk-sprinkle \{\s*display: none;/);
+    const before = landing.slice(0, landing.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    // Every animation that runs is declared inside a no-preference block.
+    for (const block of before.split('@media (prefers-reduced-motion: no-preference)').slice(0, 1)) {
+      expect(block).not.toMatch(/animation:\s*bk-/);
+    }
   });
 });

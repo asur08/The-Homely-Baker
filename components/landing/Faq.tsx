@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { BRAND_NAME } from '@/lib/brand';
 import { WhatsAppContact } from '@/components/landing/WhatsAppContact';
+import { Eyebrow, sectionTitle } from '@/components/landing/Decor';
 
 const QUESTIONS = [
   {
@@ -27,61 +28,51 @@ const QUESTIONS = [
   },
 ];
 
-/** Editorial hairline FAQ accordion with explicit aria-expanded state. */
+/** Rounded question pills that open one at a time, with a person to ask at the end. */
 export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 lg:py-28">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-        <div>
-          <p className="font-mono text-[11px] tracking-[0.14em] text-steel uppercase">
-            07 · Common Questions
-          </p>
-          <h2 className="font-heading mt-3 text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.02em] text-sign sm:text-[2.75rem]">
-            Questions bakers <em className="font-normal italic text-sienna">ask</em>
-          </h2>
-        </div>
+    <section className="relative z-[1] mx-auto flex max-w-[900px] flex-col gap-6 px-5 pt-20 pb-10 sm:px-6">
+      <div className="bk-rise flex flex-col items-center gap-2 text-center">
+        <Eyebrow>questions bakers ask</Eyebrow>
+        <h2 className={sectionTitle}>Good questions, warm answers</h2>
+      </div>
 
-        <div>
-          <div className="divide-y divide-sign/15 border-y border-sign/15">
-            {QUESTIONS.map(({ q, a }, idx) => {
-              const isOpen = openIndex === idx;
-              const panelId = `faq-panel-${idx}`;
-              const buttonId = `faq-button-${idx}`;
-              return (
-                <div key={q} className="py-1">
-                  <button
-                    id={buttonId}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
-                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 py-4 text-left font-heading text-xl font-semibold text-sign transition-colors hover:text-sienna"
-                  >
-                    <span>{q}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`font-mono text-xl leading-none text-brass transition-transform duration-200 ${isOpen ? 'rotate-45' : ''}`}
-                    >
-                      +
-                    </span>
-                  </button>
-                  <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
-                    <p className="max-w-[65ch] pb-5 text-[15.5px] leading-[1.6] text-steel">{a}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="pt-8">
-            <p className="text-[15.5px] text-steel">Another question? Ask the person who built it.</p>
-            <div className="mt-3">
-              <WhatsAppContact variant="block" />
+      <div className="flex flex-col gap-4">
+        {QUESTIONS.map(({ q, a }, idx) => {
+          const isOpen = openIndex === idx;
+          const panelId = `faq-panel-${idx}`;
+          const buttonId = `faq-button-${idx}`;
+          return (
+            <div key={q} className="bk-faq rounded-[28px] border-[2.5px] border-bk-ink bg-white px-6 py-1">
+              <button
+                id={buttonId}
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
+                className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-lg font-extrabold text-bk-ink"
+              >
+                <span>{q}</span>
+                <span
+                  aria-hidden="true"
+                  className={`bk-plus text-2xl leading-none text-bk-terra ${isOpen ? '[transform:rotate(45deg)]' : ''}`}
+                >
+                  +
+                </span>
+              </button>
+              <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
+                <p className="bk-answer max-w-[65ch] pb-5 text-base leading-[1.6] text-bk-cocoa">{a}</p>
+              </div>
             </div>
-          </div>
-        </div>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-col items-center gap-3 pt-4 text-center">
+        <p className="text-base font-bold text-bk-cocoa">Another question? Ask the person who built it.</p>
+        <WhatsAppContact variant="block" />
       </div>
     </section>
   );

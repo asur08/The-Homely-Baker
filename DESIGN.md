@@ -1,6 +1,6 @@
 # DESIGN.md — the platform's own pages
 
-Covers the platform pages bakers and customers see (landing page, `/explore`, `/themes`, `/signup`, `/login`, legal). Each **shop** uses its own curated preset from `lib/themes.ts` (12 designs). The brand name lives exclusively in `lib/brand.ts` (`BRAND_NAME`, `brandDomain()`).
+Covers the platform pages bakers and customers see (`/explore`, `/themes`, `/signup`, `/login`, legal). The landing page (`/`) has its own warm look, described at the end under "Landing page". Each **shop** uses its own curated preset from `lib/themes.ts` (12 designs). The brand name lives exclusively in `lib/brand.ts` (`BRAND_NAME`, `brandDomain()`).
 
 ## Direction: Ecru, Espresso & Burnished Brass
 
@@ -34,3 +34,14 @@ Inspired by editorial culinary ateliers (Tartine, Poilâne, Aesop, Monocle): war
 - Surfaces separate via `1px` hairline borders (`sign/12`) and tonal contrast rather than heavy drop shadows.
 - **Transitions (`/emil-design-eng` + `/apple-design`):** Custom `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`), instant `:active { transform: scale(0.97) }` press feedback, sliding sheen on primary buttons, hairline rule draws, `clip-path` page/tab transitions, and `1:1` swipeable mobile bottom sheets (`SwipeSheet`).
 - Reduced motion (`prefers-reduced-motion: reduce`) disables transforms/drags and preserves quick `120ms` opacity/color fades.
+
+## Landing page: warm, rounded and friendly
+
+The landing page (`app/(platform)/page.tsx`, everything under `[data-landing]`) is the one place that leaves the editorial look above. Baking is about happy, casual memories, so the page is round and cheerful rather than formal: frosting colours, wavy band edges, chunky outlines with a small "ledge" shadow, and little drawn bakes. The other platform pages keep the editorial look for now.
+
+- **Colour** (`bk-*` tokens in `app/globals.css`): cream `#FFF8EF` ground, chocolate ink `#3B2218` (13.9:1), cocoa body copy `#5A3A2E` (9.6:1), terracotta action `#B5462E` (5.4:1 with white), and frosting bands in blush `#FDE7EC`, butter `#FFF1C9` and mint `#DFF0E7`. Small coloured labels use a dark ink of their own tint (all above 6:1). Pink, honey, sky, cherry and pistachio are for drawings only, never for text.
+- **Type:** soft Fraunces (`font-bake`, with the `SOFT` and `WONK` axes on, `.bk-soft`) for headings, rounded Nunito (`font-cosy`) for reading and buttons, and Caveat (`font-hand`) for the small handwritten labels above section titles. The "o" in the wordmark and the headline is a cake with a slice lifting out (`components/landing/CakeSlice.tsx`); screen readers still hear the letter.
+- **Shape:** pill buttons, 26–48px card corners, `2.5px` chocolate outlines with a solid `0 5–6px 0` shadow underneath, wavy edges between bands (`Wave`).
+- **Drawings:** a cake on a stand, a glass of chai and a cookie in the hero, with **no faces** on them. Only the cupcake mascots and the cake on the drawn order page smile. No photos.
+- **Motion:** the page and its sections slide in as they load and scroll into view, sprinkles drift down behind the first screen, and the wavy edges swell into place. Buttons hop and tilt a little on hover (pointer devices only). Pressing a button adds no extra animation. With reduced motion turned on, nothing moves and the sprinkles are hidden.
+- `.btn-main` and `.btn-quiet` keep their names on the landing page, so the rest of the code and tests stay the same; `[data-landing]` restyles them as round, friendly buttons.

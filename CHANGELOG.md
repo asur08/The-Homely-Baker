@@ -2,6 +2,15 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## [Warm landing page] — 2026-12-14
+
+- The landing page now has a warm, rounded, friendly look instead of the formal editorial one (`DESIGN.md`, "Landing page"): frosting-coloured bands with wavy edges, a cake-slice "o" in the wordmark and headline, drawn bakes in the hero (no faces), smiling cupcakes, a tray of macarons for the 12 designs and pricing as cake boxes with bows.
+- New headline "Fresh from home ovens, into one link" and friendlier section titles; the wording of paragraphs, answers, buttons and links is unchanged.
+- No longer says "for Kerala home bakers", including the page title.
+- Motion: page and section slide-ins, scroll-driven rises and wave edges, falling sprinkles and springy hover on buttons and cards. No extra animation when a button is pressed (also removed the pop when picking a design). Reduced motion turns all of it off.
+- Fonts for the landing page (Fraunces with soft axes, Nunito, Caveat) load only when used.
+- The sign-up, login, designs, explore and legal pages are unchanged. Removed the old hero chat, phone frame and photo fade parts that only the old landing page used.
+
 ## 2026-12-11 · Full browser check fixes
 
 - Shop home pages no longer scroll sideways on desktop: the pinned "How it works" section keeps its side margins on a wrapper, so GSAP pins it at the right width.

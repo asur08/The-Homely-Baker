@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import {
   Bodoni_Moda,
   Bricolage_Grotesque,
+  Caveat,
   Cormorant_Garamond,
   DM_Sans,
   DM_Serif_Display,
@@ -13,6 +14,7 @@ import {
   Libre_Baskerville,
   Lora,
   Manrope,
+  Nunito,
   Outfit,
   Playfair_Display,
   Plus_Jakarta_Sans,
@@ -78,6 +80,19 @@ const manrope = Manrope({ subsets: ['latin'], display: 'swap', preload: false, v
 const dmSans = DM_Sans({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-dm-sans' });
 const inter = Inter({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-inter' });
 
+// The landing page's warm faces (see DESIGN.md, "Landing page"): soft Fraunces for headings,
+// rounded Nunito for reading and Caveat for the handwritten notes.
+const frauncesSoft = Fraunces({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  axes: ['SOFT', 'WONK', 'opsz'],
+  style: ['normal', 'italic'],
+  variable: '--font-landing-display',
+});
+const nunito = Nunito({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-landing-sans' });
+const caveat = Caveat({ subsets: ['latin'], display: 'swap', preload: false, weight: '600', variable: '--font-landing-hand' });
+
 const fontVariables = [
   cormorant,
   gloock,
@@ -97,12 +112,15 @@ const fontVariables = [
   manrope,
   dmSans,
   inter,
+  frauncesSoft,
+  nunito,
+  caveat,
 ]
   .map((f) => f.variable)
   .join(' ');
 
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} — order links for Kerala home bakers`,
+  title: `${BRAND_NAME} — one order link for home bakers`,
   description:
     'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.',
 };

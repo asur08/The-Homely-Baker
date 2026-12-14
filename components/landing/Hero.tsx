@@ -1,51 +1,63 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { sampleOrderLink } from '@/lib/brand';
-import { HeroChat } from '@/components/landing/HeroChat';
+import { SliceWord } from '@/components/landing/CakeSlice';
+import { HeroArt } from '@/components/landing/HeroArt';
 
-/** First screen: editorial serif headline, single primary CTA, and the live order ledger. */
+const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
+
+/** First screen: the promise with its piped-icing underline, two buttons and the drawn bakes. */
 export function Hero({ sampleHref }: { sampleHref: string | null }) {
   return (
-    <section className="paper-grain relative border-b border-sign/12">
-      <div className="mx-auto grid max-w-[1160px] items-center gap-12 px-5 pt-10 pb-20 sm:px-8 lg:grid-cols-[1.06fr_1fr] lg:gap-16 lg:pt-16 lg:pb-28">
-        <div>
-          <p className="inline-flex items-center gap-2.5 border border-sign/15 bg-ivory px-3 py-1 font-mono text-[11px] font-medium tracking-[0.14em] text-steel uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-sienna" aria-hidden="true" />
-            <span>Kochi Home Bakeries · Pre-Order Ledger</span>
-          </p>
-
-          <h1 className="font-heading mt-6 text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.025em] text-sign sm:text-[3.75rem] lg:text-[4.35rem]">
-            Your cake orders, <em className="font-normal italic text-sienna">out of the chat</em> and into one link
-          </h1>
-
-          <p className="mt-6 max-w-[34rem] text-[16px] leading-[1.62] text-steel sm:text-[17px]">
-            Customers pick a date and choose the cake. You get every order on one board, with the date, flavour and
-            message already filled in, and they pay the advance by UPI once you confirm.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <Link href="/signup" className="btn-main group">
-              <span>Start free</span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5"
-                aria-hidden="true"
+    <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-5 pt-6 pb-16 sm:px-6 lg:pt-9 lg:pb-[70px]">
+      <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-[22px]">
+        <h1
+          className="bk-in bk-soft-xl font-bake text-[clamp(2.9rem,5.6vw,4.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink"
+          style={delay(0.12)}
+        >
+          <SliceWord text="Fresh from home ovens," after="from h" sprinkles />{' '}
+          <span className="relative inline-block text-bk-terra italic">
+            into one link
+            <svg
+              viewBox="0 0 440 30"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+              className="absolute -bottom-3.5 left-0 h-[22px] w-full overflow-visible"
+            >
+              <path
+                className="bk-pipe"
+                d="M4 18 C40 4 70 28 108 14 C146 2 176 28 216 14 C256 2 286 28 326 14 C366 2 396 26 436 12"
+                fill="none"
+                stroke="var(--color-bk-pink)"
+                strokeWidth="9"
+                strokeLinecap="round"
               />
-            </Link>
-            <Link href={sampleHref ?? '/themes'} className="btn-quiet">
-              {sampleHref ? 'See a sample order page' : 'See the shop designs'}
-            </Link>
-          </div>
+            </svg>
+          </span>
+        </h1>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-sign/12 pt-5 font-mono text-xs text-steel">
-            <span>Free to start</span>
-            <span aria-hidden="true" className="text-brass">·</span>
-            <span>0% commission</span>
-            <span aria-hidden="true" className="text-brass">·</span>
-            <span>No app download</span>
-          </div>
+        <p className="bk-in mt-1.5 max-w-[520px] text-lg leading-[1.6] text-bk-cocoa sm:text-[19px]" style={delay(0.22)}>
+          Customers pick a date and choose the cake. You get every order on one board, with the date, flavour and
+          message already filled in, and they pay the advance by UPI once you confirm.
+        </p>
+
+        <div className="bk-in flex flex-wrap items-center gap-3.5" style={delay(0.32)}>
+          <Link href="/signup" className="btn-main">
+            <span>Start free</span>
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+          <Link href={sampleHref ?? '/themes'} className="btn-quiet">
+            {sampleHref ? 'See a sample order page' : 'See the shop designs'}
+          </Link>
         </div>
 
-        <HeroChat orderLink={sampleOrderLink()} />
+        <p className="bk-in text-[15px] font-bold text-bk-umber" style={delay(0.42)}>
+          Free to start · 0% commission · No app download
+        </p>
+      </div>
+
+      <div className="bk-in min-w-0 flex-[1_1_440px]" style={delay(0.2)}>
+        <HeroArt />
       </div>
     </section>
   );
