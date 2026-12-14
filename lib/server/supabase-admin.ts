@@ -95,11 +95,12 @@ export function createAdminDeps(): OrderDeps &
       return (data?.product_ids as string[] | undefined) ?? [];
     },
 
-    async placeOrder(shopId, order, slotCapacity) {
+    async placeOrder(shopId, order, slotCapacity, dailyLimits = {}) {
       const { error } = await db.rpc('place_order', {
         p_shop_id: shopId,
         p_order: orderToRow(order),
         p_slot_capacity: slotCapacity,
+        p_daily_limits: dailyLimits,
       });
       if (error) throw mapPlaceOrderError(error);
     },

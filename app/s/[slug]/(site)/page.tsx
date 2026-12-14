@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
+import { getCachedCopy, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { BoxSizes } from '@/components/site/BoxSizes';
 import { DealsAndApps } from '@/components/site/DealsAndApps';
 import { Hero } from '@/components/site/Hero';
@@ -23,9 +24,9 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
   const { slug } = await params;
   const repo = getShopRepository();
   const [shop, products, copy] = await Promise.all([
-    repo.getShopBySlug(slug),
-    repo.listProducts(slug),
-    repo.getCopy(slug),
+    getCachedShop(slug),
+    getCachedProducts(slug),
+    getCachedCopy(slug),
   ]);
 
   if (!shop || !copy) {

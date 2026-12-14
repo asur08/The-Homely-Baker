@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { getShopRepository } from '@/lib/repo';
+import { getCachedCopy, getCachedShop } from '@/lib/repo/request-shop';
 import { Header } from '@/components/site/Header';
 import { PausedBanner } from '@/components/site/PausedBanner';
 import { Footer } from '@/components/site/Footer';
@@ -20,8 +20,7 @@ interface ShopSiteLayoutProps {
  */
 export default async function ShopSiteLayout({ children, params }: ShopSiteLayoutProps) {
   const { slug } = await params;
-  const repo = getShopRepository();
-  const [shop, copy] = await Promise.all([repo.getShopBySlug(slug), repo.getCopy(slug)]);
+  const [shop, copy] = await Promise.all([getCachedShop(slug), getCachedCopy(slug)]);
 
   if (!shop || !copy) {
     notFound();

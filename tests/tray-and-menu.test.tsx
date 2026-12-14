@@ -122,6 +122,42 @@ describe("TrayStore box validation and multi-shop keys", () => {
     expect(getTrayApi("eroor-demo").openBox).toBeNull();
     expect(getTrayApi("eroor-demo").canCheckout().ok).toBe(true);
   });
+
+  it("sanitizeForShop prunes ineligible slots and commitBoxForShop computes piece-sum pricing", () => {
+    const store = getTrayApi("eroor-demo");
+    const boxDef = config.boxes[0];
+    const eligible = products.filter((p) => p.active && p.boxGroup === boxDef.group);
+    const first = eligible[0]!;
+    const second = eligible[1]!;
+
+    store.startBox(boxDef.id, 4);
+    store.addToBox(first.id);
+    store.addToBox("deleted-product");
+    store.addToBox(second.id);
+    store.addToBox(first.id);
+
+    const spy = vi.spyOn(Storage.prototype, "setItem");
+    store.sanitizeForShop(config, products);
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+
+    expect(getTrayApi("eroor-demo").openBox?.slots).toEqual([
+      first.id,
+      null,
+      second.id,
+      first.id,
+    ]);
+
+    store.addToBox(second.id);
+    store.commitBoxForShop(config, products);
+    expect(getTrayApi("eroor-demo").openBox).toBeNull();
+    expect(getTrayApi("eroor-demo").lines[0]).toMatchObject({
+      type: "box",
+      boxId: boxDef.id,
+      size: 4,
+      pricePaise: first.pricePaise * 2 + second.pricePaise * 2,
+    });
+  });
 });
 
 describe("/menu page & 4 order styles UI", () => {

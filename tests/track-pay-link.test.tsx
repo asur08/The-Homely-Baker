@@ -28,6 +28,7 @@ vi.mock('@/lib/repo', () => ({
     getFeedbackForOrder: async () => null,
     subscribe: () => () => {},
   }),
+  isPracticeMode: () => process.env.NEXT_PUBLIC_DATA_MODE !== 'live',
 }));
 
 const ORIGIN = 'https://cakes.example.com';

@@ -1,7 +1,12 @@
 import { rankBestsellers } from '@/lib/bestsellers';
-import { buildEnquiryOrder, buildSiteOrder } from '@/lib/build-order';
+import { buildSiteOrder } from '@/lib/build-order';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
-import { calculateEnquiryTotalPaise, recalculateOrderTotals } from '@/lib/pricing';
+import {
+  assertOrderStatusTransition,
+  prepareConvertedEnquiryOrder,
+  prepareEnquiryQuote,
+  validateOrderRequest,
+} from '@/lib/order-validation';
 import { countBookedBySlot } from '@/lib/slots';
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
@@ -93,20 +98,16 @@ export function createDemoOrderRepository(
       if (!config) {
         throw new Error(`Unknown shop: ${slug}`);
       }
-      const settings = await this.getSettings(slug);
-      if (!settings.takingOrders) {
-        throw new Error(`Shop ${slug} is currently paused and not taking orders`);
-      }
-      if (input.lines.length === 0) {
-        throw new Error('Cannot create an order with an empty basket');
-      }
-      if (config.policies?.cancellation && input.policyAccepted !== true) {
-        throw new Error('Please agree to the cancellation policy.');
-      }
-
-      const products = await shopRepo.listProducts(slug);
-      const totals = recalculateOrderTotals(config, products, input.lines, input.method, input.zone);
+      const [settings, products] = await Promise.all([
+        this.getSettings(slug),
+        shopRepo.listProducts(slug),
+      ]);
       const existing = readOrders(slug);
+      const totals = validateOrderRequest(
+        { config, products, settings, existingOrders: existing, now: new Date() },
+        input,
+        { enforceDateWindow: false, requireSlot: input.slotId !== null },
+      );
       const code = generateOrderCode(config.orderPrefix, new Set(existing.map((o) => o.code)));
       const now = new Date().toISOString();
 
@@ -118,7 +119,7 @@ export function createDemoOrderRepository(
         input,
         totals,
         now,
-        policyText: input.policyAccepted ? config.policies?.cancellation : undefined,
+        policyText: config.policies?.cancellation,
         advancePercent: config.advancePercent,
       });
 
@@ -128,12 +129,15 @@ export function createDemoOrderRepository(
     },
 
     async updateOrderStatus(slug, orderId, status: OrderStatus) {
-      return updateOrder(slug, orderId, (order, now) => ({
-        ...order,
-        status,
-        confirmedAt: status === 'confirmed' && !order.confirmedAt ? now : order.confirmedAt,
-        statusChangedAt: now,
-      }));
+      return updateOrder(slug, orderId, (order, now) => {
+        assertOrderStatusTransition(order.status, status);
+        return {
+          ...order,
+          status,
+          confirmedAt: status === 'confirmed' && !order.confirmedAt ? now : order.confirmedAt,
+          statusChangedAt: now,
+        };
+      });
     },
 
     async updateOrderPayment(slug, orderId, paymentStatus: PaymentStatus, paidPaise: number) {
@@ -167,31 +171,12 @@ export function createDemoOrderRepository(
     },
 
     async saveQuote(slug, enquiryId, quote: SaveQuoteInput) {
-      if (!Number.isInteger(quote.quotePaise) || quote.quotePaise < 0) {
-        throw new Error('Quote amount must be a non-negative integer in paise');
-      }
-      if (
-        quote.depositPaise !== undefined &&
-        (!Number.isInteger(quote.depositPaise) || quote.depositPaise < 0)
-      ) {
-        throw new Error('Deposit amount must be a non-negative integer in paise');
-      }
       const enquiries = readEnquiries(slug);
       const index = enquiries.findIndex((e) => e.id === enquiryId);
       if (index === -1) {
         throw new Error(`Enquiry not found: ${enquiryId}`);
       }
-      if (enquiries[index].status === 'won') {
-        throw new Error(`Enquiry ${enquiryId} has already been converted to an order`);
-      }
-      const updated: Enquiry = {
-        ...enquiries[index],
-        status: 'quoted',
-        quotePaise: quote.quotePaise,
-        depositPaise: quote.depositPaise,
-        quoteNote: quote.quoteNote,
-        quotedAt: new Date().toISOString(),
-      };
+      const updated = prepareEnquiryQuote(enquiries[index], quote);
       const next = [...enquiries];
       next[index] = updated;
       writeStorage(enquiriesKey(slug), next);
@@ -210,31 +195,18 @@ export function createDemoOrderRepository(
         throw new Error(`Enquiry not found: ${enquiryId}`);
       }
       const enquiry = enquiries[enqIndex];
-      if (enquiry.status === 'won' || enquiry.orderId) {
-        throw new Error(`Enquiry ${enquiryId} has already been converted to an order`);
-      }
-      if (enquiry.quotePaise === undefined) {
-        throw new Error(`Enquiry ${enquiryId} must be quoted before converting to an order`);
-      }
-
-      const method = overrides?.method ?? enquiry.method;
-      const zone = overrides?.zone ?? enquiry.zone;
-      const totals = calculateEnquiryTotalPaise(config, enquiry.quotePaise, method, zone);
       const existingOrders = readOrders(slug);
       const code = generateOrderCode(
         config.orderPrefix,
         new Set(existingOrders.map((o) => o.code)),
       );
-      const now = new Date().toISOString();
-
-      const order = buildEnquiryOrder({
-        id: generateId(),
-        code,
-        accessToken: generateAccessToken(),
+      const order = prepareConvertedEnquiryOrder({
+        config,
         enquiry: { ...enquiry, shopSlug: slug },
         overrides,
-        totals,
-        now,
+        orderId: generateId(),
+        code,
+        accessToken: generateAccessToken(),
       });
 
       const nextEnquiries = [...enquiries];

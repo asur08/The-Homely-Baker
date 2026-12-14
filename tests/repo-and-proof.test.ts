@@ -126,6 +126,55 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     ).rejects.toThrow();
   });
 
+  it('demo createOrder enforces delivery minimum, slot capacity, and terminal status guards', async () => {
+    const repo = createDemoOrderRepository();
+    const simple = products.find((p) => p.orderStyle === 'simple')!; // ₹380 (< ₹500 minDeliveryOrderPaise)
+
+    // Below delivery minimum
+    await expect(
+      repo.createOrder('eroor-demo', {
+        customerName: 'Meera',
+        whatsapp: '9876543210',
+        method: 'delivery',
+        zone: config.deliveryZones[0].id,
+        address: 'Eroor South Junction',
+        fulfilDate: '2026-12-20',
+        slotId: config.slots[0].id,
+        lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: simple.pricePaise }],
+      }),
+    ).rejects.toThrow(/minimum order/);
+
+    // Fill slot capacity (morning = 8) then reject 9th
+    for (let i = 0; i < config.slots[0].capacity!; i++) {
+      await repo.createOrder('eroor-demo', {
+        customerName: `Guest ${i}`,
+        whatsapp: '9876543210',
+        method: 'pickup',
+        fulfilDate: '2026-12-20',
+        slotId: config.slots[0].id,
+        lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: simple.pricePaise }],
+      });
+    }
+    await expect(
+      repo.createOrder('eroor-demo', {
+        customerName: 'Guest 9',
+        whatsapp: '9876543210',
+        method: 'pickup',
+        fulfilDate: '2026-12-20',
+        slotId: config.slots[0].id,
+        lines: [{ type: 'simple', productId: simple.id, qty: 1, pricePaise: simple.pricePaise }],
+      }),
+    ).rejects.toThrow(/slot/i);
+
+    // Terminal status guards on demo updateOrderStatus
+    const list = await repo.listOrders('eroor-demo');
+    await repo.updateOrderStatus('eroor-demo', list[0].id, 'cancelled');
+    await expect(repo.updateOrderStatus('eroor-demo', list[0].id, 'confirmed')).rejects.toThrow(/cancelled/i);
+
+    await repo.updateOrderStatus('eroor-demo', list[1].id, 'handed');
+    await expect(repo.updateOrderStatus('eroor-demo', list[1].id, 'cancelled')).rejects.toThrow(/completed|handed/i);
+  });
+
   it('excludes unconfirmed new orders from Confirmed ₹ and converts enquiries cleanly', async () => {
     const repo = createDemoOrderRepository();
     const simple = products.find((p) => p.orderStyle === 'simple')!;

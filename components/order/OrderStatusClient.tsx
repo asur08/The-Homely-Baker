@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
 import { formatDayDate, formatInr } from '@/lib/format';
 import { browserOrigin } from '@/lib/order-links';
-import { getOrderRepository } from '@/lib/repo';
+import { getOrderRepository, isPracticeMode } from '@/lib/repo';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
@@ -48,20 +48,26 @@ const UPI_ELIGIBLE_STATUSES = new Set<OrderStatus>(['confirmed', 'preparing', 'r
 export function OrderStatusClient({ shop, products, code, accessToken }: OrderStatusClientProps) {
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [existingFeedback, setExistingFeedback] = useState<OrderFeedback | null>(null);
+  const feedbackLoadedRef = useRef(false);
   const syncRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     let active = true;
+    feedbackLoadedRef.current = false;
     const repo = getOrderRepository();
     const sync = () => {
-      Promise.all([
-        repo.getOrderByCode(shop.slug, code, accessToken),
-        repo.getFeedbackForOrder(shop.slug, code, accessToken),
-      ])
+      const orderPromise = repo.getOrderByCode(shop.slug, code, accessToken);
+      const feedbackPromise = feedbackLoadedRef.current
+        ? Promise.resolve(undefined)
+        : repo.getFeedbackForOrder(shop.slug, code, accessToken);
+      Promise.all([orderPromise, feedbackPromise])
         .then(([found, fb]) => {
           if (!active) return;
           setOrder(found);
-          setExistingFeedback(fb);
+          if (fb !== undefined) {
+            setExistingFeedback(fb);
+            if (fb !== null) feedbackLoadedRef.current = true;
+          }
         })
         .catch(() => active && setOrder(null));
     };
@@ -106,7 +112,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             We couldn&apos;t find this order. Open the link from your order message, or ask the baker on
             WhatsApp.
           </p>
-          {process.env.NEXT_PUBLIC_DATA_MODE !== 'live' && (
+          {isPracticeMode() && (
             <p className="mt-1 text-xs text-ink/75">
               In demo mode, orders are stored in your current browser on this device.
             </p>

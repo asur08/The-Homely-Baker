@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Printer } from 'lucide-react';
+import { flattenTrayLineItems, itemName, summarizeOptionChoices } from '@/lib/tray-format';
 import type { Order, Product } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 
@@ -32,24 +33,21 @@ export function PrepListView({ orders, products }: PrepListViewProps) {
         });
         continue;
       }
+      for (const item of flattenTrayLineItems(
+        order.lines.filter((line) => line.type !== 'options'),
+      )) {
+        map.set(item.productId, (map.get(item.productId) ?? 0) + item.qty);
+        if (item.name) names.set(item.productId, item.name);
+      }
       for (const line of order.lines) {
-        if (line.type === 'box') {
-          for (const item of line.items) {
-            map.set(item.productId, (map.get(item.productId) ?? 0) + item.qty);
-            if (item.name) names.set(item.productId, item.name);
-          }
-        } else if (line.type === 'simple') {
-          map.set(line.productId, (map.get(line.productId) ?? 0) + line.qty);
-          if (line.name) names.set(line.productId, line.name);
-        } else {
-          const prod = productMap.get(line.productId);
-          cakes.push({
-            code: order.code,
-            name: line.name ?? prod?.name ?? line.productId,
-            note: order.note ?? Object.values(line.choices).filter(Boolean).join(' · '),
-            qty: line.qty,
-          });
-        }
+        if (line.type !== 'options') continue;
+        const prod = productMap.get(line.productId);
+        cakes.push({
+          code: order.code,
+          name: itemName(line.productId, line.name, productMap),
+          note: order.note ?? summarizeOptionChoices(prod, line.choices),
+          qty: line.qty,
+        });
       }
     }
 

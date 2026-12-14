@@ -1,9 +1,33 @@
 import { formatOperatingHours } from '@/lib/format';
 import { normalizeLocality } from '@/lib/marketplace';
+import { feeToPaise } from '@/lib/money-input';
 import { toWhatsAppNumber } from '@/lib/phone';
+import { POLICY_PRESETS, type SignupInput, type SimpleProductInput } from '@/lib/schemas';
 import { normalizeSlug } from '@/lib/slug';
-import type { SignupInput, SimpleProductInput } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
+
+export type PolicyChoiceOption = number | 'custom' | 'none';
+
+/** Resolves the selected cancellation policy preset or custom copy, or undefined when none. */
+export function resolveCancellationPolicy(choice: PolicyChoiceOption, customPolicy: string): string | undefined {
+  if (choice === 'none') return undefined;
+  if (choice === 'custom') return customPolicy.trim() || undefined;
+  return POLICY_PRESETS[choice];
+}
+
+/** Validates and converts delivery area rows (label + rupee string) into integer-paise zones. */
+export function parseDeliveryZones<T extends { id?: string; label: string; feeText: string }>(
+  zones: readonly T[],
+): { zones: { id?: string; label: string; feePaise: number }[] } | { error: string } {
+  const parsed: { id?: string; label: string; feePaise: number }[] = [];
+  for (const z of zones) {
+    if (!z.label.trim()) return { error: 'Name each delivery area' };
+    const fee = feeToPaise(z.feeText);
+    if ('error' in fee) return { error: `${z.label}: ${fee.error}` };
+    parsed.push({ ...(z.id !== undefined ? { id: z.id } : {}), label: z.label.trim(), feePaise: fee.paise });
+  }
+  return { zones: parsed };
+}
 
 /** First letters of the first two words, uppercased, padded with X: "Amma Cakes" → "AC". */
 export function orderPrefixFor(shopName: string): string {

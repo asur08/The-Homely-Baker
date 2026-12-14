@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
+import { firstParam, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { isLightPlan } from '@/lib/shop-plan';
 import { MenuClient } from '@/components/menu/MenuClient';
@@ -15,10 +16,6 @@ interface MenuPageProps {
   }>;
 }
 
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 /**
  * Server-rendered menu entry point reading searchParams cleanly without Suspense build warnings.
  */
@@ -26,8 +23,8 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const repo = getShopRepository();
   const [shop, products] = await Promise.all([
-    repo.getShopBySlug(slug),
-    repo.listProducts(slug),
+    getCachedShop(slug),
+    getCachedProducts(slug),
   ]);
 
   if (!shop) {

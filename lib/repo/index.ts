@@ -49,6 +49,11 @@ export function isLiveMode(): boolean {
   return dataMode() === 'live';
 }
 
+/** True when NEXT_PUBLIC_DATA_MODE is not 'live' (practice buttons and local browser hints active). */
+export function isPracticeMode(): boolean {
+  return process.env.NEXT_PUBLIC_DATA_MODE !== 'live';
+}
+
 let adminRepo: Promise<ShopAdminRepository> | null = null;
 
 /**

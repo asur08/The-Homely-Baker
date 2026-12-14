@@ -10,8 +10,3 @@ export function boxSizesText(box: Pick<BoxDefinition, 'sizes'>): string {
 export function boxForProduct(boxes: BoxDefinition[], product: Pick<Product, 'boxGroup'>): BoxDefinition | undefined {
   return boxes.find((b) => b.group === product.boxGroup) ?? boxes[0];
 }
-
-/** The cheapest box price, shown on cards as "from ₹520". */
-export function lowestBoxPricePaise(box: Pick<BoxDefinition, 'sizes'>): number {
-  return Math.min(...box.sizes.map((s) => s.pricePaise));
-}

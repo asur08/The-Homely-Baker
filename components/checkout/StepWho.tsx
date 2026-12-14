@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CheckoutInputSchema } from '@/lib/schemas';
-import { normalizeIndianPhone } from '@/lib/tray-format';
+import { normalizeIndianPhone } from '@/lib/phone';
 import { ReminderFields, reminderError, type ReminderDraft } from '@/components/checkout/ReminderFields';
 import { SHEET_ACTIONS } from '@/components/checkout/sheet';
 

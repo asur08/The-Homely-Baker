@@ -1,24 +1,18 @@
 'use client';
 
 import {
-  createContext,
   useCallback,
-  useContext,
+  useEffect,
   useRef,
   useState,
-  type MouseEvent,
   type ReactNode,
 } from 'react';
-import Link, { type LinkProps } from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { EASE_POP, EASE_TRANSITION, ensureGsapRegistered, gsap } from '@/lib/anim/gsap';
 import { usePrefersReducedMotion } from '@/lib/anim/reduced-motion';
+import { PageTransitionContext, TransitionLink } from '@/components/site/PageTransitionLink';
 
-interface PageTransitionContextValue {
-  navigate: (href: string) => void;
-}
-
-const PageTransitionContext = createContext<PageTransitionContextValue | null>(null);
+export { TransitionLink };
 
 interface PageTransitionProviderProps {
   mode: 'box' | 'fade';
@@ -39,11 +33,20 @@ export function PageTransitionProvider({
   const reduced = usePrefersReducedMotion();
   const [active, setActive] = useState(false);
   const busyRef = useRef(false);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const leftFlapRef = useRef<HTMLDivElement>(null);
   const rightFlapRef = useRef<HTMLDivElement>(null);
   const sealRef = useRef<HTMLDivElement>(null);
   const leftHalfRef = useRef<HTMLDivElement>(null);
   const rightHalfRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      tlRef.current?.kill();
+      tlRef.current = null;
+      busyRef.current = false;
+    };
+  }, []);
 
   const navigate = useCallback(
     (href: string) => {
@@ -54,6 +57,7 @@ export function PageTransitionProvider({
       }
       busyRef.current = true;
       setActive(true);
+      router.push(href);
 
       requestAnimationFrame(() => {
         const left = leftFlapRef.current;
@@ -64,50 +68,48 @@ export function PageTransitionProvider({
         if (!left || !right || !seal || !leftHalf || !rightHalf) {
           busyRef.current = false;
           setActive(false);
-          router.push(href);
           return;
         }
 
         gsap.set([leftHalf, rightHalf], { autoAlpha: 0 });
-        gsap.set(seal, { autoAlpha: 0, scale: 1.45, rotation: -18 });
+        gsap.set(seal, { autoAlpha: 0, scale: 1.35, rotation: -14 });
         gsap.set(left, { rotationY: -102, transformOrigin: 'left center' });
         gsap.set(right, { rotationY: 102, transformOrigin: 'right center' });
 
+        tlRef.current?.kill();
         const tl = gsap.timeline({
           onComplete: () => {
+            tlRef.current = null;
             busyRef.current = false;
             setActive(false);
           },
         });
+        tlRef.current = tl;
 
         tl.to([left, right], {
           rotationY: 0,
-          duration: 0.48,
+          duration: 0.34,
           ease: EASE_TRANSITION,
         })
           .to(seal, {
             autoAlpha: 1,
             scale: 1,
             rotation: 0,
-            duration: 0.24,
+            duration: 0.16,
             ease: EASE_POP,
           })
-          .add(() => {
-            router.push(href);
-          })
-          .to({}, { duration: 0.26 })
           .set(seal, { autoAlpha: 0 })
           .set([leftHalf, rightHalf], { autoAlpha: 1 })
           .to(left, {
             rotationY: -104,
-            duration: 0.45,
+            duration: 0.34,
             ease: EASE_TRANSITION,
           })
           .to(
             right,
             {
               rotationY: 104,
-              duration: 0.45,
+              duration: 0.34,
               ease: EASE_TRANSITION,
             },
             '<',
@@ -163,48 +165,5 @@ export function PageTransitionProvider({
         </div>
       )}
     </PageTransitionContext.Provider>
-  );
-}
-
-interface TransitionLinkProps extends Omit<LinkProps, 'href'> {
-  href: string;
-  children: ReactNode;
-  className?: string;
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
-}
-
-/**
- * Link that triggers the shop's box-fold transition on internal client navigation.
- */
-export function TransitionLink({
-  href,
-  children,
-  className,
-  onClick,
-  ...rest
-}: TransitionLinkProps) {
-  const ctx = useContext(PageTransitionContext);
-
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(event);
-    if (
-      event.defaultPrevented ||
-      !ctx ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      !href.startsWith('/')
-    ) {
-      return;
-    }
-    event.preventDefault();
-    ctx.navigate(href);
-  };
-
-  return (
-    <Link href={href} onClick={handleClick} className={className} {...rest}>
-      {children}
-    </Link>
   );
 }

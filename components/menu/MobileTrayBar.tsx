@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronUp, ShoppingBag, X } from "lucide-react";
 import { formatInr } from "@/lib/format";
-import { calculateOpenBoxTotalPaise, isProductAllowedInBox } from "@/lib/pricing";
+import { calculateOpenBoxTotalPaise } from "@/lib/pricing";
 import {
   countBasketItems,
+  sanitizeOpenBox,
   type CheckoutCheck,
   type OpenBoxState,
 } from "@/lib/tray-store";
@@ -40,20 +41,11 @@ interface MobileTrayBarProps {
 export function MobileTrayBar(props: MobileTrayBarProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const { lines, openBox, checkoutState, takingOrders, onCheckout } = props;
-  const productMap = new Map(props.products.map((p) => [p.id, p]));
-  const openBoxDef = openBox
-    ? props.shop.boxes.find((b) => b.id === openBox.boxId)
-    : undefined;
-  const normalizedOpenBox: OpenBoxState | null =
-    openBox && openBoxDef
-      ? {
-          ...openBox,
-          slots: openBox.slots.map((id) => {
-            const product = id ? productMap.get(id) : undefined;
-            return product && isProductAllowedInBox(product, openBoxDef.group) ? id : null;
-          }),
-        }
-      : null;
+  const productMap = useMemo(() => new Map(props.products.map((p) => [p.id, p])), [props.products]);
+  const normalizedOpenBox = useMemo(
+    () => sanitizeOpenBox(openBox, props.shop, props.products),
+    [openBox, props.shop, props.products],
+  );
   const itemCount = countBasketItems(lines, normalizedOpenBox);
   const bump = useBump(itemCount, true, true);
   usePageScrollLock(sheetOpen);

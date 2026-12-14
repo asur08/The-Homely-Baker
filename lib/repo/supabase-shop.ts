@@ -21,7 +21,11 @@ export interface ShopLookup {
   id(slug: string): Promise<string>;
 }
 
+const lookupByClient = new WeakMap<SupabaseClient, ShopLookup>();
+
 export function createShopLookup(client: SupabaseClient): ShopLookup {
+  const existing = lookupByClient.get(client);
+  if (existing) return existing;
   const ids = new Map<string, string>();
   const find = async (slug: string) => {
     const cached = ids.get(slug);
@@ -31,7 +35,7 @@ export function createShopLookup(client: SupabaseClient): ShopLookup {
     ids.set(slug, row.id as string);
     return row.id as string;
   };
-  return {
+  const lookup: ShopLookup = {
     find,
     async id(slug) {
       const id = await find(slug);
@@ -39,6 +43,8 @@ export function createShopLookup(client: SupabaseClient): ShopLookup {
       return id;
     },
   };
+  lookupByClient.set(client, lookup);
+  return lookup;
 }
 
 /** What the live order-repository parts share. `notify` wakes same-tab subscribers after a write. */

@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react';
 import { boxSizesText } from '@/lib/box-sizes';
 import { formatInr } from '@/lib/format';
@@ -46,14 +47,18 @@ export function BoxBuilder({
   const activeBoxDef =
     boxes.find((b) => b.id === (openBox?.boxId ?? selectedBoxId)) ?? boxes[0];
 
+  const boxGroup = activeBoxDef?.group ?? '';
+  const boxProducts = useMemo(
+    () => (boxGroup ? products.filter((p) => isProductAllowedInBox(p, boxGroup)) : []),
+    [products, boxGroup],
+  );
+  const productMap = useMemo(() => new Map(boxProducts.map((p) => [p.id, p])), [boxProducts]);
+
   if (!activeBoxDef) return null;
 
   const activeSize = openBox?.boxId === activeBoxDef.id ? openBox.size : selectedSize;
   const sizeOption =
     activeBoxDef.sizes.find((s) => s.size === activeSize) ?? activeBoxDef.sizes[0];
-
-  const boxProducts = products.filter((p) => isProductAllowedInBox(p, activeBoxDef.group));
-  const productMap = new Map(boxProducts.map((p) => [p.id, p]));
   const rawSlots: (string | null)[] =
     openBox && openBox.boxId === activeBoxDef.id
       ? openBox.slots

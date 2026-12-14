@@ -1,6 +1,9 @@
-import { buildEnquiryOrder } from '@/lib/build-order';
+import {
+  assertValidQuote,
+  prepareConvertedEnquiryOrder,
+  prepareEnquiryQuote,
+} from '@/lib/order-validation';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
-import { calculateEnquiryTotalPaise } from '@/lib/pricing';
 import {
   enquiryFromRow,
   enquiryToRow,
@@ -38,8 +41,19 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
     void _id;
     const saved = unwrap(
       'updateEnquiry',
-      await client.from('enquiries').update(changes).eq('shop_id', shopId).eq('id', enquiry.id).select('*').single(),
+      await client
+        .from('enquiries')
+        .update(changes)
+        .eq('shop_id', shopId)
+        .eq('id', enquiry.id)
+        .neq('status', 'won')
+        .is('order_id', null)
+        .select('*')
+        .maybeSingle(),
     );
+    if (!saved) {
+      throw new Error(`Enquiry ${enquiry.id} has already been converted to an order`);
+    }
     notify(slug);
     return enquiryFromRow(saved as EnquiryRow, slug);
   }
@@ -81,25 +95,10 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
     },
 
     async saveQuote(slug, enquiryId, quote) {
-      if (!Number.isInteger(quote.quotePaise) || quote.quotePaise < 0) {
-        throw new Error('Quote amount must be a non-negative integer in paise');
-      }
-      if (quote.depositPaise !== undefined && (!Number.isInteger(quote.depositPaise) || quote.depositPaise < 0)) {
-        throw new Error('Deposit amount must be a non-negative integer in paise');
-      }
+      assertValidQuote(quote);
       const shopId = await lookup.id(slug);
       const enquiry = await readEnquiry(shopId, slug, enquiryId);
-      if (enquiry.status === 'won') {
-        throw new Error(`Enquiry ${enquiryId} has already been converted to an order`);
-      }
-      return writeEnquiry(shopId, slug, {
-        ...enquiry,
-        status: 'quoted',
-        quotePaise: quote.quotePaise,
-        depositPaise: quote.depositPaise,
-        quoteNote: quote.quoteNote,
-        quotedAt: new Date().toISOString(),
-      });
+      return writeEnquiry(shopId, slug, prepareEnquiryQuote(enquiry, quote));
     },
 
     async convertEnquiryToOrder(slug, enquiryId, overrides) {
@@ -111,28 +110,11 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
       if (!shopRow) throw new Error(`Unknown shop: ${slug}`);
       const config = shopFromRow(shopRow);
       const enquiry = await readEnquiry(shopId, slug, enquiryId);
-      if (enquiry.status === 'won' || enquiry.orderId) {
-        throw new Error(`Enquiry ${enquiryId} has already been converted to an order`);
-      }
-      if (enquiry.quotePaise === undefined) {
-        throw new Error(`Enquiry ${enquiryId} must be quoted before converting to an order`);
-      }
-      const totals = calculateEnquiryTotalPaise(
-        config,
-        enquiry.quotePaise,
-        overrides?.method ?? enquiry.method,
-        overrides?.zone ?? enquiry.zone,
-      );
-      const base = {
-        id: newUuid(),
-        accessToken: generateAccessToken(),
-        enquiry,
-        overrides,
-        totals,
-        now: new Date().toISOString(),
-      };
+      const orderId = newUuid();
+      const accessToken = generateAccessToken();
+      const now = new Date().toISOString();
       const order = await convertWithFreshCode(enquiryId, config.orderPrefix, (code) =>
-        buildEnquiryOrder({ ...base, code }),
+        prepareConvertedEnquiryOrder({ config, enquiry, overrides, orderId, code, accessToken, now }),
       );
       notify(slug);
       return order;

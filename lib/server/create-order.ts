@@ -1,6 +1,6 @@
 import { buildSiteOrder } from '@/lib/build-order';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
-import { OrderRejection, validateOrderRequest } from '@/lib/order-validation';
+import { dailyLimitsForOrder, OrderRejection, validateOrderRequest } from '@/lib/order-validation';
 import type { CreateOrderInput } from '@/lib/repo/types';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { OrderCodeConflict, UnknownShopError } from '@/lib/server/errors';
@@ -21,7 +21,7 @@ export interface OrderDeps {
    * Calls place_order; throws OrderRejection('slot_unavailable', …) on 'slot_full',
    * OrderCodeConflict on a duplicate code and UnknownShopError on 'shop_not_found'.
    */
-  placeOrder(shopId: string, order: Order, slotCapacity: number): Promise<void>;
+  placeOrder(shopId: string, order: Order, slotCapacity: number, dailyLimits?: Record<string, number>): Promise<void>;
   /** The Supabase project address; photo links must point into its storage. */
   supabaseUrl: string;
   now(): Date;
@@ -68,6 +68,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
     );
     const slot = shop.config.slots.find((s) => s.id === input.slotId);
     const slotCapacity = slot?.capacity ?? DEFAULT_SLOT_CAPACITY;
+    const dailyLimits = dailyLimitsForOrder(shop.products, totals.lines);
     const usedCodes = new Set(existingOrders.map((o) => o.code));
     const base = {
       id: globalThis.crypto.randomUUID(),
@@ -83,7 +84,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
     for (let attempt = 0; ; attempt++) {
       const order = buildSiteOrder({ ...base, code: generateOrderCode(shop.config.orderPrefix, usedCodes) });
       try {
-        await deps.placeOrder(shop.id, order, slotCapacity);
+        await deps.placeOrder(shop.id, order, slotCapacity, dailyLimits);
         try {
           deps.sendOrderCopy?.(shop, order);
         } catch (copyError) {

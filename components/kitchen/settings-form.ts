@@ -1,5 +1,6 @@
 import { formatOperatingHours, operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
+import { parseDeliveryZones, resolveCancellationPolicy } from '@/lib/shop-builder';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
 import type { BoxDefinition, ShopConfig, ThemePresetName } from '@/lib/types';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
@@ -66,20 +67,19 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     return { error: 'Notice must be between 0 and 30 days' };
   const hoursProblem = operatingHoursError(f.openTime, f.closeTime, f.sameDayCutoff);
   if (hoursProblem) return { error: hoursProblem };
-  const zones: ShopConfig['deliveryZones'] = [];
-  for (const z of f.zones) {
-    if (!z.label.trim()) return { error: 'Name each delivery area' };
-    const fee = feeToPaise(z.feeText);
-    if ('error' in fee) return { error: `${z.label}: ${fee.error}` };
-    zones.push({ id: z.id, label: z.label.trim(), feePaise: fee.paise });
-  }
+  const zonesResult = parseDeliveryZones(f.zones);
+  if ('error' in zonesResult) return { error: zonesResult.error };
+  const zones: ShopConfig['deliveryZones'] = zonesResult.zones.map((z) => ({
+    id: z.id ?? '',
+    label: z.label,
+    feePaise: z.feePaise,
+  }));
   const min = feeToPaise(f.minDeliveryText);
   if ('error' in min) return { error: `Minimum delivery order: ${min.error}` };
   if (!f.pausedBanner.trim()) return { error: 'Write a pause message' };
   if (f.policyChoice === 'custom' && !f.customPolicy.trim()) return { error: 'Write your cancellation policy' };
 
-  const cancellation =
-    f.policyChoice === 'none' ? undefined : f.policyChoice === 'custom' ? f.customPolicy.trim() : POLICY_PRESETS[f.policyChoice];
+  const cancellation = resolveCancellationPolicy(f.policyChoice, f.customPolicy);
   const sortedClosedDays = [...f.closedDays].sort();
   const { policies: _old, ...rest } = shop;
   const next: ShopConfig = {

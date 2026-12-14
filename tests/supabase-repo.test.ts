@@ -169,6 +169,37 @@ describe('live OrderRepository', () => {
     );
   });
 
+  it('saveQuote guards against concurrent conversion and deposit > quote', async () => {
+    const enquiryRow = {
+      id: 'e1',
+      status: 'new',
+      needed_date: '2026-12-20',
+      quote_paise: null,
+      deposit_paise: null,
+      order_id: null,
+      details: { customerName: 'Demo Customer', whatsapp: '9000000002', method: 'pickup', occasion: 'birthday' },
+      created_at: '2026-12-15T04:30:00.000Z',
+    };
+    const { client, calls } = fakeClient((call) => {
+      if (call.table === 'enquiries' && has(call, 'update')) {
+        // Simulates 0 rows updated because another session converted the enquiry between read and update.
+        return { data: null, error: null };
+      }
+      if (call.table === 'enquiries') return { data: enquiryRow, error: null };
+      return basic(call);
+    });
+    const repo = createSupabaseOrderRepository(client);
+    await expect(repo.saveQuote('eroor-demo', 'e1', { quotePaise: 50000, depositPaise: 60000 })).rejects.toThrow(
+      /Deposit cannot exceed/,
+    );
+    await expect(repo.saveQuote('eroor-demo', 'e1', { quotePaise: 50000, depositPaise: 20000 })).rejects.toThrow(
+      /already been converted/,
+    );
+    const updateCall = calls.find((c) => c.table === 'enquiries' && has(c, 'update'))!;
+    expect(has(updateCall, 'neq', 'status', 'won')).toBe(true);
+    expect(has(updateCall, 'is', 'order_id', null)).toBe(true);
+  });
+
   it('createOrder posts to the order endpoint and surfaces the server message', async () => {
     const fetchMock = vi
       .fn()

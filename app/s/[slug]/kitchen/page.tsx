@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getShopRepository, isLiveMode } from '@/lib/repo';
+import { getCachedCopy, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { resolveKitchenAccess } from '@/lib/auth/access';
 import { KitchenShell } from '@/components/kitchen/KitchenShell';
 import { NoAccess } from '@/components/kitchen/NoAccess';
@@ -35,8 +36,7 @@ async function kitchenAccess(slug: string) {
  */
 export default async function KitchenPage({ params, searchParams }: KitchenPageProps) {
   const { slug } = await params;
-  const repo = getShopRepository();
-  const [shop, products] = await Promise.all([repo.getShopBySlug(slug), repo.listProducts(slug)]);
+  const shop = await getCachedShop(slug);
 
   if (!shop) {
     notFound();
@@ -46,9 +46,11 @@ export default async function KitchenPage({ params, searchParams }: KitchenPageP
   if (access === 'login') redirect(`/login?next=/s/${slug}/kitchen`);
   if (access === 'forbidden') return <NoAccess shopName={shop.name} />;
 
+  const repo = getShopRepository();
   const today = toIstDateString(new Date());
-  const [copy, soldOut, query] = await Promise.all([
-    repo.getCopy(slug),
+  const [products, copy, soldOut, query] = await Promise.all([
+    getCachedProducts(slug),
+    getCachedCopy(slug),
     repo.listSoldOut(slug, today, today),
     searchParams ?? Promise.resolve({ welcome: undefined }),
   ]);

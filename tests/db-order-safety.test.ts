@@ -144,4 +144,88 @@ describe('migration 0005: column-safe order edits and one-step conversion', () =
       withRole(db, 'anon', null, (tx) => tx.query(`select public.set_order_status($1, 'ready', now())`, [ORDER_A])),
     ).rejects.toThrow(/permission denied/);
   });
+
+  it('migration 0012: set_order_status blocks transitions out of cancelled or handed', async () => {
+    const cancelledId = 'b0b0b0b0-0000-4000-8000-0000000000c1';
+    const handedId = 'b0b0b0b0-0000-4000-8000-0000000000d1';
+    await db.query(
+      `insert into orders (id, shop_id, code, access_token, status, payment_status, fulfil_date,
+         subtotal_paise, delivery_paise, total_paise, source, details)
+       values
+         ($1, $3, 'AD-CANC', 'sec-c', 'cancelled', 'unpaid', '2026-12-20', 65000, 0, 65000, 'site', '{}'),
+         ($2, $3, 'AD-HAND', 'sec-h', 'handed', 'paid', '2026-12-20', 65000, 0, 65000, 'site', '{}')`,
+      [cancelledId, handedId, shopA],
+    );
+
+    await expect(
+      asStaff(db, (tx) => tx.query(`select public.set_order_status($1, 'confirmed', now())`, [cancelledId])),
+    ).rejects.toThrow(/invalid_status_transition/);
+    await expect(
+      asStaff(db, (tx) => tx.query(`select public.set_order_status($1, 'cancelled', now())`, [handedId])),
+    ).rejects.toThrow(/invalid_status_transition/);
+    // Idempotent same-status update remains allowed
+    await expect(
+      asStaff(db, (tx) => tx.query(`select public.set_order_status($1, 'cancelled', now())`, [cancelledId])),
+    ).resolves.toBeDefined();
+  });
+
+  it('migration 0012: won enquiries cannot be reverted to quoted or unlinked', async () => {
+    await expect(
+      asStaff(db, (tx) =>
+        tx.query(`update enquiries set status = 'quoted', order_id = null where id = $1`, [ENQ_A]),
+      ),
+    ).rejects.toThrow(/already_converted/);
+  });
+
+  it('migration 0012: place_order enforces daily limits atomically across simple and box lines', async () => {
+    const orderWithLines = (code: string, lines: unknown[]) =>
+      JSON.stringify({
+        code,
+        access_token: `tok-${code}`,
+        status: 'new',
+        payment_status: 'unpaid',
+        paid_paise: 0,
+        deposit_paise: 0,
+        fulfil_date: '2026-12-25',
+        slot_id: 'morning',
+        subtotal_paise: 65000,
+        delivery_paise: 0,
+        total_paise: 65000,
+        source: 'site',
+        details: { lines },
+      });
+
+    const limits = JSON.stringify({ 'limited-loaf': 3 });
+    await withRole(db, 'service_role', null, (tx) =>
+      tx.query(`select public.place_order($1, $2::jsonb, 10, $3::jsonb)`, [
+        shopA,
+        orderWithLines('AD-LIM1', [{ type: 'simple', productId: 'limited-loaf', qty: 2 }]),
+        limits,
+      ]),
+    );
+
+    // Concurrent/second order pushing total to 4 (> 3) including a box item fails atomically
+    await expect(
+      withRole(db, 'service_role', null, (tx) =>
+        tx.query(`select public.place_order($1, $2::jsonb, 10, $3::jsonb)`, [
+          shopA,
+          orderWithLines('AD-LIM2', [
+            { type: 'box', boxId: 'tasting', size: 2, items: [{ productId: 'limited-loaf', qty: 2 }] },
+          ]),
+          limits,
+        ]),
+      ),
+    ).rejects.toThrow(/daily_limit_exceeded/);
+
+    // Exactly 1 remaining unit still succeeds
+    await expect(
+      withRole(db, 'service_role', null, (tx) =>
+        tx.query(`select public.place_order($1, $2::jsonb, 10, $3::jsonb)`, [
+          shopA,
+          orderWithLines('AD-LIM3', [{ type: 'simple', productId: 'limited-loaf', qty: 1 }]),
+          limits,
+        ]),
+      ),
+    ).resolves.toBeDefined();
+  });
 });

@@ -3,7 +3,7 @@ import { orderStatusPath } from '@/lib/order-links';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { calculateEnquiryTotalPaise } from '@/lib/pricing';
 import type { BoxDefinition, Enquiry, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
-import { itemName } from '@/lib/tray-format';
+import { itemName, summarizeOptionChoices } from '@/lib/tray-format';
 
 function normalizeWhatsAppPhone(phone: string): string {
   return toWhatsAppNumber(phone);
@@ -24,25 +24,6 @@ const isPhotoLink = (value: string) => value.startsWith('https://');
 const photoMention = (value: string) =>
   isPhotoLink(value) ? `Reference photo: ${value}` : "Reference photo: I'll share it in this chat";
 
-function formatOptionChoices(product: Product | undefined, choices: Record<string, string | boolean>): string {
-  const parts: string[] = [];
-  for (const group of product?.options ?? []) {
-    const val = choices[group.id];
-    if (val === undefined || val === false || val === '') continue;
-    if (group.type === 'single' && typeof val === 'string') {
-      const choice = group.choices.find((c) => c.id === val);
-      parts.push(choice ? choice.label : val);
-    } else if (group.type === 'toggle' && val === true) {
-      parts.push(group.label);
-    } else if (group.type === 'text' && typeof val === 'string') {
-      parts.push(`"${val}"`);
-    } else if (group.type === 'photo' && typeof val === 'string') {
-      parts.push(photoMention(val));
-    }
-  }
-  return parts.join(', ');
-}
-
 function formatOrderLine(
   line: TrayLine,
   productMap: Map<string, Product>,
@@ -55,7 +36,10 @@ function formatOrderLine(
   if (line.type === 'options') {
     const product = productMap.get(line.productId);
     const name = itemName(line.productId, line.name, productMap);
-    const summary = formatOptionChoices(product, line.choices);
+    const summary = summarizeOptionChoices(product, line.choices, {
+      separator: ', ',
+      formatPhoto: photoMention,
+    });
     const suffix = summary ? ` (${summary})` : '';
     return `• ${line.qty}x ${name}${suffix} — ${formatInr(line.pricePaise)}`;
   }

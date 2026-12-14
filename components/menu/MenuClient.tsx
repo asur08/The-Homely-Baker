@@ -2,17 +2,21 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
-import { ensureGsapRegistered, Flip } from "@/lib/anim/gsap";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
 import { getOrderRepository } from "@/lib/repo";
 import { hasEgglessOption, isProductAllowedInBox } from "@/lib/pricing";
 import { dietMark } from "@/lib/diet";
-import { getTrayApi, useTrayStore, type OpenBoxState } from "@/lib/tray-store";
+import {
+  checkoutReadiness,
+  getTrayApi,
+  sanitizeOpenBox,
+  useTrayStore,
+  type OpenBoxState,
+} from "@/lib/tray-store";
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
 import { BoxBuilderModal } from "@/components/menu/BoxBuilderModal";
 import { CheckoutModal } from "@/components/checkout/CheckoutModal";
-import { launchFlyToTray, launchRollToBox } from "@/components/menu/FlyToTray";
 import { MenuFilters } from "@/components/menu/MenuFilters";
 import { MenuProductGrid } from "@/components/menu/MenuProductGrid";
 import { MobileTrayBar } from "@/components/menu/MobileTrayBar";
@@ -50,6 +54,20 @@ export function MenuClient({
   lite = false,
 }: MenuClientProps) {
   const noMotion = () => lite || prefersReducedMotion();
+  const flipModuleRef = useRef<typeof import("@/lib/anim/gsap") | null>(null);
+  const timersRef = useRef<number[]>([]);
+  useEffect(() => {
+    if (!lite && !prefersReducedMotion()) {
+      void import("@/lib/anim/gsap").then((mod) => {
+        flipModuleRef.current = mod;
+      });
+    }
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.length = 0;
+    };
+  }, [lite]);
   const tray = useTrayStore(shop.slug);
   const [mounted, setMounted] = useState(false);
   const [takingOrders, setTakingOrders] = useState(true);
@@ -97,8 +115,6 @@ export function MenuClient({
     () => Boolean(initialBox) && hasBoxEligible,
   );
 
-  const leftDockRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     setMounted(true);
     let active = true;
@@ -131,60 +147,23 @@ export function MenuClient({
     };
   }, [shop.slug]);
 
-  const productMap = useMemo(
-    () => new Map(products.map((p) => [p.id, p])),
-    [products],
-  );
-  const boxMap = useMemo(
-    () => new Map(shop.boxes.map((b) => [b.id, b])),
-    [shop.boxes],
-  );
-
   useEffect(() => {
     if (!mounted || !tray.openBox) return;
-    const api = getTrayApi(shop.slug);
-    const boxDef = boxMap.get(tray.openBox.boxId);
-    if (!hasBoxEligible || !boxDef) {
-      api.discardOpenBox();
-      return;
-    }
-    tray.openBox.slots.forEach((id, idx) => {
-      if (!id) return;
-      const product = productMap.get(id);
-      if (!product || !isProductAllowedInBox(product, boxDef.group)) {
-        api.removeBoxSlot(idx);
-      }
-    });
-  }, [mounted, hasBoxEligible, tray.openBox, boxMap, productMap, shop.slug]);
+    getTrayApi(shop.slug).sanitizeForShop(shop, products);
+  }, [mounted, tray.openBox, shop, products]);
 
   const displayLines = useMemo(
     () => (mounted ? tray.lines : []),
     [mounted, tray.lines],
   );
-  const displayOpenBox = useMemo<OpenBoxState | null>(() => {
-    if (!mounted || !hasBoxEligible || !tray.openBox) return null;
-    const boxDef = boxMap.get(tray.openBox.boxId);
-    if (!boxDef) return null;
-    return {
-      ...tray.openBox,
-      slots: tray.openBox.slots.map((id) => {
-        const product = id ? productMap.get(id) : undefined;
-        return product && isProductAllowedInBox(product, boxDef.group) ? id : null;
-      }),
-    };
-  }, [mounted, hasBoxEligible, tray.openBox, boxMap, productMap]);
-  const checkoutState = useMemo(() => {
-    if (!mounted) return { ok: false, reason: "Your basket is empty" };
-    if (displayOpenBox) {
-      const remaining = displayOpenBox.slots.filter((s) => s === null).length;
-      return remaining > 0
-        ? { ok: false, reason: `Pick ${remaining} more to fill your box` }
-        : { ok: false, reason: "Add your full box to the basket" };
-    }
-    return displayLines.length === 0
-      ? { ok: false, reason: "Your basket is empty" }
-      : { ok: true };
-  }, [mounted, displayOpenBox, displayLines.length]);
+  const displayOpenBox = useMemo<OpenBoxState | null>(
+    () => (mounted && hasBoxEligible ? sanitizeOpenBox(tray.openBox, shop, products) : null),
+    [mounted, hasBoxEligible, tray.openBox, shop, products],
+  );
+  const checkoutState = useMemo(
+    () => (mounted ? checkoutReadiness(displayLines, displayOpenBox) : { ok: false, reason: "Your basket is empty" }),
+    [mounted, displayOpenBox, displayLines],
+  );
 
   const simpleQtyById = useMemo(() => {
     const map = new Map<string, number>();
@@ -286,7 +265,7 @@ export function MenuClient({
   };
 
   // "Add box" stays tappable: with empty slots it says how many more and opens the box builder.
-  const commitOrNudge = (pricePaise: number) => {
+  const commitOrNudge = () => {
     const box = getTrayApi(shop.slug).openBox;
     const remaining = box ? box.slots.filter((s) => s === null).length : selectedSize;
     if (!box || remaining > 0) {
@@ -295,7 +274,7 @@ export function MenuClient({
       return;
     }
     setInFlightSlots([]);
-    tray.commitBox(pricePaise);
+    tray.commitBoxForShop(shop, products);
     setBoxModalOpen(false);
     pushToast("Your box is in the basket", "success");
   };
@@ -312,21 +291,17 @@ export function MenuClient({
       ) ?? null;
     const targetIdx = getNextSlotIndex(boxId, size);
 
-    if (
-      product &&
-      cardVisual &&
-      targetIdx !== null &&
-      !noMotion() &&
-      ensureGsapRegistered()
-    ) {
+    if (product && cardVisual && targetIdx !== null && !noMotion()) {
       markSlotInFlight(targetIdx);
       ensureBoxAndRun(boxId, size, () => tray.addToBox(productId));
-      launchRollToBox({
-        sourceEl: cardVisual,
-        product,
-        targetSlotIndex: targetIdx,
-        onLanded: () => clearSlotInFlight(targetIdx),
-      });
+      void import("@/components/menu/FlyToTray").then(({ launchRollToBox }) =>
+        launchRollToBox({
+          sourceEl: cardVisual,
+          product,
+          targetSlotIndex: targetIdx,
+          onLanded: () => clearSlotInFlight(targetIdx),
+        }),
+      );
     } else {
       ensureBoxAndRun(boxId, size, () => tray.addToBox(productId));
     }
@@ -356,17 +331,20 @@ export function MenuClient({
           document.querySelector<HTMLElement>(
             `[data-menu-card="${pick.id}"] [data-product-visual]`,
           ) ?? null;
-        if (cardVisual && !noMotion() && ensureGsapRegistered()) {
+        if (cardVisual && !noMotion()) {
           markSlotInFlight(slotIdx);
           tray.addToBox(pick.id);
-          window.setTimeout(() => {
-            launchRollToBox({
-              sourceEl: cardVisual,
-              product: pick,
-              targetSlotIndex: slotIdx,
-              onLanded: () => clearSlotInFlight(slotIdx),
-            });
+          const id = window.setTimeout(() => {
+            void import("@/components/menu/FlyToTray").then(({ launchRollToBox }) =>
+              launchRollToBox({
+                sourceEl: cardVisual,
+                product: pick,
+                targetSlotIndex: slotIdx,
+                onLanded: () => clearSlotInFlight(slotIdx),
+              }),
+            );
           }, step * 75);
+          timersRef.current.push(id);
         } else {
           tray.addToBox(pick.id);
         }
@@ -378,19 +356,20 @@ export function MenuClient({
 
   const gridRef = useRef<HTMLDivElement>(null);
   const runFilterWithFlip = (update: () => void) => {
-    if (noMotion() || !gridRef.current || !ensureGsapRegistered()) {
+    const mod = flipModuleRef.current;
+    if (noMotion() || !gridRef.current || !mod || !mod.ensureGsapRegistered()) {
       update();
       return;
     }
     const cards = gridRef.current.querySelectorAll("[data-menu-card]");
-    const state = cards.length > 0 ? Flip.getState(cards) : null;
+    const state = cards.length > 0 ? mod.Flip.getState(cards) : null;
     update();
     if (state) {
       requestAnimationFrame(() => {
         if (!gridRef.current) return;
         const nextCards = gridRef.current.querySelectorAll("[data-menu-card]");
         if (nextCards.length > 0) {
-          Flip.from(state, {
+          mod.Flip.from(state, {
             duration: 0.35,
             ease: "power2.out",
             absolute: false,
@@ -455,10 +434,7 @@ export function MenuClient({
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        <div
-          ref={leftDockRef}
-          className="space-y-5 lg:order-2 lg:col-span-4 lg:sticky lg:top-24"
-        >
+        <div className="space-y-5 lg:order-2 lg:col-span-4 lg:sticky lg:top-24">
           <TrayPanel {...sharedTrayProps} />
         </div>
 
@@ -495,7 +471,11 @@ export function MenuClient({
             bestsellerIds={bestsellerIds}
             simpleQtyById={simpleQtyById}
             onAddSimple={(item, sourceEl) => {
-              if (!lite) launchFlyToTray(sourceEl ?? null, item, "tray");
+              if (!noMotion()) {
+                void import("@/components/menu/FlyToTray").then(({ launchFlyToTray }) =>
+                  launchFlyToTray(sourceEl ?? null, item, "tray"),
+                );
+              }
               tray.addSimple(item);
               pushToast(`${item.name} added to your basket`, "success");
             }}

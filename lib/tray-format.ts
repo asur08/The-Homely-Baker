@@ -7,30 +7,54 @@ export interface TrayLineSummary {
   pricePaise: number;
 }
 
+export interface OptionFormatOptions {
+  separator?: string;
+  formatPhoto?: (value: string) => string;
+}
+
 /**
  * Formats selected option choices on an options-style product into a concise display string.
  */
 export function summarizeOptionChoices(
   product: Product | undefined,
   choices: Record<string, string | boolean>,
+  options: OptionFormatOptions = {},
 ): string {
   if (!product?.options) return '';
+  const { separator = ' · ', formatPhoto = () => 'Reference photo' } = options;
   const parts: string[] = [];
   for (const group of product.options) {
     const val = choices[group.id];
     if (val === undefined || val === false || val === '') continue;
     if (group.type === 'single') {
       const matched = group.choices.find((c) => c.id === val);
-      if (matched) parts.push(matched.label);
+      parts.push(matched ? matched.label : String(val));
     } else if (group.type === 'toggle' && val === true) {
       parts.push(group.label);
     } else if (group.type === 'text' && typeof val === 'string') {
       parts.push(`"${val}"`);
     } else if (group.type === 'photo' && typeof val === 'string') {
-      parts.push('Reference photo');
+      parts.push(formatPhoto(val));
     }
   }
-  return parts.join(' · ');
+  return parts.join(separator);
+}
+
+/** Flattens box and non-box tray lines into individual `{ productId, name, qty }` entries. */
+export function flattenTrayLineItems(
+  lines: TrayLine[],
+): { productId: string; name?: string; qty: number }[] {
+  const flat: { productId: string; name?: string; qty: number }[] = [];
+  for (const line of lines) {
+    if (line.type === 'box') {
+      for (const item of line.items) {
+        flat.push({ productId: item.productId, name: item.name, qty: item.qty });
+      }
+    } else {
+      flat.push({ productId: line.productId, name: line.name, qty: line.qty });
+    }
+  }
+  return flat;
 }
 
 /** The name an item was ordered under, else its current product name, else its id. */
@@ -69,8 +93,6 @@ export function describeTrayLine(
     pricePaise: line.pricePaise,
   };
 }
-
-export { normalizeIndianPhone } from '@/lib/phone';
 
 /** Reference photos a customer attached to this line's photo options (links or inline images). */
 export function linePhotoUrls(line: TrayLine, productMap: Map<string, Product>): string[] {

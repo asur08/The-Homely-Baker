@@ -1,7 +1,8 @@
 import { operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
+import { parseDeliveryZones, resolveCancellationPolicy } from '@/lib/shop-builder';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
-import { POLICY_PRESETS, SignupInputSchema, type SignupInput } from '@/lib/schemas';
+import { SignupInputSchema, type SignupInput } from '@/lib/schemas';
 import { draftToInput, emptyProductDraft, type ProductDraft } from '@/components/signup/SimpleProductFields';
 
 export type SlugStatus = 'idle' | 'checking' | 'free' | 'taken' | 'error';
@@ -88,14 +89,13 @@ export function toSignupInput(s: WizardState): { input: SignupInput } | { error:
     if ('error' in r) return { error: draft.name ? `${draft.name}: ${r.error}` : r.error };
     products.push(r.input);
   }
-  const deliveryZones: SignupInput['deliveryZones'] = [];
-  for (const z of s.zones) {
-    const fee = feeToPaise(z.feeText);
-    if ('error' in fee) return { error: `${z.label || 'Delivery area'}: ${fee.error}` };
-    deliveryZones.push({ label: z.label, feePaise: fee.paise });
-  }
-  const policy =
-    s.policyChoice === 'custom' ? s.customPolicy.trim() || undefined : s.policyChoice === 'none' ? undefined : POLICY_PRESETS[s.policyChoice];
+  const zonesResult = parseDeliveryZones(s.zones);
+  if ('error' in zonesResult) return { error: zonesResult.error };
+  const deliveryZones: SignupInput['deliveryZones'] = zonesResult.zones.map(({ label, feePaise }) => ({
+    label,
+    feePaise,
+  }));
+  const policy = resolveCancellationPolicy(s.policyChoice, s.customPolicy);
   const hoursProblem = operatingHoursError(s.openTime, s.closeTime, s.sameDayCutoff);
   if (hoursProblem) return { error: hoursProblem };
   const parsed = SignupInputSchema.safeParse({

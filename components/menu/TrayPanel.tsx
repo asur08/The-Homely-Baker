@@ -1,8 +1,9 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { formatInr } from '@/lib/format';
-import { summarizeOptionChoices } from '@/lib/tray-format';
+import { itemName, summarizeOptionChoices } from '@/lib/tray-format';
 import type { CheckoutCheck, OpenBoxState } from '@/lib/tray-store';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { LeadTimeNote } from '@/components/menu/LeadTimeNote';
@@ -39,8 +40,8 @@ export function TrayContents({
   soldOutProductIdsByDay,
   actionLabel,
 }: TrayContentsProps) {
-  const productMap = new Map(products.map((p) => [p.id, p]));
-  const boxMap = new Map(shop.boxes.map((b) => [b.id, b]));
+  const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const boxMap = useMemo(() => new Map(shop.boxes.map((b) => [b.id, b])), [shop.boxes]);
   const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
   const canSubmit = checkoutState.ok && takingOrders;
   const blockedReason = !takingOrders
@@ -93,11 +94,11 @@ export function TrayContents({
                 <li key={`box-${index}`} className="flex items-start justify-between gap-2 py-3">
                   <div className="min-w-0 text-xs">
                     <p className="font-semibold text-ink">
-                      {boxDef?.name ?? 'Custom Box'} (Box of {line.size})
+                      {line.name ?? boxDef?.name ?? 'Custom Box'} (Box of {line.size})
                     </p>
                     <p className="mt-0.5 text-ink/70">
                       {line.items
-                        .map((item) => `${item.qty}× ${productMap.get(item.productId)?.name ?? item.productId}`)
+                        .map((item) => `${item.qty}× ${itemName(item.productId, item.name, productMap)}`)
                         .join(', ')}
                     </p>
                   </div>
@@ -117,20 +118,21 @@ export function TrayContents({
             }
 
             const product = productMap.get(line.productId);
+            const displayName = itemName(line.productId, line.name, productMap);
             const summary =
               line.type === 'options' ? summarizeOptionChoices(product, line.choices) : '';
 
             return (
               <li key={`${line.productId}-${index}`} className="flex items-start justify-between gap-2 py-3">
                 <div className="min-w-0 text-xs">
-                  <p className="font-semibold text-ink">{product?.name ?? line.productId}</p>
+                  <p className="font-semibold text-ink">{displayName}</p>
                   {summary && <p className="mt-0.5 text-ink/70">{summary}</p>}
                   {line.type === 'simple' ? (
                     <div className="mt-1.5 inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-ink/15">
                       <button
                         type="button"
                         onClick={() => onSetSimpleQty(line.productId, line.qty - 1)}
-                        aria-label={`Decrease ${product?.name ?? 'item'}`}
+                        aria-label={`Decrease ${displayName}`}
                         className="hit-area inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] hover:text-accent"
                       >
                         <Minus className="h-3 w-3" aria-hidden="true" />
@@ -139,7 +141,7 @@ export function TrayContents({
                       <button
                         type="button"
                         onClick={() => onSetSimpleQty(line.productId, line.qty + 1)}
-                        aria-label={`Increase ${product?.name ?? 'item'}`}
+                        aria-label={`Increase ${displayName}`}
                         className="hit-area inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] hover:text-accent"
                       >
                         <Plus className="h-3 w-3" aria-hidden="true" />
@@ -155,7 +157,7 @@ export function TrayContents({
                   <button
                     type="button"
                     onClick={() => onRemoveLine(index)}
-                    aria-label={`Remove ${product?.name ?? 'item'}`}
+                    aria-label={`Remove ${displayName}`}
                     className="hit-area p-1 text-ink/50 hover:text-accent"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

@@ -3,7 +3,11 @@
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { pushToast } from '@/components/ui/ToastStack';
-import { calculateOptionLineUnitPaise } from '@/lib/pricing';
+import {
+  calculateOpenBoxTotalPaise,
+  calculateOptionLineUnitPaise,
+  isProductAllowedInBox,
+} from '@/lib/pricing';
 import { MAX_LINE_QTY } from '@/lib/schemas';
 import {
   choicesEqual,
@@ -14,7 +18,7 @@ import {
   writeTrayStorage,
   type PersistedTrayData,
 } from '@/lib/tray-storage';
-import type { Product, TrayLine } from '@/lib/types';
+import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 
 import type { OpenBoxState } from '@/lib/tray-storage';
 export type { OpenBoxState } from '@/lib/tray-storage';
@@ -22,6 +26,40 @@ export type { OpenBoxState } from '@/lib/tray-storage';
 export interface CheckoutCheck {
   ok: boolean;
   reason?: string;
+}
+
+/** Filters an open box against the shop's active boxes and box-eligible products. */
+export function sanitizeOpenBox(
+  openBox: OpenBoxState | null,
+  shop: Pick<ShopConfig, 'boxes'>,
+  products: Product[],
+): OpenBoxState | null {
+  if (!openBox) return null;
+  const boxDef = shop.boxes.find((b) => b.id === openBox.boxId);
+  if (!boxDef) return null;
+  const productMap = new Map(products.map((p) => [p.id, p]));
+  if (!products.some((p) => isProductAllowedInBox(p, boxDef.group))) return null;
+  return {
+    ...openBox,
+    slots: openBox.slots.map((id) => {
+      const product = id ? productMap.get(id) : undefined;
+      return product && isProductAllowedInBox(product, boxDef.group) ? id : null;
+    }),
+  };
+}
+
+/** Evaluates whether a tray's lines and open box are ready for checkout. */
+export function checkoutReadiness(
+  lines: TrayLine[],
+  openBox: OpenBoxState | null,
+): CheckoutCheck {
+  if (openBox) {
+    const remaining = openBox.slots.filter((s) => s === null).length;
+    return remaining > 0
+      ? { ok: false, reason: `Pick ${remaining} more to fill your box` }
+      : { ok: false, reason: 'Add your full box to the basket' };
+  }
+  return lines.length === 0 ? { ok: false, reason: 'Your basket is empty' } : { ok: true };
 }
 
 export interface TrayStoreState extends PersistedTrayData {
@@ -35,6 +73,8 @@ export interface TrayStoreState extends PersistedTrayData {
   removeFromBox: (productId: string) => void;
   fillBoxWith: (productId: string, size?: number) => void;
   commitBox: (pricePaise: number) => void;
+  commitBoxForShop: (shop: Pick<ShopConfig, 'boxes'>, products: Product[]) => void;
+  sanitizeForShop: (shop: Pick<ShopConfig, 'boxes'>, products: Product[]) => void;
   discardOpenBox: () => void;
   removeLine: (lineIndex: number) => void;
   clearTray: () => void;
@@ -184,19 +224,42 @@ function createSlugTrayStore(slug: string): StoreApi<TrayStoreState> {
           };
         }),
 
+      commitBoxForShop: (shop, products) =>
+        commitState((state) => {
+          const cleanBox = sanitizeOpenBox(state.openBox, shop, products);
+          if (!cleanBox || cleanBox.slots.some((s) => s === null)) return {};
+          const productMap = new Map(products.map((p) => [p.id, p]));
+          const pricePaise = calculateOpenBoxTotalPaise(cleanBox.slots, productMap);
+          const counts = new Map<string, number>();
+          for (const id of cleanBox.slots) {
+            if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+          }
+          const items = Array.from(counts.entries()).map(([productId, qty]) => ({ productId, qty }));
+          return {
+            lines: [...state.lines, { type: 'box', boxId: cleanBox.boxId, size: cleanBox.size, items, pricePaise }],
+            openBox: null,
+          };
+        }),
+
+      sanitizeForShop: (shop, products) => {
+        const current = get().openBox;
+        if (!current) return;
+        const clean = sanitizeOpenBox(current, shop, products);
+        const changed =
+          clean === null ||
+          clean.slots.some((slot, idx) => slot !== current.slots[idx]);
+        if (changed) {
+          commitState(() => ({ openBox: clean }));
+        }
+      },
+
       discardOpenBox: () => commitState(() => ({ openBox: null })),
       removeLine: (lineIndex) => commitState((state) => ({ lines: state.lines.filter((_, i) => i !== lineIndex) })),
       clearTray: () => commitState(() => EMPTY_TRAY),
 
       canCheckout: () => {
         const { lines, openBox } = get();
-        if (openBox) {
-          const remaining = openBox.slots.filter((s) => s === null).length;
-          return remaining > 0
-            ? { ok: false, reason: `Pick ${remaining} more to fill your box` }
-            : { ok: false, reason: 'Add your full box to the basket' };
-        }
-        return lines.length === 0 ? { ok: false, reason: 'Your basket is empty' } : { ok: true };
+        return checkoutReadiness(lines, openBox);
       },
     };
   });

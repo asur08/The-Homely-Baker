@@ -69,10 +69,30 @@ describe('handleCreateOrder', () => {
     expect(order.totalPaise).toBe(76000);
     expect(order.accessToken).toHaveLength(32);
     expect(placeOrder).toHaveBeenCalledTimes(1);
-    const [shopId, placed, slotCapacity] = placeOrder.mock.calls[0];
+    const [shopId, placed, slotCapacity, dailyLimits] = placeOrder.mock.calls[0];
     expect(shopId).toBe(SHOP_ID);
     expect(slotCapacity).toBe(10);
+    expect(dailyLimits).toEqual({ 'wheat-cinnamon-rolls-4': 18 });
     expect(placed).toEqual(order);
+  });
+
+  it('passes dailyLimits for limited items to placeOrder and maps daily_limit_exceeded', async () => {
+    const { deps, placeOrder } = fakeDeps();
+    const limitedProducts = products.map((p) =>
+      p.id === 'wheat-cinnamon-rolls-4' ? { ...p, dailyLimit: 5 } : p,
+    );
+    const limitedDeps = {
+      ...deps,
+      getShop: async (slug: string) => (slug === 'eroor-demo' ? { id: SHOP_ID, config, products: limitedProducts } : null),
+    };
+    const res = await handleCreateOrder(limitedDeps, 'eroor-demo', orderBody());
+    expect(res.status).toBe(201);
+    expect(placeOrder.mock.calls[0][3]).toEqual({ 'wheat-cinnamon-rolls-4': 5 });
+
+    const { mapPlaceOrderError } = await import('@/lib/server/errors');
+    const mapped = mapPlaceOrderError({ code: 'P0001', message: 'daily_limit_exceeded' });
+    expect(mapped).toBeInstanceOf(OrderRejection);
+    expect((mapped as OrderRejection).code).toBe('daily_limit');
   });
 
   it('ignores client prices', async () => {

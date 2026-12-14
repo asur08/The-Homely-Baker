@@ -12,21 +12,30 @@ export function useLenisInstance(): Lenis | null {
   return useContext(LenisContext);
 }
 
+let activeScrollLocks = 0;
+let savedBodyOverflow: string | null = null;
+
 /**
  * While `active` (a sheet or dialog is open) the page behind stays still: Lenis stops and the body
- * stops scrolling. Both come back on close or unmount. Mark the sheet's own scroller with
- * `data-lenis-prevent` so the mouse wheel scrolls it.
+ * stops scrolling. Ref-counted so transitioning between dialogs never unlocks prematurely.
  */
 export function usePageScrollLock(active: boolean): void {
   const lenis = useLenisInstance();
   useEffect(() => {
     if (!active) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (activeScrollLocks === 0) {
+      savedBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    activeScrollLocks += 1;
     lenis?.stop();
     return () => {
-      document.body.style.overflow = previous;
-      lenis?.start();
+      activeScrollLocks = Math.max(0, activeScrollLocks - 1);
+      if (activeScrollLocks === 0) {
+        document.body.style.overflow = savedBodyOverflow ?? '';
+        savedBodyOverflow = null;
+        lenis?.start();
+      }
     };
   }, [active, lenis]);
 }
@@ -59,6 +68,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
     return () => {
       gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
       instance.destroy();
       setLenis(null);
     };

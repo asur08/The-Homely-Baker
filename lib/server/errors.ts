@@ -29,6 +29,9 @@ export function mapPlaceOrderError(error: { code?: string; message: string }): E
   if (error.message.includes('slot_full')) {
     return new OrderRejection('slot_unavailable', 'Sorry, that time slot just filled up. Please pick another.');
   }
+  if (error.message.includes('daily_limit_exceeded')) {
+    return new OrderRejection('daily_limit', 'Sorry, one of the items in your basket is fully booked for that day.');
+  }
   if (error.code === 'P0002' || error.message.includes('shop_not_found')) return new UnknownShopError();
   // Unique violation on an order-code constraint (orders_shop_id_code_key / orders_shop_upper_code_idx).
   if (error.code === '23505' && /code/.test(error.message)) return new OrderCodeConflict();

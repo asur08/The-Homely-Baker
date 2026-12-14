@@ -1,9 +1,20 @@
 import { calculateEarliestDates } from "@/lib/lead-time";
-import { recalculateOrderTotals } from "@/lib/pricing";
-import type { CreateOrderInput } from "@/lib/repo/types";
-import { getSlotAvailability } from "@/lib/slots";
+import {
+  calculateEnquiryTotalPaise,
+  recalculateOrderTotals,
+} from "@/lib/pricing";
+import { buildEnquiryOrder } from "@/lib/build-order";
 import type {
+  ConvertEnquiryOverrides,
+  CreateOrderInput,
+  SaveQuoteInput,
+} from "@/lib/repo/types";
+import { getSlotAvailability } from "@/lib/slots";
+import { flattenTrayLineItems } from "@/lib/tray-format";
+import type {
+  Enquiry,
   Order,
+  OrderStatus,
   Product,
   ShopConfig,
   ShopSettings,
@@ -52,12 +63,8 @@ export interface ValidatedOrder {
 /** Units of each product in the given lines, including items inside box lines. */
 function unitsByProduct(lines: TrayLine[]): Map<string, number> {
   const units = new Map<string, number>();
-  const add = (productId: string, qty: number) =>
-    units.set(productId, (units.get(productId) ?? 0) + qty);
-  for (const line of lines) {
-    if (line.type === "box")
-      line.items.forEach((item) => add(item.productId, item.qty));
-    else add(line.productId, line.qty);
+  for (const item of flattenTrayLineItems(lines)) {
+    units.set(item.productId, (units.get(item.productId) ?? 0) + item.qty);
   }
   return units;
 }
@@ -92,11 +99,122 @@ function checkDailyLimits(
   }
 }
 
+/** Daily unit limits for limited products present in the order lines. */
+export function dailyLimitsForOrder(
+  products: Product[],
+  lines: TrayLine[],
+): Record<string, number> {
+  const limits: Record<string, number> = {};
+  for (const productId of unitsByProduct(lines).keys()) {
+    const product = products.find((p) => p.id === productId);
+    if (product?.dailyLimit !== undefined) {
+      limits[productId] = product.dailyLimit;
+    }
+  }
+  return limits;
+}
+
+/** Validates quote and optional deposit amounts before persisting on an enquiry. */
+export function assertValidQuote(quote: SaveQuoteInput): void {
+  if (!Number.isInteger(quote.quotePaise) || quote.quotePaise < 0) {
+    throw new Error("Quote amount must be a non-negative integer in paise");
+  }
+  if (
+    quote.depositPaise !== undefined &&
+    (!Number.isInteger(quote.depositPaise) || quote.depositPaise < 0)
+  ) {
+    throw new Error("Deposit amount must be a non-negative integer in paise");
+  }
+  if (quote.depositPaise !== undefined && quote.depositPaise > quote.quotePaise) {
+    throw new Error("Deposit cannot exceed quote amount");
+  }
+}
+
+/** Rejects transitions out of terminal order states (`cancelled` or `handed`). */
+export function assertOrderStatusTransition(
+  current: OrderStatus,
+  next: OrderStatus,
+): void {
+  if (current === "cancelled" && next !== "cancelled") {
+    throw new Error("Cancelled orders cannot be reopened");
+  }
+  if (current === "handed" && next !== "handed") {
+    throw new Error("Completed orders cannot change status");
+  }
+}
+
+/** Validates and applies a staff quote to an unconverted enquiry. */
+export function prepareEnquiryQuote(
+  enquiry: Enquiry,
+  quote: SaveQuoteInput,
+  now = new Date().toISOString(),
+): Enquiry {
+  assertValidQuote(quote);
+  if (enquiry.status === "won") {
+    throw new Error(
+      `Enquiry ${enquiry.id} has already been converted to an order`,
+    );
+  }
+  return {
+    ...enquiry,
+    status: "quoted",
+    quotePaise: quote.quotePaise,
+    depositPaise: quote.depositPaise,
+    quoteNote: quote.quoteNote,
+    quotedAt: now,
+  };
+}
+
+/** Validates a quoted enquiry and prepares the converted Order record. */
+export function prepareConvertedEnquiryOrder(params: {
+  config: ShopConfig;
+  enquiry: Enquiry;
+  overrides?: ConvertEnquiryOverrides;
+  orderId: string;
+  code: string;
+  accessToken: string;
+  now?: string;
+}): Order {
+  const { config, enquiry, overrides, orderId, code, accessToken } = params;
+  if (enquiry.status === "won" || enquiry.orderId) {
+    throw new Error(
+      `Enquiry ${enquiry.id} has already been converted to an order`,
+    );
+  }
+  if (enquiry.quotePaise === undefined) {
+    throw new Error(
+      `Enquiry ${enquiry.id} must be quoted before converting to an order`,
+    );
+  }
+  const totals = calculateEnquiryTotalPaise(
+    config,
+    enquiry.quotePaise,
+    overrides?.method ?? enquiry.method,
+    overrides?.zone ?? enquiry.zone,
+  );
+  return buildEnquiryOrder({
+    id: orderId,
+    code,
+    accessToken,
+    enquiry,
+    overrides,
+    totals,
+    now: params.now ?? new Date().toISOString(),
+  });
+}
+
+export interface OrderValidationOptions {
+  enforceDateWindow?: boolean;
+  requireSlot?: boolean;
+}
+
 /** Pure server-side order checks; throws `OrderRejection` on the first failure. */
 export function validateOrderRequest(
   ctx: OrderValidationContext,
   input: CreateOrderInput,
+  options: OrderValidationOptions = {},
 ): ValidatedOrder {
+  const { enforceDateWindow = true, requireSlot = true } = options;
   const { config, products, settings, now } = ctx;
 
   if (input.lines.length === 0) {
@@ -144,30 +262,34 @@ export function validateOrderRequest(
     );
   }
 
-  const { days } = calculateEarliestDates({
-    config,
-    products,
-    lines: totals.lines,
-    soldOutProductIdsByDay: ctx.soldOutProductIdsByDay,
-    now,
-  });
-  if (!days.some((d) => d.date === input.fulfilDate && d.enabled)) {
-    throw new OrderRejection(
-      "date_unavailable",
-      "Sorry, that date is not available for your basket.",
-    );
+  if (enforceDateWindow) {
+    const { days } = calculateEarliestDates({
+      config,
+      products,
+      lines: totals.lines,
+      soldOutProductIdsByDay: ctx.soldOutProductIdsByDay,
+      now,
+    });
+    if (!days.some((d) => d.date === input.fulfilDate && d.enabled)) {
+      throw new OrderRejection(
+        "date_unavailable",
+        "Sorry, that date is not available for your basket.",
+      );
+    }
   }
 
-  const slot = getSlotAvailability(
-    config,
-    ctx.existingOrders,
-    input.fulfilDate,
-  ).find((s) => s.id === input.slotId);
-  if (!slot || slot.full) {
-    throw new OrderRejection(
-      "slot_unavailable",
-      "Sorry, that time slot is not available.",
-    );
+  if (requireSlot || input.slotId !== null) {
+    const slot = getSlotAvailability(
+      config,
+      ctx.existingOrders,
+      input.fulfilDate,
+    ).find((s) => s.id === input.slotId);
+    if (!slot || slot.full) {
+      throw new OrderRejection(
+        "slot_unavailable",
+        "Sorry, that time slot is not available.",
+      );
+    }
   }
 
   checkDailyLimits(ctx, input, totals.lines);

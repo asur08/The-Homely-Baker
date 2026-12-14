@@ -1,3 +1,4 @@
+import { flattenTrayLineItems } from '@/lib/tray-format';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 
 export interface LeadTimeDay {
@@ -92,22 +93,12 @@ function collectTrayProducts(lines: TrayLine[], products: Product[]): Product[] 
   const seen = new Set<string>();
   const collected: Product[] = [];
 
-  const addIfPresent = (productId: string) => {
-    if (seen.has(productId)) return;
-    const product = productMap.get(productId);
-    if (!product) return;
-    seen.add(productId);
+  for (const item of flattenTrayLineItems(lines)) {
+    if (item.qty <= 0 || seen.has(item.productId)) continue;
+    const product = productMap.get(item.productId);
+    if (!product) continue;
+    seen.add(item.productId);
     collected.push(product);
-  };
-
-  for (const line of lines) {
-    if (line.type === 'box') {
-      for (const item of line.items) {
-        if (item.qty > 0) addIfPresent(item.productId);
-      }
-    } else if (line.qty > 0) {
-      addIfPresent(line.productId);
-    }
   }
   return collected;
 }

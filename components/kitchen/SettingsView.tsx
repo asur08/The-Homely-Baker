@@ -15,7 +15,7 @@ interface SettingsViewProps {
   copy: ShopCopy;
   chime: boolean;
   repo: ShopAdminRepository;
-  onSaved?: (shop: ShopConfig) => void;
+  onSaved?: (shop: ShopConfig, meta?: { copy?: ShopCopy; chime?: boolean }) => void;
 }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -38,10 +38,14 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
     setSaving(true);
     try {
       const saved = await repo.updateShopConfig(shop.slug, r.config);
-      if (form.pausedBanner.trim() !== copy.pausedBanner) await repo.updateShopCopy(shop.slug, { ...copy, pausedBanner: form.pausedBanner.trim() });
+      let nextCopy: ShopCopy | undefined;
+      if (form.pausedBanner.trim() !== copy.pausedBanner) {
+        nextCopy = { ...copy, pausedBanner: form.pausedBanner.trim() };
+        await repo.updateShopCopy(shop.slug, nextCopy);
+      }
       if (form.chime !== chime) await repo.setChime(shop.slug, form.chime);
       pushToast('Settings saved', 'success');
-      onSaved?.(saved);
+      onSaved?.(saved, { copy: nextCopy, chime: form.chime });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save. Try again.");
     } finally {

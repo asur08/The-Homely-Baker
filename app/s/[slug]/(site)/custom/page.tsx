@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getShopRepository } from '@/lib/repo';
+import { firstParam, getCachedCopy, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { EnquiryForm } from '@/components/custom/EnquiryForm';
 
 interface CustomCakePageProps {
@@ -7,20 +7,15 @@ interface CustomCakePageProps {
   searchParams: Promise<{ product?: string | string[] }>;
 }
 
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 /**
  * Custom cake enquiry route pre-filling flavour/notes when linked from a product card.
  */
 export default async function CustomCakePage({ params, searchParams }: CustomCakePageProps) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const repo = getShopRepository();
   const [shop, copy, products] = await Promise.all([
-    repo.getShopBySlug(slug),
-    repo.getCopy(slug),
-    repo.listProducts(slug),
+    getCachedShop(slug),
+    getCachedCopy(slug),
+    getCachedProducts(slug),
   ]);
 
   if (!shop || !copy) {

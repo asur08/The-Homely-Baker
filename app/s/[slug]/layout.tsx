@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { getShopRepository, isLiveMode } from '@/lib/repo';
+import { isLiveMode } from '@/lib/repo';
+import { getCachedShop } from '@/lib/repo/request-shop';
 import { designFor, themeStyle } from '@/lib/themes';
 import { PREVIEW_THEME_COOKIE, previewTheme } from '@/lib/theme-preview';
 import type { ThemePresetName } from '@/lib/types';
@@ -20,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const shop = await getShopRepository().getShopBySlug(slug);
+  const shop = await getCachedShop(slug);
   if (!shop) {
     return { title: 'Shop not found' };
   }
@@ -32,8 +33,9 @@ export async function generateMetadata({
 
 /** A design picked on the /themes gallery (demo mode only); null outside a request. */
 async function readPreview(): Promise<ThemePresetName | null> {
+  if (isLiveMode()) return null;
   try {
-    return previewTheme((await cookies()).get(PREVIEW_THEME_COOKIE)?.value, { live: isLiveMode() });
+    return previewTheme((await cookies()).get(PREVIEW_THEME_COOKIE)?.value, { live: false });
   } catch {
     return null;
   }
@@ -45,7 +47,7 @@ async function readPreview(): Promise<ThemePresetName | null> {
  */
 export default async function ShopLayout({ children, params }: ShopLayoutProps) {
   const { slug } = await params;
-  const shop = await getShopRepository().getShopBySlug(slug);
+  const shop = await getCachedShop(slug);
   if (!shop) {
     notFound();
   }

@@ -32,6 +32,7 @@ vi.mock('@/lib/repo', () => {
     getOrderRepository: () => repo,
     getShopAdminRepository: async () => ({ editable: true }),
     getBusinessRepository: async () => empty,
+    isPracticeMode: () => process.env.NEXT_PUBLIC_DATA_MODE !== 'live',
   };
 });
 

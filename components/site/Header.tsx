@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { countBasketItems, useTrayStore } from '@/lib/tray-store';
 import type { ShopConfig } from '@/lib/types';
-import { TransitionLink } from '@/components/site/PageTransition';
+import { TransitionLink } from '@/components/site/PageTransitionLink';
 import { useBump } from '@/lib/anim/use-bump';
 
 interface HeaderProps {

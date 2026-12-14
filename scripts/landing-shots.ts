@@ -56,15 +56,6 @@ async function main() {
   await tidy();
   await page.screenshot({ path: `${OUT}/order-dates.png` });
 
-  // Customer: the same page in Malayalam.
-  await ctx.addCookies([{ name: 'lang', value: 'ml', url: BASE }]);
-  await page.evaluate(() => localStorage.removeItem('tray:eroor-demo'));
-  await page.goto(`${BASE}/s/eroor-demo/menu?category=cakes`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1500);
-  await tidy();
-  await page.screenshot({ path: `${OUT}/order-malayalam.png` });
-  await ctx.clearCookies();
-
   // Baker: the board, then insights.
   await page.goto(`${BASE}/s/candy-demo/kitchen`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, ChartColumn, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Share2, Tag, Users, Wallet } from 'lucide-react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
-import { getOrderRepository, getShopAdminRepository, type ShopAdminRepository } from '@/lib/repo';
+import { getOrderRepository, getShopAdminRepository, isPracticeMode, type ShopAdminRepository } from '@/lib/repo';
 import type { ConvertEnquiryOverrides, CreateOfferInput, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig, ShopCopy, ShopOffer } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
@@ -50,14 +50,15 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
   const [chime, setChime] = useState(true);
   const [admin, setAdmin] = useState<ShopAdminRepository | null>(null);
   const [liveShop, setLiveShop] = useState(shop);
+  const [liveCopy, setLiveCopy] = useState(copy);
   const [dayFilter, setDayFilter] = useState<DayFilter>('all');
   const [loaded, setLoaded] = useState(false);
 
   const book = useBusinessBook(shop.slug);
   // Practice buttons make sample orders: fine in the demo, never in a real shop's books.
-  const practice = process.env.NEXT_PUBLIC_DATA_MODE !== 'live';
+  const practice = isPracticeMode();
 
-  useOrderAlerts(orders, { chime, shopName: shop.name, ready: loaded });
+  useOrderAlerts(orders, { chime, shopName: liveShop.name, ready: loaded });
 
   const todayIst = toIstDateString(new Date());
   const tomorrowIst = addDaysToDateString(todayIst, 1);
@@ -204,7 +205,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-ink/12 bg-ink p-5 text-cream lg:flex print:hidden">
         <div className="space-y-6">
           <div className="border-b border-cream/15 pb-4">
-            <h1 className="font-display text-xl font-bold text-cream">{shop.name}</h1>
+            <h1 className="font-display text-xl font-bold text-cream">{liveShop.name}</h1>
             <p className="mt-0.5 text-sm text-cream/65">Kitchen Workbench</p>
           </div>
 
@@ -245,7 +246,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
       <div className="min-w-0 flex-1">
         <div className="lg:hidden print:hidden">
           <KitchenHeader
-            shop={shop}
+            shop={liveShop}
             takingOrders={takingOrders}
             onToggleTakingOrders={() => void handleToggleTakingOrders()}
           />
@@ -288,7 +289,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
 
           {tab === 'board' ? (
             <KitchenBoardView
-              shop={shop}
+              shop={liveShop}
               products={products}
               orders={filteredOrders}
               dayFilter={dayFilter}
@@ -299,23 +300,27 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
           ) : tab === 'prep' ? (
             <PrepListView orders={filteredOrders} products={products} />
           ) : tab === 'customers' ? (
-            <CustomersView shop={shop} orders={orders} enquiries={enquiries} products={products} today={todayIst} />
+            <CustomersView shop={liveShop} orders={orders} enquiries={enquiries} products={products} today={todayIst} />
           ) : tab === 'money' ? (
-            <MoneyView shop={shop} orders={orders} enquiries={enquiries} products={products} book={book} today={todayIst} />
+            <MoneyView shop={liveShop} orders={orders} enquiries={enquiries} products={products} book={book} today={todayIst} />
           ) : tab === 'insights' ? (
             <InsightsView shop={liveShop} orders={orders} products={products} book={book} today={todayIst} />
           ) : tab === 'offers' ? (
             <OffersManagerView
-              shop={shop}
+              shop={liveShop}
               offers={offers}
               onSaveOffer={handleSaveOffer}
               onToggleOffer={handleToggleOffer}
               onDeleteOffer={handleDeleteOffer}
             />
           ) : tab === 'feedback' ? (
-            <FeedbackListView shop={shop} feedback={feedback} orders={orders} />
+            <FeedbackListView shop={liveShop} feedback={feedback} orders={orders} />
           ) : tab === 'menu' ? (
-            admin && <MenuView shop={liveShop} repo={admin} soldOutToday={soldOutToday} />
+            admin ? (
+              <MenuView shop={liveShop} repo={admin} soldOutToday={soldOutToday} />
+            ) : (
+              <p className="text-sm text-ink/70">Loading menu editor…</p>
+            )
           ) : tab === 'share' ? (
             <ShareKitView shop={liveShop} />
           ) : tab === 'settings' ? (
@@ -325,8 +330,19 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
                 data={{ shop: liveShop, products, orders, enquiries, feedback, offers, expenses: book.expenses, productCosts: book.costs }}
               />
               {admin &&
-                (copy ? (
-                  <SettingsView key={String(chime)} shop={liveShop} copy={copy} chime={chime} repo={admin} onSaved={setLiveShop} />
+                (liveCopy ? (
+                  <SettingsView
+                    key={String(chime)}
+                    shop={liveShop}
+                    copy={liveCopy}
+                    chime={chime}
+                    repo={admin}
+                    onSaved={(saved, meta) => {
+                      setLiveShop(saved);
+                      if (meta?.copy) setLiveCopy(meta.copy);
+                      if (meta?.chime !== undefined) setChime(meta.chime);
+                    }}
+                  />
                 ) : (
                   <p className="text-sm">Settings are not available for this shop yet.</p>
                 ))}
@@ -340,7 +356,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
               {enquiries.map((enquiry) => (
                 <EnquiryCard
                   key={enquiry.id}
-                  shop={shop}
+                  shop={liveShop}
                   enquiry={enquiry}
                   linkedOrder={enquiry.orderId ? orderById.get(enquiry.orderId) : undefined}
                   onSaveQuote={handleSaveQuote}

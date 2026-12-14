@@ -8,7 +8,7 @@ import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { slotsFromCounts } from '@/lib/slots';
-import { normalizeIndianPhone } from '@/lib/tray-format';
+import { normalizeIndianPhone } from '@/lib/phone';
 import type { Order, Product, ShopConfig, TrayLine } from '@/lib/types';
 import { StepHow, type StepHowValues } from '@/components/checkout/StepHow';
 import { StepReview } from '@/components/checkout/StepReview';

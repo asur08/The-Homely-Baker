@@ -35,15 +35,29 @@ const SUPABASE_STUB = `
   );
 `;
 
+let seededDumpPromise: Promise<Blob | File> | null = null;
+
+function getSeededDump(): Promise<Blob | File> {
+  seededDumpPromise ??= (async () => {
+    const db = await PGlite.create();
+    try {
+      await db.exec(SUPABASE_STUB);
+      const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
+      if (files.length === 0) throw new Error(`no migrations found in ${migrationsDir}`);
+      for (const file of files) {
+        await db.exec(await readFile(path.join(migrationsDir, file), 'utf8'));
+      }
+      return await db.dumpDataDir('none');
+    } finally {
+      await db.close();
+    }
+  })();
+  return seededDumpPromise;
+}
+
 export async function createTestDb(): Promise<PGlite> {
-  const db = await PGlite.create();
-  await db.exec(SUPABASE_STUB);
-  const files = (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
-  if (files.length === 0) throw new Error(`no migrations found in ${migrationsDir}`);
-  for (const file of files) {
-    await db.exec(await readFile(path.join(migrationsDir, file), 'utf8'));
-  }
-  return db;
+  const loadDataDir = await getSeededDump();
+  return PGlite.create({ loadDataDir });
 }
 
 export function withRole<T>(

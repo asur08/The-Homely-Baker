@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { EnquiryInputSchema } from '@/lib/schemas';
-import { normalizeIndianPhone } from '@/lib/tray-format';
+import { normalizeIndianPhone } from '@/lib/phone';
 import { formatDayDate } from '@/lib/format';
 import type { Enquiry, ShopConfig } from '@/lib/types';
 import {
