@@ -37,3 +37,20 @@ Each skill was read before copying in (SkillSpector was not available, so this w
 
 Clone the source repo at a new commit, review the diff, copy the same folder over this one, then
 update the commit in the table above.
+
+---
+
+# Engineering & workflow skills for this project
+
+Three external skill repositories were installed on **13 Dec 2026** for both **Antigravity** (`.agents/skills/`) and **Claude Code** (`.claude/skills/` + `~/.claude/skills/gstack`). `AGENTS.md`, `DESIGN.md`, and `lib/themes.ts` always take precedence if any skill disagrees.
+
+| Source | Scope installed | Commit | Licence |
+| --- | --- | --- | --- |
+| [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | `karpathy-guidelines` copied into `.agents/skills/` & `.claude/skills/` (tracked in `skills-lock.json`) | `2c60614` | MIT |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | 29 skills (`20 engineering`, `7 productivity`, plus `git-guardrails-claude-code` and `setup-pre-commit` from `misc/`) copied into `.agents/skills/` & `.claude/skills/` (tracked in `skills-lock.json`) | `7dd7987` | MIT |
+| [garrytan/gstack](https://github.com/garrytan/gstack) | Packs `core,design,release` (25 skills + `gstack` router) installed at `~/.claude/skills/gstack` (`--host claude --team`) & `~/.gemini/antigravity-cli/skills` (`--host agy`), with lightweight rendered Antigravity skills copied into `.agents/skills/gstack*` and optional team bootstrap in `CLAUDE.md` | `2f2e799` | MIT |
+
+## What was left out, and why
+
+- **`mattpocock/skills`:** omitted `deprecated/`, `in-progress/` drafts (`chief-of-staff`, `claude-handoff`, `loop-me`, `perfect-docs`, `setup-ts-deep-modules`, `software-factory`, `writing-*`), and unrelated `misc/` (`scaffold-exercises`, `migrate-to-shoehorn`) to stay within Antigravity's 20K customization token budget.
+- **`garrytan/gstack`:** omitted `ios` (this is a Next.js web app), `gbrain`, `ops`, `dev-tools`, and `browser` packs by default, and kept compiled binaries/`node_modules`/Chromium out of the project repo (runtime lives at `~/.claude/skills/gstack` and `~/.gemini/antigravity-cli/skills/gstack`; `--no-browser` skipped Playwright Chromium download until a browser skill is first run). Note: `./setup` installed verified Bun `1.4.4` at `~/.local/share/gstack-bun/1.4.4` and registered gstack's default Claude hooks (`destructive-guard`, `timeline-stop`) in `~/.claude/settings.json`.
