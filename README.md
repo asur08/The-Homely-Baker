@@ -71,7 +71,8 @@ Bakers log in with a one-time code at `/login`, set up their shop at `/signup` (
 
 1. In Supabase → **Authentication → Sign In / Providers**, turn on **Phone** and connect an SMS provider. Indian SMS needs DLT-registered templates, so start that registration early.
 2. Turn on **Email** and edit the "Magic Link" email template so it shows the code: include `{{ .Token }}`. This is the fallback until SMS is ready.
-3. In **Authentication → URL Configuration**, set the Site URL to the deployed domain.
+3. In **Authentication → URL Configuration**, set the Site URL to the deployed domain (e.g. `https://www.example.com`) and add the redirect URLs `https://www.example.com/auth/callback`, `https://example.com/auth/callback` and, for Vercel previews, `https://*-<team>.vercel.app/**`.
+   - **Google sign-in** (the "Continue with Google" button on `/login` and `/signup`): in Google Cloud → **Google Auth Platform**, fill in the app name and support email, then under **Clients** create a **Web application** client. Add the site's addresses under *Authorised JavaScript origins* and `https://<project-ref>.supabase.co/auth/v1/callback` under *Authorised redirect URIs*. Paste the client ID and secret into Supabase → **Authentication → Sign In / Providers → Google**, then publish the app under **Audience** so anyone can sign in. The code sends people back through `/auth/callback`, which lands existing bakers in their kitchen and new ones on `/signup`.
 4. Run `npx supabase db push` to add migrations `0004_accounts_menu.sql` (shop creation, sold-out days) and `0005_order_edit_safety.sql` (safe order edits).
 5. Manual check:
    - sign up on phone A, then log in on phone B with the same number: you see the kitchen;
