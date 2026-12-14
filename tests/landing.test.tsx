@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Landing page revamp: the name lives in one place, prices stay placeholders, demo-only links.
+// Landing page revamp: the name lives in one place, plan prices come from lib/platform-plans, demo-only links.
 import React from 'react';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -72,8 +72,21 @@ describe('landing page', () => {
     expect(pricing.querySelectorAll('[data-placeholder]').length).toBe(0);
     expect(pricing.textContent).not.toMatch(/\[.*coming soon\]/i);
     const rupees = pricing.textContent!.match(/₹\s?[\d,]+/g) ?? [];
-    expect(rupees).toEqual(['₹0']);
+    expect(rupees).toEqual(['₹0', '₹499', '₹4,999', '₹989', '₹999', '₹9,999', '₹1,989']);
     expect(within(pricing).getByText(/No commission on any order/)).toBeTruthy();
+  });
+
+  it('names the three plans and says GST is included in the paid prices', async () => {
+    const { container } = await renderPage();
+    const pricing = container.querySelector('#pricing') as HTMLElement;
+    const names = within(pricing)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent);
+    expect(names).toEqual(['Free', 'Home Baker', 'Pro Baker']);
+    expect(within(pricing).getAllByText(/GST included/).length).toBe(4);
+    expect(within(pricing).getByText('Your own badge')).toBeTruthy();
+    expect(within(pricing).getByText('Monthly menu ideas')).toBeTruthy();
+    expect(pricing.textContent).not.toMatch(/Early access|free in beta/);
   });
 
   it('links to the sample shop only in demo mode', async () => {

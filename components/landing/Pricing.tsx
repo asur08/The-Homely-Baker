@@ -1,48 +1,10 @@
 import Link from 'next/link';
 import { Eyebrow, Wave, sectionTitle } from '@/components/landing/Decor';
+import { formatInr } from '@/lib/format';
+import { PLATFORM_PLANS, yearlySavingPaise } from '@/lib/platform-plans';
 
-const PLANS = [
-  {
-    name: 'Free',
-    price: <span>₹0</span>,
-    note: 'to start',
-    who: 'For trying it out with your regular customers.',
-    features: [
-      { label: 'Order page & link', value: 'Included' },
-      { label: 'Kitchen board & bake list', value: 'Included' },
-      { label: 'UPI links for advances', value: '0% fee' },
-      { label: 'Monthly orders', value: 'Up to 20' },
-    ],
-    bow: 'var(--color-bk-sky)',
-    highlight: false,
-  },
-  {
-    name: 'Home Baker',
-    price: <span className="text-[2rem]">Early access</span>,
-    note: 'free in beta',
-    who: 'For bakers taking orders every week.',
-    features: [
-      { label: 'Everything in Free', value: 'Included' },
-      { label: 'Monthly orders', value: 'Unlimited' },
-      { label: 'Custom-cake quotes & advances', value: 'Included' },
-    ],
-    bow: 'var(--color-bk-terra)',
-    highlight: true,
-  },
-  {
-    name: 'Pro',
-    price: <span className="text-[2rem]">Custom</span>,
-    note: 'for bakeries and cafés',
-    who: 'For shops that want a full website.',
-    features: [
-      { label: 'Everything in Home Baker', value: 'Included' },
-      { label: 'Full branded storefront', value: '12 designs' },
-      { label: 'Showcase home & smooth transitions', value: 'Included' },
-    ],
-    bow: 'var(--color-bk-honey)',
-    highlight: false,
-  },
-];
+/** Bow colours, one per cake box, in plan order. */
+const BOWS = ['var(--color-bk-sky)', 'var(--color-bk-terra)', 'var(--color-bk-honey)'];
 
 function Bow({ color }: { color: string }) {
   return (
@@ -72,14 +34,14 @@ export function Pricing() {
           </div>
 
           <ul className="bk-stagger grid items-stretch gap-7 pt-6 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
-            {PLANS.map((plan) => (
+            {PLATFORM_PLANS.map((plan, i) => (
               <li
                 key={plan.name}
                 className={`bk-rise bk-card relative flex flex-col gap-3.5 rounded-[32px] border-[2.5px] border-bk-ink px-[26px] pt-[34px] pb-[26px] shadow-[0_6px_0_var(--color-bk-ink)] ${
                   plan.highlight ? 'bg-bk-blush' : 'bg-white'
                 }`}
               >
-                <Bow color={plan.bow} />
+                <Bow color={BOWS[i % BOWS.length]} />
                 {plan.highlight && (
                   <span className="absolute top-[18px] right-[18px] rounded-full bg-bk-honey px-3 py-1.5 font-hand text-xl leading-none [transform:rotate(6deg)]">
                     most popular
@@ -87,10 +49,20 @@ export function Pricing() {
                 )}
                 <h3 className="bk-soft font-bake text-[28px] font-bold">{plan.name}</h3>
                 <p className="text-[15px] text-bk-cocoa">{plan.who}</p>
-                <p className="flex flex-wrap items-baseline gap-x-2 font-bake text-[2.5rem] leading-tight font-bold">
-                  {plan.price}
-                  <span className="font-cosy text-[15px] font-bold text-bk-cocoa">{plan.note}</span>
-                </p>
+                <div className="flex flex-col gap-1">
+                  <p className="flex flex-wrap items-baseline gap-x-2 font-bake text-[2.5rem] leading-tight font-bold">
+                    <span>{formatInr(plan.monthlyPaise)}</span>
+                    <span className="font-cosy text-[15px] font-bold text-bk-cocoa">
+                      {plan.yearlyPaise === null ? 'always free' : 'a month, GST included'}
+                    </span>
+                  </p>
+                  {plan.yearlyPaise !== null && (
+                    <p className="text-[15px] text-bk-cocoa">
+                      or <span className="font-extrabold text-bk-ink">{formatInr(plan.yearlyPaise)}</span> a year, GST
+                      included. Save {formatInr(yearlySavingPaise(plan))}.
+                    </p>
+                  )}
+                </div>
                 <ul className="flex flex-col gap-2.5 text-[15px]">
                   {plan.features.map((feature) => (
                     <li key={feature.label} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
