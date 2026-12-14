@@ -10,7 +10,7 @@ const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
 export function Hero({ sampleHref }: { sampleHref: string | null }) {
   return (
     <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-5 pt-6 pb-16 sm:px-6 lg:pt-9 lg:pb-[70px]">
-      <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-[22px]">
+      <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-6">
         <h1
           className="bk-in bk-soft-xl font-bake text-[clamp(2.9rem,5.6vw,4.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink"
           style={delay(0.12)}
@@ -36,15 +36,15 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
           </span>
         </h1>
 
-        <p className="bk-in mt-1.5 max-w-[520px] text-lg leading-[1.6] text-bk-cocoa sm:text-[19px]" style={delay(0.22)}>
+        <p className="bk-in mt-1.5 max-w-[520px] text-lg leading-[1.7] text-bk-cocoa sm:text-[19px]" style={delay(0.22)}>
           Customers pick a date and choose the cake. You get every order on one board, with the date, flavour and
           message already filled in, and they pay the advance by UPI once you confirm.
         </p>
 
-        <div className="bk-in flex flex-wrap items-center gap-3.5" style={delay(0.32)}>
-          <Link href="/signup" className="btn-main">
+        <div className="bk-in mt-2 flex flex-wrap items-center gap-4" style={delay(0.32)}>
+          <Link href="/signup" className="btn-main bk-big">
             <span>Start free</span>
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <ArrowRight className="h-[22px] w-[22px]" aria-hidden="true" />
           </Link>
           <Link href={sampleHref ?? '/themes'} className="btn-quiet">
             {sampleHref ? 'See a sample order page' : 'See the shop designs'}

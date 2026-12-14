@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { sampleOrderLink } from '@/lib/brand';
-import { Cupcake, Eyebrow, Wave, sectionTitle } from '@/components/landing/Decor';
+import { Cupcake, Wave, sectionTitle } from '@/components/landing/Decor';
 
 const ink = 'var(--color-bk-ink)';
 
@@ -59,28 +59,27 @@ export function HowItWorks() {
   return (
     <>
       <Wave from="cream" to="blush" />
-      <section className="relative z-[1] bg-bk-blush px-5 pt-[70px] pb-[90px] sm:px-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
+      <section className="relative z-[1] bg-bk-blush px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-12">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="bk-rise flex min-w-0 flex-[1_1_480px] flex-col gap-2.5">
-              <Eyebrow>how it works</Eyebrow>
               <h2 className={sectionTitle}>From sign-up to your first order in three easy steps</h2>
             </div>
             <Cupcake className="w-[110px]" />
           </div>
 
-          <ol className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+          <ol className="bk-stagger grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
             {STEPS.map(({ title, body, tint, icon }, idx) => (
               <li
                 key={title}
-                className="bk-rise bk-card flex flex-col gap-3.5 rounded-[32px] border-[2.5px] border-bk-ink bg-white p-7 shadow-[0_6px_0_var(--color-bk-ink)]"
+                className="bk-rise bk-card flex flex-col gap-4 rounded-[32px] bg-white p-8 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)]"
               >
                 <div className="flex items-center justify-between">
                   <span className={`flex h-16 w-16 items-center justify-center rounded-full ${tint}`}>{icon}</span>
                   <span className="font-hand text-[30px] leading-none text-bk-terra">step {idx + 1}</span>
                 </div>
                 <h3 className="bk-soft font-bake text-2xl leading-tight font-semibold">{title}</h3>
-                <p className="text-base leading-[1.6] text-bk-cocoa">{body}</p>
+                <p className="text-base leading-[1.7] text-bk-cocoa">{body}</p>
                 {idx === 1 && (
                   <p className="self-start rounded-full bg-bk-rose-tint px-3.5 py-2 text-sm font-extrabold break-all text-bk-rose-ink">
                     {link}

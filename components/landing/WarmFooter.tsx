@@ -10,7 +10,7 @@ const footerLink = 'bk-link inline-flex min-h-11 items-center text-bk-cocoa tran
 export function WarmFooter() {
   return (
     <>
-      <section className="relative z-[1] mx-auto max-w-[1200px] px-5 pt-12 pb-[70px] sm:px-6">
+      <section className="relative z-[1] mx-auto max-w-[1200px] px-5 pt-16 pb-20 sm:px-6">
         <div className="bk-rise flex flex-wrap items-center justify-between gap-8 rounded-[48px] bg-bk-ink px-7 py-12 text-bk-sugar sm:px-10">
           <div className="flex min-w-0 flex-[1_1_480px] items-center gap-6">
             <Cupcake onDark className="hidden w-[120px] sm:block" />
@@ -21,7 +21,7 @@ export function WarmFooter() {
               </h2>
             </div>
           </div>
-          <Link href="/signup" className="btn-main bk-honey shrink-0">
+          <Link href="/signup" className="btn-main bk-honey bk-big shrink-0">
             Start free
           </Link>
         </div>

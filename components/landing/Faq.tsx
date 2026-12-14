@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { BRAND_NAME } from '@/lib/brand';
 import { WhatsAppContact } from '@/components/landing/WhatsAppContact';
-import { Eyebrow, sectionTitle } from '@/components/landing/Decor';
+import { sectionTitle } from '@/components/landing/Decor';
 
 const QUESTIONS = [
   {
@@ -33,9 +33,8 @@ export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="relative z-[1] mx-auto flex max-w-[900px] flex-col gap-6 px-5 pt-20 pb-10 sm:px-6">
+    <section className="relative z-[1] mx-auto flex max-w-[900px] flex-col gap-10 px-5 pt-24 pb-12 sm:px-6 lg:pt-28">
       <div className="bk-rise flex flex-col items-center gap-2 text-center">
-        <Eyebrow>questions bakers ask</Eyebrow>
         <h2 className={sectionTitle}>Good questions, warm answers</h2>
       </div>
 
@@ -45,7 +44,7 @@ export function Faq() {
           const panelId = `faq-panel-${idx}`;
           const buttonId = `faq-button-${idx}`;
           return (
-            <div key={q} className="bk-faq rounded-[28px] border-[2.5px] border-bk-ink bg-white px-6 py-1">
+            <div key={q} className="bk-faq rounded-[28px] bg-white px-6 py-1.5 shadow-[0_10px_24px_-14px_rgba(59,34,24,0.4)]">
               <button
                 id={buttonId}
                 type="button"
@@ -63,7 +62,7 @@ export function Faq() {
                 </span>
               </button>
               <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
-                <p className="bk-answer max-w-[65ch] pb-5 text-base leading-[1.6] text-bk-cocoa">{a}</p>
+                <p className="bk-answer max-w-[65ch] pb-5 text-base leading-[1.7] text-bk-cocoa">{a}</p>
               </div>
             </div>
           );

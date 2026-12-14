@@ -1,6 +1,12 @@
 import type { CSSProperties } from 'react';
+import { HeroCake } from '@/components/landing/HeroCake';
 
 const ink = 'var(--color-bk-ink)';
+
+// Chocolate chips: [x, y, size]
+const CHIPS: [number, number, number][] = [
+  [32, 36, 5.5], [56, 50, 6], [70, 70, 5], [30, 66, 4.5], [50, 74, 5], [58, 26, 4],
+];
 
 /**
  * The first-screen drawing: a frosted cake on a stand with a candle, a glass of chai and a cookie,
@@ -13,43 +19,13 @@ export function HeroArt() {
       aria-label="A pink-frosted cake on a cake stand with a lit candle, a glass of chai and a cookie, while a new order pops up: chocolate truffle, 1 kg, Saturday 4 to 6 PM, pickup, with Happy Birthday Ammu on the cake."
       className="relative flex min-h-[470px] items-center justify-center"
     >
-      <div aria-hidden="true" className="absolute top-7 aspect-square w-[420px] max-w-[92%] rounded-full bg-bk-peach" />
+      <div aria-hidden="true" className="bk-glow absolute top-4 aspect-square w-[440px] max-w-[96%] rounded-full" />
 
-      <svg viewBox="0 0 420 380" aria-hidden="true" className="relative w-full max-w-[440px] overflow-visible">
-        <ellipse cx="210" cy="320" rx="170" ry="20" fill="#fff" stroke={ink} strokeWidth="3" />
-        <path d="M188 334 L180 362 L240 362 L232 334 Z" fill="#fff" stroke={ink} strokeWidth="3" strokeLinejoin="round" />
-        <ellipse cx="210" cy="364" rx="58" ry="9" fill="#fff" stroke={ink} strokeWidth="3" />
-        <rect x="88" y="186" width="244" height="128" rx="12" fill="#7B3F26" stroke={ink} strokeWidth="3" />
-        <rect x="91" y="240" width="238" height="14" fill="#FCE6CF" />
-        <rect x="91" y="280" width="238" height="12" fill="#FCE6CF" />
-        <path
-          d="M86 198 C86 166 334 166 334 198 L334 212 C334 224 318 224 318 212 C318 236 296 236 296 214 C296 224 276 224 276 212 C276 244 250 244 250 214 C250 224 228 224 228 212 C228 232 206 232 206 214 C206 224 186 224 186 212 C186 240 160 240 160 214 C160 224 140 224 140 212 C140 230 116 230 116 212 C116 224 86 224 86 212 Z"
-          fill="var(--color-bk-pink)"
-          stroke={ink}
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <ellipse cx="210" cy="186" rx="112" ry="14" fill="#F8C6D1" />
-        <rect x="124" y="180" width="12" height="4" rx="2" fill="var(--color-bk-honey)" transform="rotate(-25 130 182)" />
-        <rect x="250" y="178" width="12" height="4" rx="2" fill="var(--color-bk-pistachio)" transform="rotate(30 256 180)" />
-        <rect x="282" y="188" width="12" height="4" rx="2" fill="var(--color-bk-sky)" transform="rotate(-10 288 190)" />
-        <rect x="160" y="190" width="12" height="4" rx="2" fill="#fff" transform="rotate(45 166 192)" />
-        <circle cx="150" cy="176" r="10" fill="var(--color-bk-cherry)" stroke={ink} strokeWidth="2.5" />
-        <circle cx="272" cy="176" r="10" fill="var(--color-bk-cherry)" stroke={ink} strokeWidth="2.5" />
-        <rect x="204" y="118" width="12" height="56" rx="3" fill="var(--color-bk-sugar)" stroke={ink} strokeWidth="2.5" />
-        <path d="M205 132 L215 126 M205 146 L215 140 M205 160 L215 154" stroke="var(--color-bk-pink)" strokeWidth="3" />
-        <path
-          className="bk-flame"
-          d="M210 80 C223 96 221 110 210 112 C199 110 197 96 210 80 Z"
-          fill="#F6B53B"
-          stroke={ink}
-          strokeWidth="2"
-        />
-      </svg>
+      <HeroCake />
 
-      {/* Chai glass with rising steam */}
+      {/* Cutting-chai glass with rising steam */}
       <svg viewBox="0 0 100 150" aria-hidden="true" className="absolute bottom-[18px] left-[2%] w-[92px] overflow-visible">
-        {[38, 54, 70].map((x, i) => (
+        {[40, 55, 70].map((x, i) => (
           <path
             key={x}
             className="bk-steam"
@@ -61,27 +37,44 @@ export function HeroArt() {
             strokeLinecap="round"
           />
         ))}
-        <path d="M22 52 L88 52 L80 142 L30 142 Z" fill="#E9D9C9" stroke={ink} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M25 70 L85 70 L80 140 L30 140 Z" fill="#C98B4E" />
-        <path d="M25 70 L85 70 L84 80 L26 80 Z" fill="#F2DDBF" />
+        <ellipse cx="55" cy="146" rx="34" ry="4" fill={ink} opacity="0.12" />
+        <path d="M20 50 L90 50 L82 140 Q55 147 28 140 Z" fill="#F6EEE6" stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M24 72 L86 72 L81.5 136 Q55 142 28.5 136 Z" fill="#C98B4E" />
+        <path d="M68 72 L86 72 L81.5 136 Q75 138 66 139 Z" fill="#A86A34" />
+        <ellipse cx="55" cy="72" rx="31" ry="5" fill="#F2DDBF" />
+        <path d="M38 52 L41 138 M55 52 L55 142 M72 52 L69 138" stroke="#fff" strokeWidth="2" opacity="0.45" />
+        <path d="M27 58 L33 128" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+        <ellipse cx="55" cy="50" rx="35" ry="5.5" fill="#FBF7F2" stroke={ink} strokeWidth="3" />
       </svg>
 
-      {/* Bitten cookie, bobbing */}
+      {/* Bitten chocolate-chip cookie, bobbing */}
       <svg viewBox="0 0 100 100" aria-hidden="true" className="bk-bob absolute right-[4%] bottom-10 w-[86px] overflow-visible">
         <mask id="bk-cookie-bite">
           <rect width="100" height="100" fill="#fff" />
           <circle cx="88" cy="22" r="13" fill="#000" />
           <circle cx="96" cy="40" r="11" fill="#000" />
         </mask>
+        <clipPath id="bk-cookie-disc">
+          <circle cx="50" cy="50" r="43.5" />
+        </clipPath>
         <g mask="url(#bk-cookie-bite)">
-          <circle cx="50" cy="50" r="42" fill="#E0A458" stroke={ink} strokeWidth="3" />
-          <circle cx="30" cy="34" r="5" fill="#8A5530" />
-          <circle cx="72" cy="70" r="5" fill="#8A5530" />
-          <circle cx="26" cy="66" r="4" fill="#8A5530" />
-          <circle cx="46" cy="48" r="5" fill="#4A2A1F" />
-          <circle cx="58" cy="30" r="4" fill="#4A2A1F" />
-          <circle cx="50" cy="72" r="4.5" fill="#4A2A1F" />
+          <circle cx="50" cy="50" r="42" fill="#C98A3E" stroke={ink} strokeWidth="3" />
+          <circle cx="47" cy="46" r="35" fill="#E7AE62" />
+          <path d="M22 40 Q28 30 38 26" fill="none" stroke="#F6D29A" strokeWidth="4" strokeLinecap="round" />
+          <path d="M60 58 L66 54 M34 64 L40 66 M56 30 L60 36" stroke="#B57A32" strokeWidth="2" strokeLinecap="round" />
+          {CHIPS.map(([x, y, r]) => (
+            <g key={`${x}-${y}`}>
+              <path d={`M${x - r} ${y + r * 0.6} Q${x - r} ${y - r} ${x} ${y - r} Q${x + r} ${y - r * 0.8} ${x + r} ${y + r * 0.5} Q${x} ${y + r * 1.1} ${x - r} ${y + r * 0.6} Z`} fill="#4A2A1F" />
+              <circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.3} fill="#7A4E3A" />
+            </g>
+          ))}
         </g>
+        <g clipPath="url(#bk-cookie-disc)" mask="url(#bk-cookie-bite)" fill="none" stroke={ink} strokeWidth="6">
+          <circle cx="88" cy="22" r="13" />
+          <circle cx="96" cy="40" r="11" />
+        </g>
+        <circle cx="76" cy="12" r="2.5" fill="#C98A3E" />
+        <circle cx="84" cy="6" r="1.8" fill="#C98A3E" />
       </svg>
 
       {/* The new order, popping up */}

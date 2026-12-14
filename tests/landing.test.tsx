@@ -100,6 +100,30 @@ describe('landing page', () => {
     expect(screen.getByText('Fun and playful')).toBeTruthy();
   });
 
+  it('drops small labels that only repeat the section title', async () => {
+    const { container } = await renderPage();
+    for (const label of ['how it works', 'what your customers see', 'pick your look', 'your side of the counter', 'questions bakers ask']) {
+      expect(container.textContent).not.toContain(label);
+    }
+    expect(container.textContent).toContain('sound familiar?');
+  });
+
+  it('makes the hero "Start free" the biggest button on the page', async () => {
+    await renderPage();
+    const [heroStart] = screen.getAllByRole('link', { name: 'Start free' }).filter((l) => l.closest('section'));
+    expect(heroStart.className).toContain('bk-big');
+  });
+
+  it('shades the redrawn bakes instead of flat fills', () => {
+    const cake = readFileSync('components/landing/HeroCake.tsx', 'utf8');
+    const cupcake = readFileSync('components/landing/Decor.tsx', 'utf8');
+    // A darker frosting tone for the shadow side and white shines for highlights.
+    for (const art of [cake, cupcake]) {
+      expect(art).toContain('#DD7C95');
+      expect(art).toMatch(/fill="#fff"/);
+    }
+  });
+
   it('speaks to every home baker, not only ones in one state', async () => {
     const { container } = await renderPage();
     expect(container.textContent).not.toMatch(/Kerala/);
@@ -107,7 +131,7 @@ describe('landing page', () => {
   });
 
   it('draws the hero cake and cookie without faces (only the cupcakes further down smile)', () => {
-    const hero = readFileSync('components/landing/HeroArt.tsx', 'utf8');
+    const hero = readFileSync('components/landing/HeroArt.tsx', 'utf8') + readFileSync('components/landing/HeroCake.tsx', 'utf8');
     // The cupcake's eyes and smile use this dark colour; the hero bakes must not.
     expect(hero).not.toContain('#2A160F');
     expect(readFileSync('components/landing/Decor.tsx', 'utf8')).toContain('#2A160F');

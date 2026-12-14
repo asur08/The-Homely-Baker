@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { formatInr } from '@/lib/format';
+import { MiniCake } from '@/components/landing/MiniCake';
 
-const ink = 'var(--color-bk-ink)';
 const phone =
   'box-border flex max-w-full flex-col gap-3 rounded-[40px] border-[3px] border-bk-ink bg-white px-[18px] py-[22px] shadow-[0_8px_0_var(--color-bk-ink)]';
 const chip = 'rounded-full px-3 py-2 text-[13px] font-bold';
@@ -17,19 +17,7 @@ export function OrderPhone() {
       className={`${phone} w-[300px]`}
     >
       <div className="flex h-[120px] items-center justify-center rounded-[26px] bg-bk-rose-tint">
-        <svg viewBox="0 0 120 80" aria-hidden="true" className="w-[120px]">
-          <rect x="20" y="30" width="80" height="40" rx="8" fill="#7B3F26" stroke={ink} strokeWidth="2.5" />
-          <path
-            d="M18 36 C18 18 102 18 102 36 L102 42 C102 50 92 50 92 42 C92 54 78 54 78 42 C78 50 66 50 66 42 C66 56 50 56 50 42 C50 50 38 50 38 42 C38 52 26 52 26 42 C26 50 18 50 18 42 Z"
-            fill="var(--color-bk-pink)"
-            stroke={ink}
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <circle cx="48" cy="54" r="2.5" fill="var(--color-bk-sugar)" />
-          <circle cx="72" cy="54" r="2.5" fill="var(--color-bk-sugar)" />
-          <path d="M55 60 Q60 64 65 60" fill="none" stroke="var(--color-bk-sugar)" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        <MiniCake />
       </div>
       <p className="font-bake text-[19px] font-bold">Signature Celebration Cake</p>
       <p className="text-[13px] font-extrabold text-bk-umber">Cake weight</p>

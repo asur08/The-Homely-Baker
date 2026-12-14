@@ -2,6 +2,14 @@
 
 All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
 
+## [Landing polish and redrawn bakes] — 2026-12-14
+
+- Redrew the hero cake (`HeroCake`), chai glass, cookie, cupcake mascot and the order-page cake (`MiniCake`) in a polished cartoon style: three-quarter view, curved sponge layers, glossy drip frosting, piped rosettes, shiny cherries, cel shading and soft ground shadows. The hero bakes still have no faces.
+- Removed the small labels that only repeated their section title; kept "sound familiar?" and "pricing".
+- Fewer outlines: step cards, the design tray, the FAQ and the board pills now sit on a soft shadow. Buttons, chat bubbles, phones, price boxes and the order note keep the chunky outline.
+- Bigger hero and closing "Start free" buttons, more room between sections, and looser line height for reading.
+- The hero glow is now a peach-to-blush gradient with a fine grain instead of a flat circle; cards in a row rise in one after another. Reduced motion still turns every movement off.
+
 ## [Warm landing page] — 2026-12-14
 
 - The landing page now has a warm, rounded, friendly look instead of the formal editorial one (`DESIGN.md`, "Landing page"): frosting-coloured bands with wavy edges, a cake-slice "o" in the wordmark and headline, drawn bakes in the hero (no faces), smiling cupcakes, a tray of macarons for the 12 designs and pricing as cake boxes with bows.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { THEME_DESIGNS, THEME_FONTS, THEME_IDS, type ThemeMood } from '@/lib/themes';
 import type { ThemePresetName } from '@/lib/types';
-import { Eyebrow, Wave, sectionTitle } from '@/components/landing/Decor';
+import { Wave, sectionTitle } from '@/components/landing/Decor';
 
 const MOODS: { mood: ThemeMood; label: string; title: string }[] = [
   { mood: 'formal', label: 'Formal', title: 'Smart and classic' },
@@ -43,21 +43,20 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
 
   return (
     <>
-      <section ref={shelfRef} className="relative z-[1] bg-bk-butter px-5 pt-[70px] pb-[90px] sm:px-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-[34px]">
+      <section ref={shelfRef} className="relative z-[1] bg-bk-butter px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
           <div className="bk-rise flex max-w-[680px] flex-col gap-2.5">
-            <Eyebrow>pick your look</Eyebrow>
             <h2 className={sectionTitle}>Twelve shop designs, like a tray of macarons</h2>
-            <p className="text-lg leading-[1.6] text-bk-cocoa">
+            <p className="text-lg leading-[1.7] text-bk-cocoa">
               From smart patisserie to cosy and playful. Tap one to see it, and switch any time in Settings.
             </p>
           </div>
 
-          <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+          <div className="bk-stagger grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
             {MOODS.map(({ mood, label, title }) => (
               <div
                 key={mood}
-                className="bk-rise flex flex-col gap-4 rounded-[32px] border-[2.5px] border-bk-ink bg-white p-[22px]"
+                className="bk-rise flex flex-col gap-4 rounded-[32px] bg-white p-6 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)]"
               >
                 <p className="text-[15px] font-extrabold">{title}</p>
                 <div className="grid grid-cols-4 gap-2.5 text-center" role="group" aria-label={`${title} designs`}>
@@ -99,7 +98,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           </div>
 
           <div
-            className="flex flex-col gap-4 rounded-[28px] border-[2.5px] border-bk-ink bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+            className="flex flex-col gap-4 rounded-[28px] bg-white p-6 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)] sm:flex-row sm:items-center sm:justify-between sm:px-6"
             aria-live="polite"
           >
             <p className="text-[15.5px] leading-[1.55] text-bk-cocoa">

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Eyebrow, Wave, sectionTitle } from '@/components/landing/Decor';
+import { Wave, sectionTitle } from '@/components/landing/Decor';
 import { OrderPhone } from '@/components/landing/Phones';
 
 const FEATURES = [
@@ -24,15 +24,14 @@ const FEATURES = [
 export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
   return (
     <>
-      <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-5 py-20 sm:px-6">
+      <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-5 py-24 sm:px-6 lg:py-28">
         <div className="bk-rise flex min-w-0 flex-[1_1_340px] justify-center">
           <OrderPhone />
         </div>
 
         <div className="bk-rise flex min-w-0 flex-[1_1_460px] flex-col gap-[18px]">
-          <Eyebrow>what your customers see</Eyebrow>
           <h2 className={sectionTitle}>A sweet, simple order page on any phone</h2>
-          <ul className="mt-2 flex flex-col gap-[18px]">
+          <ul className="mt-3 flex flex-col gap-6">
             {FEATURES.map(({ title, body, tone }, idx) => (
               <li key={title} className="flex items-start gap-4">
                 <span
@@ -43,7 +42,7 @@ export function CustomerView({ sampleHref }: { sampleHref: string | null }) {
                 </span>
                 <div>
                   <h3 className="font-bake text-[21px] font-semibold">{title}</h3>
-                  <p className="mt-1 text-base leading-[1.6] text-bk-cocoa">{body}</p>
+                  <p className="mt-1.5 text-base leading-[1.7] text-bk-cocoa">{body}</p>
                 </div>
               </li>
             ))}

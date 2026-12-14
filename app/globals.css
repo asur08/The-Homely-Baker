@@ -518,6 +518,36 @@ body {
 [data-landing] :is(.btn-main, .btn-quiet):active {
   transform: none;
 }
+/* The main call to action, a size up from the rest. */
+[data-landing] .btn-main.bk-big {
+  min-height: 3.75rem;
+  padding-inline: 2.1rem;
+  font-size: 1.125rem;
+  box-shadow: 0 5px 0 var(--color-bk-terra-deep), 0 16px 28px -14px rgba(122, 46, 29, 0.55);
+}
+[data-landing] .btn-main.bk-honey.bk-big {
+  box-shadow: 0 5px 0 var(--color-bk-honey-deep), 0 16px 28px -14px rgba(0, 0, 0, 0.5);
+}
+
+/* The warm glow behind the hero drawing: a peach-to-blush gradient with a fine sugar grain. */
+[data-landing] .bk-glow {
+  background:
+    radial-gradient(circle at 36% 30%, rgba(255, 250, 242, 0.95) 0%, rgba(255, 250, 242, 0) 38%),
+    radial-gradient(circle at 72% 74%, rgba(244, 166, 184, 0.45) 0%, rgba(244, 166, 184, 0) 48%),
+    radial-gradient(closest-side, #FCD9C6 0%, #FCE3D6 52%, rgba(252, 227, 214, 0.6) 80%, rgba(252, 227, 214, 0) 100%);
+}
+[data-landing] .bk-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.13 0 0 0 0 0.09 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+  pointer-events: none;
+}
 
 @keyframes bk-fall {
   from { transform: translateY(-40px) rotate(0deg); }
@@ -674,6 +704,13 @@ body {
       animation: bk-rise ease-out backwards;
       animation-timeline: view();
       animation-range: entry 0% cover 28%;
+    }
+    /* Cards in a row arrive one after another rather than all at once. */
+    [data-landing] .bk-stagger > .bk-rise:nth-child(2) {
+      animation-range: entry 6% cover 33%;
+    }
+    [data-landing] .bk-stagger > .bk-rise:nth-child(3) {
+      animation-range: entry 12% cover 38%;
     }
     [data-landing] .bk-wave {
       animation: bk-wave linear backwards;

@@ -25,17 +25,17 @@ const LOST = [
 /** Why a link beats a long chat: three mix-ups every home baker knows, drawn as chat bubbles. */
 export function ChatLosses() {
   return (
-    <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-20 sm:px-6 lg:py-[90px]">
+    <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-24 sm:px-6 lg:py-28">
       <div className="bk-rise flex min-w-0 flex-[1_1_420px] flex-col gap-4">
         <Eyebrow>sound familiar?</Eyebrow>
         <h2 className={sectionTitle}>Chats are lovely for chatting. Not for keeping orders.</h2>
-        <p className="max-w-[500px] text-lg leading-[1.65] text-bk-cocoa">
+        <p className="max-w-[500px] text-lg leading-[1.7] text-bk-cocoa">
           Dates get mixed up, the message for the cake is buried 40 messages up, and advances go unpaid. {BRAND_NAME}{' '}
           asks every customer the same questions, in the same order, so nothing slips.
         </p>
       </div>
 
-      <ul className="flex min-w-0 flex-[1_1_420px] flex-col gap-4" aria-label="Messages that go wrong in chats">
+      <ul className="bk-stagger flex min-w-0 flex-[1_1_420px] flex-col gap-5" aria-label="Messages that go wrong in chats">
         {LOST.map(({ line, tag, tone, shape }) => (
           <li
             key={line}

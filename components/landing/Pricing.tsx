@@ -63,15 +63,15 @@ function Bow({ color }: { color: string }) {
 export function Pricing() {
   return (
     <>
-      <section id="pricing" className="relative z-[1] scroll-mt-20 bg-bk-mint px-5 pt-[70px] pb-[90px] sm:px-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
+      <section id="pricing" className="relative z-[1] scroll-mt-20 bg-bk-mint px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-12">
           <div className="bk-rise flex max-w-[680px] flex-col gap-2.5">
             <Eyebrow>pricing</Eyebrow>
             <h2 className={sectionTitle}>Start free. Pay when it&apos;s working for you.</h2>
             <p className="text-lg text-bk-pine">No commission on any order. Customers pay you directly by UPI.</p>
           </div>
 
-          <ul className="grid items-stretch gap-7 pt-6 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
+          <ul className="bk-stagger grid items-stretch gap-7 pt-6 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
             {PLANS.map((plan) => (
               <li
                 key={plan.name}
