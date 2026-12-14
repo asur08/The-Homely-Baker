@@ -8,7 +8,9 @@ export interface PlatformPlan {
   monthlyPaise: number;
   /** Null for the free plan, which has no yearly option. */
   yearlyPaise: number | null;
-  features: { label: string; value: string }[];
+  features: string[];
+  /** Small line under the button. */
+  footnote: string;
   highlight: boolean;
 }
 
@@ -19,13 +21,14 @@ export const PLATFORM_PLANS: PlatformPlan[] = [
     monthlyPaise: 0,
     yearlyPaise: null,
     features: [
-      { label: 'Order page & link', value: 'Included' },
-      { label: 'Kitchen board & bake list', value: 'Included' },
-      { label: 'UPI links for advances', value: '0% fee' },
-      { label: 'Monthly orders', value: 'Up to 20' },
-      { label: 'Order page design', value: '1 simple design' },
-      { label: `Small "Made with ${BRAND_NAME}" note`, value: 'On your page' },
+      'Order page & link',
+      'Kitchen board & bake list',
+      'UPI links for advances, 0% fee',
+      'Up to 20 orders a month',
+      '1 simple order page design',
+      `Small "Made with ${BRAND_NAME}" note`,
     ],
+    footnote: 'No card needed.',
     highlight: false,
   },
   {
@@ -34,14 +37,15 @@ export const PLATFORM_PLANS: PlatformPlan[] = [
     monthlyPaise: 49900,
     yearlyPaise: 499900,
     features: [
-      { label: 'Everything in Free', value: 'Included' },
-      { label: 'Monthly orders', value: 'Unlimited' },
-      { label: 'Custom-cake quotes', value: 'Included' },
-      { label: 'WhatsApp order alerts', value: 'Included' },
-      { label: 'Delivery slots', value: 'Included' },
-      { label: 'Customer reviews', value: 'Included' },
-      { label: 'Monthly sales numbers', value: 'Included' },
+      'Everything in Free',
+      'Unlimited orders',
+      'Custom-cake quotes',
+      'WhatsApp order alerts',
+      'Delivery slots',
+      'Customer reviews',
+      'Monthly sales numbers',
     ],
+    footnote: 'Start free, then upgrade from your kitchen once you are logged in.',
     highlight: true,
   },
   {
@@ -50,15 +54,16 @@ export const PLATFORM_PLANS: PlatformPlan[] = [
     monthlyPaise: 99900,
     yearlyPaise: 999900,
     features: [
-      { label: 'Everything in Home Baker', value: 'Included' },
-      { label: 'Shop designs', value: 'All 12' },
-      { label: 'Your own web address', value: 'Included' },
-      { label: 'Your own badge', value: 'Included' },
-      { label: 'Monthly menu ideas', value: 'From your sales & festivals' },
-      { label: 'Deeper sales insights', value: 'Included' },
-      { label: 'Staff logins', value: 'Included' },
-      { label: 'Spot in "Find a baker"', value: 'Shown higher' },
+      'Everything in Home Baker',
+      'All 12 shop designs',
+      'Your own web address',
+      'Your own badge',
+      'Monthly menu ideas',
+      'Deeper sales insights',
+      'Staff logins',
+      'Shown higher in "Find a baker"',
     ],
+    footnote: 'Start free, then upgrade from your kitchen once you are logged in.',
     highlight: false,
   },
 ];
@@ -66,4 +71,9 @@ export const PLATFORM_PLANS: PlatformPlan[] = [
 /** How much a baker saves by paying for a year instead of twelve months. */
 export function yearlySavingPaise(plan: Pick<PlatformPlan, 'monthlyPaise' | 'yearlyPaise'>): number {
   return plan.yearlyPaise === null ? 0 : plan.monthlyPaise * 12 - plan.yearlyPaise;
+}
+
+/** The yearly price spread over twelve months, rounded to the nearest rupee. */
+export function yearlyPerMonthPaise(plan: Pick<PlatformPlan, 'yearlyPaise'>): number {
+  return plan.yearlyPaise === null ? 0 : Math.round(plan.yearlyPaise / 12 / 100) * 100;
 }

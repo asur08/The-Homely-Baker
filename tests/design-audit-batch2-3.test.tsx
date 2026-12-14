@@ -40,12 +40,12 @@ describe('F6 friendly dates', () => {
 
 describe('F7 one main and one quiet button on the landing page', () => {
   it('uses only btn-main and btn-quiet for the calls to action', () => {
-    for (const file of ['Hero', 'WarmFooter', 'Pricing', 'DesignShelf', 'WarmNav']) {
+    for (const file of ['Hero', 'WarmFooter', 'PricingPlans', 'DesignShelf', 'WarmNav']) {
       const src = readFileSync(`components/landing/${file}.tsx`, 'utf8');
       expect(src, file).not.toContain('btn-sticker');
       expect(src, file).toMatch(/btn-(main|quiet)/);
     }
-    const pricing = readFileSync('components/landing/Pricing.tsx', 'utf8');
+    const pricing = readFileSync('components/landing/PricingPlans.tsx', 'utf8');
     expect(pricing).toContain("plan.highlight ? 'btn-main' : 'btn-quiet'");
   });
 });

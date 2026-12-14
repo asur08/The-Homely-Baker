@@ -72,7 +72,7 @@ describe('landing page', () => {
     expect(pricing.querySelectorAll('[data-placeholder]').length).toBe(0);
     expect(pricing.textContent).not.toMatch(/\[.*coming soon\]/i);
     const rupees = pricing.textContent!.match(/₹\s?[\d,]+/g) ?? [];
-    expect(rupees).toEqual(['₹0', '₹499', '₹4,999', '₹989', '₹999', '₹9,999', '₹1,989']);
+    expect(rupees).toEqual(['₹0', '₹499', '₹999']);
     expect(within(pricing).getByText(/No commission on any order/)).toBeTruthy();
   });
 
@@ -83,10 +83,24 @@ describe('landing page', () => {
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent);
     expect(names).toEqual(['Free', 'Home Baker', 'Pro Baker']);
-    expect(within(pricing).getAllByText(/GST included/).length).toBe(4);
+    expect(within(pricing).getAllByText(/GST included/).length).toBe(2);
     expect(within(pricing).getByText('Your own badge')).toBeTruthy();
     expect(within(pricing).getByText('Monthly menu ideas')).toBeTruthy();
     expect(pricing.textContent).not.toMatch(/Early access|free in beta/);
+  });
+
+  it('switches the paid plans to yearly prices and shows the saving', async () => {
+    const { container } = await renderPage();
+    const pricing = container.querySelector('#pricing') as HTMLElement;
+    const toggle = within(pricing).getByRole('switch', { name: /yearly/i });
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    const rupees = pricing.textContent!.match(/₹\s?[\d,]+/g) ?? [];
+    expect(rupees).toEqual(['₹0', '₹4,999', '₹417', '₹989', '₹9,999', '₹833', '₹1,989']);
+    expect(within(pricing).getAllByText(/GST included/).length).toBe(2);
+    fireEvent.click(toggle);
+    expect(pricing.textContent!.match(/₹\s?[\d,]+/g)).toEqual(['₹0', '₹499', '₹999']);
   });
 
   it('links to the sample shop only in demo mode', async () => {

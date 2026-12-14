@@ -730,3 +730,27 @@ body {
     display: none;
   }
 }
+
+/* Pricing switch: the knob slides and sprinkles burst out when a baker picks yearly. */
+[data-landing] .bk-burst {
+  display: none;
+}
+@keyframes bk-burst {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--bk-dx), var(--bk-dy)) rotate(var(--bk-rot)) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-landing] .bk-burst {
+    display: block;
+  }
+  [data-landing] .bk-burst > span {
+    animation: bk-burst 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  [data-landing] .bk-switch-knob {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [data-landing] .bk-switch {
+    transition: background-color 0.25s ease;
+  }
+}
