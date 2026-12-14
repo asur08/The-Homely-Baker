@@ -90,7 +90,8 @@ describe('L4 and L5: the product in the hero', () => {
   it('shows a new order arriving in the hero and the order page further down', async () => {
     await renderLanding();
     const hero = screen.getByRole('img', { name: /new order pops up/ });
-    expect(hero.textContent).toMatch(/Chocolate truffle · 1 kg/);
+    expect(hero.textContent).toMatch(/Chocolate truffle cake/);
+    expect(hero.textContent).toMatch(/1 kg · eggless · pickup/);
     expect(hero.textContent).toMatch(/Happy Birthday Ammu/);
     expect(screen.getByRole('img', { name: /order page on a phone/i })).toBeTruthy();
   });
