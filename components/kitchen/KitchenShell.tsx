@@ -19,6 +19,7 @@ import { buildDemoEnquiryInput, buildDemoOrderInput } from '@/components/kitchen
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
 import { WelcomeBanner } from '@/components/kitchen/WelcomeBanner';
+import { LogoutButton } from '@/components/kitchen/LogoutButton';
 
 interface KitchenShellProps {
   shop: ShopConfig;
@@ -26,6 +27,8 @@ interface KitchenShellProps {
   copy?: ShopCopy | null;
   /** Just signed up: show the shop link to share. */
   welcome?: boolean;
+  /** Live mode: show Log out (sidebar and phone header). */
+  canLogOut?: boolean;
 }
 
 type KitchenTab = 'board' | 'enquiries' | 'prep' | 'offers' | 'feedback' | 'menu' | 'settings';
@@ -33,7 +36,7 @@ type KitchenTab = 'board' | 'enquiries' | 'prep' | 'offers' | 'feedback' | 'menu
 /**
  * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
  */
-export function KitchenShell({ shop, products, copy = null, welcome = false }: KitchenShellProps) {
+export function KitchenShell({ shop, products, copy = null, welcome = false, canLogOut = false }: KitchenShellProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [offers, setOffers] = useState<ShopOffer[]>([]);
@@ -291,6 +294,9 @@ export function KitchenShell({ shop, products, copy = null, welcome = false }: K
           >
             Back to the site
           </Link>
+          {canLogOut && (
+            <LogoutButton className="flex w-full items-center justify-center gap-1.5 rounded-full border border-cream/25 px-4 py-2 text-xs font-semibold text-cream/85 hover:bg-cream/10" />
+          )}
         </div>
       </aside>
 
@@ -300,6 +306,7 @@ export function KitchenShell({ shop, products, copy = null, welcome = false }: K
             shop={shop}
             takingOrders={takingOrders}
             onToggleTakingOrders={() => void handleToggleTakingOrders()}
+            canLogOut={canLogOut}
           />
         </div>
 

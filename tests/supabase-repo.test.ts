@@ -181,6 +181,22 @@ describe('live OrderRepository', () => {
     expect(calls.some((c) => c.table === 'enquiries' && has(c, 'update'))).toBe(false);
   });
 
+  it('saveQuote does not reopen an enquiry converted on another phone', async () => {
+    const ENQ = '1c2d3e4f-0000-4000-8000-00000000e002';
+    const stale = { id: ENQ, shop_id: SHOP_ID, status: 'quoted', needed_date: '2026-12-20', quote_paise: 60000, deposit_paise: null, order_id: null, details: {} };
+    // Between our read and our write, another phone converted it: only an unguarded update matches.
+    const respond = (call: QueryCall): Result => {
+      if (call.table !== 'enquiries') return basic(call);
+      if (!has(call, 'update')) return { data: stale, error: null };
+      if (has(call, 'is', 'order_id', null)) return { data: null, error: null }; // maybeSingle: no row matched
+      return { data: { ...stale, status: 'quoted', quote_paise: 65000 }, error: null };
+    };
+    const { client } = fakeClient(respond);
+    await expect(
+      createSupabaseOrderRepository(client).saveQuote('eroor-demo', ENQ, { quotePaise: 65000 }),
+    ).rejects.toThrow(/already been converted/);
+  });
+
   it('createOrder posts to the order endpoint and surfaces the server message', async () => {
     const fetchMock = vi
       .fn()

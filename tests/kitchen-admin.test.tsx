@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
+import { KitchenShell } from '@/components/kitchen/KitchenShell';
 import { createDemoAdminRepository } from '@/lib/repo/demo-admin';
 import { DEMO_TENANTS } from '@/lib/repo/demo-shop';
 import type { ShopAdminRepository } from '@/lib/repo/admin-types';
@@ -124,5 +125,17 @@ describe('demo mode', () => {
     expect((screen.getByRole('button', { name: /add item/i }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(row(simple.name)).getByRole('switch', { name: /sold out today/i }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: /^save$/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('log out', () => {
+  it('a live kitchen offers Log out on desktop and on phones', () => {
+    render(<KitchenShell shop={shop} products={products} canLogOut />);
+    expect(screen.getAllByRole('button', { name: /log out/i })).toHaveLength(2);
+  });
+
+  it('the demo kitchen has no Log out', () => {
+    render(<KitchenShell shop={shop} products={products} />);
+    expect(screen.queryByRole('button', { name: /log out/i })).toBeNull();
   });
 });

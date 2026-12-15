@@ -39,5 +39,5 @@ export default async function KitchenPage({ params, searchParams }: KitchenPageP
     notFound();
   }
 
-  return <KitchenShell shop={shop} products={products.filter((p) => p.active)} copy={copy} welcome={welcome} />;
+  return <KitchenShell shop={shop} products={products.filter((p) => p.active)} copy={copy} welcome={welcome} canLogOut={isLiveMode()} />;
 }

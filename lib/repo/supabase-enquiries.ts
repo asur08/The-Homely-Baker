@@ -33,13 +33,21 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
     return enquiryFromRow(row as EnquiryRow, slug);
   }
 
+  /** Saves a quote. Matches only a not-yet-converted row, so it can't undo a conversion made meanwhile. */
   async function writeEnquiry(shopId: string, slug: string, enquiry: Enquiry): Promise<Enquiry> {
     const { id: _id, ...changes } = enquiryToRow(enquiry);
     void _id;
-    const saved = unwrap(
-      'updateEnquiry',
-      await client.from('enquiries').update(changes).eq('shop_id', shopId).eq('id', enquiry.id).select('*').single(),
-    );
+    const result = await client
+      .from('enquiries')
+      .update(changes)
+      .eq('shop_id', shopId)
+      .eq('id', enquiry.id)
+      .is('order_id', null)
+      .neq('status', 'won')
+      .select('*')
+      .maybeSingle();
+    const saved = unwrap('updateEnquiry', result);
+    if (!saved) throw new Error(`Enquiry ${enquiry.id} has already been converted to an order`);
     notify(slug);
     return enquiryFromRow(saved as EnquiryRow, slug);
   }

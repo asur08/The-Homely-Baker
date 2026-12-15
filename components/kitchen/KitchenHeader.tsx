@@ -5,18 +5,18 @@ import { ArrowLeft, ChefHat } from 'lucide-react';
 import type { ShopConfig } from '@/lib/types';
 import { LogoutButton } from '@/components/kitchen/LogoutButton';
 
-const LIVE = process.env.NEXT_PUBLIC_DATA_MODE === 'live';
-
 interface KitchenHeaderProps {
   shop: ShopConfig;
   takingOrders: boolean;
   onToggleTakingOrders: () => void;
+  /** Live mode: the baker is signed in. */
+  canLogOut?: boolean;
 }
 
 /**
  * Sticky 375px-friendly kitchen header with shop name, Back to site link, and Taking orders switch.
  */
-export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: KitchenHeaderProps) {
+export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders, canLogOut = false }: KitchenHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -39,7 +39,7 @@ export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: Kitc
         </div>
 
         <div className="flex items-center gap-2">
-        {LIVE && <LogoutButton />}
+        {canLogOut && <LogoutButton />}
         <button
           type="button"
           role="switch"
