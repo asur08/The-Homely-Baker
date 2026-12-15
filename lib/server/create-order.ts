@@ -14,6 +14,8 @@ export interface OrderDeps {
   getShop(slug: string): Promise<ShopBundle | null>;
   getSettings(shopId: string, slug: string): Promise<ShopSettings>;
   listOrdersForDate(shopId: string, slug: string, date: string): Promise<Order[]>;
+  /** Product ids sold out on that day (empty when none). */
+  listSoldOut(shopId: string, day: string): Promise<string[]>;
   /**
    * Calls place_order; throws OrderRejection('slot_unavailable', …) on 'slot_full',
    * OrderCodeConflict on a duplicate code and UnknownShopError on 'shop_not_found'.
@@ -36,15 +38,23 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
-  const [settings, existingOrders] = await Promise.all([
+  const [settings, existingOrders, soldOut] = await Promise.all([
     deps.getSettings(shop.id, slug),
     deps.listOrdersForDate(shop.id, slug, input.fulfilDate),
+    deps.listSoldOut(shop.id, input.fulfilDate),
   ]);
   const now = deps.now();
 
   try {
     const totals = validateOrderRequest(
-      { config: shop.config, products: shop.products, settings, existingOrders, now },
+      {
+        config: shop.config,
+        products: shop.products,
+        settings,
+        existingOrders,
+        now,
+        soldOutProductIdsByDay: { [input.fulfilDate]: soldOut },
+      },
       input,
     );
     const slot = shop.config.slots.find((s) => s.id === input.slotId);

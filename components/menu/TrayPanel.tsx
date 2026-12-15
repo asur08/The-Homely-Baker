@@ -18,6 +18,8 @@ interface TrayContentsProps {
   onRemoveLine: (index: number) => void;
   onClearTray: () => void;
   onCheckout: () => void;
+  /** Product ids sold out per YYYY-MM-DD day. */
+  soldOutByDay?: Record<string, string[]>;
 }
 
 /**
@@ -34,6 +36,7 @@ export function TrayContents({
   onRemoveLine,
   onClearTray,
   onCheckout,
+  soldOutByDay,
 }: TrayContentsProps) {
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(shop.boxes.map((b) => [b.id, b]));
@@ -163,7 +166,7 @@ export function TrayContents({
         </ul>
       )}
 
-      <LeadTimeNote shop={shop} products={products} lines={lines} />
+      <LeadTimeNote shop={shop} products={products} lines={lines} soldOutByDay={soldOutByDay} />
 
       <div className="space-y-1.5 border-t border-ink/10 pt-3 text-xs">
         <div className="flex items-center justify-between text-sm font-bold text-ink">

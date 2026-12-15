@@ -113,6 +113,14 @@ describe("validateOrderRequest", () => {
     );
   });
 
+  it("rejects a product sold out that day", () => {
+    const soldOut = { "2026-12-16": [ROLLS] };
+    expect(codeOf(() => validateOrderRequest(ctx({ soldOutProductIdsByDay: soldOut }), input()))).toBe(
+      "date_unavailable",
+    );
+    expect(codeOf(() => validateOrderRequest(ctx({ soldOutProductIdsByDay: { "2026-12-17": [ROLLS] } }), input()))).toBeUndefined();
+  });
+
   it("rejects a closed day", () => {
     const i = input({ fulfilDate: "2026-12-21" });
     expect(codeOf(() => validateOrderRequest(ctx(), i))).toBe(

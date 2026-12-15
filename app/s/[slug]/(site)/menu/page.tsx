@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getShopRepository } from '@/lib/repo';
+import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { MenuClient } from '@/components/menu/MenuClient';
 
 interface MenuPageProps {
@@ -31,6 +32,9 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
     notFound();
   }
 
+  const today = toIstDateString(new Date());
+  const soldOutByDay = await repo.listSoldOut(slug, today, addDaysToDateString(today, shop.bookingWindowDays));
+
   const rawSize = firstParam(query.size);
   const parsedSize = rawSize ? Number.parseInt(rawSize, 10) : undefined;
   const initialSize =
@@ -46,6 +50,7 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
       initialCategory={firstParam(query.category)}
       initialBox={firstParam(query.box)}
       initialSize={initialSize}
+      soldOutByDay={soldOutByDay}
     />
   );
 }

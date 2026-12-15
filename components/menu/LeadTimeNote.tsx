@@ -8,13 +8,15 @@ interface LeadTimeNoteProps {
   shop: ShopConfig;
   products: Product[];
   lines: TrayLine[];
+  /** Product ids sold out per YYYY-MM-DD day. */
+  soldOutByDay?: Record<string, string[]>;
 }
 
 /**
  * Displays the earliest eligible pickup/delivery date and lead-time reason for the current tray.
  */
-export function LeadTimeNote({ shop, products, lines }: LeadTimeNoteProps) {
-  const result = calculateEarliestDates({ config: shop, products, lines });
+export function LeadTimeNote({ shop, products, lines, soldOutByDay }: LeadTimeNoteProps) {
+  const result = calculateEarliestDates({ config: shop, products, lines, soldOutProductIdsByDay: soldOutByDay });
   const earliestDay = result.days.find((d) => d.date === result.earliestDate);
 
   return (

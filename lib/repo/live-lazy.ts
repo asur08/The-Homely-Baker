@@ -1,4 +1,5 @@
 import type { OrderRepository, ShopRepository } from '@/lib/repo/types';
+import type { ShopAdminRepository } from '@/lib/repo/admin-types';
 
 // Live repositories behind a dynamic import, so @supabase/supabase-js is only downloaded when
 // live mode actually makes a call. Demo-mode pages never load it.
@@ -47,3 +48,25 @@ function lazy<T extends object>(pick: (repos: LiveRepos) => T): T {
 
 export const createLazyLiveShopRepository = (): ShopRepository => lazy((repos) => repos.shop);
 export const createLazyLiveOrderRepository = (): OrderRepository => lazy((repos) => repos.order);
+
+/** The admin repository, loaded on first use. `editable` must answer synchronously, so it is set here. */
+export function createLazyLiveAdminRepository(): ShopAdminRepository {
+  let loadingAdmin: Promise<ShopAdminRepository> | null = null;
+  const load = () =>
+    (loadingAdmin ??= Promise.all([import('@/lib/repo/supabase-admin-repo'), import('@/lib/supabase-client')])
+      .then(([repo, supabase]) => repo.createSupabaseAdminRepository(supabase.getSupabaseClient()))
+      .catch((error: unknown) => {
+        loadingAdmin = null;
+        throw error;
+      }));
+  return {
+    editable: true,
+    listAllProducts: async (slug) => (await load()).listAllProducts(slug),
+    saveProduct: async (slug, p) => (await load()).saveProduct(slug, p),
+    setProductActive: async (slug, id, active) => (await load()).setProductActive(slug, id, active),
+    setSoldOut: async (slug, day, ids) => (await load()).setSoldOut(slug, day, ids),
+    updateShopConfig: async (slug, config) => (await load()).updateShopConfig(slug, config),
+    updateShopCopy: async (slug, copy) => (await load()).updateShopCopy(slug, copy),
+    setChime: async (slug, chime) => (await load()).setChime(slug, chime),
+  };
+}

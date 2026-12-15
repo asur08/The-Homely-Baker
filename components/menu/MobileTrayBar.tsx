@@ -18,6 +18,8 @@ interface MobileTrayBarProps {
   onRemoveLine: (index: number) => void;
   onClearTray: () => void;
   onCheckout: () => void;
+  /** Product ids sold out per YYYY-MM-DD day. */
+  soldOutByDay?: Record<string, string[]>;
 }
 
 /**

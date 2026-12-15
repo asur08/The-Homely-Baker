@@ -1,9 +1,13 @@
 import { createDemoOrderRepository, createDemoShopRepository } from '@/lib/repo/demo';
 import { createLazyLiveOrderRepository, createLazyLiveShopRepository } from '@/lib/repo/live-lazy';
 import type { OrderRepository, ShopRepository } from '@/lib/repo/types';
+import type { ShopAdminRepository } from '@/lib/repo/admin-types';
+import { createDemoAdminRepository } from '@/lib/repo/demo-admin';
+import { createLazyLiveAdminRepository } from '@/lib/repo/live-lazy';
 import { readLiveEnv } from '@/lib/supabase-env';
 
 export type * from '@/lib/repo/types';
+export type * from '@/lib/repo/admin-types';
 
 type DataMode = 'demo' | 'live';
 
@@ -41,4 +45,13 @@ export function getOrderRepository(): OrderRepository {
   const cache = repos[mode];
   cache.order ??= mode === 'live' ? createLazyLiveOrderRepository() : createDemoOrderRepository(getShopRepository());
   return cache.order;
+}
+
+const adminRepos: Partial<Record<DataMode, ShopAdminRepository>> = {};
+
+/** The kitchen's editing repository: read-only in demo mode, the baker's own shop in live mode. */
+export function getShopAdminRepository(): ShopAdminRepository {
+  const mode = dataMode();
+  adminRepos[mode] ??= mode === 'live' ? createLazyLiveAdminRepository() : createDemoAdminRepository();
+  return adminRepos[mode];
 }

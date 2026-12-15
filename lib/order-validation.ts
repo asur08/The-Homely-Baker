@@ -37,6 +37,8 @@ export interface OrderValidationContext {
   /** Non-cancelled and cancelled orders of this shop for input.fulfilDate (others are ignored). */
   existingOrders: Order[];
   now: Date;
+  /** Product ids the baker marked sold out, by YYYY-MM-DD day. */
+  soldOutProductIdsByDay?: Record<string, string[]>;
 }
 
 export interface ValidatedOrder {
@@ -140,6 +142,7 @@ export function validateOrderRequest(
     products,
     lines: totals.lines,
     now,
+    soldOutProductIdsByDay: ctx.soldOutProductIdsByDay,
   });
   if (!days.some((d) => d.date === input.fulfilDate && d.enabled)) {
     throw new OrderRejection(
