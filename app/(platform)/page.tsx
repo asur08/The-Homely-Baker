@@ -64,6 +64,19 @@ export default function PlatformPage() {
               <span>Open Kitchen Board</span>
             </Link>
           </div>
+
+          <div className="flex flex-wrap items-center gap-3.5">
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-cream transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <span>Start free</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
+              Baker login
+            </Link>
+          </div>
         </header>
 
         <section className="grid gap-5 sm:grid-cols-3">
