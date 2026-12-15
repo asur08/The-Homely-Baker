@@ -46,14 +46,14 @@ function fakeAuth(slugs: string[], verifyFails = false): OtpAuth {
 
 async function loginWith(auth: OtpAuth, next: string | null = null) {
   render(<LoginForm auth={auth} next={next} />);
-  fireEvent.change(screen.getByLabelText(/phone number or email/i), { target: { value: '98470 12345' } });
+  fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'Baker@Example.com' } });
   fireEvent.click(screen.getByRole('button', { name: /send code/i }));
-  await waitFor(() => expect(auth.sendCode).toHaveBeenCalledWith({ kind: 'phone', phone: '+919847012345' }));
+  await waitFor(() => expect(auth.sendCode).toHaveBeenCalledWith({ kind: 'email', email: 'baker@example.com' }));
   fireEvent.change(await screen.findByLabelText(/code/i, { selector: 'input[name="code"]' }), {
     target: { value: '123456' },
   });
   fireEvent.click(screen.getByRole('button', { name: /log in/i }));
-  await waitFor(() => expect(auth.verifyCode).toHaveBeenCalledWith({ kind: 'phone', phone: '+919847012345' }, '123456'));
+  await waitFor(() => expect(auth.verifyCode).toHaveBeenCalledWith({ kind: 'email', email: 'baker@example.com' }, '123456'));
 }
 
 describe('LoginForm', () => {
@@ -69,6 +69,16 @@ describe('LoginForm', () => {
   it('prefers a safe next path', async () => {
     await loginWith(fakeAuth(['candy-demo']), '/s/other/kitchen');
     await waitFor(() => expect(push).toHaveBeenCalledWith('/s/other/kitchen'));
+  });
+  it('asks for an email while phone codes are off', async () => {
+    const auth = fakeAuth(['candy-demo']);
+    render(<LoginForm auth={auth} next={null} />);
+    const input = screen.getByLabelText(/^email$/i);
+    fireEvent.change(input, { target: { value: '98470 12345' } });
+    // The browser's own email check would stop this first; submit directly to test our own guard.
+    fireEvent.submit(input.closest('form')!);
+    expect(await screen.findByText('Enter your email address.')).toBeTruthy();
+    expect(auth.sendCode).not.toHaveBeenCalled();
   });
   it('explains a failed code', async () => {
     await loginWith(fakeAuth(['candy-demo'], true));

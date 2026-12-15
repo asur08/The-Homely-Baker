@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { parseLoginTarget, type LoginTarget, type OtpAuth } from '@/lib/auth/otp';
+import { PHONE_LOGIN_ENABLED, parseLoginTarget, type LoginTarget, type OtpAuth } from '@/lib/auth/otp';
 import { safeNextPath } from '@/lib/auth/access';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
@@ -16,7 +16,7 @@ const RESEND_SECONDS = 30;
 const field = 'w-full rounded border border-sign/20 bg-ivory px-4 py-3 text-base text-sign focus:border-sign focus:outline-none';
 const button = 'btn-main w-full disabled:opacity-50';
 
-/** Baker login: 1-tap Google OAuth primary with Email/Phone one-time-code fallback. */
+/** Baker login: 1-tap Google OAuth primary with an email one-time-code fallback (phone when enabled). */
 export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
   const router = useRouter();
   const [raw, setRaw] = useState('');
@@ -52,7 +52,11 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
       setTarget(t);
       setWait(RESEND_SECONDS);
     } catch {
-      setError("We couldn't send a code. Check the number or email and try again.");
+      setError(
+        PHONE_LOGIN_ENABLED
+          ? "We couldn't send a code. Check the number or email and try again."
+          : "We couldn't send a code. Check the email address and try again in a minute.",
+      );
     } finally {
       setBusy(false);
     }
@@ -61,6 +65,7 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
   async function onSend(e: FormEvent) {
     e.preventDefault();
     const t = parseLoginTarget(raw);
+    if (!PHONE_LOGIN_ENABLED && t?.kind !== 'email') return setError('Enter your email address.');
     if (!t) return setError('Enter a 10-digit mobile number or an email address.');
     await send(t);
   }
@@ -97,8 +102,15 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
       {!target ? (
         <form onSubmit={onSend} className="space-y-3">
           <label className="block space-y-1.5 text-sm font-medium">
-            <span>Phone number or email</span>
-            <input className={field} value={raw} onChange={(e) => setRaw(e.target.value)} autoComplete="tel" />
+            <span>{PHONE_LOGIN_ENABLED ? 'Phone number or email' : 'Email'}</span>
+            <input
+              className={field}
+              type={PHONE_LOGIN_ENABLED ? 'text' : 'email'}
+              inputMode={PHONE_LOGIN_ENABLED ? 'text' : 'email'}
+              autoComplete={PHONE_LOGIN_ENABLED ? 'tel' : 'email'}
+              value={raw}
+              onChange={(e) => setRaw(e.target.value)}
+            />
           </label>
           <button type="submit" className={button} disabled={busy}>
             Send code
@@ -106,6 +118,11 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
         </form>
       ) : (
         <form onSubmit={onVerify} className="space-y-3">
+          {target.kind === 'email' && (
+            <p className="text-sm text-steel">
+              We emailed a 6-digit code to {target.email}. It can take a minute, so check spam too.
+            </p>
+          )}
           <label className="block space-y-1.5 text-sm font-medium">
             <span>Code we sent you</span>
             <input

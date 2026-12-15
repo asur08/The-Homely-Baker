@@ -4,6 +4,9 @@ import { normalizeIndianPhone } from '@/lib/phone';
 
 export type LoginTarget = { kind: 'phone'; phone: string } | { kind: 'email'; email: string };
 
+/** Phone codes need a paid SMS sender registered in India; hidden until that is set up. */
+export const PHONE_LOGIN_ENABLED = false;
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Reads what the baker typed as an Indian mobile (`+91` + 10 digits) or an email address. */
@@ -55,7 +58,11 @@ export function createSupabaseOtpAuth(supabase: SupabaseClient): OtpAuth {
       const { error } =
         t.kind === 'phone'
           ? await supabase.auth.signInWithOtp({ phone: t.phone })
-          : await supabase.auth.signInWithOtp({ email: t.email, options: { shouldCreateUser: true } });
+          : await supabase.auth.signInWithOtp({
+              email: t.email,
+              // The code is the main way in; the link in the same email lands on the callback as a backup.
+              options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback` },
+            });
       if (error) throw error;
     },
     async verifyCode(t, code) {

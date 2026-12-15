@@ -26,7 +26,7 @@ export default async function SignupPage() {
           <p className="text-[15px] text-bk-cocoa">
             Prefer a one-time code?{' '}
             <Link href="/login?next=/signup" className="font-bold text-bk-ink underline">
-              Use email or phone instead
+              Use email instead
             </Link>
           </p>
         </div>

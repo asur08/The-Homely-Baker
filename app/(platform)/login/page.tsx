@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       note="welcome back"
       title="Log in"
       width="narrow"
-      intro={live ? <p>Continue with Google in one tap, or get a one-time code on your email or phone.</p> : undefined}
+      intro={live ? <p>Continue with Google in one tap, or get a one-time code by email.</p> : undefined}
     >
       {live ? (
         <div className={`space-y-5 ${warmCard}`}>

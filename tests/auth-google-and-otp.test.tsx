@@ -78,7 +78,7 @@ describe('LoginForm with Google CTA and OTP fallback', () => {
 
     const googleButton = screen.getByRole('button', { name: /continue with google/i });
     expect(screen.getByText(/or use a one-time code/i)).toBeTruthy();
-    expect(screen.getByLabelText(/phone number or email/i)).toBeTruthy();
+    expect(screen.getByLabelText(/^email$/i)).toBeTruthy();
 
     fireEvent.click(googleButton);
     await waitFor(() => expect(auth.signInWithGoogle).toHaveBeenCalledWith('/signup'));
