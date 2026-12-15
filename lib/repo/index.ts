@@ -22,6 +22,11 @@ function dataMode(): DataMode {
   return mode;
 }
 
+/** True when NEXT_PUBLIC_DATA_MODE is 'live' (Supabase with baker login). */
+export function isLiveMode(): boolean {
+  return dataMode() === 'live';
+}
+
 /** Returns the active ShopRepository configured by NEXT_PUBLIC_DATA_MODE. */
 export function getShopRepository(): ShopRepository {
   const mode = dataMode();
