@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { ArrowLeft, ChefHat } from 'lucide-react';
 import type { ShopConfig } from '@/lib/types';
+import { LogoutButton } from '@/components/kitchen/LogoutButton';
+
+const LIVE = process.env.NEXT_PUBLIC_DATA_MODE === 'live';
 
 interface KitchenHeaderProps {
   shop: ShopConfig;
@@ -35,6 +38,8 @@ export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: Kitc
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+        {LIVE && <LogoutButton />}
         <button
           type="button"
           role="switch"
@@ -53,6 +58,7 @@ export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: Kitc
           />
           <span>{takingOrders ? 'Taking orders' : 'Paused'}</span>
         </button>
+        </div>
       </div>
     </header>
   );
