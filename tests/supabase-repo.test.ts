@@ -129,6 +129,58 @@ describe('live OrderRepository', () => {
     expect(calls.some((c) => has(c, 'update'))).toBe(false);
   });
 
+  it('updateOrderStatus calls set_order_status', async () => {
+    const saved = { ...orderToRow({ ...ORDER, status: 'preparing' }), shop_id: SHOP_ID };
+    const { client, rpcCalls, calls } = fakeClient(basic, () => ({ data: saved, error: null }));
+    const repo = createSupabaseOrderRepository(client);
+    const order = await repo.updateOrderStatus('eroor-demo', ORDER.id, 'preparing');
+    expect(order.status).toBe('preparing');
+    expect(rpcCalls[0][0]).toBe('set_order_status');
+    expect(rpcCalls[0][1]).toMatchObject({ p_order_id: ORDER.id, p_status: 'preparing' });
+    expect(typeof rpcCalls[0][1].p_at).toBe('string');
+    expect(calls.some((c) => has(c, 'update'))).toBe(false);
+  });
+
+  it('updateOrderPayment calls set_order_payment', async () => {
+    const saved = { ...orderToRow({ ...ORDER, paymentStatus: 'paid', paidPaise: 65000 }), shop_id: SHOP_ID };
+    const { client, rpcCalls, calls } = fakeClient(basic, () => ({ data: saved, error: null }));
+    const order = await createSupabaseOrderRepository(client).updateOrderPayment('eroor-demo', ORDER.id, 'paid', 65000);
+    expect(order).toMatchObject({ paymentStatus: 'paid', paidPaise: 65000 });
+    expect(rpcCalls[0]).toEqual(['set_order_payment', { p_order_id: ORDER.id, p_payment_status: 'paid', p_paid_paise: 65000 }]);
+    expect(calls.some((c) => has(c, 'update'))).toBe(false);
+  });
+
+  it('convertEnquiryToOrder goes through convert_enquiry_to_order and retries a taken code', async () => {
+    const ENQ = '1c2d3e4f-0000-4000-8000-00000000e001';
+    const enquiryRow = {
+      id: ENQ,
+      shop_id: SHOP_ID,
+      status: 'quoted',
+      needed_date: '2026-12-20',
+      quote_paise: 65000,
+      deposit_paise: 20000,
+      order_id: null,
+      details: { customerName: 'Demo Customer', whatsapp: '9000000002', method: 'pickup', occasion: 'Birthday', weightKg: 1, flavour: 'Vanilla', eggless: false, notes: '', photoUrls: [], createdAt: ORDER.createdAt },
+    };
+    const respond = (call: QueryCall): Result =>
+      call.table === 'enquiries' ? { data: enquiryRow, error: null } : basic(call);
+    let attempts = 0;
+    const { client, rpcCalls, calls } = fakeClient(respond, () => {
+      attempts += 1;
+      return attempts === 1
+        ? { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "orders_shop_id_code_key"' } }
+        : { data: 'new-order-id', error: null };
+    });
+    const order = await createSupabaseOrderRepository(client).convertEnquiryToOrder('eroor-demo', ENQ);
+    expect(rpcCalls.map(([name]) => name)).toEqual(['convert_enquiry_to_order', 'convert_enquiry_to_order']);
+    const sent = rpcCalls[1][1] as { p_enquiry_id: string; p_order: Record<string, unknown> };
+    expect(sent.p_enquiry_id).toBe(ENQ);
+    expect(sent.p_order.code).not.toBe((rpcCalls[0][1] as { p_order: { code: string } }).p_order.code);
+    expect(order.code).toBe(sent.p_order.code);
+    expect(calls.some((c) => c.table === 'orders' && has(c, 'insert'))).toBe(false);
+    expect(calls.some((c) => c.table === 'enquiries' && has(c, 'update'))).toBe(false);
+  });
+
   it('createOrder posts to the order endpoint and surfaces the server message', async () => {
     const fetchMock = vi
       .fn()

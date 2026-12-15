@@ -177,10 +177,10 @@ describe('database schema and RLS', () => {
       bProducts: (await tx.query(`delete from products where shop_id = $1`, [s.shopB])).affectedRows,
     }));
     expect(result).toEqual({ updated: 0, bProducts: 0 });
-    // No WHERE clause, so only the policy's WITH CHECK stops the row moving to shop B.
+    // No WHERE clause: since 0005 staff may not update shop_id at all (before, WITH CHECK stopped it).
     await expect(
       withRole(db, 'authenticated', STAFF_A, (tx) => tx.query(`update orders set shop_id = $1`, [s.shopB])),
-    ).rejects.toThrow(/row-level security/);
+    ).rejects.toThrow(/permission denied|row-level security/);
     await expect(
       withRole(db, 'authenticated', STAFF_A, (tx) =>
         tx.query(`insert into staff (shop_id, user_id) values ($1, $2)`, [s.shopB, STAFF_A]),
