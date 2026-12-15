@@ -65,6 +65,18 @@ npm run build       # next build
 
 > **Before any pilot:** the live path must pass the manual live check in `docs/superpowers/plans/2026-12-10-home-bakers-plan1-foundation.md` (Task 8, Step 5): place a pickup order, confirm the `orders` row and its total, open the success screen's `?k=` link, and check that a changed `k` shows "not found".
 
+### Live mode: baker login
+
+Bakers log in with a one-time code (no passwords), sign up at `/signup`, and run their shop from `/s/<slug>/kitchen`. In live mode the kitchen needs a login and shows "no access" to anyone who isn't staff of that shop. Demo mode needs no login.
+
+1. In Supabase → Authentication → Providers, enable **Phone** and connect an SMS provider. Indian SMS needs DLT-registered sender IDs and templates, which take time, so start that early.
+2. Enable **Email** and make sure the magic-link / OTP email template contains `{{ .Token }}`, so the email carries a 6-digit code. Email is the fallback until SMS is ready.
+3. In Authentication → URL Configuration, set the **Site URL** to the deployed domain.
+4. Run `npx supabase db push` to apply migrations `0004_accounts_menu.sql` (shop creation, sold-out days) and `0005_order_edit_safety.sql` (column-safe order edits).
+5. Manual check: sign up on phone A, then log in on phone B with the same number and see the same kitchen. Log in with another number and open the first shop's `/s/<slug>/kitchen`: you should see "no access".
+
+No new keys are needed: sign-up uses the existing `SUPABASE_SERVICE_ROLE_KEY` on the server only.
+
 ---
 
 ## Under-1-Day New Shop Onboarding Checklist
