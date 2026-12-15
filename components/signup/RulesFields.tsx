@@ -7,8 +7,9 @@ export interface RulesDraft {
   customLeadDays: string;
   closedDays: number[];
   sameDayCutoff: string;
-  slots: { label: string; capacity: string }[];
-  zones: { label: string; fee: string }[];
+  /** `id` keeps an existing slot or area's id when editing settings; new rows have none. */
+  slots: { id?: string; label: string; capacity: string }[];
+  zones: { id?: string; label: string; fee: string }[];
   policyChoice: number | 'custom' | 'none';
   policyCustom: string;
 }
