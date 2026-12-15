@@ -117,6 +117,8 @@ export interface ShopConfig {
   occasions: OccasionDef[];
   categories: CategoryDef[];
   boxes: BoxDefinition[];
+  /** Shop rules shown to customers, such as the cancellation policy. */
+  policies?: { cancellation: string };
 }
 
 export type OptionGroup =

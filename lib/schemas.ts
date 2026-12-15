@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { normalizeIndianPhone } from '@/lib/phone';
+import { SLUG_PROBLEM_MESSAGES, slugProblem } from '@/lib/slug';
 
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected 6-digit hex color');
 const IntPaiseSchema = z.number().int().nonnegative();
@@ -155,6 +157,7 @@ export const ShopConfigSchema = z.object({
     }),
   ),
   boxes: z.array(BoxDefinitionSchema),
+  policies: z.object({ cancellation: z.string().trim().min(1).max(600) }).optional(),
 });
 
 export const OptionGroupSchema = z.discriminatedUnion('type', [
@@ -299,3 +302,58 @@ export const EnquiryInputSchema = z
       ctx.addIssue({ code: 'custom', path: ['zone'], message: 'Select a delivery zone' });
     }
   });
+
+/** Ready-made cancellation policies a baker can pick at sign-up or in Settings. */
+export const POLICY_PRESETS: readonly string[] = [
+  'Advance is non-refundable once your order is confirmed.',
+  'Cancel at least 2 days before for a full refund of the advance. After that the advance is non-refundable.',
+  'Custom cakes: advance is non-refundable. Other items: cancel by the day before for a full refund.',
+];
+
+/** A menu item as a home baker types it: no option groups or boxes. */
+export const SimpleProductInputSchema = z.object({
+  name: z.string().trim().min(1, 'Enter a name').max(60, 'Keep the name under 60 characters'),
+  description: z.string().trim().max(300, 'Keep the description under 300 characters').optional(),
+  pricePaise: z
+    .number()
+    .int('Use whole rupees, like 650')
+    .min(100, 'Enter a price of at least ₹1')
+    .max(10_000_000, 'Enter a price up to ₹1,00,000'),
+  category: z.string().min(1),
+  shape: z.enum(['round', 'square', 'tall', 'wide']),
+  bg: HexColorSchema,
+  eggless: z.boolean(),
+  veg: z.boolean(),
+  orderStyle: z.enum(['simple', 'enquiry']),
+});
+
+/** Everything the five sign-up screens collect, checked once before the shop is created. */
+export const SignupInputSchema = z.object({
+  shopName: z.string().trim().min(2, 'Enter your shop name').max(60, 'Keep the shop name under 60 characters'),
+  slug: z.string().superRefine((slug, ctx) => {
+    const problem = slugProblem(slug);
+    if (problem) ctx.addIssue({ code: 'custom', message: SLUG_PROBLEM_MESSAGES[problem] });
+  }),
+  whatsapp: z
+    .string()
+    .refine((v) => /^[6-9]\d{9}$/.test(normalizeIndianPhone(v)), 'Enter a valid 10-digit WhatsApp number'),
+  upiId: z.string().trim().regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, 'Enter a UPI ID like name@okbank'),
+  fssai: z.string().trim().regex(/^\d{14}$/, 'An FSSAI number has 14 digits'),
+  area: z.string().trim().min(2, 'Enter your area').max(60, 'Keep the area under 60 characters'),
+  themePreset: ThemePresetSchema,
+  customLeadDays: z.number().int().min(0).max(30),
+  closedDays: z.array(z.number().int().min(0).max(6)),
+  sameDayCutoff: TimeHHMM,
+  slots: z
+    .array(z.object({ label: z.string().trim().min(1, 'Name each time slot'), capacity: z.number().int().min(1, 'Each slot needs room for at least 1 order').max(100) }))
+    .min(1, 'Add at least one time slot')
+    .max(6, 'Use at most 6 time slots'),
+  deliveryZones: z
+    .array(z.object({ label: z.string().trim().min(1, 'Name each delivery area'), feePaise: IntPaiseSchema }))
+    .max(10, 'Use at most 10 delivery areas'),
+  products: z.array(SimpleProductInputSchema).min(1, 'Add at least one item').max(10, 'Add at most 10 items for now'),
+  policy: z.string().trim().min(1).max(600).optional(),
+});
+
+export type SimpleProductInput = z.infer<typeof SimpleProductInputSchema>;
+export type SignupInput = z.infer<typeof SignupInputSchema>;
