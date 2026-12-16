@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { THEME_DESIGNS, THEME_FONTS, THEME_IDS, type ThemeMood } from '@/lib/themes';
 import type { ThemePresetName } from '@/lib/types';
 import { Wave, sectionTitle } from '@/components/landing/Decor';
+import { DesignSlider } from '@/components/landing/DesignSlider';
 
 const MOODS: { mood: ThemeMood; label: string; title: string }[] = [
   { mood: 'formal', label: 'Formal', title: 'Smart and classic' },
@@ -12,14 +12,17 @@ const MOODS: { mood: ThemeMood; label: string; title: string }[] = [
   { mood: 'playful', label: 'Playful', title: 'Fun and playful' },
 ];
 
+/** The twelve designs in tray order (formal, then semi-formal, then playful), which is also the slider's order. */
+const ORDER = MOODS.flatMap(({ mood }) => THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood));
+
 /**
- * The 12 shop designs as a tray of macarons. Tapping one shows what it is like and links to try it.
+ * The 12 shop designs as a tray of macarons above a row of drawn shop fronts people can swipe through.
+ * Tapping a macaron glides the row to that design, and swiping the row lights up its macaron.
  * Each design's own font only loads once the tray is close to the screen.
  */
 export function DesignShelf({ canTry }: { canTry: boolean }) {
   const [picked, setPicked] = useState<ThemePresetName>('verbena');
-  const design = THEME_DESIGNS[picked];
-  const shelfRef = useRef<HTMLElement>(null);
+    const shelfRef = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           <div className="bk-rise flex max-w-[680px] flex-col gap-2.5">
             <h2 className={sectionTitle}>Twelve shop designs, like a tray of macarons</h2>
             <p className="text-lg leading-[1.7] text-bk-cocoa">
-              From smart patisserie to cosy and playful. Tap one to see it, and switch any time in Settings.
+              From smart patisserie to cosy and playful. Tap one or swipe through them, and switch any time in Settings.
             </p>
           </div>
 
@@ -97,16 +100,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
             ))}
           </div>
 
-          <div
-            className="flex flex-col gap-4 rounded-[28px] bg-white p-6 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)] sm:flex-row sm:items-center sm:justify-between sm:px-6"
-            aria-live="polite"
-          >
-            <p className="text-[15.5px] leading-[1.55] text-bk-cocoa">
-              <span className="font-bake text-xl font-bold text-bk-ink">{design.name}.</span> {design.description}
-            </p>
-            <Link href={canTry ? `/themes/try/${design.id}` : '/themes'} prefetch={false} className="btn-quiet shrink-0">
-              {canTry ? `Try ${design.name} on a sample shop` : 'See all twelve designs'}
-            </Link>
+          <DesignSlider ids={ORDER} picked={picked} onPick={setPicked} fonts={near} canTry={canTry} />
           </div>
         </div>
       </section>

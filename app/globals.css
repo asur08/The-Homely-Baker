@@ -592,10 +592,6 @@ body {
 @keyframes bk-wave {
   from { transform: scaleY(0.15); }
 }
-@keyframes bk-bounce {
-  0% { opacity: 0; transform: translateY(-6px); }
-  60% { opacity: 1; transform: translateY(2px); }
-}
 
 [data-landing] .bk-wave {
   transform-origin: 50% 100%;
@@ -635,9 +631,6 @@ body {
   }
   [data-landing] .bk-wiggle {
     animation: bk-wiggle var(--bk-dur, 2.6s) ease-in-out infinite;
-  }
-  [data-landing] .bk-answer {
-    animation: bk-bounce 0.45s ease-out;
   }
 
   /* Hover: a springy hop and tilt. Pointer devices only, so nothing sticks on phones. */
@@ -690,9 +683,6 @@ body {
     }
     [data-landing] .bk-faq:hover {
       translate: 4px 0;
-    }
-    [data-landing] .bk-plus {
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
   }
 }
@@ -752,5 +742,128 @@ body {
   }
   [data-landing] .bk-switch {
     transition: background-color 0.25s ease;
+  }
+}
+
+/* ---- Motion picks (Dec 2026): headline words, the steps line, smooth answers, the folding header, the design row ---- */
+
+/* Hero headline: each word rises in after the one before (the count is --bk-i). */
+[data-landing] .bk-word {
+  display: inline-block;
+}
+@keyframes bk-word {
+  from { opacity: 0; transform: translateY(0.5em) rotate(4deg); }
+}
+
+/* Header: wide open at the top of the page, a floating pill once the page scrolls. */
+.bk-nav {
+  background-color: rgb(255 248 239 / 0.9);
+  backdrop-filter: blur(12px);
+}
+.bk-nav-bar {
+  max-width: min(1200px, 100%);
+  border-radius: 0;
+}
+.bk-nav[data-folded] {
+  background-color: rgb(255 248 239 / 0);
+  backdrop-filter: none;
+  padding-top: 10px;
+}
+.bk-nav[data-folded] .bk-nav-bar {
+  max-width: min(940px, calc(100% - 20px));
+  border-radius: 999px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  background-color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 32px -20px rgba(59, 34, 24, 0.6), 0 0 0 1.5px rgba(59, 34, 24, 0.08);
+}
+
+/* Steps line: until the cherry reaches a step, it waits a little faded and low, its label tucked away. */
+[data-landing] [data-rail='on'] > .bk-step {
+  animation: none;
+}
+[data-landing] [data-rail='on'] > .bk-step:not([data-reached]) {
+  opacity: 0.45;
+  translate: 0 16px;
+  scale: 0.97;
+}
+[data-landing] [data-rail='on'] > .bk-step:not([data-reached]) .bk-step-num > span {
+  translate: 0 110%;
+}
+[data-landing] .bk-rail-dot[data-reached] {
+  background-color: var(--color-bk-terra);
+  scale: 1.2;
+}
+
+/* FAQ: answers glide open and shut instead of jumping; a closed answer is hidden once it has folded away. */
+[data-landing] .bk-faq-panel {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+[data-landing] .bk-faq-panel[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+[data-landing] .bk-faq-panel:not([data-open]) .bk-answer {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+/* Design row: the centred design is full size, the ones beside it sit back a little. */
+[data-landing] .bk-slider[data-ready] {
+  touch-action: pan-y;
+  cursor: grab;
+}
+[data-landing] .bk-slider[data-ready] .bk-slide:not([data-active]) > * {
+  opacity: 0.6;
+  scale: 0.92;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-landing] .bk-word {
+    transform-origin: 0 100%;
+    animation: bk-word 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+    animation-delay: calc(0.1s + var(--bk-i, 0) * 0.07s);
+  }
+  .bk-nav,
+  .bk-nav-bar {
+    transition:
+      max-width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease,
+      box-shadow 0.4s ease;
+  }
+  [data-landing] [data-rail='on'] > .bk-step {
+    transition:
+      opacity 0.5s ease,
+      translate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+      rotate 0.35s ease;
+  }
+  [data-landing] .bk-step-num > span {
+    transition: translate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s;
+  }
+  [data-landing] .bk-rail-dot {
+    transition: background-color 0.25s ease, scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [data-landing] .bk-faq-panel {
+    transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.45s;
+  }
+  [data-landing] .bk-faq-panel[data-open] {
+    transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+  }
+  [data-landing] .bk-faq-panel .bk-answer {
+    transition: opacity 0.35s ease 0.1s, translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s;
+  }
+  [data-landing] .bk-faq-panel:not([data-open]) .bk-answer {
+    transition-delay: 0s;
+  }
+  [data-landing] .bk-plus {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [data-landing] .bk-slide > * {
+    transition: opacity 0.35s ease, scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

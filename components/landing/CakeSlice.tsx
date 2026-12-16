@@ -1,3 +1,5 @@
+import { Fragment, type CSSProperties } from 'react';
+
 /**
  * A round cake with one slice lifting out, drawn to stand in for a letter "o".
  * `sprinkles` adds a few sugar strands (used in the big headline).
@@ -40,17 +42,56 @@ export function CakeSliceO({ sprinkles = false, stroke = 6 }: { sprinkles?: bool
 /**
  * Writes `text` with its first "o" after `after` drawn as a cake slice. Screen readers and copy-paste
  * still get the plain letter. Falls back to plain text when there is no such "o".
+ * With `reveal`, each word comes in on its own, one after another (see `.bk-word` in globals.css),
+ * counting on from `start` so a second line can carry on the same rhythm.
  */
-export function SliceWord({ text, after, sprinkles }: { text: string; after: string; sprinkles?: boolean }) {
+export function SliceWord({
+  text,
+  after,
+  sprinkles,
+  reveal = false,
+  start = 0,
+}: {
+  text: string;
+  after: string;
+  sprinkles?: boolean;
+  reveal?: boolean;
+  start?: number;
+}) {
   const at = text.indexOf(after);
-  const o = at === -1 ? -1 : at + after.length;
-  if (o === -1 || text[o] !== 'o') return <>{text}</>;
-  return (
+  const found = at === -1 ? -1 : at + after.length;
+  const o = found !== -1 && text[found] === 'o' ? found : -1;
+  const cake = (head: string, tail: string) => (
     <>
-      {text.slice(0, o)}
+      {head}
       <span className="sr-only">o</span>
       <CakeSliceO sprinkles={sprinkles} stroke={sprinkles ? 5 : 6} />
-      {text.slice(o + 1)}
+      {tail}
     </>
   );
+  if (!reveal) return o === -1 ? <>{text}</> : cake(text.slice(0, o), text.slice(o + 1));
+
+  let pos = 0;
+  return (
+    <>
+      {text.split(' ').map((word, i) => {
+        const from = pos;
+        pos += word.length + 1;
+        const hasCake = o >= from && o < from + word.length;
+        return (
+          <Fragment key={`${word}-${i}`}>
+            {i > 0 && ' '}
+            <span className="bk-word" style={{ '--bk-i': start + i } as CSSProperties}>
+              {hasCake ? cake(word.slice(0, o - from), word.slice(o - from + 1)) : word}
+            </span>
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
+/** Plain words that come in one by one, carrying on the count from `start`. */
+export function RevealWords({ text, start = 0 }: { text: string; start?: number }) {
+  return <SliceWord text={text} after={'\u0000'} reveal start={start} />;
 }

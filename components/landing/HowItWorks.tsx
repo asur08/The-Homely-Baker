@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { sampleOrderLink } from '@/lib/brand';
 import { Cupcake, Wave, sectionTitle } from '@/components/landing/Decor';
+import { StepRail } from '@/components/landing/StepRail';
 
 const ink = 'var(--color-bk-ink)';
 
@@ -52,7 +53,7 @@ const STEPS: { title: string; body: string; tint: string; icon: ReactNode }[] = 
   },
 ];
 
-/** Three rounded step cards on a blush band, with a wiggling cupcake. */
+/** Three rounded step cards on a blush band, joined by a line a cherry draws as the page scrolls (`StepRail`). */
 export function HowItWorks() {
   const link = sampleOrderLink();
 
@@ -68,15 +69,17 @@ export function HowItWorks() {
             <Cupcake className="w-[110px]" />
           </div>
 
-          <ol className="bk-stagger grid gap-7 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+          <StepRail className="grid gap-7 pl-10 lg:grid-cols-3 lg:pt-12 lg:pl-0">
             {STEPS.map(({ title, body, tint, icon }, idx) => (
               <li
                 key={title}
-                className="bk-rise bk-card flex flex-col gap-4 rounded-[32px] bg-white p-8 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)]"
+                className="bk-rise bk-step bk-card flex flex-col gap-4 rounded-[32px] bg-white p-8 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)]"
               >
                 <div className="flex items-center justify-between">
                   <span className={`flex h-16 w-16 items-center justify-center rounded-full ${tint}`}>{icon}</span>
-                  <span className="font-hand text-[30px] leading-none text-bk-terra">step {idx + 1}</span>
+                  <span className="bk-step-num inline-flex overflow-hidden font-hand text-[30px] leading-[1.15] text-bk-terra">
+                    <span className="inline-block">step {idx + 1}</span>
+                  </span>
                 </div>
                 <h3 className="bk-soft font-bake text-2xl leading-tight font-semibold">{title}</h3>
                 <p className="text-base leading-[1.7] text-bk-cocoa">{body}</p>
@@ -87,7 +90,7 @@ export function HowItWorks() {
                 )}
               </li>
             ))}
-          </ol>
+          </StepRail>
         </div>
       </section>
       <Wave from="blush" to="cream" />
