@@ -22,7 +22,7 @@ const ORDER = MOODS.flatMap(({ mood }) => THEME_IDS.filter((id) => THEME_DESIGNS
  */
 export function DesignShelf({ canTry }: { canTry: boolean }) {
   const [picked, setPicked] = useState<ThemePresetName>('verbena');
-    const shelfRef = useRef<HTMLElement>(null);
+  const shelfRef = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
 
   useEffect(() => {
@@ -101,7 +101,6 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           </div>
 
           <DesignSlider ids={ORDER} picked={picked} onPick={setPicked} fonts={near} canTry={canTry} />
-          </div>
         </div>
       </section>
       <Wave from="butter" to="cream" />
