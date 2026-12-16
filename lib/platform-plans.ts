@@ -1,5 +1,14 @@
 import { BRAND_NAME } from '@/lib/brand';
 
+/**
+ * Free launch: every baker uses the site free until 31 March 2027, so plan prices are hidden.
+ * This is the one switch. Set it to true to bring back the pricing section and the Pricing link.
+ */
+export const SHOW_PLAN_PRICES = false;
+
+/** The small line under the hero buttons while prices are hidden. Set to null to drop it. */
+export const FREE_LAUNCH_NOTE: string | null = 'Free for every baker till 31 March 2027';
+
 /** What bakers pay the platform. Prices are in paise and include GST. */
 export interface PlatformPlan {
   name: string;

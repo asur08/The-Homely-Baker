@@ -9,6 +9,7 @@ import { CustomerView } from '@/components/landing/CustomerView';
 import { DesignShelf } from '@/components/landing/DesignShelf';
 import { BakerSide } from '@/components/landing/BakerSide';
 import { Pricing } from '@/components/landing/Pricing';
+import { SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 import { Faq } from '@/components/landing/Faq';
 import { WarmFooter } from '@/components/landing/WarmFooter';
 
@@ -34,7 +35,8 @@ export default function PlatformPage() {
       <CustomerView sampleHref={sampleHref} />
       <DesignShelf canTry={demo} />
       <BakerSide />
-      <Pricing />
+      {/* Hidden during the free launch (till 31 March 2027): see SHOW_PLAN_PRICES. */}
+      {SHOW_PLAN_PRICES && <Pricing />}
       <Faq />
       <WarmFooter />
     </main>

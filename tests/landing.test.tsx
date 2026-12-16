@@ -57,6 +57,12 @@ describe('landing page', () => {
     return render(<PlatformPage />);
   }
 
+  // The pricing section is hidden during the free launch, so the plan tests render it on its own.
+  async function renderPricing() {
+    const { Pricing } = await import('@/components/landing/Pricing');
+    return render(<Pricing />);
+  }
+
   it('leads with the promise and one main action', async () => {
     await renderPage();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fresh from home ovens, into one link');
@@ -67,7 +73,7 @@ describe('landing page', () => {
   });
 
   it('shows clear pricing tiers without bracket placeholders or commission claims', async () => {
-    const { container } = await renderPage();
+    const { container } = await renderPricing();
     const pricing = container.querySelector('#pricing') as HTMLElement;
     expect(pricing.querySelectorAll('[data-placeholder]').length).toBe(0);
     expect(pricing.textContent).not.toMatch(/\[.*coming soon\]/i);
@@ -77,7 +83,7 @@ describe('landing page', () => {
   });
 
   it('names the three plans and says GST is included in the paid prices', async () => {
-    const { container } = await renderPage();
+    const { container } = await renderPricing();
     const pricing = container.querySelector('#pricing') as HTMLElement;
     const names = within(pricing)
       .getAllByRole('heading', { level: 3 })
@@ -90,7 +96,7 @@ describe('landing page', () => {
   });
 
   it('switches the paid plans to yearly prices and shows the saving', async () => {
-    const { container } = await renderPage();
+    const { container } = await renderPricing();
     const pricing = container.querySelector('#pricing') as HTMLElement;
     const toggle = within(pricing).getByRole('switch', { name: /yearly/i });
     expect(toggle.getAttribute('aria-checked')).toBe('false');

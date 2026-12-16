@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { RevealWords, SliceWord } from '@/components/landing/CakeSlice';
 import { HeroChat } from '@/components/landing/HeroChat';
+import { FREE_LAUNCH_NOTE, SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 
 const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
 
@@ -53,7 +54,7 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
         </div>
 
         <p className="bk-in text-[15px] font-bold text-bk-umber" style={delay(0.7)}>
-          Free to start · 0% commission · No app download
+          {FREE_LAUNCH_NOTE && !SHOW_PLAN_PRICES ? FREE_LAUNCH_NOTE : 'Free to start'} · 0% commission · No app download
         </p>
       </div>
 

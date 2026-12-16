@@ -6,11 +6,13 @@ import { Menu, X } from 'lucide-react';
 import { BRAND_NAME } from '@/lib/brand';
 import { SliceWord } from '@/components/landing/CakeSlice';
 import { WhatsAppContact } from '@/components/landing/WhatsAppContact';
+import { SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 
 const LINKS = [
   { href: '/explore', label: 'Find a baker' },
   { href: '/themes', label: 'Designs' },
-  { href: '/#pricing', label: 'Pricing' },
+  // The Pricing link comes back with the pricing section (SHOW_PLAN_PRICES).
+  ...(SHOW_PLAN_PRICES ? [{ href: '/#pricing', label: 'Pricing' }] : []),
 ];
 
 const linkClass =

@@ -1,4 +1,5 @@
 import { Wave, sectionTitle } from '@/components/landing/Decor';
+import { SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 import { BoardPhone } from '@/components/landing/Phones';
 
 const POINTS = [
@@ -34,7 +35,8 @@ export function BakerSide() {
           <BoardPhone />
         </div>
       </section>
-      <Wave from="cream" to="mint" />
+      {/* The wave leads into the mint pricing band, so it goes when prices are hidden. */}
+      {SHOW_PLAN_PRICES && <Wave from="cream" to="mint" />}
     </>
   );
 }
