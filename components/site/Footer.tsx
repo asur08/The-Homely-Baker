@@ -6,16 +6,21 @@ import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 import { BRAND_NAME } from '@/lib/brand';
 import { isLiveMode } from '@/lib/repo';
+import type { FssaiBadgeInfo } from '@/lib/fssai';
+import { FssaiBadge } from '@/components/site/FssaiBadge';
+import { DemoFssaiBadge } from '@/components/site/DemoFssaiBadge';
 
 interface FooterProps {
   shop: ShopConfig;
   copy: ShopCopy;
+  /** "FSSAI number checked" (live mode, approved and not past its date), else null. */
+  fssaiBadge?: FssaiBadgeInfo | null;
 }
 
 /**
  * Dark ink storefront footer with quick links, FSSAI details, Google rating, and clipped wordmark.
  */
-export function Footer({ shop, copy }: FooterProps) {
+export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
   const base = `/s/${shop.slug}`;
   const igHref = getInstagramUrl(shop);
   const waDigits = shop.whatsapp.replace(/\D/g, '');
@@ -33,6 +38,7 @@ export function Footer({ shop, copy }: FooterProps) {
           <p className="text-xs font-medium text-cream/70">
             UPI: <span className="font-semibold text-primary">{shop.upiId}</span>
           </p>
+          {fssaiBadge ? <FssaiBadge badge={fssaiBadge} /> : !isLiveMode() && <DemoFssaiBadge slug={shop.slug} />}
           {shop.googleRating && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-primary">
               <Star className="h-3.5 w-3.5 fill-current" />

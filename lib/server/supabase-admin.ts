@@ -25,7 +25,8 @@ function fail(what: string, error: { message: string }): never {
   throw new Error(`${what} failed: ${error.message}`);
 }
 
-function adminClient(): { db: SupabaseClient; url: string } {
+/** The service-role client (bypasses RLS). Server only; throws NotConfiguredError when unset. */
+export function adminClient(): { db: SupabaseClient; url: string } {
   if (typeof window !== 'undefined') {
     throw new Error('lib/server/supabase-admin must only run on the server');
   }

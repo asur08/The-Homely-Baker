@@ -16,6 +16,7 @@ import { KitchenGroupTabs, KitchenSidebarTabs, type KitchenTab, type KitchenTabI
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
 import { DataExportCard } from '@/components/kitchen/DataExportCard';
+import { FssaiCard } from '@/components/kitchen/FssaiCard';
 import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
@@ -325,6 +326,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
             <ShareKitView shop={liveShop} />
           ) : tab === 'settings' ? (
             <div className="space-y-6">
+              <FssaiCard shop={liveShop} />
               <DataExportCard
                 ready={loaded}
                 data={{ shop: liveShop, products, orders, enquiries, feedback, offers, expenses: book.expenses, productCosts: book.costs }}
