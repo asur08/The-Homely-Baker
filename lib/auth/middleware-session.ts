@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const AUTH_PATH = /^\/(?:login|signup|explore)(?:\/|$)|^\/api\/signup(?:\/|$)|^\/s\/[^/]+\/kitchen(?:\/|$)/;
+const AUTH_PATH = /^\/(?:login|signup|explore|admin)(?:\/|$)|^\/api\/admin(?:\/|$)|^\/api\/signup(?:\/|$)|^\/s\/[^/]+\/kitchen(?:\/|$)/;
 
 /** Paths where a baker's login matters, so the session is refreshed there. */
 export function needsSessionRefresh(pathname: string): boolean {

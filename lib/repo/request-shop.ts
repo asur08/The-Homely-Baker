@@ -16,3 +16,8 @@ export const getCachedProducts = perRequest((slug: string) => getShopRepository(
 export function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
+
+/** Per-request cached "FSSAI number checked" badge (null when none or in demo mode). */
+export const getCachedFssaiBadge = perRequest((slug: string) =>
+  import('@/lib/repo/fssai-badge').then((m) => m.loadFssaiBadge(slug)),
+);

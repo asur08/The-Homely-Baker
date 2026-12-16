@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { getCachedCopy, getCachedShop } from '@/lib/repo/request-shop';
+import { getCachedCopy, getCachedFssaiBadge, getCachedShop } from '@/lib/repo/request-shop';
 import { Header } from '@/components/site/Header';
 import { PausedBanner } from '@/components/site/PausedBanner';
 import { Footer } from '@/components/site/Footer';
@@ -20,7 +20,7 @@ interface ShopSiteLayoutProps {
  */
 export default async function ShopSiteLayout({ children, params }: ShopSiteLayoutProps) {
   const { slug } = await params;
-  const [shop, copy] = await Promise.all([getCachedShop(slug), getCachedCopy(slug)]);
+  const [shop, copy, fssaiBadge] = await Promise.all([getCachedShop(slug), getCachedCopy(slug), getCachedFssaiBadge(slug)]);
 
   if (!shop || !copy) {
     notFound();
@@ -28,7 +28,7 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
 
   if (isLightPlan(shop)) {
     return (
-      <LiteShell shop={shop} copy={copy}>
+      <LiteShell shop={shop} copy={copy} fssaiBadge={fssaiBadge}>
         {children}
       </LiteShell>
     );
@@ -49,7 +49,7 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
             />
           </div>
           <main className="flex-1">{children}</main>
-          <Footer shop={shop} copy={copy} />
+          <Footer shop={shop} copy={copy} fssaiBadge={fssaiBadge} />
         </div>
       </PageTransitionProvider>
     </SmoothScrollProvider>
