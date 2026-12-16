@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { SliceWord } from '@/components/landing/CakeSlice';
+import { RevealWords, SliceWord } from '@/components/landing/CakeSlice';
 import { HeroChat } from '@/components/landing/HeroChat';
 
 const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
@@ -11,16 +11,14 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
   return (
     <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-5 pt-6 pb-16 sm:px-6 lg:pt-9 lg:pb-[70px]">
       <div className="flex min-w-0 flex-[1_1_540px] flex-col gap-6">
-        <h1
-          className="bk-in bk-soft-xl font-bake text-[clamp(2.5rem,4.2vw,3.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink"
-          style={delay(0.12)}
-        >
+        {/* Words come in one by one on load (`.bk-word`), so the headline itself has no slide-in. */}
+        <h1 className="bk-soft-xl font-bake text-[clamp(2.5rem,4.2vw,3.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink">
           {/* Two deliberate lines on laptops so "home ovens" never splits from its sentence. */}
           <span className="block [text-wrap:balance]">
-            <SliceWord text="Fresh from home ovens," after="from h" sprinkles />
+            <SliceWord text="Fresh from home ovens," after="from h" sprinkles reveal />
           </span>{' '}
           <span className="relative inline-block text-bk-terra italic">
-            into one link
+            <RevealWords text="into one link" start={4} />
             <svg
               viewBox="0 0 440 30"
               aria-hidden="true"
@@ -39,12 +37,12 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
           </span>
         </h1>
 
-        <p className="bk-in mt-1.5 max-w-[520px] text-lg leading-[1.7] text-bk-cocoa sm:text-[19px]" style={delay(0.22)}>
+        <p className="bk-in mt-1.5 max-w-[520px] text-lg leading-[1.7] text-bk-cocoa sm:text-[19px]" style={delay(0.5)}>
           Customers pick a date and choose the cake. You get every order on one board, with the date, flavour and
           message already filled in, and they pay the advance by UPI once you confirm.
         </p>
 
-        <div className="bk-in mt-2 flex flex-wrap items-center gap-4" style={delay(0.32)}>
+        <div className="bk-in mt-2 flex flex-wrap items-center gap-4" style={delay(0.6)}>
           <Link href="/signup" className="btn-main bk-big">
             <span>Start free</span>
             <ArrowRight className="h-[22px] w-[22px]" aria-hidden="true" />
@@ -54,7 +52,7 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
           </Link>
         </div>
 
-        <p className="bk-in text-[15px] font-bold text-bk-umber" style={delay(0.42)}>
+        <p className="bk-in text-[15px] font-bold text-bk-umber" style={delay(0.7)}>
           Free to start · 0% commission · No app download
         </p>
       </div>

@@ -28,7 +28,7 @@ const QUESTIONS = [
   },
 ];
 
-/** Rounded question pills that open one at a time, with a person to ask at the end. */
+/** Rounded question pills that glide open one at a time, with a person to ask at the end. */
 export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -61,8 +61,19 @@ export function Faq() {
                   +
                 </span>
               </button>
-              <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
-                <p className="bk-answer max-w-[65ch] pb-5 text-base leading-[1.7] text-bk-cocoa">{a}</p>
+              {/* Always in the page so it can glide open and shut; `inert` keeps a closed answer out of reach. */}
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={buttonId}
+                aria-hidden={!isOpen}
+                inert={!isOpen}
+                data-open={isOpen || undefined}
+                className="bk-faq-panel grid"
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <p className="bk-answer max-w-[65ch] pb-5 text-base leading-[1.7] text-bk-cocoa">{a}</p>
+                </div>
               </div>
             </div>
           );
