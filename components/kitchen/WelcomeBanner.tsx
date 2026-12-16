@@ -9,7 +9,7 @@ export function WelcomeBanner({ slug }: { slug: string }) {
   useEffect(() => setLink(`${window.location.origin}/s/${slug}`), [slug]);
 
   return (
-    <div className="mx-auto mt-4 max-w-5xl rounded-2xl border border-success/30 bg-success/10 p-4 text-ink">
+    <div className="rounded-2xl border border-success/30 bg-success/10 p-4 text-ink">
       <p className="font-semibold">Your bakery is live. Share this link to take your first order:</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <code className="rounded-lg bg-cream px-3 py-1.5 text-sm">{link}</code>

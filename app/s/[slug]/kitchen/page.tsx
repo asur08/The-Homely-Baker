@@ -56,9 +56,12 @@ export default async function KitchenPage({ params, searchParams }: KitchenPageP
   ]);
 
   return (
-    <>
-      {query.welcome === '1' && <WelcomeBanner slug={slug} />}
-      <KitchenShell shop={shop} products={products.filter((p) => p.active)} copy={copy} soldOutToday={soldOut[today] ?? []} />
-    </>
+    <KitchenShell
+      shop={shop}
+      products={products.filter((p) => p.active)}
+      copy={copy}
+      soldOutToday={soldOut[today] ?? []}
+      banner={query.welcome === '1' ? <WelcomeBanner slug={slug} /> : null}
+    />
   );
 }

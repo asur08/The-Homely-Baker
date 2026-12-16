@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { BookOpen, ChartColumn, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Share2, Tag, Users, Wallet } from 'lucide-react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
@@ -8,6 +8,8 @@ import { getOrderRepository, getShopAdminRepository, isPracticeMode, type ShopAd
 import type { ConvertEnquiryOverrides, CreateOfferInput, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig, ShopCopy, ShopOffer } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
+import { BrandBundtIcon } from '@/components/brand/BrandLogo';
+import { BRAND_NAME } from '@/lib/brand';
 import { EnquiryCard } from '@/components/kitchen/EnquiryCard';
 import { FeedbackListView } from '@/components/kitchen/FeedbackListView';
 import { KitchenBoardView, type DayFilter } from '@/components/kitchen/KitchenBoardView';
@@ -36,12 +38,14 @@ interface KitchenShellProps {
   copy?: ShopCopy | null;
   /** Product ids marked sold out today (IST). */
   soldOutToday?: string[];
+  /** Shown at the top of the main column, e.g. the welcome banner after sign-up. */
+  banner?: ReactNode;
 }
 
 /**
  * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
  */
-export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }: KitchenShellProps) {
+export function KitchenShell({ shop, products, copy = null, soldOutToday = [], banner = null }: KitchenShellProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [offers, setOffers] = useState<ShopOffer[]>([]);
@@ -206,6 +210,13 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-ink/12 bg-ink p-5 text-cream lg:flex print:hidden">
         <div className="space-y-6">
           <div className="border-b border-cream/15 pb-4">
+            <Link
+              href="/"
+              className="mb-4 inline-flex items-center gap-2.5 rounded-[var(--radius-tile)] text-cream/85 hover:text-cream"
+            >
+              <BrandBundtIcon className="h-8 w-8 shrink-0" />
+              <span className="font-heading text-sm font-semibold tracking-tight whitespace-nowrap">{BRAND_NAME}</span>
+            </Link>
             <h1 className="font-display text-xl font-bold text-cream">{liveShop.name}</h1>
             <p className="mt-0.5 text-sm text-cream/65">Kitchen Workbench</p>
           </div>
@@ -254,6 +265,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [] }:
         </div>
 
         <main className="mx-auto max-w-5xl space-y-4 px-4 pt-4 lg:p-8">
+          {banner}
           <div className="flex justify-end print:hidden">
             <AlertsToggle />
           </div>
