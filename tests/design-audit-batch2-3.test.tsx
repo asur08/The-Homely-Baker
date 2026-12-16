@@ -40,7 +40,7 @@ describe('F6 friendly dates', () => {
 
 describe('F7 one main and one quiet button on the landing page', () => {
   it('uses only btn-main and btn-quiet for the calls to action', () => {
-    for (const file of ['Hero', 'WarmFooter', 'PricingPlans', 'DesignShelf', 'WarmNav']) {
+    for (const file of ['Hero', 'WarmFooter', 'PricingPlans', 'DesignSlider', 'WarmNav']) {
       const src = readFileSync(`components/landing/${file}.tsx`, 'utf8');
       expect(src, file).not.toContain('btn-sticker');
       expect(src, file).toMatch(/btn-(main|quiet)/);
