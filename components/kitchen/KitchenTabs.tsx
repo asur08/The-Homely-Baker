@@ -45,18 +45,24 @@ function itemsOf(tabs: KitchenTabItem[], ids: readonly KitchenTab[]): KitchenTab
   return ids.flatMap((id) => tabs.filter((t) => t.id === id));
 }
 
-/** Mobile & tablet segmented group switcher and crisp sub-view chips (instant state switch). */
+/** Phone & tablet: three groups on a sliding honey pill, then round chips for the views inside. */
 export function KitchenGroupTabs({ tabs, tab, onSelect }: TabsProps) {
   const groupId = groupOfTab(tab);
   const group = KITCHEN_GROUPS.find((g) => g.id === groupId)!;
+  const index = KITCHEN_GROUPS.findIndex((g) => g.id === groupId);
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <div
         role="tablist"
         aria-label="Kitchen sections"
-        className="grid grid-cols-3 gap-1 rounded-[var(--radius-tile)] border border-ink/15 bg-butter/55 p-1"
+        className="relative grid grid-cols-3 rounded-full bg-white p-1.5 shadow-[0_10px_24px_-18px_rgba(59,34,24,0.6)]"
       >
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-full bg-ink shadow-[0_3px_0_#1F110B] transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
+          style={{ transform: `translateX(${index * 100}%)` }}
+        />
         {KITCHEN_GROUPS.map((g) => (
           <button
             key={g.id}
@@ -64,27 +70,28 @@ export function KitchenGroupTabs({ tabs, tab, onSelect }: TabsProps) {
             role="tab"
             aria-selected={g.id === groupId}
             onClick={() => onSelect(g.tabs[0])}
-            className={`min-h-11 rounded-[calc(var(--radius-tile)-2px)] px-3 text-sm font-semibold transition-colors ${
-              g.id === groupId ? 'bg-ink text-cream' : 'text-ink/80 hover:bg-butter'
+            className={`relative min-h-11 rounded-full px-3 text-[0.95rem] font-extrabold transition-colors duration-300 ${
+              g.id === groupId ? 'text-cream' : 'text-ink/75 hover:text-ink'
             }`}
           >
             {g.label}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-1.5" aria-label={`${group.label} views`} role="group">
-        {itemsOf(tabs, group.tabs).map(({ id, label, count }) => (
+      <div className="flex flex-wrap gap-2" aria-label={`${group.label} views`} role="group">
+        {itemsOf(tabs, group.tabs).map(({ id, label, Icon, count }) => (
           <button
             key={id}
             type="button"
             aria-pressed={tab === id}
             onClick={() => onSelect(id)}
-            className={`min-h-11 rounded-[var(--radius-button)] border px-3.5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[0.95rem] font-bold transition-[background-color,color,translate] duration-300 ${
               tab === id
-                ? 'border-ink bg-ink text-cream'
-                : 'border-ink/15 bg-cream text-ink/85 hover:bg-butter/70'
+                ? 'bg-primary text-ink shadow-[0_3px_0_#C99A2E]'
+                : 'bg-white/70 text-ink/80 hover:bg-white'
             }`}
           >
+            <Icon className="h-4 w-4" aria-hidden="true" />
             {count !== undefined ? `${label} (${count})` : label}
           </button>
         ))}
@@ -93,13 +100,13 @@ export function KitchenGroupTabs({ tabs, tab, onSelect }: TabsProps) {
   );
 }
 
-/** Desktop sidebar navigation rail grouped into Today / Business / Shop. */
+/** Desktop: the chocolate sidebar's menu, in three groups with handwritten headings. */
 export function KitchenSidebarTabs({ tabs, tab, onSelect }: TabsProps) {
   return (
-    <nav aria-label="Kitchen views" className="space-y-5">
+    <nav aria-label="Kitchen views" className="space-y-4">
       {KITCHEN_GROUPS.map((g) => (
         <div key={g.id} role="menu" aria-label={g.label} className="space-y-1">
-          <p aria-hidden="true" className="px-3 text-xs font-bold tracking-wider text-cream/60 uppercase">
+          <p aria-hidden="true" className="px-3 font-hand text-[1.35rem] leading-none font-semibold text-[#F6D58E]">
             {g.label}
           </p>
           {itemsOf(tabs, g.tabs).map(({ id, label, Icon, count }) => (
@@ -109,18 +116,24 @@ export function KitchenSidebarTabs({ tabs, tab, onSelect }: TabsProps) {
               role="menuitem"
               aria-current={tab === id ? 'page' : undefined}
               onClick={() => onSelect(id)}
-              className={`flex min-h-10 w-full items-center justify-between rounded-[var(--radius-tile)] px-3 text-sm font-medium transition-colors ${
+              className={`group flex min-h-10 w-full items-center justify-between rounded-full px-3.5 text-[0.95rem] transition-[background-color,color,translate] duration-300 ${
                 tab === id
-                  ? 'bg-primary font-semibold text-ink'
-                  : 'text-cream/85 hover:bg-cream/10 hover:text-cream'
+                  ? 'bg-primary font-extrabold text-ink shadow-[0_3px_0_#C99A2E]'
+                  : 'font-semibold text-[#FFF3D6]/85 hover:translate-x-1 hover:bg-white/10 hover:text-[#FFF3D6]'
               }`}
             >
               <span className="inline-flex items-center gap-2.5">
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:-rotate-12" aria-hidden="true" />
                 <span>{label}</span>
               </span>
               {count !== undefined && (
-                <span className="font-mono text-sm tabular-nums opacity-80">{count}</span>
+                <span
+                  className={`min-w-6 rounded-full px-1.5 text-center text-sm font-bold tabular-nums ${
+                    tab === id ? 'bg-ink/10' : 'bg-white/10'
+                  }`}
+                >
+                  {count}
+                </span>
               )}
             </button>
           ))}

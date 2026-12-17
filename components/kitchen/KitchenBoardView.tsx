@@ -2,7 +2,9 @@
 
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { OrderCard } from '@/components/kitchen/OrderCard';
+import { useState } from 'react';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
+import { KitchenEmpty } from '@/components/kitchen/KitchenDecor';
 
 export type DayFilter = 'all' | 'today' | 'tomorrow';
 
@@ -34,6 +36,8 @@ export function KitchenBoardView({
   onUpdateStatus,
   onUpdatePayment,
 }: KitchenBoardViewProps) {
+  // Orders made after the board opened drop in and ring; the ones already there just show.
+  const [openedAt] = useState(() => Date.now());
   return (
     <div className="space-y-4">
       <SegmentedTabs
@@ -41,17 +45,18 @@ export function KitchenBoardView({
         options={FILTER_OPTIONS}
         value={dayFilter}
         onChange={onDayFilterChange}
+        className="k-seg rounded-full border-0 bg-white p-1.5 shadow-[0_10px_24px_-18px_rgba(59,34,24,0.6)]"
       />
 
       {orders.length === 0 ? (
-        <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-7 text-center text-sm text-ink/75">
+        <KitchenEmpty art="cupcake">
           No orders for this view yet.
           {process.env.NEXT_PUBLIC_DATA_MODE === 'live'
             ? ' New orders from your shop page show up here.'
             : ' Place an order on the storefront or tap + Simulate order.'}
-        </div>
+        </KitchenEmpty>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {orders.map((order) => (
             <OrderCard
               key={order.id}
@@ -60,6 +65,7 @@ export function KitchenBoardView({
               order={order}
               onUpdateStatus={onUpdateStatus}
               onUpdatePayment={onUpdatePayment}
+              fresh={Date.parse(order.createdAt) > openedAt}
             />
           ))}
         </div>

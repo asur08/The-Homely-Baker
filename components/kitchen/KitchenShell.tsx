@@ -13,8 +13,11 @@ import { BRAND_NAME } from '@/lib/brand';
 import { EnquiryCard } from '@/components/kitchen/EnquiryCard';
 import { FeedbackListView } from '@/components/kitchen/FeedbackListView';
 import { KitchenBoardView, type DayFilter } from '@/components/kitchen/KitchenBoardView';
-import { KitchenHeader } from '@/components/kitchen/KitchenHeader';
-import { KitchenGroupTabs, KitchenSidebarTabs, type KitchenTab, type KitchenTabItem } from '@/components/kitchen/KitchenTabs';
+import { KitchenHeader, TakingOrdersSwitch } from '@/components/kitchen/KitchenHeader';
+import { KitchenGroupTabs, KitchenSidebarTabs, groupOfTab, type KitchenTab, type KitchenTabItem } from '@/components/kitchen/KitchenTabs';
+import { KitchenHello } from '@/components/kitchen/KitchenHello';
+import { Floating, KitchenEmpty } from '@/components/kitchen/KitchenDecor';
+import { Cupcake } from '@/components/landing/Decor';
 import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
 import { DataExportCard } from '@/components/kitchen/DataExportCard';
@@ -43,7 +46,8 @@ interface KitchenShellProps {
 }
 
 /**
- * Mobile-first 375px kitchen board with live repo subscription, Proof KPIs, and Enquiry quoting.
+ * The baker's kitchen: a chocolate sidebar (desktop) or header (phone), a warm hello with the day's
+ * numbers on the Today tabs, and the eleven views below. Looks: DESIGN.md, "Kitchen".
  */
 export function KitchenShell({ shop, products, copy = null, soldOutToday = [], banner = null }: KitchenShellProps) {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -205,54 +209,56 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
     });
   };
 
+  const inToday = groupOfTab(tab) === 'today';
+
   return (
-    <div className="min-h-screen bg-cream pb-10 lg:flex">
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-ink/12 bg-ink p-5 text-cream lg:flex print:hidden">
-        <div className="space-y-6">
-          <div className="border-b border-cream/15 pb-4">
-            <Link
-              href="/"
-              className="mb-4 inline-flex items-center gap-2.5 rounded-[var(--radius-tile)] text-cream/85 hover:text-cream"
-            >
-              <BrandBundtIcon className="h-8 w-8 shrink-0" />
-              <span className="font-heading text-sm font-semibold tracking-tight whitespace-nowrap">{BRAND_NAME}</span>
-            </Link>
-            <h1 className="font-display text-xl font-bold text-cream">{liveShop.name}</h1>
-            <p className="mt-0.5 text-sm text-cream/65">Kitchen Workbench</p>
+    <div data-kitchen className="min-h-screen pb-12 lg:flex">
+      <aside className="relative hidden w-[17rem] shrink-0 bg-ink text-[#FFF3D6] lg:sticky lg:top-0 lg:flex lg:h-screen print:hidden">
+        <div className="flex min-h-0 flex-1 flex-col justify-between gap-5 overflow-y-auto px-4 pt-5 pb-4">
+          <div className="space-y-4">
+            <div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2.5 rounded-full pr-2 text-[#FFF3D6]/85 hover:text-[#FFF3D6]"
+              >
+                <BrandBundtIcon className="h-8 w-8 shrink-0" />
+                <span className="font-display text-[0.95rem] whitespace-nowrap">{BRAND_NAME}</span>
+              </Link>
+              <div className="relative mt-4 rounded-[22px] bg-white/[0.07] px-4 pt-3 pb-3.5">
+                <p className="font-hand text-xl leading-none font-semibold text-[#F4A6B8]">your kitchen</p>
+                <h1 className="mt-1 pr-12 font-display text-[1.3rem] leading-[1.15] text-[#FFF3D6]">{liveShop.name}</h1>
+                <Floating className="absolute -top-3 -right-1 w-14" tilt={6} dur={3.6}>
+                  <Cupcake onDark className="h-full w-full" />
+                </Floating>
+              </div>
+            </div>
+
+            <KitchenSidebarTabs tabs={tabs} tab={tab} onSelect={setTab} />
           </div>
 
-          <KitchenSidebarTabs tabs={tabs} tab={tab} onSelect={setTab} />
-        </div>
-
-        <div className="space-y-2.5 border-t border-cream/15 pt-4">
-          <button
-            type="button"
-            onClick={() => void handleToggleTakingOrders()}
-            className="flex w-full items-center justify-between rounded-[var(--radius-tile)] bg-cream/10 px-3.5 py-2.5 text-sm font-semibold text-cream hover:bg-cream/15"
-          >
-            <span className="inline-flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${takingOrders ? 'bg-success' : 'bg-accent'}`}
-              />
-              {takingOrders ? 'Taking orders' : 'Paused'}
-            </span>
-          </button>
-          {practice && (
-            <button
-              type="button"
-              onClick={() => void handleSimulateOrder()}
-              className="w-full rounded-[var(--radius-button)] bg-primary px-4 py-2 text-sm font-bold text-ink hover:opacity-90"
+          <div className="space-y-2.5 border-t border-white/10 pt-4">
+            <TakingOrdersSwitch
+              asSwitch={false}
+              takingOrders={takingOrders}
+              onToggle={() => void handleToggleTakingOrders()}
+              className="w-full"
+            />
+            {practice && (
+              <button type="button" onClick={() => void handleSimulateOrder()} className="k-btn k-honey w-full">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Quick demo order
+              </button>
+            )}
+            <Link
+              href={`/s/${shop.slug}`}
+              className="block pt-1 text-center text-sm font-semibold text-[#FFF3D6]/75 hover:text-[#F6D58E]"
             >
-              + Quick demo order
-            </button>
-          )}
-          <Link
-            href={`/s/${shop.slug}`}
-            className="block pt-1 text-center text-sm text-cream/70 hover:text-primary"
-          >
-            Back to the site
-          </Link>
+              Back to the site
+            </Link>
+          </div>
         </div>
+        {/* Frosting scallops down the sidebar's edge. */}
+        <span aria-hidden="true" className="k-scallop-y absolute top-0 -right-2.5 bottom-0 w-2.5 bg-ink" />
       </aside>
 
       <div className="min-w-0 flex-1">
@@ -264,42 +270,39 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
           />
         </div>
 
-        <main className="mx-auto max-w-5xl space-y-4 px-4 pt-4 lg:p-8">
+        <main className="mx-auto max-w-5xl space-y-5 px-4 pt-3 lg:px-10 lg:pt-8">
           {banner}
-          <div className="flex justify-end print:hidden">
-            <AlertsToggle />
+          <div className="lg:hidden print:hidden">
+            <KitchenGroupTabs tabs={tabs} tab={tab} onSelect={setTab} />
           </div>
-          <div className="print:hidden">
-            <ProofKpiStrip orders={orders} enquiries={enquiries} />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-            <div className="w-full sm:w-auto sm:flex-1 lg:hidden">
-              <KitchenGroupTabs tabs={tabs} tab={tab} onSelect={setTab} />
+          {inToday ? (
+            <div className="space-y-4 print:hidden">
+              <KitchenHello shopName={liveShop.name} orders={orders} enquiries={enquiries} today={todayIst}>
+                <AlertsToggle />
+              </KitchenHello>
+              <ProofKpiStrip orders={orders} enquiries={enquiries} />
             </div>
+          ) : (
+            <div className="flex justify-end print:hidden">
+              <AlertsToggle />
+            </div>
+          )}
 
-            {practice && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleSimulateOrder()}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
-                >
-                  <Plus className="h-3.5 w-3.5 text-accent" />
-                  Simulate order
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleSimulateEnquiry()}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter"
-                >
-                  <Plus className="h-3.5 w-3.5 text-accent" />
-                  Simulate enquiry
-                </button>
-              </div>
-            )}
-          </div>
+          {practice && (
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <span className="font-hand text-xl leading-none font-semibold text-ink/70">try it out:</span>
+              <button type="button" onClick={() => void handleSimulateOrder()} className="k-btn-quiet min-h-11 px-4 text-sm">
+                <Plus className="h-4 w-4 text-accent" aria-hidden="true" />
+                Simulate order
+              </button>
+              <button type="button" onClick={() => void handleSimulateEnquiry()} className="k-btn-quiet min-h-11 px-4 text-sm">
+                <Plus className="h-4 w-4 text-accent" aria-hidden="true" />
+                Simulate enquiry
+              </button>
+            </div>
+          )}
 
+          <div key={tab} className="k-view">
           {tab === 'board' ? (
             <KitchenBoardView
               shop={liveShop}
@@ -362,9 +365,9 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
                 ))}
             </div>
           ) : enquiries.length === 0 ? (
-            <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-butter/30 p-6 text-center text-sm text-ink/70">
+            <KitchenEmpty art="donut">
               No custom cake enquiries yet.{practice ? ' Submit one on /custom or tap + Simulate enquiry.' : ' They appear here when a customer asks for a custom cake.'}
-            </div>
+            </KitchenEmpty>
           ) : (
             <div className="space-y-3">
               {enquiries.map((enquiry) => (
@@ -379,6 +382,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
               ))}
             </div>
           )}
+          </div>
         </main>
       </div>
     </div>
