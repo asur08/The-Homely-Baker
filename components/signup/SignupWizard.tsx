@@ -10,6 +10,7 @@ import {
   stepProblem,
   STEP_TITLES,
   toSignupInput,
+  withClaimedShop,
   type WizardState,
 } from '@/components/signup/wizard-state';
 import { ShopStep } from '@/components/signup/steps/ShopStep';
@@ -28,9 +29,11 @@ const primary = 'btn-main disabled:opacity-40';
  * Five short screens plus a review; posts once at the end. With `demo`, the same steps run on
  * sample details and Finish saves nothing, then points to the demo kitchen.
  */
-export function SignupWizard({ demo = false }: { demo?: boolean }) {
+export function SignupWizard({ demo = false, claimedShop }: { demo?: boolean; claimedShop?: string }) {
   const router = useRouter();
-  const [state, setState] = useState<WizardState>(demo ? sampleWizardState : initialWizardState);
+  const [state, setState] = useState<WizardState>(() =>
+    withClaimedShop(demo ? sampleWizardState() : initialWizardState(), claimedShop),
+  );
   const [demoDone, setDemoDone] = useState(false);
   const [step, setStepValue] = useState(0);
   // Steps slide in from the side the baker is heading (see .motion-step in globals.css).

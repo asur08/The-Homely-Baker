@@ -50,9 +50,9 @@ describe('free launch', () => {
     expect(screen.getByText(/Free for every baker till 31 March 2027 · 0% commission · No app download/)).toBeTruthy();
   });
 
-  it('brings everything back from one switch: the section, the nav link and the mint wave all read SHOW_PLAN_PRICES', () => {
+  it('brings everything back from one switch: the section and both nav bars read SHOW_PLAN_PRICES', () => {
     expect(readFileSync('app/(platform)/page.tsx', 'utf8')).toContain('{SHOW_PLAN_PRICES && <Pricing />}');
     expect(readFileSync('components/landing/WarmNav.tsx', 'utf8')).toMatch(/SHOW_PLAN_PRICES \? \[\{ href: '\/#pricing'/);
-    expect(readFileSync('components/landing/BakerSide.tsx', 'utf8')).toContain('{SHOW_PLAN_PRICES && <Wave from="cream" to="mint" />}');
+    expect(readFileSync('components/orderbook/BookNav.tsx', 'utf8')).toMatch(/SHOW_PLAN_PRICES \? \[\{ href: '\/#pricing'/);
   });
 });

@@ -1,0 +1,119 @@
+/*
+ * The landing page's own look: a home baker's carbon-copy order book (DESIGN.md, "Landing page").
+ * Scoped to [data-book] so the other platform pages keep the warm look in warm.css.
+ */
+[data-book] {
+  --ob-blue: #1f3c88;
+  --ob-blue-deep: #172e6b;
+  --ob-ink: #101a33;
+  --ob-paper: #f4f6fb;
+  --ob-slip: #ffffff;
+  --ob-pink: #f6d4d2;
+  --ob-pink-ink: #5b2630;
+  --ob-yellow: #f2e27d;
+  --ob-yellow-ink: #4a3b12;
+  --ob-red: #c21f32;
+  --ob-green: #1f6b47;
+  --ob-rule: #c9d3ee;
+  --ob-muted: #43506e;
+  --ob-on-blue: #c9d6ff;
+  --ob-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --ob-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --ob-hand: var(--font-landing-hand), 'Segoe Print', cursive;
+  --ob-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ob-shadow: 0 1px 2px rgb(16 26 51 / 0.08), 0 18px 40px -22px rgb(16 26 51 / 0.45);
+
+  background: var(--ob-paper);
+  color: var(--ob-ink);
+  font-family: var(--ob-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+[data-book] ::selection { background: var(--ob-yellow); color: var(--ob-ink); }
+[data-book] :focus-visible { outline: 3px solid var(--ob-yellow); outline-offset: 3px; border-radius: 6px; }
+[data-book] .ob-on-light :focus-visible { outline-color: var(--ob-blue); }
+
+/* Type */
+.ob-display { font-family: var(--ob-display); font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
+.ob-h2 { font-family: var(--ob-display); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; font-size: clamp(2.1rem, 4.6vw, 3.6rem); text-wrap: balance; }
+.ob-h3 { font-family: var(--ob-display); font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; font-size: 1.25rem; }
+.ob-hand { font-family: var(--ob-hand); font-weight: 600; color: var(--ob-blue); line-height: 1.1; }
+.ob-num { font-family: var(--ob-display); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ob-red); letter-spacing: 0.04em; }
+.ob-lede { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; max-width: 34rem; }
+
+/* Bands */
+.ob-band-blue { background: var(--ob-blue); color: #fff; }
+.ob-band-pink { background: var(--ob-pink); }
+.ob-band-yellow { background: var(--ob-yellow); }
+.ob-band-paper { background: var(--ob-paper); }
+.ob-wrap { margin-inline: auto; width: 100%; max-width: 1200px; padding-inline: clamp(20px, 4vw, 40px); }
+.ob-section { padding-block: clamp(88px, 12vw, 140px); }
+
+/* The perforated tear line between a band and the next one. */
+.ob-tear { height: 14px; background-image: radial-gradient(circle at 7px 7px, var(--ob-paper) 3.2px, transparent 3.6px); background-size: 18px 14px; background-repeat: repeat-x; }
+
+/* Buttons: one shape, a solid fill that steps up on hover and presses on click. */
+.ob-btn {
+  display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 10px; padding: 0.7rem 1.3rem; font-weight: 700; font-size: 1rem; white-space: nowrap;
+  background: var(--ob-blue); color: #fff; box-shadow: 0 2px 0 rgb(16 26 51 / 0.25);
+  transition: transform 180ms var(--ob-ease), box-shadow 180ms var(--ob-ease), background-color 180ms var(--ob-ease);
+}
+.ob-btn-yellow { background: var(--ob-yellow); color: var(--ob-ink); }
+.ob-btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.ob-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color 180ms var(--ob-ease); }
+.ob-link:hover { text-decoration-color: currentColor; }
+
+/* Slips: white paper, ruled lines, a punched binding edge. */
+.ob-slip { position: relative; background: var(--ob-slip); color: var(--ob-ink); border-radius: 6px; box-shadow: var(--ob-shadow); }
+.ob-slip-punched { padding-left: 34px; }
+.ob-slip-punched::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 22px;
+  border-right: 1.5px dashed var(--ob-rule);
+  background-image: radial-gradient(circle at 11px 14px, var(--ob-blue-deep) 4px, transparent 4.5px);
+  background-size: 22px 34px;
+}
+.ob-rule-row { display: grid; grid-template-columns: 7.2rem 1fr; align-items: baseline; gap: 0.75rem; border-bottom: 1.5px solid var(--ob-rule); padding-block: 0.55rem; }
+.ob-rule-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ob-muted); }
+.ob-sheet-under { position: absolute; inset: 0; border-radius: 6px; box-shadow: var(--ob-shadow); }
+
+/* Status chips on the kitchen board. */
+.ob-chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.75rem; font-weight: 700; border: 1.5px solid currentColor; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 -2px rgb(16 26 51 / 0.25); }
+  .ob-lift { transition: transform 220ms var(--ob-ease), box-shadow 220ms var(--ob-ease); }
+  .ob-lift:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(16 26 51 / 0.08), 0 24px 44px -22px rgb(16 26 51 / 0.5); }
+}
+.ob-btn:active { transform: scale(0.97); }
+
+/* Motion: only when welcome. Every piece rests in its finished state otherwise. */
+@media (prefers-reduced-motion: no-preference) {
+  .ob-enter { animation: ob-rise 720ms var(--ob-ease) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+  .ob-write { animation: ob-write 900ms var(--ob-ease) backwards; animation-delay: calc(700ms + var(--i, 0) * 260ms); }
+  .ob-print { transition: opacity 160ms var(--ob-ease); }
+  .ob-stamp { animation: ob-stamp 420ms var(--ob-ease) backwards; animation-delay: 2.1s; }
+
+  [data-moment] .ob-chat-done { opacity: 1; transition: opacity 520ms var(--ob-ease); transition-delay: calc(var(--i, 0) * 420ms); }
+  [data-moment] .ob-strike { background-size: 0% 2px; transition: background-size 520ms var(--ob-ease), opacity 520ms var(--ob-ease); transition-delay: calc(var(--i, 0) * 420ms); }
+  [data-moment] .ob-tick { opacity: 0; transform: scale(0.6); transition: opacity 300ms var(--ob-ease), transform 300ms var(--ob-ease); transition-delay: calc(240ms + var(--i, 0) * 420ms); }
+  [data-moment][data-on] .ob-strike { background-size: 100% 2px; }
+  [data-moment][data-on] .ob-chat-done { opacity: 0.55; }
+  [data-moment][data-on] .ob-tick { opacity: 1; transform: none; }
+}
+.ob-strike { background-image: linear-gradient(var(--ob-red), var(--ob-red)); background-repeat: no-repeat; background-position: 0 55%; background-size: 100% 2px; }
+.ob-chat-done { opacity: 0.55; }
+@keyframes ob-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ob-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ob-stamp { from { opacity: 0; transform: scale(1.35); } }
+.ob-field:focus-within { outline: 3px solid var(--ob-yellow); outline-offset: 3px; }
+.ob-on-light .ob-field:focus-within { outline-color: var(--ob-blue); }
+/* The warm pages' wavy underline does not belong in the book. */
+[data-platform][data-landing] [data-book] :is(p, li, span) > a.underline { text-decoration-style: solid; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: 2px; }
+/* The claim field sits inside its own white card, so the warm pages' input border and focus glow step aside. */
+[data-platform][data-landing] [data-book] .ob-field input,
+[data-platform][data-landing] [data-book] .ob-field input:focus { border: 0; box-shadow: none; background: transparent; outline: none; }
+@media (max-width: 480px) {
+  .ob-rule-row { grid-template-columns: 5.4rem 1fr; gap: 0.5rem; }
+  .ob-rule-label { font-size: 0.66rem; }
+}
