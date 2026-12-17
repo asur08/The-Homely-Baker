@@ -47,7 +47,7 @@ export interface FssaiCheck {
   checkedAt?: string;
   rejectReason?: string;
   submittedAt: string;
-  /** Kitchen PIN code the baker typed with the number (helps the automatic match). */
+  /** Kitchen PIN code the baker typed with the number (shown to the admin beside the record). */
   pinCode?: string;
   source?: FssaiCheckSource;
 }

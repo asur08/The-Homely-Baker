@@ -1,9 +1,10 @@
 // Automatic FSSAI check, step 2: compare what a verification service says about a number with
 // what we know about the baker. Pure functions, used on the server and in practice mode.
 //
-// We approve on the spot only when all three agree: the record is active, the name on it is
-// close to the shop's name or the owner's own name, and it is in the shop's area. Anything else
-// goes to the admin page with the reason, so a person decides. A wrong "no" only costs the admin
+// We approve on the spot when the record is active and the name on it is close to the shop's
+// name or the owner's own name. The address is not a condition, so bakers anywhere can open
+// fast; it is still shown to the admin beside the record. Anything else goes to the admin page
+// with the reason, so a person decides. A wrong "no" only costs the admin
 // a look; a wrong "yes" would put someone else's number on a shop, so we lean towards "no".
 
 /** What a verification service told us about one FSSAI number. */
@@ -154,7 +155,7 @@ export function matchRecord(record: FssaiRecord, baker: BakerFacts, today: strin
   }
   const nameOk = baker.names.some((n) => n.trim() && namesMatch(n, record.name));
   if (!nameOk) problems.push(`The name on FSSAI's record (${record.name}) doesn't look like the shop's or owner's name.`);
+  // For the admin's information only: where the record is doesn't block an approval.
   const placeOk = placeMatches(record, baker);
-  if (!placeOk) problems.push('The address on FSSAI’s record is not in the shop’s area.');
   return { approve: problems.length === 0, problems, nameMatches: nameOk, placeMatches: placeOk };
 }

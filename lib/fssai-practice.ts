@@ -7,7 +7,7 @@ import type { BakerFacts, FssaiRecord } from '@/lib/fssai-match';
 //   ends in 0000  -> no such number on FSSAI's record
 //   ends in 1111  -> record found but expired
 //   ends in 2222  -> record found, in someone else's name
-//   ends in 3333  -> record found, but in Thrissur (outside the shop's area)
+//   ends in 3333  -> record found in Thrissur (still approved: the address isn't a condition)
 //   ends in 9999  -> the service is down (try again later)
 //   anything else -> active record in the shop's name and area: approved
 

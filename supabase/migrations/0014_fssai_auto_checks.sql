@@ -1,6 +1,6 @@
 -- {PLATFORM} 0014: automatic FSSAI checks (step 2).
 --
---   * A check service looks the number up on FSSAI's record. A match (active, name and area fit)
+--   * A check service looks the number up on FSSAI's record. A match (active, and the name fits)
 --     is approved on the spot (check_source 'auto'); anything else waits for the admin with
 --     review_reason and the record (auto_record) to compare.
 --   * New status 'checking': the service didn't answer yet; next_check_at says when to try again.

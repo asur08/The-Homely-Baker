@@ -91,12 +91,17 @@ describe("the decision", () => {
     const other = matchRecord({ ...asha, name: "RAVI KUMAR" }, baker, TODAY);
     expect(other).toMatchObject({ approve: false, nameMatches: false });
     expect(other.problems[0]).toContain("RAVI KUMAR");
+    const both = matchRecord({ ...asha, name: "RAVI KUMAR", status: "cancelled" }, baker, TODAY);
+    expect(both.problems).toHaveLength(2);
+  });
+
+  it("approves a matching name anywhere, outside Kochi too", () => {
     const away = matchRecord(
-      { ...asha, address: "Thrissur", pinCode: "680001" },
-      baker,
+      { ...asha, address: "Indiranagar, Bengaluru", pinCode: "560038", state: "Karnataka" },
+      { ...baker, pinCode: "682030" },
       TODAY,
     );
-    expect(away).toMatchObject({ approve: false, placeMatches: false });
+    expect(away).toMatchObject({ approve: true, placeMatches: false, problems: [] });
   });
 
   it("approves a registration with no end date", () => {
@@ -115,7 +120,8 @@ describe("practice check service", () => {
     expect(await look("0000")).toBeNull();
     expect((await look("1111"))!.status).toBe("expired");
     expect(matchRecord((await look("2222"))!, facts, TODAY).nameMatches).toBe(false);
-    expect(matchRecord((await look("3333"))!, facts, TODAY).placeMatches).toBe(false);
+    const thrissur = matchRecord((await look("3333"))!, facts, TODAY);
+    expect(thrissur).toMatchObject({ approve: true, placeMatches: false });
     await expect(look("9999")).rejects.toBeInstanceOf(VerifierUnavailableError);
   });
 });

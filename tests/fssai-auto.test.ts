@@ -43,7 +43,7 @@ describe("submitting a number with the check service on", () => {
   });
 
   it("sends a mismatch to the admin, and the baker never sees why", async () => {
-    for (const end of ["0000", "1111", "2222", "3333"]) {
+    for (const end of ["0000", "1111", "2222"]) {
       const s = shop();
       const r = await submit(s.deps, end);
       expect((r.body as { check: StoredFssaiCheck }).check.status).toBe("pending");
@@ -52,9 +52,9 @@ describe("submitting a number with the check service on", () => {
     }
   });
 
-  it("uses the PIN code the baker typed", async () => {
+  it("approves a matching name outside Kochi, and keeps the PIN for the admin", async () => {
     const s = shop();
-    await submit(s.deps, "1234", { pinCode: "682 030" });
+    await submit(s.deps, "3333", { pinCode: "682 030" });
     expect(s.current()).toMatchObject({ status: "approved", pinCode: "682030" });
     const bad = await submit(shop().deps, "1234", { pinCode: "12345" });
     expect(bad.status).toBe(400);

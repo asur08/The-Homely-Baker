@@ -128,7 +128,7 @@ export function FssaiCard({ shop }: { shop: ShopConfig }) {
             />
           </label>
           <label className="block space-y-1 text-sm font-medium">
-            <span>Kitchen PIN code (helps us match your address)</span>
+            <span>Kitchen PIN code, optional</span>
             <input
               className={field}
               inputMode="numeric"
@@ -155,8 +155,8 @@ export function FssaiCard({ shop }: { shop: ShopConfig }) {
           </label>
           {isPracticeMode() && (
             <p className="rounded-xl bg-butter/40 p-2 text-sm">
-              Practice mode: numbers ending 0000 aren&apos;t found, 1111 are expired, 2222 are in another name, 3333 are in
-              another area and 9999 find the service down. Any other number matches.
+              Practice mode: numbers ending 0000 aren&apos;t found, 1111 are expired, 2222 are in another name and 9999 find
+              the service down. Any other number matches.
             </p>
           )}
           <p className="text-sm text-ink/70">
