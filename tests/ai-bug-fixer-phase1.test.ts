@@ -39,7 +39,7 @@ describe('removing personal details', () => {
   });
 
   it('keeps only the page path: no secret key, query or order code', () => {
-    expect(scrubPagePath('https://candy.bakeshelf.app/s/candy-demo/order/CD-1042?k=secretkey#top')).toBe(
+    expect(scrubPagePath('https://candy.thehomelybaker.com/s/candy-demo/order/CD-1042?k=secretkey#top')).toBe(
       '/s/candy-demo/order/[code]',
     );
     expect(scrubPagePath('/s/candy-demo/menu?ref=ig')).toBe('/s/candy-demo/menu');

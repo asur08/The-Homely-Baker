@@ -1,6 +1,13 @@
 # Changelog
 
-All notable Stage 1 Demo milestones for `{PLATFORM}` (Approach A) are documented here.
+All notable milestones for The Homely Baker are documented here.
+
+## [Name and address: The Homely Baker] — 2026-12-17
+
+- The platform's final name is **The Homely Baker**, at https://www.thehomelybaker.com. Bakers' personal links are `<shop>.thehomelybaker.com`.
+- `lib/brand.ts` gains `siteUrl()` (reads `NEXT_PUBLIC_SITE_URL`, defaults to the new address). The sitemap, `robots.txt` (now points to the sitemap) and link previews use it, so shared links show the right address.
+- The home page now has a proper link preview (title, description, site name) for WhatsApp, Instagram and Facebook, and a canonical address.
+- README, AGENTS.md, `.env.example`, code comments and test examples now use the real name and domain instead of the old "Bakeshelf" working name and `{PLATFORM}` placeholders.
 
 ## [Landing polish and redrawn bakes] — 2026-12-14
 

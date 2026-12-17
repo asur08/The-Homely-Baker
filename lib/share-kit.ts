@@ -2,7 +2,7 @@ import { buildGoogleReviewUrl } from '@/lib/google-reviews';
 import type { ShopConfig } from '@/lib/types';
 
 export interface LinkEnv {
-  /** Where the platform runs, e.g. https://bakeshelf.example (NEXT_PUBLIC_SITE_URL). */
+  /** Where the platform runs, e.g. https://thehomelybaker.com (NEXT_PUBLIC_SITE_URL). */
   siteUrl: string;
   /** When set, shops get personal links: https://<slug>.<rootDomain> (NEXT_PUBLIC_ROOT_DOMAIN). */
   rootDomain: string | null;

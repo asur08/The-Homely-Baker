@@ -1,6 +1,6 @@
-# {PLATFORM} — Multi-Tenant Bakery Pre-Order Platform (Stage 1 Demo)
+# The Homely Baker — Multi-Tenant Bakery Pre-Order Platform
 
-`{PLATFORM}` is a commission-free pre-order and custom cake platform built with **Next.js 15 (App Router)**, **TypeScript (strict)**, and **Tailwind CSS v4** for Kochi bakeries and destination cafés.
+**The Homely Baker** ([www.thehomelybaker.com](https://www.thehomelybaker.com)) is a commission-free pre-order and custom cake platform built with **Next.js 15 (App Router)**, **TypeScript (strict)**, and **Tailwind CSS v4** for Kochi bakeries and destination cafés.
 
 This repository currently runs **Stage 1 (`NEXT_PUBLIC_DATA_MODE=demo`)** using Zod-validated TypeScript tenant packs (`tenants/<slug>/`) and browser-local persistence (`localStorage` + `BroadcastChannel` for instant cross-tab sync between storefront and kitchen).
 
@@ -81,11 +81,11 @@ Bakers log in with a one-time code at `/login`, set up their shop at `/signup` (
 ### Stage B: customer order link
 
 1. Run `npx supabase db push` to add `0006_slot_availability.sql` (checkout reads how full each slot is, as counts only).
-2. Set `NEXT_PUBLIC_SITE_URL` to the deployed address (used by the sitemap and the kitchen's Share tab).
-3. **Personal links** (optional, e.g. `amma.example.com`):
-   - add the domain to the Vercel project, plus the wildcard `*.example.com` (Vercel asks for its nameservers for wildcard domains);
-   - set `NEXT_PUBLIC_ROOT_DOMAIN=example.com` and redeploy;
-   - customer pages then live on `<shop>.example.com`; login, sign-up and the kitchen stay on `example.com`. Without the setting everything keeps working on `/s/<shop>`.
+2. Set `NEXT_PUBLIC_SITE_URL` to the deployed address, `https://www.thehomelybaker.com` (used by the sitemap, link previews and the kitchen's Share tab; this is also the default when it is empty).
+3. **Personal links** (optional, e.g. `amma.thehomelybaker.com`):
+   - add the domain to the Vercel project, plus the wildcard `*.thehomelybaker.com` (Vercel asks for its nameservers for wildcard domains);
+   - set `NEXT_PUBLIC_ROOT_DOMAIN=thehomelybaker.com` and redeploy;
+   - customer pages then live on `<shop>.thehomelybaker.com`; login, sign-up and the kitchen stay on `www.thehomelybaker.com`. Without the setting everything keeps working on `/s/<shop>`.
 4. **Order alerts:** in the kitchen tap "Turn on order alerts" once per phone. Alerts and the chime work while the kitchen page is open; "Add to Home screen" makes it open like an app.
 5. **Malayalam:** the customer pages have an English / മലയാളം switch. The Malayalam words are a first draft: ask a native speaker to check `lib/i18n/dictionary.ts` before the pilot.
 6. Manual check: set a cancellation policy in Settings and confirm checkout needs the tick; fill a slot and confirm checkout greys it out; change an order's status in the kitchen and watch the customer page update within 30 seconds.
