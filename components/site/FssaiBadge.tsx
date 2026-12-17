@@ -1,5 +1,5 @@
 import { ShieldCheck } from 'lucide-react';
-import { fssaiKind, formatDayMonthYear, formatMonthYear, type FssaiBadgeInfo } from '@/lib/fssai';
+import { badgeHeadline, fssaiKind, formatDayMonthYear, type FssaiBadgeInfo } from '@/lib/fssai';
 
 /**
  * "FSSAI number checked": shown when the platform team has matched the shop's number against
@@ -11,9 +11,7 @@ export function FssaiBadge({ badge }: { badge: FssaiBadgeInfo }) {
     <div data-testid="fssai-badge" className="inline-flex max-w-sm items-start gap-2 rounded-2xl bg-cream/10 px-3 py-2 text-xs text-cream/85">
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <div className="space-y-0.5">
-        <p className="font-semibold text-cream">
-          FSSAI number checked · Valid till {formatMonthYear(badge.validTill)}
-        </p>
+        <p className="font-semibold text-cream">{badgeHeadline(badge)}</p>
         <p>
           {fssaiKind(badge.fssaiNumber)} {badge.fssaiNumber} · {badge.nameOnRecord}
         </p>

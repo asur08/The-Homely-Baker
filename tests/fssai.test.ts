@@ -27,6 +27,7 @@ import {
   runFssaiReminders,
   type ReminderDeps,
 } from "@/lib/server/fssai-reminders";
+import { memoryFssai } from "./fixtures/fssai-memory";
 
 const SHOP_ID = "7e57ab1e-0000-4000-8000-000000000001";
 const OTHER_SHOP = "7e57ab1e-0000-4000-8000-000000000002";
@@ -204,21 +205,7 @@ function bakerDeps(
   over: Partial<FssaiBakerDeps> = {},
   stored: StoredFssaiCheck | null = null,
 ): FssaiBakerDeps {
-  return {
-    getShopId: vi.fn(async (slug: string) =>
-      slug === "asha-bakes" ? SHOP_ID : null,
-    ),
-    isStaff: vi.fn(async () => true),
-    getCheck: vi.fn(async () => stored),
-    createCertificateUpload: vi.fn(async (path: string) => ({
-      uploadUrl: `https://storage.test/${path}`,
-    })),
-    certificateExists: vi.fn(async () => true),
-    saveSubmission: vi.fn(async () => {}),
-    removeCertificate: vi.fn(async () => {}),
-    now: () => NOW,
-    ...over,
-  };
+  return memoryFssai({ shopId: SHOP_ID, stored, now: () => NOW, over }).deps;
 }
 
 describe("baker routes", () => {
@@ -240,6 +227,7 @@ describe("baker routes", () => {
         await handleFssaiSubmit(d, "asha-bakes", {
           fssaiNumber: NUMBER,
           certificatePath: path,
+          consent: true,
         })
       ).status,
     ).toBe(403);
@@ -309,6 +297,7 @@ describe("baker routes", () => {
     const r = await handleFssaiSubmit(d, "asha-bakes", {
       fssaiNumber: "2 1326 0000 00001",
       certificatePath: path,
+      consent: true,
     });
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({
@@ -317,7 +306,10 @@ describe("baker routes", () => {
     expect(d.saveSubmission).toHaveBeenCalledWith(SHOP_ID, {
       fssaiNumber: NUMBER,
       certificatePath: path,
+      pinCode: null,
+      consentAt: NOW.toISOString(),
       submittedAt: NOW.toISOString(),
+      status: "pending",
     });
     expect(d.removeCertificate).toHaveBeenCalledWith(old);
   });
@@ -329,6 +321,7 @@ describe("baker routes", () => {
         await handleFssaiSubmit(d, "asha-bakes", {
           fssaiNumber: "123",
           certificatePath: path,
+          consent: true,
         })
       ).status,
     ).toBe(400);
@@ -338,6 +331,7 @@ describe("baker routes", () => {
         await handleFssaiSubmit(d, "asha-bakes", {
           fssaiNumber: NUMBER,
           certificatePath: theirs,
+          consent: true,
         })
       ).status,
     ).toBe(422);
@@ -347,6 +341,7 @@ describe("baker routes", () => {
         await handleFssaiSubmit(missing, "asha-bakes", {
           fssaiNumber: NUMBER,
           certificatePath: path,
+          consent: true,
         })
       ).status,
     ).toBe(422);
@@ -391,6 +386,7 @@ describe("admin routes", () => {
       checkedAt: NOW.toISOString(),
       checkedBy: "admin-1",
       resetReminders: true,
+      nextCheckAt: "2027-03-16T06:30:00.000Z",
     });
   });
 

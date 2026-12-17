@@ -14,13 +14,15 @@ import {
 } from '@/lib/fssai';
 import { getFssaiAdminClient } from '@/lib/fssai-client';
 import { toIstDateString } from '@/lib/lead-time';
+import { FssaiAutoResult } from '@/components/admin/FssaiAutoResult';
 
 const field = 'w-full rounded-xl border border-bk-ink/20 bg-white px-3 py-2.5 text-base';
 const primary = 'inline-flex min-h-11 items-center justify-center rounded-full bg-bk-ink px-5 text-sm font-bold text-white disabled:opacity-50';
 const quiet = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-bk-ink/20 bg-white px-4 text-sm font-bold';
 
 const GROUPS: { status: FssaiStatus; title: string; empty: string }[] = [
-  { status: 'pending', title: 'Waiting for a check', empty: 'Nothing waiting.' },
+  { status: 'pending', title: 'Needs your check', empty: 'Nothing needs you.' },
+  { status: 'checking', title: 'Waiting for the check service', empty: 'None waiting.' },
   { status: 'approved', title: 'Checked', empty: 'None checked yet.' },
   { status: 'rejected', title: 'Sent back to the baker', empty: 'None sent back.' },
 ];
@@ -51,11 +53,13 @@ export function FssaiAdminView({ initialRows }: { initialRows: FssaiAdminRow[] |
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">FSSAI number checks</h1>
         <p className="text-sm text-bk-ink/80">
-          For each baker, open the certificate, then search the number on{' '}
+          Numbers that match FSSAI&apos;s record are approved automatically. The ones under &quot;Needs your
+          check&quot; didn&apos;t match, or the check service couldn&apos;t answer. For each, compare what the check found,
+          or search the number on{' '}
           <a href={FOSCOS_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="font-bold underline">
             FSSAI&apos;s FoSCoS lookup
           </a>{' '}
-          (FBO search). Approve only when the number, the name and the valid-till date match FSSAI&apos;s record.
+          (FBO search). Approve only when the number, the name and the dates match FSSAI&apos;s record.
         </p>
         {practice && (
           <p className="rounded-xl bg-bk-mint/60 p-3 text-sm">
@@ -83,7 +87,7 @@ export function FssaiAdminView({ initialRows }: { initialRows: FssaiAdminRow[] |
 }
 
 function CheckRow({ row, onChanged }: { row: FssaiAdminRow; onChanged: () => Promise<void> }) {
-  const [name, setName] = useState(row.nameOnRecord ?? '');
+  const [name, setName] = useState(row.nameOnRecord ?? row.autoRecord?.name ?? '');
   const [validTill, setValidTill] = useState(row.validTill ?? '');
   const [reason, setReason] = useState('');
   const [mode, setMode] = useState<'idle' | 'reject'>('idle');
@@ -127,12 +131,15 @@ function CheckRow({ row, onChanged }: { row: FssaiAdminRow; onChanged: () => Pro
       <p className="font-mono text-base tracking-wide">
         {row.fssaiNumber} <span className="font-sans text-sm text-bk-ink/70">({fssaiKind(row.fssaiNumber)})</span>
       </p>
-      {row.status === 'approved' && row.validTill && (
+      {row.status === 'approved' && (
         <p className="text-sm">
-          {row.nameOnRecord} · valid till {formatMonthYear(row.validTill)}
-          {!isBadgeCurrent(row.validTill, today) && ' · ended, badge hidden'}
+          {row.nameOnRecord} · {row.validTill ? `valid till ${formatMonthYear(row.validTill)}` : 'no end date'}
+          {row.validTill && !isBadgeCurrent(row.validTill, today) && ' · ended, badge hidden'}
+          {' · '}
+          {row.source === 'auto' ? 'approved automatically' : 'approved by hand'}
         </p>
       )}
+      {row.status !== 'approved' && <FssaiAutoResult row={row} />}
       {row.status === 'rejected' && <p className="text-sm">Sent back: {row.rejectReason}</p>}
 
       <div className="flex flex-wrap gap-2">
@@ -157,10 +164,10 @@ function CheckRow({ row, onChanged }: { row: FssaiAdminRow; onChanged: () => Pro
             <input className={field} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="block space-y-1 text-sm font-semibold">
-            <span>Valid till</span>
+            <span>Valid till (empty if none)</span>
             <input type="date" className={field} value={validTill} min={today} onChange={(e) => setValidTill(e.target.value)} />
           </label>
-          <button type="submit" className={primary} disabled={busy || !name.trim() || !validTill}>
+          <button type="submit" className={primary} disabled={busy || !name.trim()}>
             {row.status === 'approved' ? 'Update' : 'Approve'}
           </button>
           <button type="button" className="text-left text-sm font-bold underline sm:col-span-3" onClick={() => setMode('reject')}>

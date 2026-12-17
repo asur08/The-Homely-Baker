@@ -1,44 +1,15 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { FSSAI_CERTIFICATE_BUCKET, type FssaiStatus } from '@/lib/fssai';
+import { FSSAI_CERTIFICATE_BUCKET } from '@/lib/fssai';
 import type { FssaiAdminDeps, FssaiBakerDeps, StoredFssaiCheck } from '@/lib/server/fssai';
+import { autoCheckDeps } from '@/lib/server/fssai-auto-supabase';
+import { checkFromRow, fail, type CheckRow } from '@/lib/server/fssai-rows';
 import type { ReminderDeps } from '@/lib/server/fssai-reminders';
 import { reminderSenderFromEnv } from '@/lib/server/fssai-reminders';
 import { adminClient } from '@/lib/server/supabase-admin';
 
 // Service-role access to fssai_checks and the private certificates bucket. Every caller checks
 // who is asking first (shop staff, or a platform admin) before using these.
-
-interface CheckRow {
-  shop_id: string;
-  fssai_number: string;
-  certificate_path: string | null;
-  status: FssaiStatus;
-  name_on_record: string | null;
-  valid_till: string | null;
-  checked_at: string | null;
-  reject_reason: string | null;
-  submitted_at: string;
-  reminders_sent: number[] | null;
-}
-
-function fail(what: string, error: { message: string }): never {
-  throw new Error(`${what} failed: ${error.message}`);
-}
-
-export function checkFromRow(row: CheckRow): StoredFssaiCheck {
-  return {
-    fssaiNumber: row.fssai_number,
-    status: row.status,
-    hasCertificate: Boolean(row.certificate_path),
-    ...(row.certificate_path ? { certificatePath: row.certificate_path } : {}),
-    ...(row.name_on_record ? { nameOnRecord: row.name_on_record } : {}),
-    ...(row.valid_till ? { validTill: row.valid_till } : {}),
-    ...(row.checked_at ? { checkedAt: row.checked_at } : {}),
-    ...(row.reject_reason ? { rejectReason: row.reject_reason } : {}),
-    submittedAt: row.submitted_at,
-  };
-}
 
 async function getCheck(db: SupabaseClient, shopId: string): Promise<StoredFssaiCheck | null> {
   const { data, error } = await db.from('fssai_checks').select('*').eq('shop_id', shopId).maybeSingle();
@@ -55,6 +26,7 @@ export function createFssaiBakerDeps(isStaff: (slug: string) => Promise<boolean>
   const { db } = adminClient();
   const bucket = () => db.storage.from(FSSAI_CERTIFICATE_BUCKET);
   return {
+    ...autoCheckDeps(db),
     async getShopId(slug) {
       const { data, error } = await db.from('shops').select('id').eq('slug', slug).maybeSingle();
       if (error) fail('getShopId', error);
@@ -78,7 +50,9 @@ export function createFssaiBakerDeps(isStaff: (slug: string) => Promise<boolean>
         shop_id: shopId,
         fssai_number: input.fssaiNumber,
         certificate_path: input.certificatePath,
-        status: 'pending',
+        pin_code: input.pinCode,
+        consent_at: input.consentAt,
+        status: input.status,
         name_on_record: null,
         valid_till: null,
         checked_at: null,
@@ -86,6 +60,13 @@ export function createFssaiBakerDeps(isStaff: (slug: string) => Promise<boolean>
         reject_reason: null,
         submitted_at: input.submittedAt,
         reminders_sent: [],
+        check_source: null,
+        auto_provider: null,
+        auto_outcome: null,
+        auto_record: null,
+        review_reason: null,
+        auto_attempts: 0,
+        next_check_at: null,
       });
       if (error) fail('saveFssaiSubmission', error);
     },
@@ -125,6 +106,9 @@ export function createFssaiAdminDeps(): FssaiAdminDeps {
           checked_at: input.checkedAt,
           checked_by: input.checkedBy,
           reject_reason: null,
+          check_source: 'manual',
+          review_reason: null,
+          next_check_at: input.nextCheckAt,
           ...(input.resetReminders ? { reminders_sent: [] } : {}),
         })
         .eq('shop_id', shopId);
@@ -141,6 +125,8 @@ export function createFssaiAdminDeps(): FssaiAdminDeps {
           name_on_record: null,
           valid_till: null,
           reminders_sent: [],
+          check_source: null,
+          next_check_at: null,
         })
         .eq('shop_id', shopId);
       if (error) fail('rejectFssai', error);
