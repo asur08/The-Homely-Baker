@@ -10,6 +10,7 @@ import { ArtDivider, dividerMask } from '@/components/themes/art/ArtDivider';
 import { ArtRibbon } from '@/components/themes/art/ArtRibbon';
 import { DRAWN_MOTIFS } from '@/components/themes/art/Motif';
 import { ThemeSample } from '@/components/themes/ThemeSample';
+import { ThemePicker } from '@/components/themes/ThemePicker';
 
 afterEach(() => {
   cleanup();
@@ -127,5 +128,14 @@ describe('drawings on the shop pages', () => {
   it('design previews draw that design’s centrepiece', () => {
     const { container } = render(<ThemeSample design={THEME_DESIGNS.matcha} />);
     expect(container.querySelector('[data-motif="matchaBowl"]')).toBeTruthy();
+  });
+
+  it('the sign-up and Settings picker still offers all twelve, each with its own drawings', () => {
+    const picked: string[] = [];
+    const { container } = render(<ThemePicker value="maison" onChange={(id) => picked.push(id)} />);
+    expect(screen.getAllByRole('radio')).toHaveLength(12);
+    expect(container.querySelectorAll('[data-motif]').length).toBeGreaterThanOrEqual(12 * 2);
+    fireEvent.click(screen.getByRole('radio', { name: /Kyoto Matcha/ }));
+    expect(picked).toEqual(['matcha']);
   });
 });
