@@ -3,11 +3,12 @@ import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { RevealWords, SliceWord } from '@/components/landing/CakeSlice';
 import { HeroChat } from '@/components/landing/HeroChat';
+import { HeroStage } from '@/components/landing/HeroStage';
 import { FREE_LAUNCH_NOTE, SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 
 const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
 
-/** First screen: the promise with its piped-icing underline, two buttons, and a phone showing the chat mess that the shop link fixes. */
+/** First screen: the promise with its piped-icing underline, two buttons, and a phone showing the chat mess that the shop link fixes, with little bakes floating around it. */
 export function Hero({ sampleHref }: { sampleHref: string | null }) {
   return (
     <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-5 pt-6 pb-16 sm:px-6 lg:pt-9 lg:pb-[70px]">
@@ -59,7 +60,9 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
       </div>
 
       <div className="bk-in min-w-0 flex-[1_1_380px]" style={delay(0.2)}>
-        <HeroChat />
+        <HeroStage>
+          <HeroChat />
+        </HeroStage>
       </div>
     </section>
   );
