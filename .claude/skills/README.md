@@ -6,8 +6,8 @@ those project files win (see "Design skills" in `AGENTS.md`).
 
 | Folder | What it is good for | Source (commit) | Licence |
 | --- | --- | --- | --- |
-| `impeccable/` | `/impeccable critique` (scored UX review) and `/impeccable audit` (accessibility, speed, theming, phone layout). Also a scanner for "AI-made" looks. | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) `bc91dce` | Apache-2.0 |
-| `ui-ux-pro-max/` | Checklists and a searchable library of UX rules, colours, font pairs and stack tips (`python3 scripts/search.py "<query>"`). | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) `95b29e8` | MIT |
+| `impeccable/` | `/impeccable critique` (scored UX review) and `/impeccable audit` (accessibility, speed, theming, phone layout). Also a scanner for "AI-made" looks. | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) `476a2f7` (v4.13.16) | Apache-2.0 |
+| `ui-ux-pro-max/` | Checklists and a searchable library of UX rules, colours, font pairs and stack tips (`python3 scripts/search.py "<query>"`). | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) `b8120d2` | MIT |
 | `design-taste-frontend/` | "Taste Skill": does a page look deliberate or generic; browser checker `scripts/consistency.mjs`. | [leonxlnx/taste-skill](https://github.com/leonxlnx/taste-skill) `952435f` | MIT |
 | `lenis/` | How to set up and debug Lenis smooth scroll with GSAP, Next.js and reduced motion. | [darkroomengineering/lenis](https://github.com/darkroomengineering/lenis) `5d74a65` | MIT |
 
@@ -32,6 +32,18 @@ Each skill was read before copying in (SkillSpector was not available, so this w
   and save reports in `docs/audit/` instead of using its `audit-storage` / `critique-storage write` commands.
 - `design-taste-frontend`: its scripts start headless Chrome, and `photos.mjs` can fetch photos from
   Unsplash and Wikimedia. **CAUTION:** do not use the photo scripts here (no stock photos).
+
+## Re-install (17 Dec 2026)
+
+A 13 Dec commit had copied the *whole* Impeccable and Taste Skill repositories into these
+folders (about 6,700 files, 120 MB), which pushed each `SKILL.md` down into a subfolder so
+Claude Code could no longer find either skill. All three design skills were re-copied cleanly:
+only each skill's own folder, at the commits in the table above, with the same exclusions as before.
+What changed in the scripts since the 11 Dec review, all checked:
+- `impeccable`: a guard against the launcher calling itself in a loop, Vue support in the live
+  preview, and checksums for engine 0.1.51. No new network calls or secret access. Still **CAUTION**.
+- `ui-ux-pro-max`: Portuguese search words and small search fixes; data link updates. Still **APPROVE**.
+- `design-taste-frontend`: same commit as the 11 Dec review, no change. Still **CAUTION**.
 
 ## Updating
 
