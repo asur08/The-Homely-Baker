@@ -1,0 +1,109 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { THEME_DESIGNS, THEME_FONTS, THEME_IDS, type ThemeMood } from '@/lib/themes';
+import type { ThemePresetName } from '@/lib/types';
+import { Wave, sectionTitle } from '@/components/landing/Decor';
+import { DesignSlider } from '@/components/landing/DesignSlider';
+
+const MOODS: { mood: ThemeMood; label: string; title: string }[] = [
+  { mood: 'formal', label: 'Formal', title: 'Smart and classic' },
+  { mood: 'semi-formal', label: 'Semi-formal', title: 'Warm and relaxed' },
+  { mood: 'playful', label: 'Playful', title: 'Fun and playful' },
+];
+
+/** The twelve designs in tray order (formal, then semi-formal, then playful), which is also the slider's order. */
+const ORDER = MOODS.flatMap(({ mood }) => THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood));
+
+/**
+ * The 12 shop designs as a tray of macarons above a row of drawn shop fronts people can swipe through.
+ * Tapping a macaron glides the row to that design, and swiping the row lights up its macaron.
+ * Each design's own font only loads once the tray is close to the screen.
+ */
+export function DesignShelf({ canTry }: { canTry: boolean }) {
+  const [picked, setPicked] = useState<ThemePresetName>('verbena');
+  const shelfRef = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = shelfRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <>
+      <section ref={shelfRef} className="relative z-[1] bg-bk-butter px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
+          <div className="bk-rise flex max-w-[680px] flex-col gap-2.5">
+            <h2 className={sectionTitle}>Twelve shop designs, like a tray of macarons</h2>
+            <p className="text-lg leading-[1.7] text-bk-cocoa">
+              From smart patisserie to cosy and playful. Tap one or swipe through them, and switch any time in Settings.
+            </p>
+          </div>
+
+          <div className="bk-stagger grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+            {MOODS.map(({ mood, label, title }) => (
+              <div
+                key={mood}
+                className="bk-rise flex flex-col gap-4 rounded-[32px] bg-white p-6 shadow-[0_22px_44px_-24px_rgba(59,34,24,0.45)]"
+              >
+                <p className="text-[15px] font-extrabold">{title}</p>
+                <div className="grid grid-cols-4 gap-2.5 text-center" role="group" aria-label={`${title} designs`}>
+                  {THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood).map((id) => {
+                    const d = THEME_DESIGNS[id];
+                    const on = id === picked;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={on}
+                        aria-label={`${d.name}, ${label}`}
+                        onClick={() => setPicked(id)}
+                        className="flex min-w-0 cursor-pointer flex-col items-center rounded-2xl"
+                      >
+                        <span
+                          data-jar-face
+                          className={`bk-mac flex h-[62px] w-[62px] max-w-full items-center justify-center rounded-full border-[2.5px] border-bk-ink text-[22px] ${
+                            on ? 'ring-4 ring-bk-terra ring-offset-2' : ''
+                          }`}
+                          style={{
+                            background: d.tokens.cream,
+                            color: d.tokens.accent,
+                            fontFamily: near ? THEME_FONTS[d.displayFont] : 'Georgia, serif',
+                            fontWeight: d.displayWeight ?? 600,
+                          }}
+                        >
+                          Aa
+                        </span>
+                        <span className={`mt-1.5 text-xs leading-tight ${on ? 'font-extrabold text-bk-terra' : 'font-bold'}`}>
+                          {d.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <DesignSlider ids={ORDER} picked={picked} onPick={setPicked} fonts={near} canTry={canTry} />
+        </div>
+      </section>
+      <Wave from="butter" to="cream" />
+    </>
+  );
+}

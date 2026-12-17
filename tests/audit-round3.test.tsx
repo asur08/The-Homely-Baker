@@ -86,6 +86,16 @@ describe('L1: a person to talk to', () => {
   });
 });
 
+describe('L4 and L5: the product in the hero', () => {
+  it('shows a new order arriving in the hero and the order page further down', async () => {
+    await renderLanding();
+    const hero = screen.getByRole('img', { name: /new order pops up/ });
+    expect(hero.textContent).toMatch(/Chocolate truffle cake/);
+    expect(hero.textContent).toMatch(/1 kg · eggless · pickup/);
+    expect(hero.textContent).toMatch(/Happy Birthday Ammu/);
+    expect(screen.getByRole('img', { name: /order page on a phone/i })).toBeTruthy();
+  });
+});
 
 describe('English-only storefront and landing page', () => {
   it('contains no Malayalam toggle card on the landing page', async () => {
@@ -103,3 +113,19 @@ describe('English-only storefront and landing page', () => {
   });
 });
 
+describe('Speed: theme fonts only when the jars are near', () => {
+  it('draws the jars in a plain face until the shelf scrolls into view', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { DesignShelf } = await import('@/components/landing/DesignShelf');
+    render(<DesignShelf canTry />);
+    const faces = [...document.querySelectorAll<HTMLElement>('[data-jar-face]')].map((el) => el.style.fontFamily);
+    expect(faces.length).toBe(12);
+    for (const face of faces) expect(face).not.toMatch(/--font-/);
+  });
+});

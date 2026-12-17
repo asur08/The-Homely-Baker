@@ -1,4 +1,3 @@
-import { normalizeSlug } from '@/lib/slug';
 import { operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
 import { parseDeliveryZones, resolveCancellationPolicy } from '@/lib/shop-builder';
@@ -72,17 +71,6 @@ export const sampleWizardState = (): WizardState => ({
   area: 'Kakkanad',
   products: [{ ...emptyProductDraft(), name: 'Sample plum cake', priceText: '650' }],
 });
-
-/**
- * Fills in the shop's name (and the link made from it) when the baker typed it on the landing
- * page's "Claim my link" box. Anything that does not make a usable link is left for them to fix.
- */
-export function withClaimedShop(state: WizardState, claimed?: string | null): WizardState {
-  const shopName = (claimed ?? '').trim().slice(0, 60);
-  if (!shopName) return state;
-  const slug = normalizeSlug(shopName).slice(0, 30).replace(/-+$/, '');
-  return { ...state, shopName, slug, slugEdited: false, slugStatus: slug ? 'checking' : 'idle' };
-}
 
 export const STEP_TITLES = [
   'Your shop',

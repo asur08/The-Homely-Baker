@@ -63,6 +63,15 @@ describe('landing page', () => {
     return render(<Pricing />);
   }
 
+  it('leads with the promise and one main action', async () => {
+    await renderPage();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fresh from home ovens, into one link');
+    const starts = screen.getAllByRole('link', { name: 'Start free' });
+    expect(starts.length).toBeGreaterThanOrEqual(3);
+    for (const link of starts) expect(link.getAttribute('href')).toBe('/signup');
+    expect(screen.getByRole('img', { name: /new order pops up/ })).toBeTruthy();
+  });
+
   it('shows clear pricing tiers without bracket placeholders or commission claims', async () => {
     const { container } = await renderPricing();
     const pricing = container.querySelector('#pricing') as HTMLElement;
@@ -100,6 +109,44 @@ describe('landing page', () => {
     expect(pricing.textContent!.match(/₹\s?[\d,]+/g)).toEqual(['₹0', '₹499', '₹999']);
   });
 
+  it('links to the sample shop only in demo mode', async () => {
+    vi.stubEnv('NEXT_PUBLIC_DATA_MODE', 'demo');
+    await renderPage();
+    expect(screen.getByRole('link', { name: 'See a sample order page' }).getAttribute('href')).toBe('/s/eroor-demo/menu?category=cakes&product=signature-celebration-cake');
+    cleanup();
+    vi.stubEnv('NEXT_PUBLIC_DATA_MODE', 'live');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://localhost');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'test');
+    await renderPage();
+    expect(screen.queryByRole('link', { name: 'See a sample order page' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'See the shop designs' }).getAttribute('href')).toBe('/themes');
+    expect(screen.getByRole('link', { name: 'See all twelve designs' }).getAttribute('href')).toBe('/themes');
+  });
+
+  it('lets a baker pick a design from the tray of macarons', async () => {
+    await renderPage();
+    const rose = screen.getByRole('button', { name: 'Damask Rose, Playful' });
+    expect(rose.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(rose);
+    expect(rose.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText(/Blush parchment/)).toBeTruthy();
+    expect(screen.getByText('Fun and playful')).toBeTruthy();
+  });
+
+  it('drops small labels that only repeat the section title', async () => {
+    const { container } = await renderPage();
+    for (const label of ['how it works', 'what your customers see', 'pick your look', 'your side of the counter', 'questions bakers ask']) {
+      expect(container.textContent).not.toContain(label);
+    }
+    expect(container.textContent).toContain('sound familiar?');
+  });
+
+  it('makes the hero "Start free" the biggest button on the page', async () => {
+    await renderPage();
+    const [heroStart] = screen.getAllByRole('link', { name: 'Start free' }).filter((l) => l.closest('section'));
+    expect(heroStart.className).toContain('bk-big');
+  });
+
   it('shades the cupcake mascots instead of flat fills', () => {
     const cupcake = readFileSync('components/landing/Decor.tsx', 'utf8');
     // A darker frosting tone for the shadow side and white shines for highlights.
@@ -113,6 +160,23 @@ describe('landing page', () => {
     expect(readFileSync('app/layout.tsx', 'utf8')).not.toMatch(/Kerala home bakers/);
   });
 
+  it('shows the hero as a chat about one order that ends in a neat order card, with no app branding', async () => {
+    await renderPage();
+    const art = screen.getByRole('img', { name: /new order pops up/ });
+    expect(art.textContent).toContain('Did you see the name I sent for the cake?');
+    expect(art.textContent).toContain('Message buried');
+    expect(art.textContent).toContain('Happy Birthday Ammu');
+    expect(art.textContent).toContain('paid by UPI');
+    expect(art.textContent).not.toMatch(/WhatsApp/);
+    const hero = readFileSync('components/landing/HeroChat.tsx', 'utf8');
+    expect(hero).not.toMatch(/WhatsApp/i);
+    expect(hero).toContain('formatInr(');
+  });
+
+  it('keeps "Fresh from home ovens," together on its own line', () => {
+    const hero = readFileSync('components/landing/Hero.tsx', 'utf8');
+    expect(hero).toMatch(/<span className="block \[text-wrap:balance\]">\s*<SliceWord text="Fresh from home ovens,"/);
+  });
 });
 
 describe('landing page motion', () => {

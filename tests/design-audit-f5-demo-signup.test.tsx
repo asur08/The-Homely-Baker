@@ -46,7 +46,7 @@ describe('F5 demo sign-up and login', () => {
 
   it('the sign-up page runs the demo walkthrough in demo mode', async () => {
     vi.stubGlobal('fetch', vi.fn());
-    render(await SignupPage({}));
+    render(await SignupPage());
     expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
     expect(screen.queryByText(/needs live mode/i)).toBeNull();
   });
