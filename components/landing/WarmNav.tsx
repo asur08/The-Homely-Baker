@@ -16,7 +16,7 @@ const LINKS = [
 ];
 
 const linkClass =
-  'bk-link inline-flex min-h-11 items-center px-2 font-bold text-bk-cocoa transition-colors hover:text-bk-terra';
+  'bk-link min-h-11 items-center px-2 font-bold text-bk-cocoa transition-colors hover:text-bk-terra';
 
 /**
  * The landing page's header: the cake-slice wordmark, the real links and a round "Start free" button.
@@ -41,11 +41,11 @@ export function WarmNav() {
     <>
       <span ref={topRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-20 w-px" />
       <header data-folded={folded || undefined} className="bk-in bk-nav sticky top-0 z-30">
-        <div className="bk-nav-bar mx-auto flex items-center justify-between gap-4 px-5 py-3 sm:px-6">
+        <div className="bk-nav-bar mx-auto flex items-center justify-between gap-2 px-4 sm:gap-4 py-3 sm:px-6">
           <Link
             href="/"
             aria-label={BRAND_NAME}
-            className="bk-soft inline-flex min-h-11 items-center rounded-full font-bake text-[1.45rem] leading-none font-bold whitespace-nowrap text-bk-ink sm:text-[1.75rem]"
+            className="bk-soft inline-flex min-h-11 items-center rounded-full font-bake text-[1.3rem] leading-none min-[400px]:text-[1.45rem] font-bold whitespace-nowrap text-bk-ink sm:text-[1.75rem]"
           >
             <span aria-hidden="true">
               <SliceWord text={BRAND_NAME} after="H" />

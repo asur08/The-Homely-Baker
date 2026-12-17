@@ -67,9 +67,14 @@ describe('landing page', () => {
     await renderPage();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fresh from home ovens, into one link');
     const starts = screen.getAllByRole('link', { name: 'Start free' });
-    expect(starts.length).toBeGreaterThanOrEqual(3);
+    expect(starts.length).toBeGreaterThanOrEqual(2);
     for (const link of starts) expect(link.getAttribute('href')).toBe('/signup');
     expect(screen.getByRole('img', { name: /new order pops up/ })).toBeTruthy();
+    // The closing card claims a link: a GET form to sign-up with the shop's name.
+    const claim = screen.getByRole('button', { name: /Claim my link/ }).closest('form')!;
+    expect(claim.getAttribute('action')).toBe('/signup');
+    expect(claim.getAttribute('method')).toBe('get');
+    expect(claim.querySelector('input[name="shop"]')).toBeTruthy();
   });
 
   it('shows clear pricing tiers without bracket placeholders or commission claims', async () => {
