@@ -1,12 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, CalendarClock, Phone, Store, Truck } from 'lucide-react';
 import { formatDayDate, formatInr } from '@/lib/format';
 import { describeTrayLine, linePhotoUrls } from '@/lib/tray-format';
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OrderCardActions } from '@/components/kitchen/OrderCardActions';
 import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
+import { OrderSteps } from '@/components/kitchen/OrderSteps';
+import { SprinkleBurst } from '@/components/kitchen/KitchenDecor';
 
 interface OrderCardProps {
   shop: ShopConfig;
@@ -14,7 +17,19 @@ interface OrderCardProps {
   order: Order;
   onUpdateStatus: (orderId: string, status: OrderStatus) => Promise<boolean | void>;
   onUpdatePayment: (orderId: string, paymentStatus: PaymentStatus, paidPaise: number) => Promise<void>;
+  /** True for an order that arrived while the kitchen was open: it drops in and rings its bell. */
+  fresh?: boolean;
 }
+
+/** Status pill colours: a frosting tint with a dark ink of its own hue (all above 6:1). */
+const STATUS_TONE: Record<OrderStatus, string> = {
+  new: 'bg-[#FDE2E7] text-[#8A2238]',
+  confirmed: 'bg-[#FFF1C9] text-[#7A5200]',
+  preparing: 'bg-[#FCE3D6] text-[#7A2E1D]',
+  ready: 'bg-[#DFF0E7] text-[#1F5A3E]',
+  handed: 'bg-[#DFF0E7] text-[#1F5A3E]',
+  cancelled: 'bg-ink/10 text-ink/80',
+};
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   new: 'New',
@@ -25,8 +40,25 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+/** Sprinkles burst out of the card for a moment when the order is handed over. */
+function useDoneBurst(status: OrderStatus) {
+  const previous = useRef(status);
+  const [burst, setBurst] = useState(0);
+  useEffect(() => {
+    if (status === 'handed' && previous.current !== 'handed') setBurst((n) => n + 1);
+    previous.current = status;
+  }, [status]);
+  useEffect(() => {
+    if (!burst) return;
+    const done = window.setTimeout(() => setBurst(0), 1300);
+    return () => window.clearTimeout(done);
+  }, [burst]);
+  return burst;
+}
+
 /**
- * Mobile-first culinary ledger order card displaying customer details, IST slot, tabular totals, and actions.
+ * One order as a warm ticket: who, when and how much on top, the five kitchen steps, what to bake,
+ * and the one next-step button. New orders drop in; handed-over orders get a sprinkle burst.
  */
 export function OrderCard({
   shop,
@@ -34,7 +66,9 @@ export function OrderCard({
   order,
   onUpdateStatus,
   onUpdatePayment,
+  fresh = false,
 }: OrderCardProps) {
+  const burst = useDoneBurst(order.status);
   const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const boxMap = useMemo(() => new Map(shop.boxes.map((b) => [b.id, b])), [shop.boxes]);
 
@@ -67,39 +101,53 @@ export function OrderCard({
   return (
     <article
       data-kitchen-order={order.id}
-      className="space-y-3.5 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4 sm:p-5"
+      className={`relative space-y-4 rounded-[var(--radius-card)] bg-cream p-4 sm:p-6 ${fresh ? 'k-arrive' : ''} ${
+        order.status === 'cancelled' ? 'opacity-75' : ''
+      }`}
     >
+      {burst > 0 && <SprinkleBurst key={burst} />}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-base font-bold tracking-tight text-ink">{order.code}</span>
-            {order.source === 'enquiry' && (
-              <span className="rounded-[var(--radius-tile)] border border-ink/15 bg-butter px-2 py-0.5 text-xs font-semibold text-ink">
-                Custom
+            {fresh && order.status === 'new' && (
+              <span className="k-bell grid h-7 w-7 place-items-center rounded-full bg-primary text-ink" aria-hidden="true">
+                <Bell className="h-4 w-4" />
               </span>
             )}
-            <span
-              className={`rounded-[var(--radius-tile)] px-2.5 py-0.5 text-xs font-semibold ${
-                order.status === 'cancelled'
-                  ? 'bg-accent/15 text-accent-ink'
-                  : order.status === 'new'
-                    ? 'border border-ink/15 bg-butter text-ink'
-                    : 'bg-success/15 text-success-ink'
-              }`}
-            >
+            <span className="rounded-full bg-ink/[0.06] px-2.5 py-0.5 font-mono text-sm font-bold tracking-tight text-ink">
+              {order.code}
+            </span>
+            {order.source === 'enquiry' && (
+              <span className="rounded-full bg-[#E8EEFA] px-2.5 py-0.5 text-sm font-bold text-[#2B3F6B]">Custom</span>
+            )}
+            <span className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold ${STATUS_TONE[order.status]}`}>
               {STATUS_LABEL[order.status]}
             </span>
           </div>
-          <p className="mt-1.5 font-heading text-lg font-semibold text-ink">{order.customerName}</p>
-          <p className="text-sm text-ink/80 tabular-nums">{order.whatsapp}</p>
-          <p className="mt-0.5 text-sm text-ink/70 tabular-nums">
-            {formatDayDate(order.fulfilDate)} · {slotLabel}
+          <p className="mt-2 font-heading text-[1.35rem] leading-tight font-bold text-ink">{order.customerName}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-ink/80 tabular-nums">
+            <span className="inline-flex items-center gap-1">
+              <Phone className="h-3.5 w-3.5 text-ink/55" aria-hidden="true" />
+              {order.whatsapp}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <CalendarClock className="h-3.5 w-3.5 text-ink/55" aria-hidden="true" />
+              {formatDayDate(order.fulfilDate)} · {slotLabel}
+            </span>
           </p>
         </div>
 
-        <div className="text-right">
-          <p className="font-display text-xl font-bold tabular-nums text-ink">{formatInr(order.totalPaise)}</p>
-          <p className="mt-0.5 text-sm font-medium tabular-nums text-ink/70">
+        <div className="flex w-full items-center gap-2.5 sm:block sm:w-auto sm:text-right">
+          <p className="font-display text-[1.6rem] leading-none tabular-nums text-ink">{formatInr(order.totalPaise)}</p>
+          <p
+            className={`inline-block rounded-full sm:mt-1.5 px-2.5 py-0.5 text-sm font-bold tabular-nums ${
+              order.paymentStatus === 'paid'
+                ? 'bg-[#DFF0E7] text-[#1F5A3E]'
+                : order.paymentStatus === 'deposit_paid'
+                  ? 'bg-[#FFF1C9] text-[#7A5200]'
+                  : 'bg-ink/[0.06] text-ink/80'
+            }`}
+          >
             {order.paymentStatus === 'paid'
               ? 'Paid'
               : order.paymentStatus === 'deposit_paid'
@@ -111,10 +159,19 @@ export function OrderCard({
         </div>
       </div>
 
-      <p className="rounded-[var(--radius-tile)] border border-ink/10 bg-butter/40 px-3 py-2 text-sm text-ink/85">
-        {order.method === 'delivery'
-          ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${order.address ? ` — ${order.address}` : ''}`
-          : `Pickup · ${shop.area}`}
+      {order.status !== 'cancelled' && <OrderSteps status={order.status} />}
+
+      <p className="flex items-start gap-2 rounded-[var(--radius-tile)] bg-[#FFF6E6] px-3.5 py-2.5 text-sm text-ink/85">
+        {order.method === 'delivery' ? (
+          <Truck className="mt-0.5 h-4 w-4 flex-none text-[#7A5200]" aria-hidden="true" />
+        ) : (
+          <Store className="mt-0.5 h-4 w-4 flex-none text-[#7A5200]" aria-hidden="true" />
+        )}
+        <span>
+          {order.method === 'delivery'
+            ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${order.address ? ` — ${order.address}` : ''}`
+            : `Pickup · ${shop.area}`}
+        </span>
       </p>
 
       {thumbs.length > 0 && (
@@ -123,7 +180,7 @@ export function OrderCard({
             <div
               key={`${prod.id}-${idx}`}
               style={{ backgroundColor: prod.bg }}
-              className="h-9 w-9 overflow-hidden rounded-[var(--radius-tile)] border border-ink/12 p-0.5"
+              className="h-11 w-11 overflow-hidden rounded-[14px] p-0.5 shadow-[inset_0_0_0_1.5px_rgba(59,34,24,0.12)]"
             >
               <ProductVisual
                 name={prod.name}

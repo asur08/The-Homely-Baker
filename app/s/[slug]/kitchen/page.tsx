@@ -7,6 +7,7 @@ import { KitchenShell } from '@/components/kitchen/KitchenShell';
 import { NoAccess } from '@/components/kitchen/NoAccess';
 import { WelcomeBanner } from '@/components/kitchen/WelcomeBanner';
 import { toIstDateString } from '@/lib/lead-time';
+import './kitchen.css';
 
 /** Private page (kept out of search results) that bakers can add to their home screen. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

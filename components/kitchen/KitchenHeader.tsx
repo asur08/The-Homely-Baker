@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ChefHat } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { ShopConfig } from '@/lib/types';
+import { BrandBundtIcon } from '@/components/brand/BrandLogo';
+import { Scallops } from '@/components/kitchen/KitchenDecor';
 
 interface KitchenHeaderProps {
   shop: ShopConfig;
@@ -11,72 +13,85 @@ interface KitchenHeaderProps {
 }
 
 /**
- * Sticky 375px-friendly translucent kitchen header with shop name, navigation links,
- * and Taking orders switch.
+ * The "Taking orders" switch: a knob that slides, with the words beside it. The phone header's copy
+ * is the page's one `switch`; the desktop sidebar's copy is a plain toggle button so the two never
+ * clash for screen readers (only one shows at a time).
  */
-export function KitchenHeader({
-  shop,
+export function TakingOrdersSwitch({
   takingOrders,
-  onToggleTakingOrders,
-}: KitchenHeaderProps) {
+  onToggle,
+  className = '',
+  asSwitch = true,
+  compact = false,
+}: {
+  takingOrders: boolean;
+  onToggle: () => void;
+  className?: string;
+  asSwitch?: boolean;
+  /** Phones: "Open" instead of "Taking orders", so the switch fits beside the shop name. */
+  compact?: boolean;
+}) {
   return (
-    <header className="glass-bar sticky top-0 z-30 border-b border-ink/12">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-tile)] border border-ink/15 bg-butter text-ink">
-            <ChefHat className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <h1 className="font-display text-base font-bold leading-tight text-ink sm:text-lg">
-              {shop.name}
-            </h1>
-            <div className="flex flex-wrap items-center gap-x-3">
-              <Link
-                href={`/s/${shop.slug}`}
-                className="hit-area inline-flex items-center gap-1 text-sm font-medium text-ink/75 hover:text-ink"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Back to site
-              </Link>
-              <Link
-                href={`/report?from=/s/${shop.slug}/kitchen`}
-                className="hit-area inline-flex items-center text-sm font-medium text-ink/75 underline underline-offset-2 hover:text-ink"
-              >
-                Report a problem
-              </Link>
+    <button
+      type="button"
+      {...(asSwitch
+        ? { role: 'switch', 'aria-checked': takingOrders, 'aria-label': 'Taking orders' }
+        : { 'aria-pressed': takingOrders })}
+      onClick={onToggle}
+      className={`inline-flex min-h-11 items-center gap-2.5 rounded-full bg-white/10 py-1.5 pr-3.5 pl-2 text-[0.95rem] font-extrabold text-[#FFF3D6] transition-colors hover:bg-white/15 ${className}`}
+    >
+      <span className="k-switch" aria-hidden="true" />
+      {takingOrders ? (
+        <span>
+          <span className={compact ? 'hidden sm:inline' : ''}>Taking orders</span>
+          {compact && <span className="sm:hidden">Open</span>}
+        </span>
+      ) : (
+        <span>Paused</span>
+      )}
+    </button>
+  );
+}
+
+/**
+ * Phone header: a chocolate band with a scalloped frosting edge, the shop's name, its links and the
+ * Taking orders switch. It stays at the top while the baker scrolls.
+ */
+export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: KitchenHeaderProps) {
+  return (
+    <header className="sticky top-0 z-30">
+      <div className="bg-ink text-[#FFF3D6]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-3 pb-1.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BrandBundtIcon className="h-9 w-9 shrink-0" />
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-lg leading-tight text-[#FFF3D6]">{shop.name}</h1>
+              <div className="flex flex-wrap items-center gap-x-3">
+                <Link
+                  href={`/s/${shop.slug}`}
+                  className="hit-area inline-flex items-center gap-1 text-sm font-semibold text-[#FFF3D6]/80 hover:text-[#FFF3D6]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Back to site
+                </Link>
+                <Link
+                  href={`/report?from=/s/${shop.slug}/kitchen`}
+                  className="hit-area inline-flex items-center text-sm font-semibold text-[#FFF3D6]/80 underline underline-offset-2 hover:text-[#FFF3D6]"
+                >
+                  Report a problem
+                </Link>
+                {process.env.NEXT_PUBLIC_DATA_MODE === 'live' && (
+                  <a href="/logout" className="hit-area text-sm font-semibold text-[#FFF3D6]/80 underline underline-offset-2 hover:text-[#FFF3D6]">
+                    Log out
+                  </a>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {process.env.NEXT_PUBLIC_DATA_MODE === 'live' && (
-            <a
-              href="/logout"
-              className="rounded-[var(--radius-button)] border border-ink/20 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-butter"
-            >
-              Log out
-            </a>
-          )}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={takingOrders}
-            aria-label="Taking orders"
-            onClick={onToggleTakingOrders}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-button)] border px-3.5 text-sm font-semibold transition-colors ${
-              takingOrders
-                ? 'border-success/35 bg-success/12 text-success-ink'
-                : 'border-accent/35 bg-accent/12 text-accent-ink'
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${takingOrders ? 'bg-success' : 'bg-accent'}`}
-              aria-hidden="true"
-            />
-            <span>{takingOrders ? 'Taking orders' : 'Paused'}</span>
-          </button>
+          <TakingOrdersSwitch compact takingOrders={takingOrders} onToggle={onToggleTakingOrders} className="flex-none" />
         </div>
       </div>
+      <Scallops />
     </header>
   );
 }

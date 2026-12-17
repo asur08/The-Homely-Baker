@@ -7,6 +7,7 @@ import type { ShopAdminRepository } from '@/lib/repo/admin-types';
 import { DEMO_EDIT_MESSAGE } from '@/lib/repo/demo-admin';
 import type { Product, ShopConfig } from '@/lib/types';
 import { ProductEditor } from '@/components/kitchen/ProductEditor';
+import { ProductVisual } from '@/components/ui/ProductVisual';
 import { pushToast } from '@/components/ui/ToastStack';
 
 interface MenuViewProps {
@@ -91,12 +92,21 @@ export function MenuView({ shop, repo, soldOutToday }: MenuViewProps) {
           const isSoldOut = soldOut.includes(p.id);
           return (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  style={{ backgroundColor: p.bg }}
+                  className="h-12 w-12 flex-none overflow-hidden rounded-[14px] p-0.5 shadow-[inset_0_0_0_1.5px_rgba(59,34,24,0.12)]"
+                >
+                  <ProductVisual name={p.name} shape={p.shape} bg="transparent" image={p.image} withShadow={false} className="h-full w-full p-0" />
+                </div>
+                <div className="min-w-0">
                 <p className="font-semibold">
                   {p.name}
                   {!p.active && <span className="ml-2 rounded-full bg-ink/10 px-2 py-0.5 text-xs">Hidden</span>}
                 </p>
                 <p className="text-sm text-ink/70">{formatInr(p.pricePaise)}</p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button

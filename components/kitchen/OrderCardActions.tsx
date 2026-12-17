@@ -33,8 +33,7 @@ export function nextStepFor(order: Pick<Order, 'status' | 'method'>): NextStep |
   }
 }
 
-const QUIET =
-  'inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 text-sm font-semibold text-ink hover:bg-butter disabled:opacity-50';
+const QUIET = 'k-btn-quiet min-h-11 px-4 text-sm';
 
 /**
  * One main button for the next step, WhatsApp one tap away, and secondary actions under "More".
@@ -75,7 +74,7 @@ export function OrderCardActions({
 
   return (
     <>
-      <div className="space-y-2 border-t border-ink/10 pt-3.5">
+      <div className="space-y-2 border-t-2 border-dashed border-ink/10 pt-4">
         <div className="flex items-center gap-2">
           {(nextStep || paidIsMain) && (
             <button
@@ -101,7 +100,7 @@ export function OrderCardActions({
                       })
                   : markPaid
               }
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[var(--radius-button)] bg-ink px-5 text-sm font-semibold text-cream transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="k-btn min-h-12 flex-1 text-base"
             >
               {nextStep ? nextStep.label : 'Mark Paid'}
             </button>
@@ -112,7 +111,7 @@ export function OrderCardActions({
             rel="noopener noreferrer"
             className={QUIET}
           >
-            <MessageCircle className="h-4 w-4 text-success" aria-hidden="true" />
+            <MessageCircle className="h-[18px] w-[18px] text-[#1F8A55]" aria-hidden="true" />
             WhatsApp
           </a>
         </div>
@@ -151,7 +150,7 @@ export function OrderCardActions({
               <button
                 type="button"
                 onClick={() => setConfirmCancel(true)}
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] px-4 text-sm font-semibold text-accent-ink hover:bg-accent/10"
+                className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-accent-ink hover:bg-accent/10"
               >
                 Cancel
               </button>
@@ -161,8 +160,8 @@ export function OrderCardActions({
       </div>
 
       {confirmCancel && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-tile)] border border-accent/30 bg-accent/10 px-3 py-2 text-sm">
-          <span className="font-semibold text-accent">Cancel order {order.code}?</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-tile)] bg-[#FDE2E7] px-3.5 py-2.5 text-sm">
+          <span className="font-bold text-[#8A2238]">Cancel order {order.code}?</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -175,14 +174,14 @@ export function OrderCardActions({
                   }
                 })
               }
-              className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] bg-accent px-4 font-semibold text-cream"
+              className="k-btn min-h-11 px-4 text-sm"
             >
               Yes, cancel
             </button>
             <button
               type="button"
               onClick={() => setConfirmCancel(false)}
-              className="inline-flex min-h-11 items-center rounded-[var(--radius-button)] border border-ink/20 bg-cream px-4 font-semibold text-ink"
+              className="k-btn-quiet min-h-11 px-4 text-sm"
             >
               Keep
             </button>
