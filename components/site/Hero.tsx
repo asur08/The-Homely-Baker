@@ -9,6 +9,8 @@ import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
 import { TransitionLink } from '@/components/site/PageTransition';
 import { HeroOffersMarquee } from '@/components/site/HeroOffersMarquee';
 import { ProductVisual } from '@/components/ui/ProductVisual';
+import { ArtStage } from '@/components/themes/art/ArtStage';
+import { ArtRow } from '@/components/themes/art/ArtRow';
 
 interface HeroProps {
   shop: ShopConfig;
@@ -68,10 +70,12 @@ export function Hero({ shop, copy, featuredProducts }: HeroProps) {
       ref={containerRef}
       className="paper-grain relative overflow-hidden border-b border-ink/12 bg-cream pt-3 pb-16 sm:pt-4 sm:pb-24"
     >
+      <ArtStage />
       <HeroOffersMarquee shop={shop} />
 
       <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 sm:pt-10">
         <div className="mx-auto max-w-3xl text-center">
+          <ArtRow hero />
           <p className="inline-flex items-center gap-2 rounded-[var(--radius-tile)] border border-ink/15 bg-butter/60 px-3 py-1 text-[11px] font-semibold tracking-[0.1em] text-ink uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
             <span>{copy.heroEyebrow}</span>
