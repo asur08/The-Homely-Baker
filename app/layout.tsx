@@ -23,7 +23,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
-import { BRAND_NAME } from '@/lib/brand';
+import { BRAND_NAME, siteUrl } from '@/lib/brand';
 
 // Faces for the 12 shop designs (lib/themes.ts) and the kitchen. Preload is off so a page
 // only downloads the faces it actually uses; the platform's own faces live in app/(platform)/layout.tsx.
@@ -120,6 +120,7 @@ const fontVariables = [
   .join(' ');
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: `${BRAND_NAME} — one order link for home bakers`,
   description:
     'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.',

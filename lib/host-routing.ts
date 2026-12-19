@@ -8,12 +8,12 @@ export type HostRoute =
   | { kind: 'redirect'; url: string };
 
 export interface HostRouteInput {
-  /** The Host header, e.g. "amma.bakeshelf.example:3000". */
+  /** The Host header, e.g. "amma.thehomelybaker.com:3000". */
   host: string;
   pathname: string;
   /** "?a=1" or "". */
   search: string;
-  /** NEXT_PUBLIC_ROOT_DOMAIN, e.g. "bakeshelf.example"; null turns personal links off. */
+  /** NEXT_PUBLIC_ROOT_DOMAIN, e.g. "thehomelybaker.com"; null turns personal links off. */
   rootDomain: string | null;
   /** "https:" or "http:" (local testing). */
   protocol?: string;

@@ -21,16 +21,16 @@ afterEach(() => {
 
 describe('share kit', () => {
   it('shopLink uses the personal link when a root domain is set', () => {
-    expect(shopLink('amma', { siteUrl: 'https://bakeshelf.example', rootDomain: null })).toBe(
-      'https://bakeshelf.example/s/amma',
+    expect(shopLink('amma', { siteUrl: 'https://thehomelybaker.com', rootDomain: null })).toBe(
+      'https://thehomelybaker.com/s/amma',
     );
-    expect(shopLink('amma', { siteUrl: 'https://x.example/', rootDomain: 'bakeshelf.example' })).toBe(
-      'https://amma.bakeshelf.example',
+    expect(shopLink('amma', { siteUrl: 'https://x.example/', rootDomain: 'thehomelybaker.com' })).toBe(
+      'https://amma.thehomelybaker.com',
     );
   });
 
   it('builds the Instagram bio line and quick replies', () => {
-    const link = 'https://amma.bakeshelf.example';
+    const link = 'https://amma.thehomelybaker.com';
     expect(instagramBioText(link)).toBe(`Order cakes 👉 ${link}`);
     const withoutReview = quickReplies({ ...config, googlePlaceId: undefined, googleReviewUrl: undefined }, link);
     expect(withoutReview.map((r) => r.label)).toEqual(['Menu & order link', 'Pre-orders open']);
@@ -41,12 +41,12 @@ describe('share kit', () => {
   });
 
   it('shows the link, copies it and prints the QR card', async () => {
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://bakeshelf.example');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://thehomelybaker.com');
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     render(<ShareKitView shop={config} />);
-    const link = `https://bakeshelf.example/s/${config.slug}`;
+    const link = `https://thehomelybaker.com/s/${config.slug}`;
     expect(screen.getAllByText(link).length).toBeGreaterThan(0);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy shop link' })));
     expect(writeText).toHaveBeenCalledWith(link);

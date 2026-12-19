@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { BRAND_NAME, DOMAIN_PLACEHOLDER, brandDomain, sampleOrderLink } from '@/lib/brand';
+import { BRAND_NAME, DOMAIN_PLACEHOLDER, brandDomain, sampleOrderLink, siteUrl } from '@/lib/brand';
 
 vi.mock('next/link', () => ({
   default: ({ href, children, prefetch: _p, ...rest }: { href: string; children: React.ReactNode; prefetch?: boolean }) => (
@@ -48,6 +48,17 @@ describe('one place for the name and web address', () => {
     expect(sampleOrderLink()).toBe('yourshop.thehomelybaker.com');
     vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', ' Example.IN ');
     expect(sampleOrderLink('ammas')).toBe('ammas.example.in');
+  });
+
+  it('gives the site address from NEXT_PUBLIC_SITE_URL, and www.thehomelybaker.com by default', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
+    expect(siteUrl()).toBe('https://www.thehomelybaker.com');
+    const { default: sitemap } = await import('@/app/sitemap');
+    expect(sitemap()[0].url).toBe('https://www.thehomelybaker.com/');
+    const { default: robots } = await import('@/app/robots');
+    expect(robots().sitemap).toBe('https://www.thehomelybaker.com/sitemap.xml');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://preview.example/');
+    expect(siteUrl()).toBe('https://preview.example');
   });
 });
 
