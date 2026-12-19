@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { PHONE_LOGIN_ENABLED, parseLoginTarget, type LoginTarget, type OtpAuth } from '@/lib/auth/otp';
 import { safeNextPath } from '@/lib/auth/access';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { CodeBoxes } from '@/components/auth/CodeBoxes';
 
 interface LoginFormProps {
   auth: OtpAuth;
@@ -13,7 +14,8 @@ interface LoginFormProps {
 }
 
 const RESEND_SECONDS = 30;
-const field = 'w-full rounded border border-sign/20 bg-ivory px-4 py-3 text-base text-sign focus:border-sign focus:outline-none';
+const field =
+  'w-full rounded border border-sign/20 bg-ivory px-4 py-3 text-base text-sign focus:border-sign focus:outline-none';
 const button = 'btn-main w-full disabled:opacity-50';
 
 /** Baker login: 1-tap Google OAuth primary with an email one-time-code fallback (phone when enabled). */
@@ -25,6 +27,7 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
   const [error, setError] = useState<string | null>(initialError);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
+  const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -81,6 +84,8 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
       setBusy(false);
       return setError("That code didn't work. Check it or ask for a new one.");
     }
+    // The boxes turn green with a tick while the next page opens.
+    setVerified(true);
     const safe = safeNextPath(next);
     if (safe) return router.push(safe);
     const slugs = await auth.myShopSlugs().catch(() => [] as string[]);
@@ -125,16 +130,14 @@ export function LoginForm({ auth, next, initialError = null }: LoginFormProps) {
           )}
           <label className="block space-y-1.5 text-sm font-medium">
             <span>Code we sent you</span>
-            <input
-              className={field}
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
+            <CodeBoxes value={code} onChange={setCode} done={verified} />
           </label>
-          <button type="submit" className={button} disabled={busy || code.trim().length < 4}>
+          {verified && (
+            <p role="status" className="text-sm font-bold text-bk-pine">
+              Code accepted. Signing you in…
+            </p>
+          )}
+          <button type="submit" className={button} disabled={busy || verified || code.trim().length < 4}>
             Log in
           </button>
           <button

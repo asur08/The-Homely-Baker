@@ -12,6 +12,7 @@ const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: push, refresh: vi.fn() }) }));
 
 afterEach(() => {
+  window.localStorage.clear();
   cleanup();
   push.mockReset();
   vi.unstubAllGlobals();

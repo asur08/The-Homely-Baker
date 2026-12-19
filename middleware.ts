@@ -30,7 +30,8 @@ export async function middleware(request: NextRequest) {
     return refreshSession(request);
   }
 
-  if (pathname.startsWith('/s/')) {
+  // /signup?shop=<name> carries the name typed in the landing page's "Claim my link" box.
+  if (pathname.startsWith('/s/') || pathname === '/signup') {
     return NextResponse.next();
   }
 

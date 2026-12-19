@@ -17,8 +17,16 @@ const FLOATS = [
 
 function MotionButton({ paused, toggle }: { paused: boolean; toggle: () => void }) {
   return (
-    <button type="button" onClick={toggle} className="bk-chip inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-bk-ink shadow-sm">
-      {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+    <button
+      type="button"
+      onClick={toggle}
+      className="bk-chip inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-bk-ink shadow-sm"
+    >
+      {paused ? (
+        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+      ) : (
+        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
       {paused ? 'Play motion' : 'Pause motion'}
     </button>
   );
@@ -28,7 +36,15 @@ function MotionButton({ paused, toggle }: { paused: boolean; toggle: () => void 
  * The live preview's frame. Wide screens: a drawn phone beside the form, with bakes floating round
  * it. Phones: a strip at the bottom says what just changed and opens the preview in a sheet.
  */
-export function PreviewPanel({ shop, change, changeId }: { shop: PreviewShop; change: string | null; changeId: number }) {
+export function PreviewPanel({
+  shop,
+  change,
+  changeId,
+}: {
+  shop: PreviewShop;
+  change: string | null;
+  changeId: number;
+}) {
   const [paused, toggle] = useArtPause('signup-preview');
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -68,7 +84,10 @@ export function PreviewPanel({ shop, change, changeId }: { shop: PreviewShop; ch
               <LiveShopPreview shop={shop} />
             </div>
           </div>
-          <p className="relative z-[1] mt-5 text-center font-hand text-[26px] leading-none text-bk-terra" aria-live="polite">
+          <p
+            className="relative z-[1] mt-5 text-center font-hand text-[26px] leading-none text-bk-terra"
+            aria-live="polite"
+          >
             {change ?? 'your shop builds as you type'}
           </p>
         </div>
@@ -94,13 +113,25 @@ export function PreviewPanel({ shop, change, changeId }: { shop: PreviewShop; ch
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Your shop, live">
-          <button type="button" aria-label="Close preview" tabIndex={-1} className="lp-sheet-scrim absolute inset-0" onClick={() => setOpen(false)} />
+          <button
+            type="button"
+            aria-label="Close preview"
+            tabIndex={-1}
+            className="lp-sheet-scrim absolute inset-0"
+            onClick={() => setOpen(false)}
+          />
           <div className="lp-sheet absolute inset-x-0 bottom-0 flex h-[90dvh] flex-col rounded-t-[32px] bg-bk-cream">
             <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
               <p className="font-bake text-xl font-bold text-bk-ink">Your shop, live</p>
               <div className="flex items-center gap-2">
                 <MotionButton paused={paused} toggle={toggle} />
-                <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full bg-white text-bk-ink">
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-bk-ink"
+                >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
