@@ -9,6 +9,7 @@ import { PREVIEW_THEME_COOKIE, previewTheme } from '@/lib/theme-preview';
 import type { ThemePresetName } from '@/lib/types';
 import { ToastStack } from '@/components/ui/ToastStack';
 import { ThemePreviewBar } from '@/components/themes/ThemePreviewBar';
+import { ArtThemeProvider } from '@/components/themes/art/ArtContext';
 
 interface ShopLayoutProps {
   children: ReactNode;
@@ -64,7 +65,7 @@ export default async function ShopLayout({ children, params }: ShopLayoutProps) 
       className="min-h-screen bg-cream font-sans text-ink antialiased"
     >
       {preview && <ThemePreviewBar name={design.name} />}
-      {children}
+      <ArtThemeProvider id={design.id}>{children}</ArtThemeProvider>
       <ToastStack />
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArtStage } from '@/components/themes/art/ArtStage';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
@@ -399,7 +400,8 @@ export function MenuClient({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-6 lg:py-10 lg:pb-12">
-      <div className="mb-6 space-y-2">
+      <div className="relative mb-6 space-y-2 pr-24 sm:pr-48">
+        <ArtStage variant="corner" />
         <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Menu &amp; pre-order
         </h1>
