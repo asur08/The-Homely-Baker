@@ -72,7 +72,8 @@ export function productFromInput(input: SimpleProductInput, id: string, sort: nu
   };
 }
 
-function copyFor(name: string, area: string): ShopCopy {
+/** The page words a new shop starts with (sign-up and its live preview use the same ones). */
+export function shopCopyFor(name: string, area: string): ShopCopy {
   return {
     heroEyebrow: `${area}, Kochi • Home bakery`,
     heroTitle: `Pre-order from ${name}.`,
@@ -148,5 +149,5 @@ export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; c
     ...(input.policy ? { policies: { cancellation: input.policy } } : {}),
   };
 
-  return { config, copy: copyFor(config.name, area), products };
+  return { config, copy: shopCopyFor(config.name, area), products };
 }
