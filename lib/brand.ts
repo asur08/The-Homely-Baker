@@ -35,3 +35,31 @@ export function supportWhatsAppUrl(text = 'Hi! I have a question about taking or
   const number = digits.length === 10 ? `91${digits}` : digits;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
+
+/**
+ * Who runs the site and how to reach them. Shown on /contact and the Privacy and Terms pages,
+ * because India's IT Rules 2021 and Consumer Protection (E-Commerce) Rules 2020 ask a platform to
+ * show its legal name, address, customer care contact and a named grievance officer.
+ * The owner fills these in. An empty value shows as "to be added".
+ */
+export const OPERATOR = {
+  /** The person or company that runs the site, e.g. "Common Man Ventures". */
+  legalName: '',
+  /** Postal address that may be shown in public. */
+  address: '',
+  /** Customer care and grievance email. */
+  email: '',
+  /** Customer care phone, with country code. */
+  phone: '',
+  /** Name of the grievance officer (can be the owner). */
+  grievanceOfficer: '',
+} as const;
+
+/** Hours to acknowledge a complaint, and days to resolve it (the stricter of the two Indian rules). */
+export const GRIEVANCE_ACK_HOURS = 24;
+export const GRIEVANCE_RESOLVE_DAYS = 15;
+
+/** A value from OPERATOR, or a visible marker while the owner hasn't filled it in yet. */
+export function operatorDetail(value: string): string {
+  return value.trim() || 'to be added';
+}

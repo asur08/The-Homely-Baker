@@ -54,6 +54,9 @@ export function WarmFooter({ cta = true }: { cta?: boolean }) {
           <Link href="/report?from=/" className={footerLink}>
             Report a problem
           </Link>
+          <Link href="/contact" className={footerLink}>
+            Contact and complaints
+          </Link>
           <span className="text-bk-cocoa">
             <WhatsAppContact variant="footer" />
           </span>

@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, MapPin, MessageCircle, Star } from 'lucide-react';
+import { ArrowRight, ExternalLink, MapPin, MessageCircle } from 'lucide-react';
 import { ArtStage } from '@/components/themes/art/ArtStage';
 import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { getInstagramUrl } from '@/lib/google-reviews';
@@ -58,12 +58,6 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
                     <span className="truncate font-heading text-xs font-bold text-ink">
                       {product.name}
                     </span>
-                    {shop.googleRating && (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-bold text-accent">
-                        <Star className="h-2.5 w-2.5 fill-current" />
-                        {shop.googleRating.value}
-                      </span>
-                    )}
                   </div>
                   <p className="mt-0.5 truncate px-1 text-[11px] text-ink/75">
                     {product.tagline}

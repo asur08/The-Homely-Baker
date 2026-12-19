@@ -23,7 +23,7 @@ export interface HostRouteInput {
 const PLATFORM_LABELS = new Set(RESERVED_SLUGS.filter((s) => !s.endsWith('-demo')));
 const LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 /** Pages that live on the main site: discovery, login, sign-up, OAuth callback, and legal pages. */
-const ACCOUNT_PATH = /^\/(?:login|logout|signup|explore|auth\/callback|terms|privacy)(?:\/|$)/;
+const ACCOUNT_PATH = /^\/(?:login|logout|signup|explore|auth\/callback|terms|privacy|contact)(?:\/|$)/;
 const KITCHEN_PATH = /^\/kitchen(?:\/|$)/;
 const ALWAYS_PASS = /^\/(?:api|_next)(?:\/|$)/;
 const STATIC_FILE = /\/[^/]+\.[a-z0-9]+$/i;

@@ -119,6 +119,13 @@ export function StepReview({
 
       {totals.ok && <AdvanceNote shop={shop} totalPaise={totals.data.totalPaise} method={how.method} />}
 
+      {!policy && (
+        <p className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream px-3 py-2.5 text-xs text-ink/80">
+          This baker hasn&apos;t added a cancellation and refund policy yet. Please ask them on WhatsApp before you pay
+          an advance.
+        </p>
+      )}
+
       {policy && (
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream px-3 py-2.5 text-xs text-ink">
           <p className="font-semibold">Cancellation policy</p>

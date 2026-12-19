@@ -44,7 +44,8 @@ export function reminderMessage(shopName: string, o: Pick<UpcomingOccasion, 'cus
   return (
     `Hi ${first}! This is ${shopName}. Last year you asked us to remind you: ` +
     `${o.personName}'s ${what} is on ${monthDayLabel(o.date)}. ` +
-    `Would you like us to bake something for the day? Just reply here.`
+    `Would you like us to bake something for the day? Just reply here.\n\n` +
+    `Reply STOP and we won't remind you again.`
   );
 }
 

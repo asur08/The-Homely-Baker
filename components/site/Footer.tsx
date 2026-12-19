@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
+import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { formatTime12h } from '@/lib/format';
 import { getInstagramUrl } from '@/lib/google-reviews';
@@ -39,14 +39,6 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
             UPI: <span className="font-semibold text-primary">{shop.upiId}</span>
           </p>
           {fssaiBadge ? <FssaiBadge badge={fssaiBadge} /> : !isLiveMode() && <DemoFssaiBadge slug={shop.slug} />}
-          {shop.googleRating && (
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Star className="h-3.5 w-3.5 fill-current" />
-              <span>
-                {shop.googleRating.value} ({shop.googleRating.count} reviews)
-              </span>
-            </p>
-          )}
         </div>
 
         <div className="space-y-2 text-sm md:col-span-4">
@@ -134,6 +126,12 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
               <Link href={`${base}/report`} className="inline-flex min-h-11 items-center hover:text-primary">
                 Report a problem
               </Link>
+            </li>
+            <li>
+              {/* Plain <a>: /contact lives on the main site, and personal shop links send it there. */}
+              <a href="/contact" className="inline-flex min-h-11 items-center hover:text-primary">
+                Contact {BRAND_NAME}
+              </a>
             </li>
             <li>
               <Link href="/explore" className="inline-flex min-h-11 items-center hover:text-primary">

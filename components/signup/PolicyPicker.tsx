@@ -10,7 +10,11 @@ interface PolicyPickerProps {
   onChange: (choice: PolicyChoice, custom: string) => void;
 }
 
-/** Cancellation and refund policy: a preset, your own words, or none. Used at sign-up and in Settings. */
+/**
+ * Cancellation and refund policy: a preset or your own words. Used at sign-up and in Settings.
+ * There is no "none": every shop shows customers a policy before they order (E-Commerce Rules 2020).
+ * Shops saved before this rule show nothing ticked until the baker picks one.
+ */
 export function PolicyPicker({ choice, custom, onChange }: PolicyPickerProps) {
   return (
     <fieldset className="space-y-0.5">
@@ -34,10 +38,6 @@ export function PolicyPicker({ choice, custom, onChange }: PolicyPickerProps) {
           onChange={(e) => onChange('custom', e.target.value)}
         />
       )}
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-sm">
-        <input type="radio" name="policy" checked={choice === 'none'} onChange={() => onChange('none', custom)} className="mt-0.5 h-5 w-5 shrink-0 accent-current" />
-        <span>No policy for now</span>
-      </label>
     </fieldset>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Clock, MapPin, ShieldCheck, Star, Truck } from 'lucide-react';
+import { Clock, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import type { MarketplaceShopSummary } from '@/lib/marketplace';
 import { DietMark } from '@/components/ui/DietMark';
@@ -38,12 +38,8 @@ export function BakerDirectoryCard({ shop }: BakerDirectoryCardProps) {
             </div>
           </div>
 
-          {shop.googleRating ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-bk-butter px-3 py-1 text-[13px] font-extrabold text-bk-honey-ink tabular-nums">
-              <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              {shop.googleRating.value.toFixed(1)}
-            </span>
-          ) : shop.startingPricePaise !== null ? (
+          {/* No star rating here: the shop's Google rating is typed by the baker and not checked. */}
+          {shop.startingPricePaise !== null ? (
             <span className="shrink-0 rounded-full bg-bk-butter px-3 py-1 text-[13px] font-extrabold text-bk-honey-ink tabular-nums">
               From {formatInr(shop.startingPricePaise)}
             </span>

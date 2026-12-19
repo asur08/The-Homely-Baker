@@ -167,6 +167,7 @@ export function stepProblem(step: number, s: WizardState): string | null {
         const fee = feeToPaise(z.feeText);
         if ('error' in fee) return fee.error;
       }
+      if (s.policyChoice === 'none') return 'Pick a cancellation and refund policy';
       if (s.policyChoice === 'custom' && !s.customPolicy.trim()) return 'Write your cancellation policy';
       return null;
     }
