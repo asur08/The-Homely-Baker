@@ -2,8 +2,6 @@
 
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { DEMO_KITCHEN } from '@/lib/order-links';
 import {
   initialWizardState,
   sampleWizardState,
@@ -21,6 +19,7 @@ import { ProductsStep } from '@/components/signup/steps/ProductsStep';
 import { LookStep } from '@/components/signup/steps/LookStep';
 import { ReviewStep } from '@/components/signup/steps/ReviewStep';
 import { PreviewPanel } from '@/components/signup/PreviewPanel';
+import { ShopLiveCelebration } from '@/components/signup/ShopLiveCelebration';
 import { useLivePreview } from '@/components/signup/use-live-preview';
 import { useSignupDraft } from '@/components/signup/use-signup-draft';
 import { clearSignupDraft } from '@/components/signup/signup-draft';
@@ -48,7 +47,8 @@ export function SignupWizard({
   const [state, setState] = useState<WizardState>(() =>
     withClaimedShop(demo ? sampleWizardState() : initialWizardState(), claimedShop),
   );
-  const [demoDone, setDemoDone] = useState(false);
+  // Set once the shop is made (or the demo finished): the celebration takes over the page.
+  const [madeSlug, setMadeSlug] = useState<string | null>(null);
   const [step, setStepValue] = useState(0);
   // The furthest step opened: parts of the live preview appear once their step is reached.
   const [reached, setReached] = useState(0);
@@ -77,7 +77,7 @@ export function SignupWizard({
 
   async function finish() {
     if (sent.current || !built || !('input' in built)) return;
-    if (demo) return setDemoDone(true);
+    if (demo) return setMadeSlug(state.slug);
     sent.current = true;
     setSending(true);
     setError(null);
@@ -94,7 +94,7 @@ export function SignupWizard({
       };
       if (res.status === 201 && body.slug) {
         clearSignupDraft();
-        return router.push(`/s/${body.slug}/kitchen?welcome=1`);
+        return setMadeSlug(body.slug);
       }
       if (res.status === 401) return router.push('/login?next=/signup');
       setError(body.message ?? 'Something went wrong. Please try again.');
@@ -109,16 +109,8 @@ export function SignupWizard({
     setSending(false);
   }
 
-  if (demoDone) {
-    return (
-      <div role="status" className="space-y-4 rounded-[32px] bg-mint p-6 sm:p-8">
-        <p className="font-heading text-2xl font-bold text-sign">This is a demo: nothing was saved.</p>
-        <p className="text-bk-pine">See what your kitchen board would look like with a few sample orders.</p>
-        <Link href={DEMO_KITCHEN} className={primary}>
-          Open the demo kitchen
-        </Link>
-      </div>
-    );
+  if (madeSlug) {
+    return <ShopLiveCelebration shop={{ ...preview, slug: madeSlug, linkFree: true }} demo={demo} />;
   }
 
   const Step = STEPS[step];
