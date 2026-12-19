@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { handleSignup, handleSlugCheck, SignupConflict, type SignupDeps } from '@/lib/server/signup';
 import { buildShopFromSignup } from '@/lib/shop-builder';
 import { SignupWizard } from '@/components/signup/SignupWizard';
@@ -140,8 +140,9 @@ describe('SignupWizard', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Porcelain Bleu/ }));
     next();
 
-    expect(screen.getByText('₹650')).toBeTruthy();
-    expect(screen.getByText('Porcelain Bleu')).toBeTruthy();
+    const steps = within(screen.getByTestId('signup-steps'));
+    expect(steps.getByText('₹650')).toBeTruthy();
+    expect(steps.getByText('Porcelain Bleu')).toBeTruthy();
     const finish = screen.getByRole('button', { name: 'Finish' });
     await act(async () => {
       fireEvent.click(finish);

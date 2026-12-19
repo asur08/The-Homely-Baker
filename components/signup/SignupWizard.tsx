@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DEMO_KITCHEN } from '@/lib/order-links';
@@ -20,6 +20,8 @@ import { RulesStep } from '@/components/signup/steps/RulesStep';
 import { ProductsStep } from '@/components/signup/steps/ProductsStep';
 import { LookStep } from '@/components/signup/steps/LookStep';
 import { ReviewStep } from '@/components/signup/steps/ReviewStep';
+import { PreviewPanel } from '@/components/signup/PreviewPanel';
+import { previewChange, previewFromWizard, type PreviewShop } from '@/components/signup/preview-draft';
 
 const STEPS = [ShopStep, ContactStep, FssaiStep, RulesStep, ProductsStep, LookStep];
 const REVIEW = STEPS.length;
@@ -36,12 +38,26 @@ export function SignupWizard({ demo = false, claimedShop }: { demo?: boolean; cl
   );
   const [demoDone, setDemoDone] = useState(false);
   const [step, setStepValue] = useState(0);
+  // The furthest step opened: parts of the live preview appear once their step is reached.
+  const [reached, setReached] = useState(0);
   // Steps slide in from the side the baker is heading (see .motion-step in globals.css).
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const setStep = (next: number) => {
     setDirection(next > step ? 'forward' : 'back');
     setStepValue(next);
+    setReached((r) => Math.max(r, next));
   };
+  const preview = useMemo(() => previewFromWizard(state, reached), [state, reached]);
+  const [change, setChange] = useState<{ text: string | null; id: number }>({
+    text: null,
+    id: 0,
+  });
+  const lastPreview = useRef<PreviewShop | null>(null);
+  useEffect(() => {
+    const text = previewChange(lastPreview.current, preview);
+    lastPreview.current = preview;
+    if (text) setChange((c) => ({ text, id: c.id + 1 }));
+  }, [preview]);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const sent = useRef(false);
@@ -62,7 +78,11 @@ export function SignupWizard({ demo = false, claimedShop }: { demo?: boolean; cl
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(built.input),
       });
-      const body = (await res.json().catch(() => ({}))) as { slug?: string; message?: string; code?: string };
+      const body = (await res.json().catch(() => ({}))) as {
+        slug?: string;
+        message?: string;
+        code?: string;
+      };
       if (res.status === 201 && body.slug) return router.push(`/s/${body.slug}/kitchen?welcome=1`);
       if (res.status === 401) return router.push('/login?next=/signup');
       setError(body.message ?? 'Something went wrong. Please try again.');
@@ -91,58 +111,70 @@ export function SignupWizard({ demo = false, claimedShop }: { demo?: boolean; cl
 
   const Step = STEPS[step];
   return (
-    <div className="space-y-6 rounded-[32px] bg-white p-6 shadow-[0_22px_44px_-26px_rgba(59,34,24,0.45)] sm:p-8">
-      {demo && (
-        <p className="rounded-[20px] bg-bk-butter px-4 py-3 text-[15px] font-semibold text-bk-honey-ink">
-          Demo: try the steps with sample details. Nothing you type is saved.
-        </p>
-      )}
-      <div>
-        <p className="font-hand text-[26px] leading-none text-bk-terra">
-          {step < REVIEW ? `step ${step + 1} of ${STEPS.length}` : 'last step'}
-        </p>
-        <p className="bk-soft mt-1 font-bake text-2xl font-bold text-bk-ink">
-          {step < REVIEW ? STEP_TITLES[step] : 'Check and finish'}
-        </p>
-        {step < REVIEW && (
-          <div className="mt-3 flex gap-1.5" aria-hidden="true">
-            {STEPS.map((_, i) => (
-              <span
-                key={i}
-                className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= step ? 'bg-bk-terra' : 'bg-bk-blush'}`}
-              />
-            ))}
-          </div>
+    <div className="pb-20 lg:grid lg:grid-cols-[minmax(0,560px)_400px] lg:items-start lg:justify-center lg:gap-16 lg:pb-0">
+      <div data-testid="signup-steps" className="space-y-6 rounded-[32px] bg-white p-6 shadow-[0_22px_44px_-26px_rgba(59,34,24,0.45)] sm:p-8">
+        {demo && (
+          <p className="rounded-[20px] bg-bk-butter px-4 py-3 text-[15px] font-semibold text-bk-honey-ink">
+            Demo: try the steps with sample details. Nothing you type is saved.
+          </p>
         )}
-      </div>
-      <div key={step} data-direction={direction} className="motion-step">
-        {Step ? <Step state={state} update={update} demo={demo} /> : built && 'input' in built && <ReviewStep input={built.input} />}
-      </div>
+        <div>
+          <p className="font-hand text-[26px] leading-none text-bk-terra">
+            {step < REVIEW ? `step ${step + 1} of ${STEPS.length}` : 'last step'}
+          </p>
+          <p className="bk-soft mt-1 font-bake text-2xl font-bold text-bk-ink">
+            {step < REVIEW ? STEP_TITLES[step] : 'Check and finish'}
+          </p>
+          {step < REVIEW && (
+            <div className="mt-3 flex gap-1.5" aria-hidden="true">
+              {STEPS.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i <= step ? 'bg-bk-terra' : 'bg-bk-blush'}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+        <div key={step} data-direction={direction} className="motion-step">
+          {Step ? (
+            <Step state={state} update={update} demo={demo} />
+          ) : (
+            built && 'input' in built && <ReviewStep input={built.input} />
+          )}
+        </div>
 
-      {(error || (step === REVIEW && problem)) && (
-        <p role="alert" className="text-sm font-medium text-accent">
-          {error ?? problem}
-        </p>
-      )}
+        {(error || (step === REVIEW && problem)) && (
+          <p role="alert" className="text-sm font-medium text-accent">
+            {error ?? problem}
+          </p>
+        )}
 
-      <div className="flex items-center justify-between gap-3">
-        {step > 0 ? (
-          <button type="button" className="btn-quiet bk-small" onClick={() => setStep(step - 1)} disabled={sending}>
-            Back
-          </button>
-        ) : (
-          <span />
-        )}
-        {step < REVIEW ? (
-          <button type="button" className={primary} disabled={problem !== null} onClick={() => setStep(step + 1)}>
-            Next
-          </button>
-        ) : (
-          <button type="button" className={primary} disabled={sending || problem !== null} onClick={() => void finish()}>
-            Finish
-          </button>
-        )}
+        <div className="flex items-center justify-between gap-3">
+          {step > 0 ? (
+            <button type="button" className="btn-quiet bk-small" onClick={() => setStep(step - 1)} disabled={sending}>
+              Back
+            </button>
+          ) : (
+            <span />
+          )}
+          {step < REVIEW ? (
+            <button type="button" className={primary} disabled={problem !== null} onClick={() => setStep(step + 1)}>
+              Next
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={primary}
+              disabled={sending || problem !== null}
+              onClick={() => void finish()}
+            >
+              Finish
+            </button>
+          )}
+        </div>
       </div>
+      <PreviewPanel shop={preview} change={change.text} changeId={change.id} />
     </div>
   );
 }

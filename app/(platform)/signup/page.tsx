@@ -21,7 +21,7 @@ export default async function SignupPage(props: { searchParams?: Promise<{ shop?
   }
 
   return (
-    <WarmPage note="ready in about five minutes" title="Start your shop" width="narrow">
+    <WarmPage note="ready in about five minutes" title="Start your shop" width="wide">
       {!isLiveMode() ? (
         <SignupWizard demo claimedShop={claimedShop} />
       ) : !signedIn ? (
