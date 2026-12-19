@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND_NAME } from '@/lib/brand';
+import { BRAND_NAME, PARENT_LINE, PARENT_QUOTE } from '@/lib/brand';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { Cupcake, Sprinkles } from '@/components/landing/Decor';
 import { ClaimLink } from '@/components/landing/ClaimLink';
@@ -62,6 +62,11 @@ export function WarmFooter({ cta = true }: { cta?: boolean }) {
           </span>
         </nav>
         <LegalLinks lead="Read our" className="text-[15px] text-bk-cocoa" />
+        <p className="border-t-2 border-dashed border-bk-cocoa/15 pt-4 text-[15px] text-bk-cocoa lg:basis-full">
+          <span className="font-bold">{PARENT_LINE}</span>
+          <span aria-hidden="true"> · </span>
+          <span className="font-hand text-[20px] text-bk-terra">{PARENT_QUOTE}</span>
+        </p>
       </footer>
     </>
   );

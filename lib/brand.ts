@@ -63,3 +63,7 @@ export const GRIEVANCE_RESOLVE_DAYS = 15;
 export function operatorDetail(value: string): string {
   return value.trim() || 'to be added';
 }
+
+/** The parent company line at the foot of the main site, and the one-line quote beside it. */
+export const PARENT_LINE = 'A Common Man Venture';
+export const PARENT_QUOTE = 'Big tools for small kitchens.';

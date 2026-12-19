@@ -83,3 +83,13 @@ describe('Birthday reminders', () => {
     expect(text).toMatch(/Reply STOP and we won't remind you again\./);
   });
 });
+
+describe('Footer parent line', () => {
+  it('says the site is a Common Man Venture, with its quote', async () => {
+    const { WarmFooter } = await import('@/components/landing/WarmFooter');
+    const { PARENT_LINE, PARENT_QUOTE } = await import('@/lib/brand');
+    render(<WarmFooter cta={false} />);
+    expect(screen.getByText(PARENT_LINE)).toBeTruthy();
+    expect(screen.getByText(PARENT_QUOTE)).toBeTruthy();
+  });
+});
