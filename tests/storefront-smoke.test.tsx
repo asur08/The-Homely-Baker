@@ -54,6 +54,10 @@ describe('Storefront & multi-shop routing (eroor-demo)', () => {
     expect(queryRes.status).toBe(307);
     expect(queryRes.headers.get('location')).toBe('https://example.com/s/eroor-demo');
 
+    // Sign-up keeps the shop name typed on the landing page instead of jumping to a shop.
+    const claimRes = await middleware(new NextRequest('https://example.com/signup?shop=amma-cakes'));
+    expect(claimRes.headers.get('location')).toBeNull();
+
     const directReq = new NextRequest('https://example.com/s/eroor-demo/menu');
     const directRes = await middleware(directReq);
     expect(directRes.headers.get('location')).toBeNull();

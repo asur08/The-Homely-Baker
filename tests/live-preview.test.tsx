@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SignupWizard } from '@/components/signup/SignupWizard';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 
+// Sign-up keeps answers in localStorage; start every test from an empty browser.
+beforeEach(() => window.localStorage.clear());
 afterEach(() => {
+  window.localStorage.clear();
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -31,7 +34,7 @@ describe('live shop preview in sign-up', () => {
     expect(shop.getByText(/amma-cakes\./)).toBeTruthy();
     await waitFor(() => expect(shop.getByLabelText('Link is free')).toBeTruthy(), { timeout: 2000 });
     // The phone strip says what just appeared.
-    expect(screen.getAllByText('Your link is ready').length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getAllByText('Your link is ready').length).toBeGreaterThan(0));
 
     next();
     expect(shop.queryByText(/order on whatsapp/i)).toBeNull();

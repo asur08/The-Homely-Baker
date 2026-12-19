@@ -50,7 +50,10 @@ export function LiveShopPreview({ shop }: { shop: PreviewShop }) {
     >
       <ArtThemeProvider id={design.id}>
         <div className="flex items-center gap-2 border-b border-ink/12 px-4 py-3">
-          <Pop value={monogram} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-cream">
+          <Pop
+            value={monogram}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-cream"
+          >
             {monogram || '?'}
           </Pop>
           <Pop value={shop.name} className="min-w-0 flex-1 truncate font-display text-base">
@@ -76,7 +79,12 @@ export function LiveShopPreview({ shop }: { shop: PreviewShop }) {
         <section className="relative overflow-hidden border-b border-ink/10 px-4 pt-4 pb-5">
           <div className="theme-art lp-art" data-art-line={art.line} data-art-energy={art.energy} aria-hidden="true">
             {[art.motifs[1], art.motifs[0], art.motifs[2], art.motifs[3]].map((name, i) => (
-              <span key={`${name}-${i}`} className="lp-art-item" data-big={i === 1 ? '' : undefined} style={{ '--i': i } as CSSProperties}>
+              <span
+                key={`${name}-${i}`}
+                className="lp-art-item"
+                data-big={i === 1 ? '' : undefined}
+                style={{ '--i': i } as CSSProperties}
+              >
                 <span className="art-float">
                   <Motif name={name} className="h-full w-full" />
                 </span>
@@ -95,7 +103,10 @@ export function LiveShopPreview({ shop }: { shop: PreviewShop }) {
               {copy.heroPrimaryCta}
             </span>
             {shop.whatsapp && (
-              <Pop value="wa" className="inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-ink/25 px-3 py-1.5 text-[11px] font-semibold">
+              <Pop
+                value="wa"
+                className="inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-ink/25 px-3 py-1.5 text-[11px] font-semibold"
+              >
                 <MessageCircle className="h-3 w-3" aria-hidden="true" /> Order on WhatsApp
               </Pop>
             )}
@@ -126,7 +137,11 @@ export function LiveShopPreview({ shop }: { shop: PreviewShop }) {
           <p className="font-display text-lg">{copy.signatureHeading}</p>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             {shop.items.map((item) => (
-              <Pop key={item.key} value={`${item.key}-${item.name}`} className="block rounded-[var(--radius-card)] border border-ink/12 bg-cream p-2">
+              <Pop
+                key={item.key}
+                value={`${item.key}-${item.name}`}
+                className="block rounded-[var(--radius-card)] border border-ink/12 bg-cream p-2"
+              >
                 <ShapePlaceholder shape={item.shape} bg={item.bg} label={item.name} className="h-20 w-full" />
                 <span className="mt-1.5 block truncate font-display text-sm leading-tight">{item.name}</span>
                 <span className="mt-1 flex items-center justify-between gap-1">
@@ -138,7 +153,9 @@ export function LiveShopPreview({ shop }: { shop: PreviewShop }) {
                   </span>
                 </span>
                 {item.eggless && (
-                  <span className={`${pill} mt-1.5 bg-success/15 px-2 py-0.5 text-[10px] text-success-ink`}>Eggless</span>
+                  <span className={`${pill} mt-1.5 bg-success/15 px-2 py-0.5 text-[10px] text-success-ink`}>
+                    Eggless
+                  </span>
                 )}
               </Pop>
             ))}
@@ -166,13 +183,15 @@ export function LiveShopPreview({ shop }: { shop: PreviewShop }) {
                 ))}
               </p>
             )}
-            {shop.hours && <Pop value={shop.hours} className="mt-1.5 block text-ink/75">{shop.hours}</Pop>}
+            {shop.hours && (
+              <Pop value={shop.hours} className="mt-1.5 block text-ink/75">
+                {shop.hours}
+              </Pop>
+            )}
           </section>
         )}
 
-        <footer className="border-t border-ink/10 px-4 py-3 text-[10px] text-ink/70">
-          {copy.footerNote}
-        </footer>
+        <footer className="border-t border-ink/10 px-4 py-3 text-[10px] text-ink/70">{copy.footerNote}</footer>
       </ArtThemeProvider>
     </div>
   );
