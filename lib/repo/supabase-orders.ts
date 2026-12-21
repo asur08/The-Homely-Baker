@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api-error';
+import { takeHumanCheckHeaders } from '@/lib/human-check-token';
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { orderFromRow, type OrderRow } from '@/lib/repo/supabase-mappers';
 import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
@@ -14,7 +15,7 @@ type OrderMethods = Pick<
 export async function postToApi<T>(path: string, body: unknown, key: 'order' | 'enquiry'): Promise<T> {
   const response = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...takeHumanCheckHeaders() },
     body: JSON.stringify(body),
   });
   const parsed: unknown = await response.json().catch(() => null);

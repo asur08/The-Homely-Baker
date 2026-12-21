@@ -17,6 +17,12 @@ export interface HandlerResult {
 
 export const unknownShop = (): HandlerResult => ({ status: 404, body: { code: 'unknown_shop' } });
 
+/** The shop blocked this phone number in its kitchen (fake or abusive orders). */
+export const blockedNumber = (): HandlerResult => ({
+  status: 403,
+  body: { code: 'blocked', message: 'This shop is not taking online orders from this number. Please message the shop on WhatsApp.' },
+});
+
 export const rejected = (e: OrderRejection): HandlerResult => ({
   status: 422,
   body: { code: e.code, message: e.message },

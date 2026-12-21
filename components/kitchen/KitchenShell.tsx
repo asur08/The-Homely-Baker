@@ -22,6 +22,7 @@ import { MenuView } from '@/components/kitchen/MenuView';
 import { SettingsView } from '@/components/kitchen/SettingsView';
 import { DataExportCard } from '@/components/kitchen/DataExportCard';
 import { FssaiCard } from '@/components/kitchen/FssaiCard';
+import { SafetyNotice } from '@/components/kitchen/SafetyNotice';
 import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
@@ -272,6 +273,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
 
         <main className="mx-auto max-w-5xl space-y-5 px-4 pt-3 lg:px-10 lg:pt-8">
           {banner}
+          <SafetyNotice slug={liveShop.slug} />
           <div className="lg:hidden print:hidden">
             <KitchenGroupTabs tabs={tabs} tab={tab} onSelect={setTab} />
           </div>

@@ -4,5 +4,5 @@ import { RATE_RULES } from '@/lib/server/rate-limit';
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return runJsonRoute(request, slug, handleCreateOrder, RATE_RULES.orders);
+  return runJsonRoute(request, slug, handleCreateOrder, RATE_RULES.orders, { humanCheck: true });
 }

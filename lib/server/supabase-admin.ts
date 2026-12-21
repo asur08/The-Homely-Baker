@@ -96,6 +96,21 @@ export function createAdminDeps(): OrderDeps &
       return (data?.product_ids as string[] | undefined) ?? [];
     },
 
+    async isBlockedPhone(shopId, phone) {
+      const { data, error } = await db
+        .from('blocked_customers')
+        .select('phone')
+        .eq('shop_id', shopId)
+        .eq('phone', phone)
+        .maybeSingle();
+      // A database slip (for example migration 0015 not run yet) must never lose a real order.
+      if (error) {
+        console.error('[blocked] check failed, letting the order through', error.message);
+        return false;
+      }
+      return data !== null;
+    },
+
     async placeOrder(shopId, order, slotCapacity, dailyLimits = {}) {
       const { error } = await db.rpc('place_order', {
         p_shop_id: shopId,
@@ -128,6 +143,7 @@ export function createAdminDeps(): OrderDeps &
       if (error) {
         if (error.message.includes('slug_taken')) throw new SignupConflict('slug_taken');
         if (error.message.includes('already_has_shop')) throw new SignupConflict('already_has_shop');
+        if (error.message.includes('name_taken')) throw new SignupConflict('name_taken');
         fail('createShop', error);
       }
       return { shopId: data as string };
