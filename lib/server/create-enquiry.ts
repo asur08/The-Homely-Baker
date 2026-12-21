@@ -1,7 +1,7 @@
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { OrderRejection } from '@/lib/order-validation';
 import { EnquiryInputSchema } from '@/lib/schemas';
-import { parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { blockedNumber, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
 import { badPhoto, enquiryPhotosOk } from '@/lib/server/photo-check';
 import type { Enquiry, ShopSettings } from '@/lib/types';
 
@@ -12,6 +12,8 @@ export interface EnquiryDeps {
   /** The Supabase project address; photo links must point into its storage. */
   supabaseUrl: string;
   now(): Date;
+  /** True when the shop blocked this 10-digit number in its kitchen. Left out: nobody is blocked. */
+  isBlockedPhone?(shopId: string, phone: string): Promise<boolean>;
 }
 
 /** Creates a custom-cake enquiry. Status, quote fields, id and timestamps are set here. */
@@ -22,6 +24,7 @@ export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body:
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  if (await deps.isBlockedPhone?.(shop.id, input.whatsapp)) return blockedNumber();
   if (!enquiryPhotosOk(input.photoUrls, deps.supabaseUrl, shop.id)) return badPhoto();
   const settings = await deps.getSettings(shop.id, slug);
   if (!settings.takingOrders) {

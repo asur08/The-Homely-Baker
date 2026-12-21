@@ -22,6 +22,11 @@ describe('get_marketplace_directory()', () => {
     );
     const listedId = inserted.rows.find((r) => r.slug === 'listed-shop')!.id;
     const unlistedId = inserted.rows.find((r) => r.slug === 'unlisted-shop')!.id;
+    // Migration 0015: only shops with an approved FSSAI number are listed.
+    await db.query(
+      `insert into fssai_checks (shop_id, fssai_number, status, name_on_record, valid_till, checked_at)
+       select id, '2132600000000' || row_number() over (), 'approved', 'Demo', '2099-01-01', now() from shops`,
+    );
     await db.query(`insert into shop_settings (shop_id, taking_orders) values ($1, false), ($2, true)`, [
       listedId,
       unlistedId,

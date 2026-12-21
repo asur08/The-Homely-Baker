@@ -23,7 +23,10 @@ export const RATE_RULES = {
     { name: 'enquiries', by: 'ip', limit: 5, windowSeconds: 10 * MIN },
     { name: 'enquiries', by: 'shop', limit: 100, windowSeconds: 60 * MIN },
   ],
-  uploads: [{ name: 'uploads', by: 'ip', limit: 20, windowSeconds: 10 * MIN }],
+  /** Photo upload links: enough for a menu or three reference photos, too few to host files. */
+  uploads: [{ name: 'uploads', by: 'ip', limit: 12, windowSeconds: 10 * MIN }],
+  /** Blocking and unblocking customer numbers from the kitchen. */
+  safety: [{ name: 'safety', by: 'ip', limit: 60, windowSeconds: 60 * MIN }],
   fssai: [{ name: 'fssai', by: 'ip', limit: 20, windowSeconds: 60 * MIN }],
   signup: [{ name: 'signup', by: 'ip', limit: 5, windowSeconds: 60 * MIN }],
   slugCheck: [{ name: 'slug-check', by: 'ip', limit: 120, windowSeconds: 10 * MIN }],

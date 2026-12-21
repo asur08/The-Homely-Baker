@@ -5,6 +5,8 @@ import { createShopLookup, unwrap } from '@/lib/repo/supabase-shop';
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
 import type { ShopCopy } from '@/lib/types';
 
+export const SHOP_NAME_TAKEN_TEXT = 'Another shop already uses that name. Please add your area or your own name to it.';
+
 type ProductRow = { product_id: string; details: unknown; active?: boolean };
 
 const withRowActive = (row: ProductRow) => {
@@ -80,10 +82,10 @@ export function createSupabaseAdminRepository(client: SupabaseClient): ShopAdmin
       const { plan: _plan, ...editable } = ShopConfigSchema.parse({ ...config, id: shopId, slug });
       void _plan; // billing lives in shops.plan, not in what staff save
       const parsed = editable;
-      const row = unwrap(
-        'updateShopConfig',
-        await client.from('shops').update({ config: parsed }).eq('id', shopId).select('id, slug, plan, config').single(),
-      );
+      const result = await client.from('shops').update({ config: parsed }).eq('id', shopId).select('id, slug, plan, config').single();
+      // The database refuses a name another shop already uses (migration 0015).
+      if (result.error?.message.includes('name_taken')) throw new Error(SHOP_NAME_TAKEN_TEXT);
+      const row = unwrap('updateShopConfig', result);
       return shopFromRow(row as { id: string; slug: string; plan: string; config: unknown });
     },
 

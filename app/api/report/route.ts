@@ -6,6 +6,7 @@ import { readCappedText } from '@/lib/server/json-route';
 import { createMemoryRateLimit } from '@/lib/server/memory-rate-limit';
 import { clientIp, isRateLimited, RATE_RULES, rateLimited, type HitRateLimit } from '@/lib/server/rate-limit';
 import { createAdminDeps } from '@/lib/server/supabase-admin';
+import { humanCheckFailed, passesHumanCheck } from '@/lib/server/human-check';
 
 const memoryLimit = createMemoryRateLimit();
 
@@ -44,6 +45,10 @@ export async function POST(request: Request) {
     if (await isRateLimited(rateLimitHit(), RATE_RULES.reports, clientIp(request), 'all')) {
       const limited = rateLimited();
       return json(limited.body, limited.status, { 'Retry-After': '3600' });
+    }
+    if (!(await passesHumanCheck(request, clientIp(request)))) {
+      const failed = humanCheckFailed();
+      return json(failed.body, failed.status);
     }
     const result = await handleBugReport(sink, body);
     return json(result.body, result.status);

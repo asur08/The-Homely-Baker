@@ -12,6 +12,7 @@ import {
   type EnquiryContactValues,
 } from '@/components/custom/EnquiryFulfilmentSection';
 import { EnquirySuccessCard } from '@/components/custom/EnquirySuccessCard';
+import { HumanCheck } from '@/components/ui/HumanCheck';
 import { PhotoUpload } from '@/components/custom/PhotoUpload';
 
 const OCCASIONS = [
@@ -202,6 +203,7 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
 
       {error && <p className="text-xs font-medium text-accent">{error}</p>}
 
+      <HumanCheck />
       <button type="submit" disabled={submitting} className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5 disabled:opacity-60">
         {submitting ? 'Saving enquiry…' : 'Send custom cake enquiry'}
       </button>

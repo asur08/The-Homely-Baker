@@ -3,14 +3,15 @@ import { buildShopFromSignup } from '@/lib/shop-builder';
 import { normalizeSlug, slugProblem, SLUG_PROBLEM_TEXT } from '@/lib/slug';
 import { parseInput, type HandlerResult } from '@/lib/server/handler-utils';
 
-export type SignupConflictCode = 'slug_taken' | 'already_has_shop';
+export type SignupConflictCode = 'slug_taken' | 'already_has_shop' | 'name_taken';
 
 const CONFLICT_TEXT: Record<SignupConflictCode, string> = {
   slug_taken: 'That link name was just taken. Please pick another.',
   already_has_shop: 'This login already has a shop. Log in to open your kitchen.',
+  name_taken: 'Another shop already uses that name. Please add your area or your own name to it.',
 };
 
-/** The database refused the new shop: the link name is taken or the user already has a shop. */
+/** The database refused the new shop: the link or shop name is taken, or the user already has a shop. */
 export class SignupConflict extends Error {
   constructor(readonly code: SignupConflictCode) {
     super(code);
@@ -20,7 +21,7 @@ export class SignupConflict extends Error {
 
 export interface SignupDeps {
   isSlugTaken(slug: string): Promise<boolean>;
-  /** Runs create_shop_for_owner; throws SignupConflict for slug_taken / already_has_shop. */
+  /** Runs create_shop_for_owner; throws SignupConflict for slug_taken / already_has_shop / name_taken. */
   createShop(userId: string, built: ReturnType<typeof buildShopFromSignup>): Promise<{ shopId: string }>;
 }
 

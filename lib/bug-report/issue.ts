@@ -4,6 +4,12 @@ import { scrubPagePath, scrubText } from '@/lib/bug-report/scrub';
 /** The label the AI investigator workflow listens for (.github/workflows/ai-bug-investigator.yml). */
 export const REPORT_LABEL = 'customer-report';
 
+/**
+ * The label a new report gets. Anyone on the internet can fill in the form, so a person reads the
+ * ticket first and adds REPORT_LABEL by hand before the AI investigator ever sees it.
+ */
+export const NEEDS_REVIEW_LABEL = 'needs-review';
+
 export interface NewIssue {
   title: string;
   body: string;
@@ -52,5 +58,5 @@ export function buildIssue(report: BugReport, now: Date): NewIssue {
     '',
     '_Phone numbers, emails, UPI IDs, order codes and page keys are removed before this ticket is made._',
   ].join('\n');
-  return { title: `Customer report: ${oneLine(report.wrong, 70)}`, body, labels: [REPORT_LABEL] };
+  return { title: `Customer report: ${oneLine(report.wrong, 70)}`, body, labels: [NEEDS_REVIEW_LABEL] };
 }

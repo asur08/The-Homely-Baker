@@ -134,11 +134,17 @@ export function buildMarketplaceSummary({
   config,
   products,
   takingOrders,
+  fssaiVerified,
   now = new Date(),
 }: {
   config: ShopConfig;
   products: Product[];
   takingOrders: boolean;
+  /**
+   * True only when a platform admin approved the shop's FSSAI number (live mode passes the
+   * database's answer). Left out only for demo shops, whose sample number stands in for it.
+   */
+  fssaiVerified?: boolean;
   now?: Date;
 }): MarketplaceShopSummary | null {
   if (config.listedInDirectory === false) return null;
@@ -205,7 +211,7 @@ export function buildMarketplaceSummary({
     localityLabel: locality.label,
     themePreset: config.themePreset,
     displayFont: config.displayFont,
-    fssaiVerified: Boolean(config.fssai.trim()),
+    fssaiVerified: fssaiVerified ?? Boolean(config.fssai.trim()),
     ...(config.googleRating ? { googleRating: config.googleRating } : {}),
     takingOrders,
     hasDelivery: config.deliveryZones.length > 0,

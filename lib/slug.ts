@@ -1,6 +1,10 @@
 export const RESERVED_SLUGS: readonly string[] = [
   'www', 'app', 'api', 'admin', 'login', 'logout', 'signup', 'explore', 'kitchen', 's', 'static', 'assets',
   'help', 'support', 'mail', 'candy-demo', 'eroor-demo',
+  // Names that could pass as the platform itself on <name>.<our domain> (phishing).
+  'thehomelybaker', 'homelybaker', 'homely-baker', 'the-homely-baker', 'official', 'verify', 'verified',
+  'pay', 'payment', 'payments', 'billing', 'account', 'accounts', 'auth', 'secure', 'security', 'team',
+  'staff', 'root', 'status', 'dashboard', 'checkout', 'order', 'orders', 'cdn', 'privacy', 'terms', 'legal',
 ];
 
 const SLUG_SHAPE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;

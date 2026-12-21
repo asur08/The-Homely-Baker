@@ -73,6 +73,23 @@ describe('live ShopRepository', () => {
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ slug: 'eroor-demo', localityId: 'eroor-tripunithura', takingOrders: true });
     expect(list[0].featuredProducts).toHaveLength(2);
+    // The tick comes from the database's approved check, not from the number a baker typed.
+    expect(list[0].fssaiVerified).toBe(false);
+  });
+
+  it('listMarketplaceShops shows the FSSAI tick only for an approved number and skips a broken shop', async () => {
+    const { client } = fakeClient(basic, () => ({
+      data: [
+        { id: SHOP_ID, slug: 'eroor-demo', plan: 'free', config, taking_orders: true, products: [], fssai_verified: true },
+        { id: 'broken-id', slug: 'broken-shop', plan: 'free', config: {}, taking_orders: true, products: [] },
+      ],
+      error: null,
+    }));
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const list = await createSupabaseShopRepository(client).listMarketplaceShops();
+    expect(list.map((s) => [s.slug, s.fssaiVerified])).toEqual([['eroor-demo', true]]);
+    expect(errors).toHaveBeenCalled();
+    errors.mockRestore();
   });
 });
 

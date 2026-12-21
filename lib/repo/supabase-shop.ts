@@ -118,18 +118,26 @@ export function createSupabaseShopRepository(client: SupabaseClient): ShopReposi
         config: unknown;
         taking_orders?: boolean;
         products?: { product_id?: string; details: unknown }[];
+        fssai_verified?: boolean;
       };
-      return ((rows ?? []) as DirectoryRow[])
-        .map((row) => {
+      const summaries = [];
+      for (const row of (rows ?? []) as DirectoryRow[]) {
+        // One shop with broken settings must never take the whole directory down: skip it.
+        try {
           const shop = shopFromRow(row);
           const products = (Array.isArray(row.products) ? row.products : []).map(productFromRow);
-          return buildMarketplaceSummary({
+          const summary = buildMarketplaceSummary({
             config: shop,
             products,
             takingOrders: row.taking_orders ?? true,
+            fssaiVerified: row.fssai_verified === true,
           });
-        })
-        .filter((s): s is NonNullable<typeof s> => s !== null);
+          if (summary) summaries.push(summary);
+        } catch (e) {
+          console.error(`[directory] skipped shop ${String(row.slug)}: its settings could not be read`, e);
+        }
+      }
+      return summaries;
     },
   };
 }

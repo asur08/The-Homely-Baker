@@ -10,6 +10,7 @@ import { OrderCardActions } from '@/components/kitchen/OrderCardActions';
 import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
 import { OrderSteps } from '@/components/kitchen/OrderSteps';
 import { SprinkleBurst } from '@/components/kitchen/KitchenDecor';
+import { BlockNumberButton } from '@/components/kitchen/BlockNumberButton';
 
 interface OrderCardProps {
   shop: ShopConfig;
@@ -236,6 +237,9 @@ export function OrderCard({
         onUpdateStatus={onUpdateStatus}
         onUpdatePayment={onUpdatePayment}
       />
+      <div className="flex justify-end print:hidden">
+        <BlockNumberButton phone={order.whatsapp} />
+      </div>
     </article>
   );
 }
