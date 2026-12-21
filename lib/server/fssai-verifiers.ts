@@ -1,9 +1,14 @@
-import type { FssaiRecord, FssaiRecordStatus } from '@/lib/fssai-match';
+import type { FssaiRecord } from '@/lib/fssai-match';
 import { practiceVerifier, VerifierUnavailableError, type FssaiVerifier } from '@/lib/fssai-practice';
+import { statusFromText } from '@/lib/server/fssai-verifiers-shared';
+import { verificoVerifier } from '@/lib/server/fssai-verifico';
+
+export { statusFromText };
 
 // Which check service the server uses, chosen by settings (environment variables), so the
 // service can be swapped without touching the rest:
 //
+//   FSSAI_VERIFY_PROVIDER=verifico  + VERIFICO_API_KEY     (Verifico's FSSAI check, the one chosen Dec 21)
 //   FSSAI_VERIFY_PROVIDER=attestr   + ATTESTR_AUTH_TOKEN   (Attestr's FSSAI licence check)
 //   FSSAI_VERIFY_PROVIDER=practice  (made-up answers; refused on the production site)
 //   not set                         (no automatic check: every number waits for the admin, as before)
@@ -13,16 +18,6 @@ import { practiceVerifier, VerifierUnavailableError, type FssaiVerifier } from '
 type Env = Record<string, string | undefined>;
 
 const TIMEOUT_MS = 8000;
-
-/** Turns a service's own status words into ours. */
-export function statusFromText(active: boolean | undefined, text: string | undefined): FssaiRecordStatus {
-  const t = (text ?? '').toLowerCase();
-  if (t.includes('expir')) return 'expired';
-  if (t.includes('suspend')) return 'suspended';
-  if (t.includes('cancel') || t.includes('surrender') || t.includes('revok')) return 'cancelled';
-  if (active === true) return 'active';
-  return 'unknown';
-}
 
 interface AttestrAnswer {
   valid?: boolean;
@@ -83,6 +78,10 @@ export function attestrVerifier(authToken: string, fetchFn: typeof fetch = fetch
 /** The service to use, or null for "no automatic check" (manual review only). */
 export function verifierFromEnv(env: Env = process.env, fetchFn: typeof fetch = fetch): FssaiVerifier | null {
   const provider = env.FSSAI_VERIFY_PROVIDER?.trim().toLowerCase();
+  if (provider === 'verifico') {
+    const key = env.VERIFICO_API_KEY?.trim();
+    return key ? verificoVerifier(key, fetchFn) : null;
+  }
   if (provider === 'attestr') {
     const token = env.ATTESTR_AUTH_TOKEN?.trim();
     return token ? attestrVerifier(token, fetchFn) : null;
