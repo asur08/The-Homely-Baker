@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { getCachedStorefrontAccess } from '@/lib/repo/storefront-access';
+import { ShopNotOpenYet } from '@/components/site/ShopNotOpenYet';
 import { firstParam, getCachedCopy, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { EnquiryForm } from '@/components/custom/EnquiryForm';
 
@@ -20,6 +22,10 @@ export default async function CustomCakePage({ params, searchParams }: CustomCak
 
   if (!shop || !copy) {
     notFound();
+  }
+
+  if ((await getCachedStorefrontAccess(slug)) === 'closed') {
+    return <ShopNotOpenYet shopName={shop.name} />;
   }
 
   const productParam = firstParam(query.product);

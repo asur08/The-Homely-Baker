@@ -9,6 +9,8 @@ import { PageTransitionProvider } from '@/components/site/PageTransition';
 import { Preloader } from '@/components/site/Preloader';
 import { LiteShell } from '@/components/site/LiteShell';
 import { isLightPlan } from '@/lib/shop-plan';
+import { getCachedStorefrontAccess } from '@/lib/repo/storefront-access';
+import { OwnerPreviewBanner } from '@/components/site/OwnerPreviewBanner';
 
 interface ShopSiteLayoutProps {
   children: ReactNode;
@@ -26,9 +28,17 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
     notFound();
   }
 
+  // Not live yet (FSSAI not checked): customers get a plain page with no menu, links or contact
+  // (the pages themselves show "not taking orders yet"; order status pages still work).
+  const access = await getCachedStorefrontAccess(slug);
+  if (access === 'closed') {
+    return <main className="min-h-screen">{children}</main>;
+  }
+  const preview = access === 'owner_preview' ? <OwnerPreviewBanner slug={shop.slug} /> : null;
+
   if (isLightPlan(shop)) {
     return (
-      <LiteShell shop={shop} copy={copy} fssaiBadge={fssaiBadge}>
+      <LiteShell shop={shop} copy={copy} fssaiBadge={fssaiBadge} notice={preview}>
         {children}
       </LiteShell>
     );
@@ -41,6 +51,7 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
         <div className="flex min-h-screen flex-col">
           <Header shop={shop} />
           <div className="pt-20">
+            {preview}
             <PausedBanner
               slug={shop.slug}
               message={copy.pausedBanner}

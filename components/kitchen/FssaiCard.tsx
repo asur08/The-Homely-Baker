@@ -7,6 +7,7 @@ import { getFssaiBakerClient, submissionError } from '@/lib/fssai-client';
 import { toIstDateString } from '@/lib/lead-time';
 import { isPracticeMode } from '@/lib/repo';
 import { BRAND_NAME } from '@/lib/brand';
+import { FSSAI_CHANGED_EVENT } from '@/lib/go-live';
 import type { ShopConfig } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
 
@@ -75,6 +76,7 @@ export function FssaiCard({ shop }: { shop: ShopConfig }) {
       setFile(null);
       setConsent(false);
       pushToast(saved.status === 'approved' ? 'FSSAI number checked' : 'FSSAI details sent for checking', 'success');
+      window.dispatchEvent(new Event(FSSAI_CHANGED_EVENT));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send. Please try again.');
     } finally {
@@ -94,7 +96,8 @@ export function FssaiCard({ shop }: { shop: ShopConfig }) {
           </h2>
           <p className="text-sm text-ink/80">
             We match your number against FSSAI&apos;s record, usually in a few seconds. Once it&apos;s checked, your
-            shop page shows &quot;FSSAI number checked&quot;.
+            shop goes live: customers can open your link and order, and your page shows &quot;FSSAI number
+            checked&quot;. A basic registration or a licence both work.
           </p>
         </div>
       </div>

@@ -67,7 +67,7 @@ describe('sign in at the end', () => {
     await waitFor(() => expect(loadSignupDraft()?.step).toBe(5));
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Finish' })));
-    await waitFor(() => expect(screen.getByText('Your shop is live!')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Your shop is set up!')).toBeTruthy());
     expect(loadSignupDraft()).toBeNull();
   });
 

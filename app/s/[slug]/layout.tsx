@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { isLiveMode } from '@/lib/repo';
-import { getCachedShop } from '@/lib/repo/request-shop';
+import { getCachedFssaiBadge, getCachedShop } from '@/lib/repo/request-shop';
 import { designFor, themeStyle } from '@/lib/themes';
 import { PREVIEW_THEME_COOKIE, previewTheme } from '@/lib/theme-preview';
 import type { ThemePresetName } from '@/lib/types';
@@ -26,9 +26,12 @@ export async function generateMetadata({
   if (!shop) {
     return { title: 'Shop not found' };
   }
+  // A shop that is not live yet (FSSAI not checked) stays out of search results.
+  const live = !isLiveMode() || (await getCachedFssaiBadge(slug)) !== null;
   return {
     title: `${shop.name} — ${shop.area}`,
     description: shop.tagline,
+    ...(live ? {} : { robots: { index: false, follow: false } }),
   };
 }
 

@@ -73,6 +73,7 @@ describe('cancellation policy agreement', () => {
     const placeOrder = vi.fn<OrderDeps['placeOrder']>(async () => undefined);
     const deps: OrderDeps = {
       getShop: async () => ({ id: 'shop-1', config, products }),
+      isShopLive: async () => true,
       getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
       listOrdersForDate: async () => [],
       listSoldOut: async () => [],

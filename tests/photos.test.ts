@@ -61,6 +61,7 @@ describe('handleCreateUpload', () => {
 const NOW = new Date('2026-12-15T04:30:00Z');
 const baseDeps = (): OrderDeps & EnquiryDeps => ({
   getShop: async () => ({ id: SHOP, config, products }),
+  isShopLive: async () => true,
   getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
   listOrdersForDate: async () => [],
   listSoldOut: async () => [],

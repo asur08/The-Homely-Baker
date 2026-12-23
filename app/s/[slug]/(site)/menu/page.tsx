@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { getCachedStorefrontAccess } from '@/lib/repo/storefront-access';
+import { ShopNotOpenYet } from '@/components/site/ShopNotOpenYet';
 import { getShopRepository } from '@/lib/repo';
 import { firstParam, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
@@ -29,6 +31,10 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
 
   if (!shop) {
     notFound();
+  }
+
+  if ((await getCachedStorefrontAccess(slug)) === 'closed') {
+    return <ShopNotOpenYet shopName={shop.name} />;
   }
 
   const today = toIstDateString(new Date());

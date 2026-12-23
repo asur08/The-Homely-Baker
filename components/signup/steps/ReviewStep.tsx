@@ -12,7 +12,7 @@ export function ReviewStep({ input }: { input: SignupInput }) {
     ['Link', `/s/${input.slug}`],
     ['WhatsApp', input.whatsapp],
     ['UPI ID', input.upiId],
-    ['FSSAI', input.fssai],
+    ['FSSAI', input.fssai || 'Not added yet: your shop goes live once you add it'],
     ['Area', input.area],
     ['Notice', `${input.customLeadDays} day${input.customLeadDays === 1 ? '' : 's'}`],
     ['Closed', input.closedDays.length ? input.closedDays.map((d) => DAYS[d]).join(', ') : 'Open every day'],

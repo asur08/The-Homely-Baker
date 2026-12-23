@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
+import { getCachedStorefrontAccess } from '@/lib/repo/storefront-access';
+import { ShopNotOpenYet } from '@/components/site/ShopNotOpenYet';
 import { getShopRepository } from '@/lib/repo';
 import { getCachedCopy, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { BoxSizes } from '@/components/site/BoxSizes';
@@ -33,6 +35,10 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
 
   if (!shop || !copy) {
     notFound();
+  }
+
+  if ((await getCachedStorefrontAccess(slug)) === 'closed') {
+    return <ShopNotOpenYet shopName={shop.name} />;
   }
 
   const activeProducts = products.filter((p) => p.active);

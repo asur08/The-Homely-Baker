@@ -48,6 +48,7 @@ function fakeDeps(settings: ShopSettings = { shopSlug: 'eroor-demo', takingOrder
   const insertEnquiry = vi.fn<EnquiryDeps['insertEnquiry']>(async () => undefined);
   const deps: OrderDeps & EnquiryDeps = {
     getShop: async (slug) => (slug === 'eroor-demo' ? { id: SHOP_ID, config, products } : null),
+    isShopLive: async () => true,
     getSettings: async () => settings,
     listOrdersForDate: async () => [],
     listSoldOut: async () => [],
@@ -247,5 +248,19 @@ describe('handleCreateEnquiry', () => {
       status: 404,
       body: { code: 'unknown_shop' },
     });
+  });
+});
+
+describe('a shop that is not live yet (FSSAI not checked)', () => {
+  it('refuses orders and enquiries on the server, before anything is saved', async () => {
+    const { deps, placeOrder, insertEnquiry } = fakeDeps();
+    const closed = { ...deps, isShopLive: vi.fn(async () => false) };
+    const order = await handleCreateOrder(closed, 'eroor-demo', orderBody());
+    expect(order).toMatchObject({ status: 403, body: { code: 'not_live' } });
+    const enquiry = await handleCreateEnquiry(closed, 'eroor-demo', enquiryBody());
+    expect(enquiry).toMatchObject({ status: 403, body: { code: 'not_live' } });
+    expect(closed.isShopLive).toHaveBeenCalledWith(SHOP_ID);
+    expect(placeOrder).not.toHaveBeenCalled();
+    expect(insertEnquiry).not.toHaveBeenCalled();
   });
 });
