@@ -5,7 +5,7 @@ import {
   type FeedbackRow,
   type OfferRow,
 } from '@/lib/repo/supabase-mappers';
-import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
+import { unwrap, unwrapAll, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { OrderRepository } from '@/lib/repo/types';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import type { ShopSettings } from '@/lib/types';
@@ -117,11 +117,16 @@ export function createExtraMethods({ client, lookup, notify }: LiveContext): Ext
 
     async listFeedback(slug) {
       const shopId = await lookup.id(slug);
-      const rows = unwrap(
-        'listFeedback',
-        await client.from('feedback').select('*').eq('shop_id', shopId).order('created_at', { ascending: false }),
+      const rows = await unwrapAll('listFeedback', (from, to) =>
+        client
+          .from('feedback')
+          .select('*')
+          .eq('shop_id', shopId)
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(from, to),
       );
-      return ((rows ?? []) as FeedbackRow[]).map((row) => feedbackFromRow(row, slug));
+      return (rows as FeedbackRow[]).map((row) => feedbackFromRow(row, slug));
     },
 
     async getFeedbackForOrder(slug, orderCode, accessToken) {
