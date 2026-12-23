@@ -37,6 +37,41 @@ describe("Verifico check service", () => {
     });
   });
 
+  it("reads a real answer's shape: no active flag, status 'License Issued', no dates", () => {
+    // Same fields as the answer Verifico gave on Dec 23 for a real licence (number and name made up).
+    const real = {
+      success: true,
+      verification_type: "fssai",
+      verification_data: {
+        fssai_number: "21326000000001",
+        company_name: "Asha Home Bakes Private Limited ",
+        full_name: null,
+        license_category_name: "Central License",
+        issued_date: null,
+        expiry_date: null,
+        address: "No. 12, First Floor, MG Road, Kakkanad, Ernakulam, Kerala, 682030",
+        status_desc: "License Issued",
+        state_name: "Kerala",
+        pincode: null,
+        license_active_flag: null,
+        message: null,
+        message_code: "success",
+      },
+    };
+    expect(recordFromVerifico(real)).toEqual({
+      name: "Asha Home Bakes Private Limited",
+      address: "No. 12, First Floor, MG Road, Kakkanad, Ernakulam, Kerala, 682030",
+      pinCode: "682030",
+      state: "Kerala",
+      status: "active",
+      statusText: "License Issued",
+    });
+    const withText = (t: string) => recordFromVerifico({ ...real, verification_data: { ...real.verification_data, status_desc: t } })!.status;
+    expect(withText("Registration Issued")).toBe("active");
+    expect(withText("License Expired")).toBe("expired");
+    expect(withText("Application Rejected")).toBe("unknown");
+  });
+
   it("understands other ways of saying active, expired and no record", () => {
     const data = found.verification_data;
     const withData = (d: Record<string, unknown>) => ({ success: true, verification_data: { ...data, ...d } });

@@ -9,6 +9,8 @@ import { statusFromText } from '@/lib/server/fssai-verifiers-shared';
 // Written from Verifico's public pages, which show the request and the field names but no full
 // sample answer or error list, so the reading below is forgiving. Not yet tried with a real key:
 // test it on the preview with a real number before it goes live.
+// Dec 23: one real check (Anand, in Verifico's dashboard) used 5 credits, sent no active flag and no
+// dates, and said "License Issued"; the reading below handles that shape.
 
 const URL = 'https://api.theverifico.com/api/v1/verify/fssai';
 const TIMEOUT_MS = 8000;
@@ -22,6 +24,7 @@ interface VerificoData {
   status_desc?: string | null;
   license_active_flag?: boolean | string | number | null;
   address?: unknown;
+  state_name?: string | null;
 }
 
 interface VerificoAnswer {
@@ -45,8 +48,9 @@ function activeFlag(flag: VerificoData['license_active_flag'], text: string): bo
   if (typeof flag === 'boolean') return flag;
   if (typeof flag === 'number') return flag === 1;
   if (typeof flag === 'string' && flag.trim()) return /^(y|yes|true|1|active)$/i.test(flag.trim());
-  // No flag: go by the words, where "Active" counts and "Inactive" doesn't.
-  return /\bactive\b/i.test(text) ? true : undefined;
+  // No flag (Verifico often sends null): go by the words. "Active", "License Issued" and
+  // "Registration Issued" count; "Inactive" doesn't. Expired, cancelled and so on are caught later.
+  return /\b(active|issued)\b/i.test(text) ? true : undefined;
 }
 
 function addressText(address: unknown): string | undefined {
@@ -67,10 +71,12 @@ export function recordFromVerifico(answer: VerificoAnswer): FssaiRecord | null {
   const address = addressText(data.address);
   const pinCode = address?.match(/\b(\d{6})\b(?!.*\b\d{6}\b)/)?.[1];
   const validTill = isoDate(data.expiry_date);
+  const state = data.state_name?.trim();
   return {
     name,
     ...(address ? { address } : {}),
     ...(pinCode ? { pinCode } : {}),
+    ...(state ? { state } : {}),
     status: statusFromText(activeFlag(data.license_active_flag, text), text),
     ...(text ? { statusText: text } : {}),
     ...(validTill ? { validTill } : {}),
