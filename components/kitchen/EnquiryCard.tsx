@@ -10,6 +10,7 @@ import type { Enquiry, Order, ShopConfig } from '@/lib/types';
 import { EnquiryConvertPanel } from '@/components/kitchen/EnquiryConvertPanel';
 import { QuoteForm } from '@/components/kitchen/QuoteForm';
 import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
+import { BlockNumberButton } from '@/components/kitchen/BlockNumberButton';
 
 interface EnquiryCardProps {
   shop: ShopConfig;
@@ -133,6 +134,9 @@ export function EnquiryCard({
           </span>
         </div>
       )}
+      <div className="flex justify-end print:hidden">
+        <BlockNumberButton phone={enquiry.whatsapp} />
+      </div>
     </article>
   );
 }

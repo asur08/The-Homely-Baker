@@ -1,12 +1,12 @@
-# AGENTS.md — `{PLATFORM}` Engineering Guidelines
+# AGENTS.md — The Homely Baker Engineering Guidelines
 
-This repository implements `{PLATFORM}`, a multi-tenant pre-order platform for Kochi bakeries and destination cafés, built with Next.js 15 (App Router), TypeScript (strict), and Tailwind CSS v4.
+This repository implements The Homely Baker (https://www.thehomelybaker.com), a multi-tenant pre-order platform for Kochi bakeries and destination cafés, built with Next.js 15 (App Router), TypeScript (strict), and Tailwind CSS v4.
 
 ## Global Constraints
 
 1. **Brand & Placeholder Discipline**
-   - Keep `{PLATFORM}` as the platform brand placeholder everywhere until a name is chosen.
-   - In code, never type the name: use `BRAND_NAME` and `brandDomain()` from `lib/brand.ts` (working name "Bakeshelf", not final; domain not bought). Changing that one file renames every page.
+   - The platform is called **The Homely Baker** and lives at `https://www.thehomelybaker.com` (final, chosen 2026-12-17). Bakers' personal links are `<shop>.thehomelybaker.com`.
+   - In code, never type the name or address: use `BRAND_NAME`, `brandDomain()` and `siteUrl()` from `lib/brand.ts`. Changing that one file renames every page. A test fails if a leftover `{PLATFORM}` or `{DOMAIN}` placeholder is typed in `app/` or `components/`.
    - Platform pages (landing, sign-up, login) follow `DESIGN.md`; shops follow `lib/themes.ts`.
    - **Never invent real Eroor shop names, branding, menus, prices, addresses, WhatsApp numbers, UPI IDs, or FSSAI numbers.** All demo data must use clearly marked `eroor-demo` placeholders (`Eroor Crumb & Whisk`, prefix `ED`).
    - Leave `Bakery Website Claude Code Prompt.md` untouched as a reference document.

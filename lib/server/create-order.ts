@@ -4,7 +4,7 @@ import { dailyLimitsForOrder, OrderRejection, validateOrderRequest } from '@/lib
 import type { CreateOrderInput } from '@/lib/repo/types';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { OrderCodeConflict, UnknownShopError } from '@/lib/server/errors';
-import { parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { blockedNumber, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
 import { badPhoto, orderPhotosOk } from '@/lib/server/photo-check';
 import { DEFAULT_SLOT_CAPACITY } from '@/lib/slots';
 import type { Order, ShopSettings } from '@/lib/types';
@@ -25,6 +25,8 @@ export interface OrderDeps {
   /** The Supabase project address; photo links must point into its storage. */
   supabaseUrl: string;
   now(): Date;
+  /** True when the shop blocked this 10-digit number in its kitchen. Left out: nobody is blocked. */
+  isBlockedPhone?(shopId: string, phone: string): Promise<boolean>;
   /**
    * Sends a copy of the saved order to the baker's phone after the reply goes out (see order-copy.ts).
    * Optional: left out when no message service is set up. Must not throw or delay the order.
@@ -46,6 +48,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  if (await deps.isBlockedPhone?.(shop.id, input.whatsapp)) return blockedNumber();
   if (!orderPhotosOk(input.lines, shop.products, deps.supabaseUrl, shop.id)) return badPhoto();
   const [settings, existingOrders, soldOut] = await Promise.all([
     deps.getSettings(shop.id, slug),

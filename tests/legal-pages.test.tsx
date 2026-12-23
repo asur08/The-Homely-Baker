@@ -35,8 +35,8 @@ describe('Terms and Privacy pages', () => {
   it('personal shop links send /terms and /privacy to the main site', () => {
     for (const path of ['/terms', '/privacy']) {
       expect(
-        resolveHostRoute({ host: 'amma.bakeshelf.example', pathname: path, search: '', rootDomain: 'bakeshelf.example' }),
-      ).toEqual({ kind: 'redirect', url: `https://bakeshelf.example${path}` });
+        resolveHostRoute({ host: 'amma.thehomelybaker.com', pathname: path, search: '', rootDomain: 'thehomelybaker.com' }),
+      ).toEqual({ kind: 'redirect', url: `https://thehomelybaker.com${path}` });
     }
   });
 

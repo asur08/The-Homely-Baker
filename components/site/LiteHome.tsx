@@ -1,5 +1,6 @@
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
 import { MenuClient } from '@/components/menu/MenuClient';
+import { ArtStage } from '@/components/themes/art/ArtStage';
 
 interface LiteHomeProps {
   shop: ShopConfig;
@@ -12,7 +13,8 @@ interface LiteHomeProps {
 export function LiteHome({ shop, copy, products, soldOutProductIdsByDay }: LiteHomeProps) {
   return (
     <div data-testid="lite-home">
-      <section className="mx-auto max-w-6xl border-b border-ink/10 px-4 pt-6 pb-5 sm:px-6">
+      <section className="relative mx-auto max-w-6xl overflow-hidden border-b border-ink/10 px-4 pt-6 pr-24 pb-5 sm:px-6 sm:pr-48">
+        <ArtStage variant="corner" />
         <p className="text-[11px] font-semibold tracking-[0.12em] text-ink/65 uppercase">{shop.area}</p>
         <h1 className="font-display mt-1.5 text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
           {shop.name}

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BusinessRepository } from '@/lib/repo/business-types';
-import { createShopLookup, unwrap } from '@/lib/repo/supabase-shop';
+import { createShopLookup, unwrap, unwrapAll } from '@/lib/repo/supabase-shop';
 import { ExpenseInputSchema, ProductCostSchema } from '@/lib/schemas';
 import type { Expense } from '@/lib/types';
 
@@ -20,11 +20,16 @@ export function createSupabaseBusinessRepository(client: SupabaseClient): Busine
   return {
     async listExpenses(slug) {
       const shopId = await lookup.id(slug);
-      const rows = unwrap(
-        'listExpenses',
-        await client.from('expenses').select('id, day, item, amount_paise, created_at').eq('shop_id', shopId).order('day', { ascending: false }),
+      const rows = await unwrapAll('listExpenses', (from, to) =>
+        client
+          .from('expenses')
+          .select('id, day, item, amount_paise, created_at')
+          .eq('shop_id', shopId)
+          .order('day', { ascending: false })
+          .order('id')
+          .range(from, to),
       );
-      return ((rows ?? []) as ExpenseRow[]).map(expenseFromRow);
+      return (rows as ExpenseRow[]).map(expenseFromRow);
     },
     async addExpense(slug, input) {
       const parsed = ExpenseInputSchema.parse(input);

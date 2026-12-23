@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { REPORT_LIMITS } from '@/lib/bug-report/schema';
 import { scrubPagePath } from '@/lib/bug-report/scrub';
+import { takeHumanCheckHeaders } from '@/lib/human-check-token';
+import { HumanCheck } from '@/components/ui/HumanCheck';
 
 interface ReportFormProps {
   /** The page the person came from, when the link said so (?from=). */
@@ -50,7 +52,7 @@ export function ReportForm({ from = '', shop }: ReportFormProps) {
     try {
       const res = await fetch('/api/report', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...takeHumanCheckHeaders() },
         body: JSON.stringify({
           doing,
           wrong,
@@ -118,6 +120,7 @@ export function ReportForm({ from = '', shop }: ReportFormProps) {
       {status.kind === 'error' && (
         <p role="alert" className="rounded-xl bg-accent/15 p-3 text-sm font-semibold text-ink">{status.message}</p>
       )}
+      <HumanCheck />
       <button type="submit" disabled={sending}
         className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 text-base font-semibold text-cream disabled:opacity-60">
         {sending ? 'Sending…' : 'Send report'}

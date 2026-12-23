@@ -1,7 +1,8 @@
 import { ApiError } from '@/lib/api-error';
+import { takeHumanCheckHeaders } from '@/lib/human-check-token';
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { orderFromRow, type OrderRow } from '@/lib/repo/supabase-mappers';
-import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
+import { unwrap, unwrapAll, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { DayAvailability, OrderRepository } from '@/lib/repo/types';
 import type { Order } from '@/lib/types';
 
@@ -14,7 +15,7 @@ type OrderMethods = Pick<
 export async function postToApi<T>(path: string, body: unknown, key: 'order' | 'enquiry'): Promise<T> {
   const response = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...takeHumanCheckHeaders() },
     body: JSON.stringify(body),
   });
   const parsed: unknown = await response.json().catch(() => null);
@@ -44,11 +45,16 @@ export function createOrderMethods({ client, lookup, notify }: LiveContext): Ord
   return {
     async listOrders(slug) {
       const shopId = await lookup.id(slug);
-      const rows = unwrap(
-        'listOrders',
-        await client.from('orders').select('*').eq('shop_id', shopId).order('created_at', { ascending: false }),
+      const rows = await unwrapAll('listOrders', (from, to) =>
+        client
+          .from('orders')
+          .select('*')
+          .eq('shop_id', shopId)
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(from, to),
       );
-      return ((rows ?? []) as OrderRow[]).map((row) => orderFromRow(row, slug));
+      return (rows as OrderRow[]).map((row) => orderFromRow(row, slug));
     },
 
     async getAvailability(slug, date) {

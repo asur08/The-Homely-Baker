@@ -4,7 +4,7 @@ import { motionStyle } from '@/lib/motion';
 
 export type ThemeMood = 'formal' | 'semi-formal' | 'playful';
 
-/** Typefaces loaded in app/layout.tsx; each maps to the CSS variable next/font sets. */
+/** Typefaces served from the site itself; each maps to a CSS variable set in app/fonts/fonts.css. */
 export const THEME_FONTS = {
   cormorant: 'var(--font-cormorant)',
   gloock: 'var(--font-gloock)',

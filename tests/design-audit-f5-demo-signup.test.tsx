@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Design audit F5: in the demo, "Start free" and "Log in" led to a one-line dead end.
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SignupWizard } from '@/components/signup/SignupWizard';
 import SignupPage from '@/app/(platform)/signup/page';
@@ -13,6 +13,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/signup',
 }));
 
+// Sign-up keeps answers in localStorage; start every test from an empty browser.
+beforeEach(() => window.localStorage.clear());
 afterEach(() => {
   cleanup();
   push.mockReset();

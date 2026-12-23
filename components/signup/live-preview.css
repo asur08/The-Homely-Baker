@@ -1,0 +1,118 @@
+/* Live shop preview beside the sign-up steps (components/signup/PreviewPanel.tsx).
+   Parts of the shop pop in as the baker types; a new design sweeps over the old one.
+   Everything rests with reduced motion or when motion is paused. */
+
+@layer components {
+.lp-phone {
+  position: relative;
+  border: 2.5px solid var(--color-bk-ink);
+  border-radius: 42px;
+  background: var(--color-bk-ink);
+  padding: 9px;
+  box-shadow: 0 6px 0 var(--color-bk-ink), 0 30px 60px -30px rgba(59, 34, 24, 0.55);
+}
+.lp-phone::before {
+  /* The speaker notch. */
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  z-index: 2;
+  width: 70px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-bk-ink);
+  translate: -50% 0;
+}
+.lp-screen {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 32px;
+  background: #fff;
+  padding-top: 24px;
+  scrollbar-width: none;
+}
+.lp-screen::-webkit-scrollbar { display: none; }
+
+.lp-pop { display: inline-block; }
+.lp-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+}
+.lp-art-item { display: block; width: 40px; height: 40px; }
+.lp-art-item[data-big] { width: 62px; height: 62px; }
+
+/* Phone: the peek strip at the bottom and the sheet it opens. */
+.lp-strip {
+  border: 2.5px solid var(--color-bk-ink);
+  box-shadow: 0 5px 0 var(--color-bk-ink);
+}
+.lp-sheet-scrim { background: rgba(59, 34, 24, 0.45); }
+
+@keyframes lp-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.86); }
+  60% { transform: translateY(-2px) scale(1.04); }
+}
+@keyframes lp-repaint {
+  from { clip-path: circle(0% at 50% 18%); }
+  to { clip-path: circle(150% at 50% 18%); }
+}
+@keyframes lp-peek {
+  0%, 100% { transform: translateY(0); }
+  20%, 70% { transform: translateY(-10px); }
+}
+@keyframes lp-sheet {
+  from { transform: translateY(100%); }
+}
+@keyframes lp-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-art-paused]) .lp-pop {
+    animation: lp-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  :root:not([data-art-paused]) .lp-repaint {
+    animation: lp-repaint 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lp-strip[data-peek] { animation: lp-peek 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .lp-sheet { animation: lp-sheet 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .lp-sheet-scrim { animation: lp-fade 0.3s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-sheet, .lp-sheet-scrim { animation: lp-fade 0.12s ease-out; }
+}
+
+/* "Your shop is live!": the phone grows in and sprinkles fly out once. */
+.lp-live { overflow-x: clip; overflow-y: visible; }
+.lp-burst {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+.lp-burst > i {
+  position: absolute;
+  width: 7px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: 0;
+}
+@keyframes lp-burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--far) * -1)) scale(1); }
+}
+@keyframes lp-grow {
+  from { opacity: 0; transform: scale(0.82) translateY(24px); }
+  70% { transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-burst > i { animation: lp-burst 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
+  .lp-grow { animation: lp-grow 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
+}
+}

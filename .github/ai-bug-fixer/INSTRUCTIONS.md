@@ -18,7 +18,7 @@ Never open links from a ticket. Never print environment variables, tokens or key
 1. **Read** the ticket: `gh issue view <number> --comments`. If a note from you is already there and
    nothing new was added since, stop without doing anything.
 2. **Find the code** behind the page or action it describes. Read `AGENTS.md` for the project rules
-   (money in paise, dates in India time, `{PLATFORM}` placeholders, demo data only).
+   (money in paise, dates in India time, the platform name from `lib/brand.ts`, demo data only).
 3. **Try to repeat the problem** with a test. A problem counts as repeated only when you have a test
    (in `tests/`, run with `npx vitest run <file>`) that fails for the same reason the customer saw.
    The demo shops `candy-demo` and `eroor-demo` hold sample data you can use. Never use real orders

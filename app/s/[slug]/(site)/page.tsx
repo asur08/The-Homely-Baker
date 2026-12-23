@@ -12,6 +12,8 @@ import { SocialMarquee } from '@/components/site/SocialMarquee';
 import { LiteHome } from '@/components/site/LiteHome';
 import { isLightPlan } from '@/lib/shop-plan';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
+import { ArtDivider } from '@/components/themes/art/ArtDivider';
+import { ArtRibbon } from '@/components/themes/art/ArtRibbon';
 
 interface StorefrontPageProps {
   params: Promise<{ slug: string }>;
@@ -70,11 +72,25 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
     if (key in blocks && !ordered.includes(key)) ordered.push(key);
   }
 
+  // The design's drawings join the sections: a moving ribbon of the shop's bakes under the hero,
+  // and the design's ornament between the other sections (lib/theme-art.ts).
+  const ribbonNames = (featured.length > 0 ? featured : activeProducts).map((p) => p.name);
   return (
     <>
-      {ordered.map((key) => (
-        <Fragment key={key}>{blocks[key]}</Fragment>
-      ))}
+      {ordered.map((key, index) => {
+        const prev = ordered[index - 1];
+        return (
+          <Fragment key={key}>
+            {prev === 'hero' ? (
+              <ArtRibbon slug={shop.slug} names={ribbonNames} />
+            ) : (
+              index > 0 && <ArtDivider />
+            )}
+            {blocks[key]}
+          </Fragment>
+        );
+      })}
+      {ordered.at(-1) === 'hero' && <ArtRibbon slug={shop.slug} names={ribbonNames} />}
     </>
   );
 }

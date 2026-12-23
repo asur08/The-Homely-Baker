@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { isLiveMode } from '@/lib/repo';
+import { BRAND_NAME } from '@/lib/brand';
 import { WarmNav } from '@/components/landing/WarmNav';
 import { Sprinkles } from '@/components/landing/Decor';
 import { Hero } from '@/components/landing/Hero';
@@ -13,6 +15,16 @@ import { SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 import { Faq } from '@/components/landing/Faq';
 import { WarmFooter } from '@/components/landing/WarmFooter';
 import { SmoothScrollProvider } from '@/components/site/SmoothScrollProvider';
+
+const TITLE = `${BRAND_NAME} — one order link for home bakers`;
+const DESCRIPTION =
+  'One order link for your cakes: customers pick a date and choose the cake, then pay the advance by UPI once you confirm. Free to start, no commission.';
+
+/** How the home page looks when its link is shared on WhatsApp, Instagram or Facebook. */
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', url: '/', siteName: BRAND_NAME, title: TITLE, description: DESCRIPTION },
+};
 
 /**
  * The platform's landing page for home bakers, in its own warm, rounded look (see DESIGN.md, "Landing page").

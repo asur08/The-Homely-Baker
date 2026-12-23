@@ -14,6 +14,26 @@ export function unwrap<T>(what: string, result: { data: T; error: DbError | null
   return result.data;
 }
 
+/** Rows per request. Supabase's "Max rows" setting (1,000 by default) cuts every list there, silently. */
+export const PAGE_SIZE = 1000;
+
+/**
+ * Reads every row of a list, PAGE_SIZE at a time, so a shop with more than 1,000 orders still
+ * sees all of them. `page(from, to)` runs the query with `.range(from, to)`; give it an order with a
+ * unique last column (such as id) so no row is skipped or repeated between pages.
+ */
+export async function unwrapAll<T>(
+  what: string,
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: DbError | null }>,
+): Promise<T[]> {
+  const all: T[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const rows = unwrap(what, await page(from, from + PAGE_SIZE - 1)) ?? [];
+    all.push(...rows);
+    if (rows.length < PAGE_SIZE) return all;
+  }
+}
+
 export interface ShopLookup {
   /** shops.id for a slug this client can see, or null. Found ids are cached (they never change). */
   find(slug: string): Promise<string | null>;
@@ -118,18 +138,26 @@ export function createSupabaseShopRepository(client: SupabaseClient): ShopReposi
         config: unknown;
         taking_orders?: boolean;
         products?: { product_id?: string; details: unknown }[];
+        fssai_verified?: boolean;
       };
-      return ((rows ?? []) as DirectoryRow[])
-        .map((row) => {
+      const summaries = [];
+      for (const row of (rows ?? []) as DirectoryRow[]) {
+        // One shop with broken settings must never take the whole directory down: skip it.
+        try {
           const shop = shopFromRow(row);
           const products = (Array.isArray(row.products) ? row.products : []).map(productFromRow);
-          return buildMarketplaceSummary({
+          const summary = buildMarketplaceSummary({
             config: shop,
             products,
             takingOrders: row.taking_orders ?? true,
+            fssaiVerified: row.fssai_verified === true,
           });
-        })
-        .filter((s): s is NonNullable<typeof s> => s !== null);
+          if (summary) summaries.push(summary);
+        } catch (e) {
+          console.error(`[directory] skipped shop ${String(row.slug)}: its settings could not be read`, e);
+        }
+      }
+      return summaries;
     },
   };
 }

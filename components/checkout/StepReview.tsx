@@ -11,6 +11,7 @@ import type { StepHowValues } from '@/components/checkout/StepHow';
 import type { StepWhoValues } from '@/components/checkout/StepWho';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { SHEET_ACTIONS } from '@/components/checkout/sheet';
+import { HumanCheck } from '@/components/ui/HumanCheck';
 
 interface StepReviewProps {
   shop: ShopConfig;
@@ -142,6 +143,7 @@ export function StepReview({
         </div>
       )}
 
+      <HumanCheck />
       {submitError && <p className="text-xs font-medium text-accent">{submitError}</p>}
 
       <LegalLinks lead="By placing this order you agree to the" className="text-[11px] text-ink/70" />

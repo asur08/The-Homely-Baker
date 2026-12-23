@@ -1,4 +1,5 @@
 import { ArrowRight, ExternalLink, MapPin, MessageCircle, Star } from 'lucide-react';
+import { ArtStage } from '@/components/themes/art/ArtStage';
 import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { Product, ShopConfig } from '@/lib/types';
@@ -123,7 +124,8 @@ export function SocialMarquee({ shop, products }: SocialMarqueeProps) {
         </div>
       </section>
 
-      <section className="bg-primary/65 px-4 pt-14 pb-16 text-center sm:px-6 sm:pt-20 sm:pb-20">
+      <section className="relative overflow-hidden bg-primary/65 px-4 pt-14 pb-16 text-center sm:px-6 sm:pt-20 sm:pb-20">
+        <ArtStage variant="band" />
         <h2 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
           Hungry yet?
         </h2>

@@ -43,16 +43,21 @@ https://claude.ai/artifact/7XUZ6KbxPZHBYaTD2o4Zr3
 ## How a report flows
 
 1. Someone fills in the form. The server removes phone numbers, emails, UPI IDs, long ID numbers,
-   order codes and page keys, then opens a ticket labelled `customer-report`.
-2. The label starts the investigator. It reads the ticket, finds the code, tries to repeat the
+   order codes and page keys, then opens a ticket labelled `needs-review`.
+2. A person reads the ticket. Only if it is a real problem report, with nothing that tries to give
+   the AI orders, they add the `customer-report` label. (Anyone can fill in the form, so the AI
+   never starts from a ticket nobody has read.)
+3. The `customer-report` label starts the investigator. It reads the ticket, finds the code, tries to repeat the
    problem with a test, and writes a note on the ticket: what happened, how sure it is, next step.
-3. If it is sure and the fix is small and outside the off-limits areas, it fixes the code on a branch
+4. If it is sure and the fix is small and outside the off-limits areas, it fixes the code on a branch
    `claude/issue-<number>`, runs all checks and opens a pull request in plain words.
-4. CI runs on that branch, including the safety guard. You read the pull request and merge it, or
+5. CI runs on that branch, including the safety guard. You read the pull request and merge it, or
    close it. The AI never merges.
 
 ## Limits and known risks
 
+- Every branch the AI pushes also gets a Vercel preview. Keep the Supabase service-role key out of
+  Preview environment variables (Production only), so code on an AI branch can never reach it.
 - Each AI run stops after 30 minutes or 60 steps. One run per ticket at a time.
 - The form allows 5 reports per person per hour and 60 in total per hour.
 - Off-limits for AI fixes (the guard fails the check): payments and money, login and sign-up,

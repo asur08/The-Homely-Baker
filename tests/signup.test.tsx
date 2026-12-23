@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { handleSignup, handleSlugCheck, SignupConflict, type SignupDeps } from '@/lib/server/signup';
 import { buildShopFromSignup } from '@/lib/shop-builder';
 import { SignupWizard } from '@/components/signup/SignupWizard';
@@ -11,7 +11,10 @@ import { validSignup } from './fixtures/signup-input';
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: push, refresh: vi.fn() }) }));
 
+// Sign-up keeps answers in localStorage; start every test from an empty browser.
+beforeEach(() => window.localStorage.clear());
 afterEach(() => {
+  window.localStorage.clear();
   cleanup();
   push.mockReset();
   vi.unstubAllGlobals();
@@ -140,14 +143,19 @@ describe('SignupWizard', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Porcelain Bleu/ }));
     next();
 
-    expect(screen.getByText('₹650')).toBeTruthy();
-    expect(screen.getByText('Porcelain Bleu')).toBeTruthy();
+    const steps = within(screen.getByTestId('signup-steps'));
+    expect(steps.getByText('₹650')).toBeTruthy();
+    expect(steps.getByText('Porcelain Bleu')).toBeTruthy();
     const finish = screen.getByRole('button', { name: 'Finish' });
     await act(async () => {
       fireEvent.click(finish);
       fireEvent.click(finish);
     });
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/s/amma-cakes/kitchen?welcome=1'));
+    // The shop is made: the celebration shows the link and the way into the kitchen.
+    await waitFor(() => expect(screen.getByText('Your shop is live!')).toBeTruthy());
+    expect(screen.getByRole('link', { name: 'Go to my kitchen' }).getAttribute('href')).toBe('/s/amma-cakes/kitchen?welcome=1');
+    expect(screen.getByRole('link', { name: /open my shop/i }).getAttribute('href')).toBe('/s/amma-cakes');
+    expect(screen.getByRole('link', { name: /share on whatsapp/i }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\?text=.*amma-cakes/);
     const posts = fetchMock.mock.calls.filter(([url]) => url === '/api/signup');
     expect(posts).toHaveLength(1);
     const body = JSON.parse(String(posts[0][1]?.body));
@@ -239,7 +247,7 @@ describe('SignupWizard', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
     });
-    await waitFor(() => expect(push).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByText('Your shop is live!')).toBeTruthy());
     const post = fetchMock.mock.calls.find(([url]) => url === '/api/signup');
     const body = JSON.parse(String(post?.[1]?.body));
     expect(body).toMatchObject({
