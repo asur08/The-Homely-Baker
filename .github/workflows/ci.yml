@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # Branches are checked by their pull request; a push to another branch would run the same
+  # checks a second time and use up GitHub Actions minutes for nothing.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   # The AI bug investigator starts CI on its fix branches this way (see ai-bug-investigator.yml).
   workflow_dispatch:

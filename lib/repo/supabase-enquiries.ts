@@ -12,7 +12,7 @@ import {
   type EnquiryRow,
 } from '@/lib/repo/supabase-mappers';
 import { postToApi } from '@/lib/repo/supabase-orders';
-import { unwrap, type LiveContext } from '@/lib/repo/supabase-shop';
+import { unwrap, unwrapAll, type LiveContext } from '@/lib/repo/supabase-shop';
 import type { OrderRepository } from '@/lib/repo/types';
 import type { Enquiry, Order } from '@/lib/types';
 import { newUuid } from '@/lib/uuid';
@@ -81,11 +81,16 @@ export function createEnquiryMethods({ client, lookup, notify }: LiveContext): E
   return {
     async listEnquiries(slug) {
       const shopId = await lookup.id(slug);
-      const rows = unwrap(
-        'listEnquiries',
-        await client.from('enquiries').select('*').eq('shop_id', shopId).order('created_at', { ascending: false }),
+      const rows = await unwrapAll('listEnquiries', (from, to) =>
+        client
+          .from('enquiries')
+          .select('*')
+          .eq('shop_id', shopId)
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(from, to),
       );
-      return ((rows ?? []) as EnquiryRow[]).map((row) => enquiryFromRow(row, slug));
+      return (rows as EnquiryRow[]).map((row) => enquiryFromRow(row, slug));
     },
 
     async createEnquiry(slug, input) {

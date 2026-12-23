@@ -65,6 +65,8 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
   const [liveCopy, setLiveCopy] = useState(copy);
   const [dayFilter, setDayFilter] = useState<DayFilter>('all');
   const [loaded, setLoaded] = useState(false);
+  /** The last load failed (weak signal, database hiccup): say so instead of showing an empty board. */
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const book = useBusinessBook(shop.slug);
   // Not live until the FSSAI number is checked: a banner says what is left, the Share tab waits.
@@ -84,13 +86,22 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
 
   const refresh = useCallback(async () => {
     const repo = getOrderRepository();
-    const [nextOrders, nextEnquiries, nextOffers, nextFeedback, settings] = await Promise.all([
-      repo.listOrders(shop.slug),
-      repo.listEnquiries(shop.slug),
-      repo.listOffers(shop.slug),
-      repo.listFeedback(shop.slug),
-      repo.getSettings(shop.slug),
-    ]);
+    let loadedLists;
+    try {
+      loadedLists = await Promise.all([
+        repo.listOrders(shop.slug),
+        repo.listEnquiries(shop.slug),
+        repo.listOffers(shop.slug),
+        repo.listFeedback(shop.slug),
+        repo.getSettings(shop.slug),
+      ]);
+    } catch (err) {
+      console.error('[kitchen] could not load orders', err);
+      setLoadFailed(true);
+      return;
+    }
+    const [nextOrders, nextEnquiries, nextOffers, nextFeedback, settings] = loadedLists;
+    setLoadFailed(false);
     setOrders(nextOrders);
     setEnquiries(nextEnquiries);
     setOffers(nextOffers);
@@ -283,6 +294,22 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
         <main className="mx-auto max-w-5xl space-y-5 px-4 pt-3 lg:px-10 lg:pt-8">
           {goLive.loaded && goLive.state.live && banner}
           <GoLiveBanner view={goLive} onOpenFssai={openFssai} />
+          {loadFailed && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-cream px-4 py-3 print:hidden"
+            >
+              <p className="text-sm font-semibold text-ink">
+                {loaded
+                  ? "We couldn't refresh your orders, so this list may be out of date."
+                  : "We couldn't load your orders. Your orders are safe."}{' '}
+                <span className="font-normal text-ink/80">Check your internet and try again.</span>
+              </p>
+              <button type="button" onClick={() => void refresh()} className="k-btn-quiet min-h-11 px-4 text-sm">
+                Try again
+              </button>
+            </div>
+          )}
           <SafetyNotice slug={liveShop.slug} />
           <div className="lg:hidden print:hidden">
             <KitchenGroupTabs tabs={tabs} tab={tab} onSelect={setTab} />

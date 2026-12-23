@@ -69,7 +69,11 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             if (fb !== null) feedbackLoadedRef.current = true;
           }
         })
-        .catch(() => active && setOrder(null));
+        // A failed re-check (weak signal) keeps the order already on screen; only a first load
+        // that fails shows "not found".
+        .catch(() => {
+          if (active) setOrder((current) => (current === undefined ? null : current));
+        });
     };
     syncRef.current = sync;
     sync();
