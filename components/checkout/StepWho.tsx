@@ -129,7 +129,7 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
           className={`${FIELD} py-2.5 ${border(errors.whatsapp)}`}
         />
         <p className="text-[11px] text-ink/75">
-          We send order confirmation and UPI details on WhatsApp — no account needed.
+          The baker confirms your order and sends the UPI payment link on this WhatsApp number. No account needed.
         </p>
         {errors.whatsapp && (
           <p id="checkout-whatsapp-error" className="text-xs font-medium text-accent-ink">

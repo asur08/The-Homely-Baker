@@ -1,7 +1,10 @@
 'use client';
 
+import { useId } from 'react';
 import { rupeesToPaise } from '@/lib/money-input';
 import type { SimpleProductInput } from '@/lib/schemas';
+import { DietMark } from '@/components/ui/DietMark';
+import { dietMark } from '@/lib/diet';
 
 export interface ProductDraft {
   name: string;
@@ -24,7 +27,8 @@ export const emptyProductDraft = (): ProductDraft => ({
   shape: 'round',
   bg: '#F4DCE2',
   eggless: false,
-  veg: false,
+  // Most home bakes have no meat or fish, so an item starts without it; egg is asked plainly.
+  veg: true,
   orderStyle: 'simple',
   allowInBox: false,
 });
@@ -64,6 +68,7 @@ const label = 'block space-y-1 text-sm font-medium';
 
 /** The fields for one simple menu item; used at sign-up and in the kitchen Menu tab. */
 export function SimpleProductFields({ value, onChange, categories, limited = false }: SimpleProductFieldsProps) {
+  const id = useId();
   const set = <K extends keyof ProductDraft>(key: K, v: ProductDraft[K]) => onChange({ ...value, [key]: v });
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -115,24 +120,43 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
             <span>Picture colour</span>
             <input type="color" className="h-11 w-full rounded-xl border border-ink/20" value={value.bg} onChange={(e) => set('bg', e.target.value)} />
           </label>
-          <div className="flex flex-wrap gap-5 text-sm sm:col-span-2">
-            <label className="inline-flex min-h-11 items-center gap-2">
-              <input type="checkbox" checked={value.eggless} onChange={(e) => set('eggless', e.target.checked)} />
-              Eggless
-            </label>
-            <label className="inline-flex min-h-11 items-center gap-2">
-              <input type="checkbox" checked={value.veg} onChange={(e) => set('veg', e.target.checked)} />
-              No meat or fish
-            </label>
-            {value.orderStyle === 'simple' && (
+          <fieldset className="space-y-1 text-sm">
+            <legend className="font-medium">Does it have egg?</legend>
+            <div className="flex gap-5">
               <label className="inline-flex min-h-11 items-center gap-2">
-                <input type="checkbox" checked={value.allowInBox} onChange={(e) => set('allowInBox', e.target.checked)} />
-                Allow in Build-Your-Own Box
+                <input type="radio" name={`${id}-egg`} checked={!value.eggless} onChange={() => set('eggless', false)} />
+                Yes, it has egg
               </label>
-            )}
-          </div>
-          <p className="text-sm text-steel sm:col-span-2">
-            Items with egg get the brown non-veg mark by law, even with no meat. Eggless items with no meat get the green mark.
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input type="radio" name={`${id}-egg`} checked={value.eggless} onChange={() => set('eggless', true)} />
+                No, eggless
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="space-y-1 text-sm">
+            <legend className="font-medium">Does it have meat or fish?</legend>
+            <div className="flex gap-5">
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input type="radio" name={`${id}-meat`} checked={!value.veg} onChange={() => set('veg', false)} />
+                Yes
+              </label>
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input type="radio" name={`${id}-meat`} checked={value.veg} onChange={() => set('veg', true)} />
+                No
+              </label>
+            </div>
+          </fieldset>
+          {value.orderStyle === 'simple' && (
+            <label className="inline-flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" checked={value.allowInBox} onChange={(e) => set('allowInBox', e.target.checked)} />
+              Allow in Build-Your-Own Box
+            </label>
+          )}
+          <p className="flex items-center gap-2 text-sm text-steel sm:col-span-2" data-testid="diet-preview">
+            <DietMark product={value} />
+            {dietMark(value) === 'veg'
+              ? 'Customers will see the green veg mark.'
+              : 'Customers will see the brown non-veg mark. By law, anything with egg gets it, even with no meat.'}
           </p>
         </>
       )}

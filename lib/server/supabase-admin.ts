@@ -14,6 +14,7 @@ import type { OrderDeps } from '@/lib/server/create-order';
 import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
 import { PHOTO_BUCKET } from '@/lib/photos';
 import { orderCopySenderFromEnv, sendOrderCopy } from '@/lib/server/order-copy';
+import { bakerEmailSenderFromEnv, emailBaker, newEnquiryEmail, newOrderEmail } from '@/lib/server/baker-email';
 import type { HitRateLimit } from '@/lib/server/rate-limit';
 import type { UploadDeps } from '@/lib/server/uploads';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
@@ -51,7 +52,21 @@ export function createAdminDeps(): OrderDeps &
   Omit<UploadDeps, 'isStaff'> & { hitRateLimit: HitRateLimit; pingDatabase(): Promise<void> } {
   const { db, url } = adminClient();
   const copySender = orderCopySenderFromEnv();
+  const emailSender = bakerEmailSenderFromEnv();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? '';
+
+  /** Confirmed email addresses of the shop's owners (the same people FSSAI reminders go to). */
+  async function ownerEmails(shopId: string): Promise<string[]> {
+    const { data, error } = await db.from('staff').select('user_id').eq('shop_id', shopId).eq('role', 'owner');
+    if (error) fail('listOwners', error);
+    const emails: string[] = [];
+    for (const { user_id } of (data ?? []) as { user_id: string }[]) {
+      const user = await db.auth.admin.getUserById(user_id);
+      const email = user.data.user?.email;
+      if (email && user.data.user?.email_confirmed_at) emails.push(email);
+    }
+    return emails;
+  }
 
   return {
     async getShop(slug) {
@@ -173,6 +188,20 @@ export function createAdminDeps(): OrderDeps &
     // Runs after the customer already has their answer, so a slow message service never slows checkout.
     sendOrderCopy: copySender
       ? (shop, order) => after(() => sendOrderCopy(copySender, shop.config, order, shop.products, siteUrl))
+      : undefined,
+
+    // Same idea for email: after the reply, so checkout never waits on the email service.
+    emailBakerOrder: emailSender
+      ? (shop, order) =>
+          after(() =>
+            emailBaker(emailSender, () => ownerEmails(shop.id), newOrderEmail(shop.config, order, shop.products, siteUrl), order.code),
+          )
+      : undefined,
+    emailBakerEnquiry: emailSender
+      ? (shop, enquiry) =>
+          after(() =>
+            emailBaker(emailSender, () => ownerEmails(shop.id), newEnquiryEmail(shop.config, enquiry, siteUrl), `enquiry ${enquiry.id}`),
+          )
       : undefined,
 
     supabaseUrl: url,

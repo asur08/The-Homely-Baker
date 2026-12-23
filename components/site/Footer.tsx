@@ -4,7 +4,7 @@ import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { formatTime12h } from '@/lib/format';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
-import { BRAND_NAME } from '@/lib/brand';
+import { BRAND_NAME, siteUrl } from '@/lib/brand';
 import { isLiveMode } from '@/lib/repo';
 import type { FssaiBadgeInfo } from '@/lib/fssai';
 import { FssaiBadge } from '@/components/site/FssaiBadge';
@@ -141,9 +141,10 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
               </Link>
             </li>
             <li>
-              <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
+              {/* A full address: on a personal link (amma.<root>) "/" would be the shop itself. */}
+              <a href={`${siteUrl()}/`} className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}
-              </Link>
+              </a>
             </li>
           </ul>
         </div>
