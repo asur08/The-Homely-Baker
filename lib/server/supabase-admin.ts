@@ -17,8 +17,6 @@ import { orderCopySenderFromEnv, sendOrderCopy } from '@/lib/server/order-copy';
 import type { HitRateLimit } from '@/lib/server/rate-limit';
 import type { UploadDeps } from '@/lib/server/uploads';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
-import { isCheckCurrent, type FssaiStatus } from '@/lib/fssai';
-import { toIstDateString } from '@/lib/lead-time';
 
 // SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
 // `server-only` makes the build fail if browser code ever imports this file.
@@ -75,16 +73,11 @@ export function createAdminDeps(): OrderDeps &
     },
 
     async isShopLive(shopId) {
-      // Read straight from fssai_checks (0013), the same rule as is_fssai_verified (0015) and
-      // goLiveState: approved, and its valid-till date (if any) not passed in India. A database
-      // slip fails closed: no sale without a checked number.
-      const { data, error } = await db.from('fssai_checks').select('status, valid_till').eq('shop_id', shopId).maybeSingle();
+      // One rule for "may this shop sell?": the database's is_fssai_verified (0015), the same one
+      // the directory's tick uses (approved, valid-till not passed in India). Fails closed.
+      const { data, error } = await db.rpc('is_fssai_verified', { p_shop_id: shopId });
       if (error) fail('isShopLive', error);
-      if (!data) return false;
-      return isCheckCurrent(
-        { status: data.status as FssaiStatus, validTill: (data.valid_till as string | null) ?? undefined },
-        toIstDateString(new Date()),
-      );
+      return data === true;
     },
 
     async getSettings(shopId, slug) {
