@@ -39,8 +39,3 @@ export function isOwnPhotoUrl(url: string, supabaseUrl: string, shopId: string):
   if (!url.startsWith(prefix)) return false;
   return FILE_PATTERN.test(url.slice(prefix.length));
 }
-
-/** True for a value that is meant to be a photo (a link or an inline image). */
-export function looksLikePhoto(value: string): boolean {
-  return value.startsWith('data:image/') || /^https?:\/\//.test(value);
-}

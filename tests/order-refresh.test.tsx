@@ -63,6 +63,26 @@ describe('customer order page refresh', () => {
     expect(spy.mock.calls.length).toBe(first + 2);
   });
 
+  it('keeps showing the order when a re-check fails (weak signal)', async () => {
+    const order = await placeOrder();
+    render(<OrderStatusClient shop={config} products={products} code={order.code} accessToken={order.accessToken} />);
+    await screen.findByText(order.code);
+    await act(async () => undefined);
+    vi.spyOn(getOrderRepository(), 'getOrderByCode').mockRejectedValue(new Error('offline'));
+    await act(async () => {
+      vi.advanceTimersByTime(ORDER_REFRESH_MS);
+    });
+    await act(async () => undefined);
+    expect(screen.queryByText(/not found/i)).toBeNull();
+    expect(screen.getByText(order.code)).toBeTruthy();
+  });
+
+  it('says "not found" when the very first load fails', async () => {
+    vi.spyOn(getOrderRepository(), 'getOrderByCode').mockRejectedValue(new Error('offline'));
+    render(<OrderStatusClient shop={config} products={products} code="ED-ZZZZ" accessToken="x" />);
+    expect(await screen.findByText(/not found/i)).toBeTruthy();
+  });
+
   it('stops refreshing once the order is handed over', async () => {
     const order = await placeOrder();
     await getOrderRepository().updateOrderStatus('eroor-demo', order.id, 'handed');
