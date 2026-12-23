@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// Group A of the improvement plan (Dec 23): baker emails, honest checkout wording, veg default, region, error pages.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
