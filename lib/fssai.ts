@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { addDaysToDateString } from '@/lib/lead-time';
+import type { FssaiRecord } from '@/lib/fssai-match';
 
 // FSSAI number checks, step 1: the baker sends their number and certificate, the platform team
 // checks the number by hand on FSSAI's own lookup and records the name and valid-till date. The
@@ -24,7 +25,17 @@ export const CERTIFICATE_MAX_BYTES = 5 * 1024 * 1024;
 /** Email reminders before the valid-till date, in days. */
 export const REMINDER_DAYS = [60, 30, 7] as const;
 
-export type FssaiStatus = 'pending' | 'approved' | 'rejected';
+/**
+ * pending = waiting for the admin; checking = waiting for the automatic check service to answer;
+ * approved = matched (by the service or the admin); rejected = sent back to the baker.
+ */
+export type FssaiStatus = 'pending' | 'checking' | 'approved' | 'rejected';
+
+/** Who approved a number: the admin by hand, or the automatic check. */
+export type FssaiCheckSource = 'manual' | 'auto';
+
+/** What the automatic check found last time it ran. */
+export type FssaiAutoOutcome = 'match' | 'mismatch' | 'not_found' | 'error';
 
 /** The baker's own view of their check (never includes the file's storage path). */
 export interface FssaiCheck {
@@ -36,13 +47,17 @@ export interface FssaiCheck {
   checkedAt?: string;
   rejectReason?: string;
   submittedAt: string;
+  /** Kitchen PIN code the baker typed with the number (shown to the admin beside the record). */
+  pinCode?: string;
+  source?: FssaiCheckSource;
 }
 
 /** What the public shop page shows: only number, name and dates. */
 export interface FssaiBadgeInfo {
   fssaiNumber: string;
   nameOnRecord: string;
-  validTill: string;
+  /** Missing for registrations that never end (issued from April 2026) or when the record gives no date. */
+  validTill?: string;
   checkedAt: string;
 }
 
@@ -51,6 +66,12 @@ export interface FssaiAdminRow extends FssaiCheck {
   shopId: string;
   shopSlug: string;
   shopName: string;
+  /** Why the automatic check sent this to the admin. */
+  reviewReason?: string;
+  autoOutcome?: FssaiAutoOutcome;
+  /** What the check service returned, shown beside the shop's details. */
+  autoRecord?: FssaiRecord;
+  autoProvider?: string;
 }
 
 const FSSAI_NUMBER_RE = /^[12]\d{13}$/;
@@ -88,6 +109,19 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** True when an approved check still counts on `today` (IST `YYYY-MM-DD`): valid through the end of its date. */
 export function isBadgeCurrent(validTill: string | undefined, today: string): boolean {
   return Boolean(validTill && ISO_DATE.test(validTill) && validTill >= today);
+}
+
+/** True when this check shows the badge today: approved, and its date (if it has one) not passed. */
+export function isCheckCurrent(check: Pick<FssaiCheck, 'status' | 'validTill'>, today: string): boolean {
+  if (check.status !== 'approved') return false;
+  return check.validTill ? isBadgeCurrent(check.validTill, today) : true;
+}
+
+/** null when the PIN code is empty or 6 digits (Indian PINs never start with 0). */
+export function pinCodeError(raw: string): string | null {
+  const v = raw.replace(/\s/g, '');
+  if (v === '') return null;
+  return /^[1-9]\d{5}$/.test(v) ? null : 'A PIN code has 6 digits.';
 }
 
 /**
@@ -153,7 +187,13 @@ export function formatDayMonthYear(value: string): string {
 
 /** The badge line, e.g. "FSSAI number checked · Valid till Mar 2028 · Checked 16 Dec 2026". */
 export function badgeLine(badge: FssaiBadgeInfo): string {
-  return `FSSAI number checked · Valid till ${formatMonthYear(badge.validTill)} · Checked ${formatDayMonthYear(badge.checkedAt)}`;
+  const till = badge.validTill ? ` · Valid till ${formatMonthYear(badge.validTill)}` : '';
+  return `FSSAI number checked${till} · Checked ${formatDayMonthYear(badge.checkedAt)}`;
+}
+
+/** The badge's headline: with its valid-till month when it has one. */
+export function badgeHeadline(badge: Pick<FssaiBadgeInfo, 'validTill'>): string {
+  return badge.validTill ? `FSSAI number checked · Valid till ${formatMonthYear(badge.validTill)}` : 'FSSAI number checked';
 }
 
 /** The file name a certificate is stored under: shops/<shop id>/<random>.<ext>. */

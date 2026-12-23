@@ -27,37 +27,60 @@ beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
 describe("FSSAI in practice mode, from kitchen to shop page", () => {
-  it("the baker sends, the admin approves, and the shop page shows the badge", async () => {
+  const send = async (number: string, tick = true) => {
+    fireEvent.change(await screen.findByLabelText("FSSAI number (14 digits)"), {
+      target: { value: number },
+    });
+    if (tick) fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Send for checking" }));
+  };
+
+  it("checks a matching number at once and shows the badge, with no certificate", async () => {
     const shop = { ...config, fssai: "" };
     render(<FssaiCard shop={shop} />);
-    const numberBox = await screen.findByLabelText("FSSAI number (14 digits)");
+    await screen.findByLabelText("FSSAI number (14 digits)");
     fireEvent.click(screen.getByRole("button", { name: "Send for checking" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/14 digits/);
 
-    fireEvent.change(numberBox, { target: { value: "2 1326 0000 00001" } });
-    const file = new File(["%PDF-1.4"], "cert.pdf", {
-      type: "application/pdf",
-    });
-    fireEvent.change(screen.getByLabelText(/Certificate/), {
-      target: { files: [file] },
-    });
+    await send("2 1326 0000 00001", false);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/tick the box/);
+    fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Send for checking" }));
     expect((await screen.findByTestId("fssai-status")).textContent).toMatch(
-      /Sent for checking/,
+      /Checked automatically/,
     );
     cleanup();
 
+    render(<DemoFssaiBadge slug={shop.slug} />);
+    const badge = await screen.findByTestId("fssai-badge");
+    expect(badge.textContent).toMatch("FSSAI number checked");
+    expect(badge.textContent).not.toMatch(/Valid till/);
+    expect(badge.textContent).toMatch(shop.name);
+  });
+
+  it("sends a number in another name to the admin, who sees why and approves", async () => {
+    const shop = { ...config, fssai: "" };
+    render(<FssaiCard shop={shop} />);
+    await send("21326000002222");
+    const status = await screen.findByTestId("fssai-status");
+    expect(status.textContent).toMatch(/check it by hand/);
+    expect(status.textContent).not.toMatch(/Someone Else/);
+    cleanup();
+
     render(<FssaiAdminView initialRows={null} />);
-    expect(await screen.findByText(NUMBER, { exact: false })).toBeTruthy();
+    expect(await screen.findByText("21326000002222", { exact: false })).toBeTruthy();
+    const result = screen.getByTestId("fssai-auto-result");
+    expect(result.textContent).toMatch(/found a difference/);
+    expect(result.textContent).toMatch(/Practice Someone Else/);
     fireEvent.change(screen.getByLabelText("Name on the FSSAI record"), {
       target: { value: "Asha" },
     });
-    fireEvent.change(screen.getByLabelText("Valid till"), {
+    fireEvent.change(screen.getByLabelText("Valid till (empty if none)"), {
       target: { value: VALID_TILL },
     });
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
     expect(
-      await screen.findByText(`Asha · valid till Mar ${NEXT_YEAR}`),
+      await screen.findByText(/Asha · valid till Mar \d{4} · approved by hand/),
     ).toBeTruthy();
     cleanup();
 

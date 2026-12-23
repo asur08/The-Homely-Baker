@@ -5,20 +5,30 @@ import {
   certificatePath,
   FssaiNumberSchema,
   isCertificatePathOf,
+  pinCodeError,
   validTillError,
   type CertificateType,
   type FssaiAdminRow,
+  type FssaiAutoOutcome,
   type FssaiCheck,
 } from '@/lib/fssai';
+import type { FssaiRecord } from '@/lib/fssai-match';
+import { isAutoCheckDue, RECHECK_DAYS, runAutoCheck, type AutoCheckDeps } from '@/lib/server/fssai-auto';
 import { toIstDateString } from '@/lib/lead-time';
 import { parseInput, unknownShop, type HandlerResult } from '@/lib/server/handler-utils';
 
-/** A stored check, as the server sees it (with the private file's path). */
+/** A stored check, as the server sees it (with the private file's path and the automatic check's state). */
 export interface StoredFssaiCheck extends FssaiCheck {
   certificatePath?: string;
+  reviewReason?: string;
+  autoOutcome?: FssaiAutoOutcome;
+  autoRecord?: FssaiRecord;
+  autoProvider?: string;
+  autoAttempts?: number;
+  nextCheckAt?: string;
 }
 
-export interface FssaiBakerDeps {
+export interface FssaiBakerDeps extends AutoCheckDeps {
   /** shops.id for this slug (active or not), or null. */
   getShopId(slug: string): Promise<string | null>;
   /** True when the signed-in user works at this shop. */
@@ -27,11 +37,20 @@ export interface FssaiBakerDeps {
   /** A one-time link to upload one file to the private certificates bucket. */
   createCertificateUpload(path: string): Promise<{ uploadUrl: string }>;
   certificateExists(path: string): Promise<boolean>;
-  /** Saves the number and file as a new check waiting for review (clears any earlier result). */
-  saveSubmission(shopId: string, input: { fssaiNumber: string; certificatePath: string; submittedAt: string }): Promise<void>;
+  /** Saves the number (and file, if any) as a new check (clears any earlier result). */
+  saveSubmission(
+    shopId: string,
+    input: {
+      fssaiNumber: string;
+      certificatePath: string | null;
+      pinCode: string | null;
+      consentAt: string;
+      submittedAt: string;
+      status: 'pending' | 'checking';
+    },
+  ): Promise<void>;
   /** Best effort: removes a certificate that a newer one replaced. */
   removeCertificate(path: string): Promise<void>;
-  now(): Date;
 }
 
 const forbidden = (): HandlerResult => ({
@@ -39,11 +58,19 @@ const forbidden = (): HandlerResult => ({
   body: { code: 'forbidden', message: 'Only the shop can manage its FSSAI details.' },
 });
 
-/** The baker's view: never the storage path. */
+/** The baker's view: never the storage path, nor what the admin sees about the automatic check. */
 export function publicCheck(stored: StoredFssaiCheck | null): FssaiCheck | null {
   if (!stored) return null;
-  const view: StoredFssaiCheck = { ...stored };
-  delete view.certificatePath;
+  const {
+    certificatePath: _path,
+    reviewReason: _reason,
+    autoOutcome: _outcome,
+    autoRecord: _record,
+    autoProvider: _provider,
+    autoAttempts: _attempts,
+    nextCheckAt: _next,
+    ...view
+  } = stored;
   return view;
 }
 
@@ -54,11 +81,16 @@ async function staffShopId(deps: FssaiBakerDeps, slug: string): Promise<string |
   return shopId;
 }
 
-/** GET: the shop's own check (staff only). */
+/** GET: the shop's own check (staff only). A check still waiting on the service is retried when due. */
 export async function handleFssaiStatus(deps: FssaiBakerDeps, slug: string): Promise<HandlerResult> {
   const shopId = await staffShopId(deps, slug);
   if (typeof shopId !== 'string') return shopId;
-  return { status: 200, body: { check: publicCheck(await deps.getCheck(shopId)) } };
+  let check = await deps.getCheck(shopId);
+  if (check?.status === 'checking' && isAutoCheckDue(check, deps.now())) {
+    await runAutoCheck(deps, shopId, check);
+    check = await deps.getCheck(shopId);
+  }
+  return { status: 200, body: { check: publicCheck(check) } };
 }
 
 const UploadSchema = z.object({
@@ -81,18 +113,28 @@ export async function handleFssaiUploadTicket(deps: FssaiBakerDeps, slug: string
 
 const SubmitSchema = z.object({
   fssaiNumber: FssaiNumberSchema,
-  certificatePath: z.string().min(1).max(200),
+  /** Optional since the automatic check: extra proof for the admin. */
+  certificatePath: z.string().min(1).max(200).optional(),
+  pinCode: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || pinCodeError(v) === null, { message: 'A PIN code has 6 digits.' }),
+  consent: z.literal(true, { error: 'Please tick the box so we can check your number on FSSAI’s record.' }),
 });
 
-/** POST: send the number and the uploaded certificate for checking (staff only). */
+/**
+ * POST: send the number (and certificate, if any) for checking (staff only). With a check
+ * service set up, the number is looked up at once and a match is approved on the spot.
+ */
 export async function handleFssaiSubmit(deps: FssaiBakerDeps, slug: string, body: unknown): Promise<HandlerResult> {
   const parsed = parseInput(SubmitSchema, body);
   if (!parsed.ok) return parsed.result;
   const shopId = await staffShopId(deps, slug);
   if (typeof shopId !== 'string') return shopId;
 
-  const { fssaiNumber, certificatePath: path } = parsed.data;
-  if (!isCertificatePathOf(shopId, path) || !(await deps.certificateExists(path))) {
+  const { fssaiNumber, certificatePath: newPath } = parsed.data;
+  if (newPath && (!isCertificatePathOf(shopId, newPath) || !(await deps.certificateExists(newPath)))) {
     return {
       status: 422,
       body: { code: 'certificate_missing', message: 'We could not find the uploaded certificate. Please add it again.' },
@@ -100,13 +142,26 @@ export async function handleFssaiSubmit(deps: FssaiBakerDeps, slug: string, body
   }
 
   const before = await deps.getCheck(shopId);
-  const submittedAt = deps.now().toISOString();
-  await deps.saveSubmission(shopId, { fssaiNumber, certificatePath: path, submittedAt });
-  if (before?.certificatePath && before.certificatePath !== path) {
+  const now = deps.now().toISOString();
+  const path = newPath ?? before?.certificatePath ?? null;
+  await deps.saveSubmission(shopId, {
+    fssaiNumber,
+    certificatePath: path,
+    pinCode: parsed.data.pinCode ? parsed.data.pinCode.replace(/\s/g, '') : null,
+    consentAt: now,
+    submittedAt: now,
+    status: deps.verifier ? 'checking' : 'pending',
+  });
+  if (before?.certificatePath && path !== before.certificatePath) {
     await deps.removeCertificate(before.certificatePath).catch(() => undefined);
   }
-  const check: FssaiCheck = { fssaiNumber, status: 'pending', hasCertificate: true, submittedAt };
-  return { status: 200, body: { check } };
+
+  let check = await deps.getCheck(shopId);
+  if (check && deps.verifier) {
+    await runAutoCheck(deps, shopId, check);
+    check = await deps.getCheck(shopId);
+  }
+  return { status: 200, body: { check: publicCheck(check) } };
 }
 
 // ---------------------------------------------------------------------------
@@ -118,7 +173,14 @@ export interface FssaiAdminDeps {
   getCheck(shopId: string): Promise<StoredFssaiCheck | null>;
   approve(
     shopId: string,
-    input: { nameOnRecord: string; validTill: string; checkedAt: string; checkedBy: string; resetReminders: boolean },
+    input: {
+      nameOnRecord: string;
+      validTill: string | null;
+      checkedAt: string;
+      checkedBy: string;
+      resetReminders: boolean;
+      nextCheckAt: string;
+    },
   ): Promise<void>;
   reject(shopId: string, input: { reason: string; checkedAt: string; checkedBy: string }): Promise<void>;
   /** A short-lived link to view a private certificate. */
@@ -160,14 +222,17 @@ export async function handleFssaiDecision(
     return { status: 200, body: { ok: true } };
   }
 
-  const dateError = validTillError(parsed.data.validTill, toIstDateString(now));
+  // Registrations issued from April 2026 never end, so the date may be left empty.
+  const validTill = parsed.data.validTill || null;
+  const dateError = validTill ? validTillError(validTill, toIstDateString(now)) : null;
   if (dateError) return { status: 400, body: { code: 'bad_request', message: dateError } };
   await deps.approve(shopId, {
     nameOnRecord: parsed.data.nameOnRecord,
-    validTill: parsed.data.validTill,
+    validTill,
     checkedAt,
     checkedBy: adminUserId,
-    resetReminders: current.validTill !== parsed.data.validTill,
+    resetReminders: (current.validTill ?? null) !== validTill,
+    nextCheckAt: new Date(now.getTime() + RECHECK_DAYS * 86_400_000).toISOString(),
   });
   return { status: 200, body: { ok: true } };
 }

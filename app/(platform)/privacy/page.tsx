@@ -16,6 +16,11 @@ const SECTIONS: LegalSection[] = [
           photos you add.
         </li>
         <li>
+          For bakers who tick the box to agree: what FSSAI&apos;s public record says about your FSSAI number (name,
+          address, status and dates). We get it from a verification service that looks the number up, and check it
+          again every few months while your shop is open.
+        </li>
+        <li>
           A scrambled (one-way hashed) version of your internet address for a short time, only to stop fake-order
           floods. We never store the address itself.
         </li>
