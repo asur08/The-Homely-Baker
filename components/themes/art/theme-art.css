@@ -188,6 +188,11 @@
 
 /* ---------------- Particles ---------------- */
 .art-particles { position: absolute; inset: 0; }
+/* Keep drifting petals and sprinkles faint over the words (left side), full strength in the margin. */
+.art-stage:is([data-art-variant='hero'], [data-art-variant='band']) .art-particles {
+  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) 0%, rgb(0 0 0 / 0.12) 55%, #000 85%);
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) 0%, rgb(0 0 0 / 0.12) 55%, #000 85%);
+}
 .ap {
   position: absolute;
   left: var(--x);

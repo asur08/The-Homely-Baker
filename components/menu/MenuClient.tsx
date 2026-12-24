@@ -37,6 +37,11 @@ export interface MenuClientProps {
   soldOutProductIdsByDay?: Record<string, string[]>;
   /** Light order page: no GSAP motion (cheap phones). */
   lite?: boolean;
+  /**
+   * Leave out the "Menu & pre-order" title block, for pages that already open with the shop's own
+   * title (the light home page), so the first item sits higher on a phone.
+   */
+  hidePageHeading?: boolean;
 }
 
 /**
@@ -53,6 +58,7 @@ export function MenuClient({
   initialProduct,
   soldOutProductIdsByDay,
   lite = false,
+  hidePageHeading = false,
 }: MenuClientProps) {
   const noMotion = () => lite || prefersReducedMotion();
   const flipModuleRef = useRef<typeof import("@/lib/anim/gsap") | null>(null);
@@ -400,17 +406,21 @@ export function MenuClient({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-6 lg:py-10 lg:pb-12">
-      <div className="relative mb-6 space-y-2 pr-24 sm:pr-48">
-        <ArtStage variant="corner" />
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          Menu &amp; pre-order
-        </h1>
-        <p className="text-sm text-ink/75">
-          {hasBoxEligible
-            ? "Tap any bake to add it to your basket, or build a custom box."
-            : "Tap a cake or bake to add it to your basket."}
-        </p>
-      </div>
+      {hidePageHeading ? (
+        <h2 className="sr-only">Menu &amp; pre-order</h2>
+      ) : (
+        <div className="relative mb-6 space-y-2 pr-24 sm:pr-48">
+          <ArtStage variant="corner" />
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Menu &amp; pre-order
+          </h1>
+          <p className="text-sm text-ink/75">
+            {hasBoxEligible
+              ? "Tap any bake to add it to your basket, or build a custom box."
+              : "Tap a cake or bake to add it to your basket."}
+          </p>
+        </div>
+      )}
 
       <MenuFilters
         categories={shop.categories}

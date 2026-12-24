@@ -579,8 +579,9 @@ body {
   0% { stroke-dashoffset: 460; }
   45%, 100% { stroke-dashoffset: 0; }
 }
+/* Starts from mostly visible, so words and buttons can be read and tapped while it settles. */
 @keyframes bk-in {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0.6; transform: translateY(12px); }
 }
 @keyframes bk-wiggle {
   0%, 100% { transform: rotate(-4deg); }
@@ -599,7 +600,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   [data-landing] .bk-in {
-    animation: bk-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: bk-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     animation-delay: var(--bk-delay, 0s);
   }
   [data-landing] .bk-sprinkle {

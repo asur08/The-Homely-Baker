@@ -86,7 +86,7 @@ describe('C4 and O2–O7: a simpler box', () => {
   it('keeps the header and the bottom bar counting the same thing', async () => {
     renderMenu();
     fireEvent.click(within(macaronCard()).getByRole('button', { name: 'Add to box' }));
-    await waitFor(() => expect(screen.getByLabelText('View basket (1 items)')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('View basket (1 item)')).toBeTruthy());
     const bar = screen.getByTestId('mobile-tray-bar');
     expect(bar.textContent).toMatch(/Box: 1 of 4/);
     expect(bar.textContent).toMatch(/₹130/);

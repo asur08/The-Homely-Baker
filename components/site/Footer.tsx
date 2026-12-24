@@ -152,7 +152,7 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
 
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-4 text-xs text-cream/70 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="font-semibold text-cream/90">{shop.fssai}</p>
+          {shop.fssai.trim() && <p className="font-semibold text-cream/90">FSSAI licence no. {shop.fssai}</p>}
           <p>{copy.footerNote}</p>
         </div>
       </div>

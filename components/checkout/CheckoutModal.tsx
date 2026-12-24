@@ -236,6 +236,7 @@ export function CheckoutModal({
           <StepWho
             shopName={shop.name}
             fulfilDate={effectiveHow.fulfilDate}
+            method={effectiveHow.method}
             values={who}
             onChange={(patch) => setWho((prev) => ({ ...prev, ...patch }))}
             onBack={() => setStep(1)}
