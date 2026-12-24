@@ -35,9 +35,7 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
         <div className="space-y-3 md:col-span-5">
           <p className="font-display text-xl font-bold text-cream">{shop.name}</p>
           <p className="max-w-sm text-sm leading-relaxed text-cream/75">{shop.tagline}</p>
-          <p className="text-xs font-medium text-cream/70">
-            UPI: <span className="font-semibold text-primary">{shop.upiId}</span>
-          </p>
+          {/* The UPI ID shows on the order page after an order, not to every visitor (plan F3). */}
           {fssaiBadge ? <FssaiBadge badge={fssaiBadge} /> : !isLiveMode() && <DemoFssaiBadge slug={shop.slug} />}
           {shop.googleRating && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-primary">
