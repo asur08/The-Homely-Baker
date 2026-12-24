@@ -40,8 +40,8 @@ describe('Terms and Privacy pages', () => {
     }
   });
 
-  it('are listed in the sitemap', () => {
-    const urls = sitemap().map((entry) => entry.url);
+  it('are listed in the sitemap', async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls.some((u) => u.endsWith('/terms'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/privacy'))).toBe(true);
   });

@@ -14,9 +14,19 @@ import { isLightPlan } from '@/lib/shop-plan';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { ArtDivider } from '@/components/themes/art/ArtDivider';
 import { ArtRibbon } from '@/components/themes/art/ArtRibbon';
+import { jsonLdText, shopJsonLd } from '@/lib/shop-structured-data';
+import { shopLink } from '@/lib/share-kit';
+import type { Metadata } from 'next';
 
 interface StorefrontPageProps {
   params: Promise<{ slug: string }>;
+}
+
+/** One address for Google on the shop's home page: its personal link (plan E2). */
+export async function generateMetadata({ params }: StorefrontPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const shop = await getCachedShop(slug);
+  return shop ? { alternates: { canonical: shopLink(shop.slug) } } : {};
 }
 
 /**
@@ -40,7 +50,12 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
   if (isLightPlan(shop)) {
     const today = toIstDateString(new Date());
     const soldOut = await repo.listSoldOut(slug, today, addDaysToDateString(today, shop.bookingWindowDays));
-    return <LiteHome shop={shop} copy={copy} products={activeProducts} soldOutProductIdsByDay={soldOut} />;
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(shopJsonLd(shop)) }} />
+        <LiteHome shop={shop} copy={copy} products={activeProducts} soldOutProductIdsByDay={soldOut} />
+      </>
+    );
   }
 
   const featured = activeProducts.filter((p) => p.featured);
@@ -77,6 +92,7 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
   const ribbonNames = (featured.length > 0 ? featured : activeProducts).map((p) => p.name);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(shopJsonLd(shop)) }} />
       {ordered.map((key, index) => {
         const prev = ordered[index - 1];
         return (
