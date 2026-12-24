@@ -78,6 +78,7 @@ const SECTIONS: LegalSection[] = [
           Birthday or anniversary reminders are only kept if you tick the box to agree, and you can ask the baker to
           stop them at any time.
         </p>
+        <p>Bakers can delete their shop and everything in it themselves, from Settings in their kitchen.</p>
       </>
     ),
   },
@@ -92,13 +93,37 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
+/**
+ * The named contact for privacy questions and complaints (plan F2), shown once both settings are
+ * filled in. The wording should be checked by an adviser before it goes live.
+ */
+function grievanceSection(env: Record<string, string | undefined> = process.env): LegalSection | null {
+  const name = env.NEXT_PUBLIC_GRIEVANCE_NAME?.trim();
+  const email = env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  if (!name || !email) return null;
+  return {
+    heading: 'Questions and complaints',
+    body: (
+      <p>
+        For a privacy question or a complaint about how your details are handled, write to our grievance officer,{' '}
+        {name}, at{' '}
+        <a href={`mailto:${email}`} className="font-semibold underline">
+          {email}
+        </a>
+        . We reply within 15 days.
+      </p>
+    ),
+  };
+}
+
 export default function PrivacyPage() {
+  const grievance = grievanceSection();
   return (
     <LegalPage
       title="Privacy policy"
       updated="10 December 2026"
       intro={<p>This page explains, in plain words, what {BRAND_NAME} keeps about you and why.</p>}
-      sections={SECTIONS}
+      sections={grievance ? [...SECTIONS, grievance] : SECTIONS}
     />
   );
 }

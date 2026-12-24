@@ -4,9 +4,7 @@ import { ArtStage } from '@/components/themes/art/ArtStage';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
-import { getOrderRepository } from "@/lib/repo";
-import { hasEgglessOption, isProductAllowedInBox } from "@/lib/pricing";
-import { dietMark } from "@/lib/diet";
+import { isProductAllowedInBox } from "@/lib/pricing";
 import {
   checkoutReadiness,
   getTrayApi,
@@ -17,12 +15,19 @@ import {
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
 import { BoxBuilderModal } from "@/components/menu/BoxBuilderModal";
-import { CheckoutModal } from "@/components/checkout/CheckoutModal";
+import dynamic from "next/dynamic";
+import { filterMenu, useMenuShopData } from "@/components/menu/useMenuShopData";
 import { MenuFilters } from "@/components/menu/MenuFilters";
 import { MenuProductGrid } from "@/components/menu/MenuProductGrid";
 import { MobileTrayBar } from "@/components/menu/MobileTrayBar";
 import { ProductSheet } from "@/components/menu/ProductSheet";
 import { TrayPanel } from "@/components/menu/TrayPanel";
+
+// The checkout (and the order checks it carries) loads only once a customer opens it, so the
+// shop page itself downloads less (improvement plan D2).
+const CheckoutModal = dynamic(() => import("@/components/checkout/CheckoutModal").then((m) => m.CheckoutModal), {
+  ssr: false,
+});
 
 export interface MenuClientProps {
   shop: ShopConfig;
@@ -37,6 +42,11 @@ export interface MenuClientProps {
   soldOutProductIdsByDay?: Record<string, string[]>;
   /** Light order page: no GSAP motion (cheap phones). */
   lite?: boolean;
+  /**
+   * Leave out the "Menu & pre-order" title block, for pages that already open with the shop's own
+   * title (the light home page), so the first item sits higher on a phone.
+   */
+  hidePageHeading?: boolean;
 }
 
 /**
@@ -53,6 +63,7 @@ export function MenuClient({
   initialProduct,
   soldOutProductIdsByDay,
   lite = false,
+  hidePageHeading = false,
 }: MenuClientProps) {
   const noMotion = () => lite || prefersReducedMotion();
   const flipModuleRef = useRef<typeof import("@/lib/anim/gsap") | null>(null);
@@ -71,7 +82,6 @@ export function MenuClient({
   }, [lite]);
   const tray = useTrayStore(shop.slug);
   const [mounted, setMounted] = useState(false);
-  const [takingOrders, setTakingOrders] = useState(true);
   const [activeCategory, setActiveCategory] = useState(() =>
     shop.categories.some((c) => c.id === initialCategory)
       ? initialCategory!
@@ -89,10 +99,9 @@ export function MenuClient({
     () => products.find((p) => p.id === initialProduct && p.orderStyle === "options" && p.active) ?? null,
   );
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  // Becomes true on the first tap of checkout and stays true, so the modal keeps its state.
+  const [checkoutUsed, setCheckoutUsed] = useState(false);
   const [inFlightSlots, setInFlightSlots] = useState<number[]>([]);
-  const [bestsellerIds, setBestsellerIds] = useState<Set<string>>(
-    () => new Set(),
-  );
 
   const defaultBox =
     shop.boxes.find((b) => b.id === initialBox) ?? shop.boxes[0];
@@ -116,37 +125,8 @@ export function MenuClient({
     () => Boolean(initialBox) && hasBoxEligible,
   );
 
-  useEffect(() => {
-    setMounted(true);
-    let active = true;
-    const repo = getOrderRepository();
-    const sync = () => {
-      repo
-        .getSettings(shop.slug)
-        .then((s) => active && setTakingOrders(s.takingOrders))
-        .catch(() => active && setTakingOrders(true));
-    };
-    sync();
-    const unsubscribe = repo.subscribe(shop.slug, sync);
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, [shop.slug]);
-
-  // The shop's top sellers get a "Bestseller" tag. Ids only: slow sellers are never shown.
-  useEffect(() => {
-    let active = true;
-    getOrderRepository()
-      .listBestsellers(shop.slug)
-      .then((ids) => active && setBestsellerIds(new Set(ids)))
-      .catch(() => {
-        // A missing tag is fine: the menu works without it.
-      });
-    return () => {
-      active = false;
-    };
-  }, [shop.slug]);
+  useEffect(() => setMounted(true), []);
+  const { takingOrders, bestsellerIds } = useMenuShopData(shop.slug);
 
   useEffect(() => {
     if (!mounted || !tray.openBox) return;
@@ -186,24 +166,12 @@ export function MenuClient({
   // Bestsellers first, so the menu opens on what people order most.
   const filteredProducts = useMemo(
     () =>
-      products.filter(
-        (p) =>
-          p.active &&
-          (activeCategory === "all" || p.category === activeCategory) &&
-          (activeOccasion === "all" || p.occasions.includes(activeOccasion)) &&
-          (!egglessOnly || p.eggless || hasEgglessOption(p)) &&
-          (!vegOnly || dietMark(p) === 'veg') &&
-          (!sameDayOnly || p.leadHours === 0),
-      ).sort((a, b) => Number(bestsellerIds.has(b.id)) - Number(bestsellerIds.has(a.id))),
-    [
-      bestsellerIds,
-      products,
-      activeCategory,
-      activeOccasion,
-      egglessOnly,
-      vegOnly,
-      sameDayOnly,
-    ],
+      filterMenu(
+        products,
+        { category: activeCategory, occasion: activeOccasion, egglessOnly, vegOnly, sameDayOnly },
+        bestsellerIds,
+      ),
+    [bestsellerIds, products, activeCategory, activeOccasion, egglessOnly, vegOnly, sameDayOnly],
   );
 
   const ensureBoxAndRun = (boxId: string, size: number, action: () => void) => {
@@ -394,23 +362,30 @@ export function MenuClient({
       setInFlightSlots([]);
       tray.clearTray();
     },
-    onCheckout: () => setCheckoutOpen(true),
+    onCheckout: () => {
+      setCheckoutUsed(true);
+      setCheckoutOpen(true);
+    },
     soldOutProductIdsByDay,
   };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-6 lg:py-10 lg:pb-12">
-      <div className="relative mb-6 space-y-2 pr-24 sm:pr-48">
-        <ArtStage variant="corner" />
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          Menu &amp; pre-order
-        </h1>
-        <p className="text-sm text-ink/75">
-          {hasBoxEligible
-            ? "Tap any bake to add it to your basket, or build a custom box."
-            : "Tap a cake or bake to add it to your basket."}
-        </p>
-      </div>
+      {hidePageHeading ? (
+        <h2 className="sr-only">Menu &amp; pre-order</h2>
+      ) : (
+        <div className="relative mb-6 space-y-2 pr-24 sm:pr-48">
+          <ArtStage variant="corner" />
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Menu &amp; pre-order
+          </h1>
+          <p className="text-sm text-ink/75">
+            {hasBoxEligible
+              ? "Tap any bake to add it to your basket, or build a custom box."
+              : "Tap a cake or bake to add it to your basket."}
+          </p>
+        </div>
+      )}
 
       <MenuFilters
         categories={shop.categories}
@@ -551,6 +526,7 @@ export function MenuClient({
         }}
       />
 
+      {checkoutUsed && (
       <CheckoutModal
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
@@ -561,6 +537,7 @@ export function MenuClient({
         onClearTray={tray.clearTray}
         soldOutProductIdsByDay={soldOutProductIdsByDay}
       />
+      )}
     </div>
   );
 }

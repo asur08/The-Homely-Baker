@@ -4,7 +4,7 @@ import { InstagramIcon } from '@/components/ui/BrandIcons';
 import { formatTime12h } from '@/lib/format';
 import { getInstagramUrl } from '@/lib/google-reviews';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
-import { BRAND_NAME } from '@/lib/brand';
+import { BRAND_NAME, siteUrl } from '@/lib/brand';
 import { isLiveMode } from '@/lib/repo';
 import type { FssaiBadgeInfo } from '@/lib/fssai';
 import { FssaiBadge } from '@/components/site/FssaiBadge';
@@ -35,9 +35,7 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
         <div className="space-y-3 md:col-span-5">
           <p className="font-display text-xl font-bold text-cream">{shop.name}</p>
           <p className="max-w-sm text-sm leading-relaxed text-cream/75">{shop.tagline}</p>
-          <p className="text-xs font-medium text-cream/70">
-            UPI: <span className="font-semibold text-primary">{shop.upiId}</span>
-          </p>
+          {/* The UPI ID shows on the order page after an order, not to every visitor (plan F3). */}
           {fssaiBadge ? <FssaiBadge badge={fssaiBadge} /> : !isLiveMode() && <DemoFssaiBadge slug={shop.slug} />}
           {shop.googleRating && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -141,9 +139,10 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
               </Link>
             </li>
             <li>
-              <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
+              {/* A full address: on a personal link (amma.<root>) "/" would be the shop itself. */}
+              <a href={`${siteUrl()}/`} className="inline-flex min-h-11 items-center hover:text-primary">
                 Made with {BRAND_NAME}
-              </Link>
+              </a>
             </li>
           </ul>
         </div>
@@ -151,7 +150,7 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
 
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-4 text-xs text-cream/70 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="font-semibold text-cream/90">{shop.fssai}</p>
+          {shop.fssai.trim() && <p className="font-semibold text-cream/90">FSSAI licence no. {shop.fssai}</p>}
           <p>{copy.footerNote}</p>
         </div>
       </div>

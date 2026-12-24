@@ -88,7 +88,7 @@ export function Header({ shop }: HeaderProps) {
         <div className="flex items-center gap-2">
           <TransitionLink
             href={`${base}/menu`}
-            aria-label={`View basket (${trayCount} items)`}
+            aria-label={`View basket (${trayCount} ${trayCount === 1 ? 'item' : 'items'})`}
             className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-button)] bg-ink px-3.5 py-2 text-xs font-semibold text-cream transition-opacity hover:opacity-90 sm:text-sm"
           >
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />

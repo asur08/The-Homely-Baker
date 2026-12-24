@@ -26,11 +26,14 @@ export async function generateMetadata({
   if (!shop) {
     return { title: 'Shop not found' };
   }
+  const title = `${shop.name} — ${shop.area}`;
   // A shop that is not live yet (FSSAI not checked) stays out of search results.
   const live = !isLiveMode() || (await getCachedFssaiBadge(slug)) !== null;
+  // Title and line for the preview card when the shop's link is shared (the picture is opengraph-image.tsx).
   return {
-    title: `${shop.name} — ${shop.area}`,
+    title,
     description: shop.tagline,
+    openGraph: { type: 'website', title, description: shop.tagline, siteName: shop.name },
     ...(live ? {} : { robots: { index: false, follow: false } }),
   };
 }

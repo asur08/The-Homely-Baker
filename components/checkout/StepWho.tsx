@@ -19,6 +19,8 @@ interface StepWhoProps {
   shopName: string;
   /** The day the order is for, suggested as the occasion's date. */
   fulfilDate?: string;
+  /** Pickup or delivery, so the note's hint fits (a gate code only matters for delivery). */
+  method?: 'pickup' | 'delivery';
   values: StepWhoValues;
   onChange: (patch: Partial<StepWhoValues>) => void;
   onBack: () => void;
@@ -45,7 +47,7 @@ const invalid = (id: string, error?: string) =>
 /**
  * Checkout Step 2: guest customer contact details validated via CheckoutInputSchema.
  */
-export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext }: StepWhoProps) {
+export function StepWho({ shopName, fulfilDate, method = 'pickup', values, onChange, onBack, onNext }: StepWhoProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -129,7 +131,7 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
           className={`${FIELD} py-2.5 ${border(errors.whatsapp)}`}
         />
         <p className="text-[11px] text-ink/75">
-          We send order confirmation and UPI details on WhatsApp — no account needed.
+          The baker confirms your order and sends the UPI payment link on this WhatsApp number. No account needed.
         </p>
         {errors.whatsapp && (
           <p id="checkout-whatsapp-error" className="text-xs font-medium text-accent-ink">
@@ -162,7 +164,7 @@ export function StepWho({ shopName, fulfilDate, values, onChange, onBack, onNext
           maxLength={300}
           value={values.note}
           onChange={(e) => onChange({ note: e.target.value })}
-          placeholder="Allergies, gate code, or gift ribbon note"
+          placeholder={method === 'delivery' ? 'Allergies, gate code, or gift ribbon note' : 'Allergies, or a gift ribbon note'}
           {...invalid('checkout-note', errors.note)}
           className={`${FIELD} py-2 ${border(errors.note)}`}
         />

@@ -46,6 +46,7 @@ All notable milestones for The Homely Baker are documented here.
 - The name and web address live in `lib/brand.ts` (placeholders `{PLATFORM}` and `{DOMAIN}` until final); every page reads them.
 - Unconfirmed prices and the Free order limit show as marked placeholders.
 - Real app screenshots in `public/landing/`, regenerated with `scripts/landing-shots.cjs`.
+  (Dec 24: the unused screenshots were removed to keep the site small; run the script again if they are needed.)
 - Fix: the cake message preview on the item sheet was hidden behind the cake photo.
 
 ## [Premium motion and tap effects] — 2026-12-11

@@ -54,7 +54,7 @@ describe('one place for the name and web address', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
     expect(siteUrl()).toBe('https://www.thehomelybaker.com');
     const { default: sitemap } = await import('@/app/sitemap');
-    expect(sitemap()[0].url).toBe('https://www.thehomelybaker.com/');
+    expect((await sitemap())[0].url).toBe('https://www.thehomelybaker.com/');
     const { default: robots } = await import('@/app/robots');
     expect(robots().sitemap).toBe('https://www.thehomelybaker.com/sitemap.xml');
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://preview.example/');

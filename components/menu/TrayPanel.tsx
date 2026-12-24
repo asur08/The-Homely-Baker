@@ -176,11 +176,14 @@ export function TrayContents({
           <span>Subtotal</span>
           <span className="tabular-nums">{formatInr(subtotalPaise)}</span>
         </div>
-        <p className="text-ink/70">
-          {subtotalPaise > 0 && subtotalPaise < shop.minDeliveryOrderPaise
-            ? `Add ${formatInr(shop.minDeliveryOrderPaise - subtotalPaise)} more for delivery (pickup has no minimum).`
-            : `Delivery min ${formatInr(shop.minDeliveryOrderPaise)} · Pickup has no minimum.`}
-        </p>
+        {/* Nothing to say when the shop only does pickup, or delivers with no minimum. */}
+        {shop.deliveryZones.length > 0 && shop.minDeliveryOrderPaise > 0 && (
+          <p className="text-ink/70">
+            {subtotalPaise > 0 && subtotalPaise < shop.minDeliveryOrderPaise
+              ? `Add ${formatInr(shop.minDeliveryOrderPaise - subtotalPaise)} more for delivery (pickup has no minimum).`
+              : `Delivery min ${formatInr(shop.minDeliveryOrderPaise)} · Pickup has no minimum.`}
+          </p>
+        )}
       </div>
 
       <div className="space-y-1.5">

@@ -34,6 +34,10 @@ export interface OrderDeps {
    * Optional: left out when no message service is set up. Must not throw or delay the order.
    */
   sendOrderCopy?(shop: ShopBundle, order: Order): void;
+  /** Emails the order to the shop's owners after the reply goes out (see baker-email.ts). Optional; must not throw. */
+  emailBakerOrder?(shop: ShopBundle, order: Order): void;
+  /** Phone alerts to the shop's staff after the reply goes out (see push.ts). Optional; must not throw. */
+  pushBakerOrder?(shop: ShopBundle, order: Order): void;
 }
 
 /** Retries after the first attempt when the generated code is already taken. */
@@ -95,6 +99,16 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
           deps.sendOrderCopy?.(shop, order);
         } catch (copyError) {
           console.error('[order-copy] could not schedule the copy', copyError);
+        }
+        try {
+          deps.emailBakerOrder?.(shop, order);
+        } catch (emailError) {
+          console.error('[baker-email] could not schedule the order email', emailError);
+        }
+        try {
+          deps.pushBakerOrder?.(shop, order);
+        } catch (pushError) {
+          console.error('[push] could not schedule the order alert', pushError);
         }
         return { status: 201, body: { order } };
       } catch (e) {

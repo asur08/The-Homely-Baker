@@ -5,11 +5,11 @@ import { autoUpdateColumns } from "@/lib/server/fssai-auto-supabase";
 import { checkFromRow } from "@/lib/server/fssai-rows";
 import { createTestDb, withRole } from "./db/pglite-harness";
 
-// Migration 0014: automatic FSSAI checks. Also writes every kind of automatic result with the
+// Migration 0017: automatic FSSAI checks. Also writes every kind of automatic result with the
 // adapter's own column mapping, so a mapping the database refuses fails here, not on the live site.
 const NUMBER = "21326000000001";
 
-describe("migration 0014: automatic FSSAI checks", () => {
+describe("migration 0017: automatic FSSAI checks", () => {
   let db: PGlite;
   let shop: string;
 

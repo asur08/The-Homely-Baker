@@ -16,6 +16,10 @@ export interface EnquiryDeps {
   now(): Date;
   /** True when the shop blocked this 10-digit number in its kitchen. Left out: nobody is blocked. */
   isBlockedPhone?(shopId: string, phone: string): Promise<boolean>;
+  /** Emails the enquiry to the shop's owners after the reply goes out (see baker-email.ts). Optional; must not throw. */
+  emailBakerEnquiry?(shop: ShopBundle, enquiry: Enquiry): void;
+  /** Phone alerts to the shop's staff after the reply goes out (see push.ts). Optional; must not throw. */
+  pushBakerEnquiry?(shop: ShopBundle, enquiry: Enquiry): void;
 }
 
 /** Creates a custom-cake enquiry. Status, quote fields, id and timestamps are set here. */
@@ -54,5 +58,15 @@ export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body:
     createdAt: now.toISOString(),
   };
   await deps.insertEnquiry(shop.id, enquiry);
+  try {
+    deps.emailBakerEnquiry?.(shop, enquiry);
+  } catch (emailError) {
+    console.error('[baker-email] could not schedule the enquiry email', emailError);
+  }
+  try {
+    deps.pushBakerEnquiry?.(shop, enquiry);
+  } catch (pushError) {
+    console.error('[push] could not schedule the enquiry alert', pushError);
+  }
   return { status: 201, body: { enquiry } };
 }

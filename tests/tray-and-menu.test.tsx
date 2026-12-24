@@ -252,7 +252,7 @@ describe("/menu page & 4 order styles UI", () => {
     fireEvent.click(within(simpleCard).getByRole("button", { name: "Add" }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText("View basket (1 items)")).toBeTruthy();
+      expect(screen.getByLabelText("View basket (1 item)")).toBeTruthy();
     });
 
     fireEvent.click(

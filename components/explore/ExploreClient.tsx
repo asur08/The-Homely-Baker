@@ -142,7 +142,25 @@ export function ExploreClient({
         )}
       </div>
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && shops.length === 0 ? (
+        <div className={`space-y-4 text-bk-ink ${warmCard}`}>
+          <div className="bk-soft flex items-center gap-3 font-bake text-2xl font-bold">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bk-butter" aria-hidden="true">
+              <Sparkles className="h-5 w-5 text-bk-terra" />
+            </span>
+            <span>The first home bakers are joining</span>
+          </div>
+          <p className="max-w-xl text-[16px] leading-[1.7] text-bk-cocoa">
+            Kitchens show here once their FSSAI number is checked. Bake from home? List your kitchen and be one of the
+            first ones customers find here.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link href="/signup" className="btn-main">
+              List your kitchen
+            </Link>
+          </div>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className={`space-y-4 text-bk-ink ${warmCard}`}>
           <div className="bk-soft flex items-center gap-3 font-bake text-2xl font-bold">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bk-butter" aria-hidden="true">

@@ -267,7 +267,7 @@ export function buildExploreMetadata(params: { area?: string; occasion?: string;
       ? CURATED_OCCASIONS.find((o) => o.id === params.occasion)?.label
       : null;
   const egglessPrefix = params.eggless === '1' || params.eggless === 'true' ? 'Eggless ' : '';
-  const subject = occasion ? `${egglessPrefix}${occasion} Cakes & Bakes` : `${egglessPrefix}Kochi Home Bakers`;
+  const subject = occasion ? `${egglessPrefix}${occasion} Cakes & Bakes` : `${egglessPrefix}Home Bakers`;
   const place = locality ? `in ${locality}, Kochi` : 'across Kochi';
 
   return {

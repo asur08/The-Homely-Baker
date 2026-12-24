@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["syd1"],
   "crons": [
-    { "path": "/api/cron/fssai-reminders", "schedule": "30 3 * * *" },
-    { "path": "/api/cron/fssai-checks", "schedule": "0 4 * * *" },
-    { "path": "/api/cron/photo-cleanup", "schedule": "0 22 * * *" }
+    {"path": "/api/cron/fssai-reminders", "schedule": "30 3 * * *"},
+    {"path": "/api/cron/photo-cleanup", "schedule": "0 22 * * *"},
+    {"path": "/api/cron/fssai-checks", "schedule": "0 4 * * *"}
   ]
 }

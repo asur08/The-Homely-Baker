@@ -22,7 +22,7 @@ export function LiteHome({ shop, copy, products, soldOutProductIdsByDay }: LiteH
         <p className="mt-1 text-sm text-ink/75">{shop.tagline}</p>
         <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/80">{copy.heroSubtitle}</p>
       </section>
-      <MenuClient shop={shop} products={products} lite soldOutProductIdsByDay={soldOutProductIdsByDay} />
+      <MenuClient shop={shop} products={products} lite hidePageHeading soldOutProductIdsByDay={soldOutProductIdsByDay} />
     </div>
   );
 }

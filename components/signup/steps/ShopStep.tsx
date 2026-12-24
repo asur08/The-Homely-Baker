@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { normalizeSlug, slugProblem, SLUG_PROBLEM_TEXT } from '@/lib/slug';
 import { fieldClass, hintClass, labelClass, type StepProps } from '@/components/signup/steps/ui';
+import { shopLink } from '@/lib/share-kit';
 
 const CHECK_DELAY_MS = 400;
 
@@ -60,13 +61,18 @@ export function ShopStep({ state, update, demo = false }: StepProps) {
           onChange={(e) => update({ slugEdited: true, ...linkPatch(state.slug, e.target.value) })}
         />
       </label>
+      {state.slug && !problem && (
+        <p className="text-sm font-semibold break-all" data-testid="full-shop-link">
+          {shopLink(state.slug).replace(/^https?:\/\//, '')}
+        </p>
+      )}
       <p className={hintClass} aria-live="polite">
         {problem
           ? SLUG_PROBLEM_TEXT[problem]
           : !state.slug
             ? 'Customers will open your shop at this link.'
             : state.slugStatus === 'free'
-              ? `/s/${state.slug} is free.`
+              ? 'This link is free.'
               : state.slugStatus === 'taken'
                 ? 'That link is taken. Try another.'
                 : state.slugStatus === 'error'

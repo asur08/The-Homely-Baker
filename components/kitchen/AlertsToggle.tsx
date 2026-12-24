@@ -3,22 +3,33 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import { getAudioContext } from '@/components/kitchen/useOrderAlerts';
+import { subscribePhone } from '@/lib/push-client';
 
 type AlertState = 'unsupported' | NotificationPermission;
 
 const readState = (): AlertState =>
   typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
 
-/** "Turn on order alerts": browsers need a tap before they allow notifications and sound. */
-export function AlertsToggle() {
+/**
+ * "Turn on order alerts": browsers need a tap before they allow notifications and sound. With a
+ * shop slug and push keys set, the phone is also saved so orders ring when the kitchen is closed.
+ */
+export function AlertsToggle({ slug }: { slug?: string }) {
   const [state, setState] = useState<AlertState>('default');
 
-  useEffect(() => setState(readState()), []);
+  useEffect(() => {
+    const now = readState();
+    setState(now);
+    // Re-save quietly on each visit, so a phone whose subscription changed keeps ringing.
+    if (now === 'granted' && slug) void subscribePhone(slug);
+  }, [slug]);
 
   const turnOn = async () => {
     void getAudioContext()?.resume();
     if (typeof Notification === 'undefined') return;
-    setState(await Notification.requestPermission());
+    const permission = await Notification.requestPermission();
+    setState(permission);
+    if (permission === 'granted' && slug) void subscribePhone(slug);
   };
 
   if (state === 'granted') {

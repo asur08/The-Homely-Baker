@@ -86,7 +86,7 @@ describe('C4 and O2–O7: a simpler box', () => {
   it('keeps the header and the bottom bar counting the same thing', async () => {
     renderMenu();
     fireEvent.click(within(macaronCard()).getByRole('button', { name: 'Add to box' }));
-    await waitFor(() => expect(screen.getByLabelText('View basket (1 items)')).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText('View basket (1 item)')).toBeTruthy());
     const bar = screen.getByTestId('mobile-tray-bar');
     expect(bar.textContent).toMatch(/Box: 1 of 4/);
     expect(bar.textContent).toMatch(/₹130/);
@@ -159,10 +159,10 @@ describe('O8: the bottom bar opens a basket review first', () => {
     renderMenu();
     const bar = await screen.findByTestId('mobile-tray-bar');
     fireEvent.click(within(bar).getByRole('button', { name: 'Check out' }));
-    const review = screen.getByRole('dialog', { name: 'Your basket' });
+    const review = await screen.findByRole('dialog', { name: 'Your basket' });
     expect(within(review).getByText(roll.name)).toBeTruthy();
     fireEvent.click(within(review).getByRole('button', { name: 'Continue' }));
-    expect(screen.getByRole('dialog', { name: /Pickup or delivery|How/i })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Pickup or delivery|How/i })).toBeTruthy();
   });
 });
 

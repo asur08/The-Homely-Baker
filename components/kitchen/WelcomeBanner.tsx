@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import { PartyPopper } from 'lucide-react';
 import { Floating } from '@/components/kitchen/KitchenDecor';
 import { Donut } from '@/components/landing/Bakes';
+import { shopLink } from '@/lib/share-kit';
 
 /** Shown once after sign-up: the shop link to share, with a copy button. */
 export function WelcomeBanner({ slug }: { slug: string }) {
   const [link, setLink] = useState(`/s/${slug}`);
   const [copied, setCopied] = useState(false);
-  useEffect(() => setLink(`${window.location.origin}/s/${slug}`), [slug]);
+  // The personal link (amma.<root>) when it is switched on, else <site>/s/<slug>.
+  useEffect(() => setLink(shopLink(slug)), [slug]);
 
   return (
     <div className="relative overflow-hidden rounded-[28px] bg-[#DFF0E7] p-5 pr-24 text-ink sm:p-6 sm:pr-32">

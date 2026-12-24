@@ -1,4 +1,4 @@
--- {PLATFORM} 0014: automatic FSSAI checks (step 2).
+-- {PLATFORM} 0017: automatic FSSAI checks (step 2).
 --
 --   * A check service looks the number up on FSSAI's record. A match (active, and the name fits)
 --     is approved on the spot (check_source 'auto'); anything else waits for the admin with
