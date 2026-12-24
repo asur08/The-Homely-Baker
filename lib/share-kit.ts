@@ -1,5 +1,6 @@
 import { buildGoogleReviewUrl } from '@/lib/google-reviews';
 import type { ShopConfig } from '@/lib/types';
+import { siteUrl } from '@/lib/brand';
 
 export interface LinkEnv {
   /** Where the platform runs, e.g. https://thehomelybaker.com (NEXT_PUBLIC_SITE_URL). */
@@ -8,9 +9,12 @@ export interface LinkEnv {
   rootDomain: string | null;
 }
 
-/** Reads the link settings from the environment, falling back to the current page's origin. */
+/**
+ * Reads the link settings from the environment, falling back to the current page's origin in the
+ * browser and to the main site's address on the server (so Google never sees a localhost link).
+ */
 export function linkEnvFromProcess(): LinkEnv {
-  const fallback = typeof window === 'undefined' ? 'http://localhost:3000' : window.location.origin;
+  const fallback = typeof window === 'undefined' ? siteUrl() : window.location.origin;
   return {
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || fallback,
     rootDomain: process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim().toLowerCase() || null,
