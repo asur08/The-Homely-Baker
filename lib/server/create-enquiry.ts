@@ -1,12 +1,14 @@
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { OrderRejection } from '@/lib/order-validation';
 import { EnquiryInputSchema } from '@/lib/schemas';
-import { blockedNumber, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { blockedNumber, notLive, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
 import { badPhoto, enquiryPhotosOk } from '@/lib/server/photo-check';
 import type { Enquiry, ShopSettings } from '@/lib/types';
 
 export interface EnquiryDeps {
   getShop(slug: string): Promise<ShopBundle | null>;
+  /** True when the shop's FSSAI number is checked and current, so it may sell (see lib/go-live.ts). */
+  isShopLive(shopId: string): Promise<boolean>;
   getSettings(shopId: string, slug: string): Promise<ShopSettings>;
   insertEnquiry(shopId: string, enquiry: Enquiry): Promise<void>;
   /** The Supabase project address; photo links must point into its storage. */
@@ -28,6 +30,7 @@ export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body:
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  if (!(await deps.isShopLive(shop.id))) return notLive();
   if (await deps.isBlockedPhone?.(shop.id, input.whatsapp)) return blockedNumber();
   if (!enquiryPhotosOk(input.photoUrls, deps.supabaseUrl, shop.id)) return badPhoto();
   const settings = await deps.getSettings(shop.id, slug);

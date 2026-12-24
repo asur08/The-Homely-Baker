@@ -143,7 +143,8 @@ export const ShopConfigSchema = z.object({
   whatsapp: z.string().regex(/^\d{10,15}$/),
   upiId: z.string().includes('@'),
   upiName: z.string().min(1),
-  fssai: z.string().min(1),
+  /** Empty until the baker adds their FSSAI number (they may skip it at sign-up; see lib/go-live.ts). */
+  fssai: z.string(),
   address: z.string().min(1),
   area: z.string().min(1),
   mapsUrl: z.string().url(),
@@ -398,7 +399,11 @@ export const SignupInputSchema = z.object({
     .string()
     .refine((v) => /^[6-9]\d{9}$/.test(normalizeIndianPhone(v)), 'Enter a valid 10-digit WhatsApp number'),
   upiId: z.string().trim().regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, 'Enter a UPI ID like name@bank'),
-  fssai: z.string().trim().regex(/^\d{14}$/, 'FSSAI number has 14 digits'),
+  /** Optional: a baker may skip it and set up their shop first; it only goes live once checked. */
+  fssai: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^[12]\d{13}$/.test(v), 'An FSSAI number has 14 digits and starts with 1 or 2'),
   area: z.string().trim().min(2, 'Enter your area').max(60),
   themePreset: ThemePresetSchema,
   customLeadDays: z.number().int().min(0).max(30),

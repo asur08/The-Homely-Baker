@@ -9,4 +9,6 @@ export interface StepProps {
   update: (patch: Partial<WizardState>) => void;
   /** Demo walkthrough: nothing is sent to the server. */
   demo?: boolean;
+  /** Moves on to the next screen (used by "Skip for now"). */
+  next?: () => void;
 }

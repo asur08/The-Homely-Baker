@@ -15,7 +15,10 @@ export interface WizardState {
   slugStatus: SlugStatus;
   whatsapp: string;
   upiId: string;
+  /** Empty when the baker skips the FSSAI step for now (the shop then waits to go live). */
   fssai: string;
+  /** The baker agreed to the FSSAI record check (asked only when a number is typed). */
+  fssaiConsent: boolean;
   area: string;
   themePreset: SignupInput['themePreset'];
   customLeadDays: number;
@@ -40,6 +43,7 @@ export const initialWizardState = (): WizardState => ({
   whatsapp: '',
   upiId: '',
   fssai: '',
+  fssaiConsent: false,
   area: '',
   themePreset: 'verbena',
   customLeadDays: 1,
@@ -68,7 +72,8 @@ export const sampleWizardState = (): WizardState => ({
   slug: 'sample-home-bakes',
   whatsapp: '90000 00000',
   upiId: 'sample.baker@upi',
-  fssai: '00000000000000',
+  // No sample FSSAI number: the walkthrough shows the "Skip for now" path.
+  fssai: '',
   area: 'Kakkanad',
   products: [{ ...emptyProductDraft(), name: 'Sample plum cake', priceText: '650' }],
 });
@@ -146,8 +151,13 @@ export function stepProblem(step: number, s: WizardState): string | null {
       return s.slugStatus === 'free' ? null : 'Choose a free link name';
     case 1:
       return pick(['whatsapp', 'upiId']);
-    case 2:
-      return pick(['fssai']);
+    case 2: {
+      // Skipping is fine: the shop is set up now and goes live once a number is checked.
+      if (!s.fssai.trim()) return null;
+      const number = pick(['fssai']);
+      if (number) return number;
+      return s.fssaiConsent ? null : 'Tick the box so we can check your number on FSSAI’s record';
+    }
     case 3: {
       const area = pick([
         'area',

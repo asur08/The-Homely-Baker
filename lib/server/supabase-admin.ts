@@ -99,6 +99,14 @@ export function createAdminDeps(): OrderDeps &
       };
     },
 
+    async isShopLive(shopId) {
+      // One rule for "may this shop sell?": the database's is_fssai_verified (0015), the same one
+      // the directory's tick uses (approved, valid-till not passed in India). Fails closed.
+      const { data, error } = await db.rpc('is_fssai_verified', { p_shop_id: shopId });
+      if (error) fail('isShopLive', error);
+      return data === true;
+    },
+
     async getSettings(shopId, slug) {
       const { data, error } = await db
         .from('shop_settings')

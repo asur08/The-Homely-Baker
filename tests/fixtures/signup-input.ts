@@ -6,7 +6,7 @@ export const validSignup: SignupInput = {
   slug: 'ammas-cakes',
   whatsapp: '098470 12345',
   upiId: 'placeholder.baker@upi',
-  fssai: '00000000000000',
+  fssai: '21234567890123',
   area: 'Kakkanad',
   themePreset: 'rosewater',
   customLeadDays: 2,

@@ -116,6 +116,7 @@ describe('order copy to the baker', () => {
     });
     const deps: OrderDeps = {
       getShop: async () => ({ id: 'shop-1', config, products }),
+      isShopLive: async () => true,
       getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
       listOrdersForDate: async () => [],
       listSoldOut: async () => [],

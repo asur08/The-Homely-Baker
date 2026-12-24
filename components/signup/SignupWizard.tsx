@@ -23,6 +23,28 @@ import { ShopLiveCelebration } from '@/components/signup/ShopLiveCelebration';
 import { useLivePreview } from '@/components/signup/use-live-preview';
 import { useSignupDraft } from '@/components/signup/use-signup-draft';
 import { clearSignupDraft } from '@/components/signup/signup-draft';
+import { goLiveState, type MadeShopStage } from '@/lib/go-live';
+import { toIstDateString } from '@/lib/lead-time';
+import type { FssaiCheck } from '@/lib/fssai';
+
+/**
+ * Sends the number typed at sign-up for the FSSAI record check (the same route as the kitchen's
+ * FSSAI card), now that the shop exists. Never throws: the shop is made either way.
+ */
+async function sendFssaiNumber(slug: string, fssaiNumber: string): Promise<MadeShopStage> {
+  try {
+    const res = await fetch(`/api/shops/${encodeURIComponent(slug)}/fssai`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ fssaiNumber, consent: true }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { check?: FssaiCheck | null };
+    if (!res.ok || !body.check) return 'send_failed';
+    return goLiveState(body.check, toIstDateString(new Date())).stage;
+  } catch {
+    return 'send_failed';
+  }
+}
 
 const STEPS = [ShopStep, ContactStep, FssaiStep, RulesStep, ProductsStep, LookStep];
 const REVIEW = STEPS.length;
@@ -49,6 +71,7 @@ export function SignupWizard({
   );
   // Set once the shop is made (or the demo finished): the celebration takes over the page.
   const [madeSlug, setMadeSlug] = useState<string | null>(null);
+  const [madeStage, setMadeStage] = useState<MadeShopStage>('no_number');
   const [step, setStepValue] = useState(0);
   // The furthest step opened: parts of the live preview appear once their step is reached.
   const [reached, setReached] = useState(0);
@@ -94,6 +117,7 @@ export function SignupWizard({
       };
       if (res.status === 201 && body.slug) {
         clearSignupDraft();
+        if (built.input.fssai) setMadeStage(await sendFssaiNumber(body.slug, built.input.fssai));
         return setMadeSlug(body.slug);
       }
       if (res.status === 401) return router.push('/login?next=/signup');
@@ -110,7 +134,7 @@ export function SignupWizard({
   }
 
   if (madeSlug) {
-    return <ShopLiveCelebration shop={{ ...preview, slug: madeSlug, linkFree: true }} demo={demo} />;
+    return <ShopLiveCelebration shop={{ ...preview, slug: madeSlug, linkFree: true }} demo={demo} stage={madeStage} />;
   }
 
   const Step = STEPS[step];
@@ -145,7 +169,7 @@ export function SignupWizard({
         </div>
         <div key={step} data-direction={direction} className="motion-step">
           {Step ? (
-            <Step state={state} update={update} demo={demo} />
+            <Step state={state} update={update} demo={demo} next={() => setStep(step + 1)} />
           ) : (
             built && 'input' in built && <ReviewStep input={built.input} />
           )}

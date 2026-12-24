@@ -72,7 +72,7 @@ describe('handleSignup', () => {
     const { deps } = fakeDeps();
     expect(await handleSignup(deps, 'user-1', { ...validSignup, fssai: '123' })).toEqual({
       status: 400,
-      body: { code: 'bad_request', message: 'FSSAI number has 14 digits' },
+      body: { code: 'bad_request', message: 'An FSSAI number has 14 digits and starts with 1 or 2' },
     });
   });
 });
@@ -102,6 +102,12 @@ function stubFetch() {
       const body = JSON.parse(String(init.body));
       return new Response(JSON.stringify({ slug: body.slug }), { status: 201 });
     }
+    if (url.endsWith('/fssai') && init?.method === 'POST') {
+      // The check service matched the number at once.
+      const body = JSON.parse(String(init.body));
+      const check = { fssaiNumber: body.fssaiNumber, status: 'approved', hasCertificate: false, nameOnRecord: 'Amma', checkedAt: '2026-12-23T06:00:00Z', submittedAt: '2026-12-23T06:00:00Z' };
+      return new Response(JSON.stringify({ check }));
+    }
     return new Response('{}', { status: 404 });
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -127,7 +133,10 @@ describe('SignupWizard', () => {
     type(/upi id/i, 'placeholder.baker@upi');
     next();
 
-    type(/fssai number/i, '00000000000000');
+    type(/fssai number/i, '21234567890123');
+    // A typed number needs the baker's OK for the record check.
+    expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /may check this number/i }));
     next();
 
     // Rules come with sensible defaults.
@@ -160,6 +169,43 @@ describe('SignupWizard', () => {
     expect(posts).toHaveLength(1);
     const body = JSON.parse(String(posts[0][1]?.body));
     expect(body).toMatchObject({ shopName: 'Amma Cakes', slug: 'amma-cakes', themePreset: 'porcelain', products: [{ name: 'Plum Cake', pricePaise: 65000 }] });
+    // The number went for the record check once the shop existed, with the baker's consent.
+    const checks = fetchMock.mock.calls.filter(([url]) => url === '/api/shops/amma-cakes/fssai');
+    expect(checks).toHaveLength(1);
+    expect(JSON.parse(String(checks[0][1]?.body))).toEqual({ fssaiNumber: '21234567890123', consent: true });
+  });
+
+  it('lets a baker skip FSSAI: the shop is set up, but with no link to share until it is checked', async () => {
+    const fetchMock = stubFetch();
+    render(<SignupWizard />);
+    type(/shop name/i, 'Amma Cakes');
+    await waitFor(() => expect(screen.getByText(/is free/i)).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(false));
+    next();
+    type(/whatsapp number/i, '98470 12345');
+    type(/upi id/i, 'placeholder.baker@upi');
+    next();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
+    type(/your area/i, 'Kakkanad');
+    next();
+    type(/item name/i, 'Plum Cake');
+    type(/price/i, '650');
+    next();
+    next();
+
+    expect(within(screen.getByTestId('signup-steps')).getByText(/Not added yet/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    });
+    await waitFor(() => expect(screen.getByText('Your shop is set up!')).toBeTruthy());
+    expect(screen.getByTestId('not-live-yet').textContent).toMatch(/Only you can see it/);
+    expect(screen.getByRole('link', { name: /preview my shop/i }).getAttribute('href')).toBe('/s/amma-cakes');
+    expect(screen.queryByRole('link', { name: /share on whatsapp/i })).toBeNull();
+    expect(screen.queryByText('Your shop is live!')).toBeNull();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/fssai'))).toBe(false);
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([url]) => url === '/api/signup')?.[1]?.body));
+    expect(body.fssai).toBe('');
   });
 
   it('a trailing space in the shop name does not leave the link stuck on checking', async () => {
@@ -224,7 +270,8 @@ describe('SignupWizard', () => {
     type(/whatsapp number/i, '98470 12345');
     type(/upi id/i, 'placeholder.baker@upi');
     next();
-    type(/fssai number/i, '00000000000000');
+    type(/fssai number/i, '21234567890123');
+    fireEvent.click(screen.getByRole('checkbox', { name: /may check this number/i }));
     next();
 
     // Screen 4: RulesStep

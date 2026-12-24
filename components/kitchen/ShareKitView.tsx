@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Copy } from 'lucide-react';
+import { Copy, Lock } from 'lucide-react';
 import { instagramBioText, quickReplies, shopLink } from '@/lib/share-kit';
 import type { ShopConfig } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
@@ -35,10 +35,40 @@ function CopyRow({ title, text, button }: { title: string; text: string; button:
   );
 }
 
-/** The kitchen "Share" tab: the shop link, an Instagram bio line, WhatsApp replies and a QR card. */
-export function ShareKitView({ shop }: { shop: ShopConfig }) {
+/**
+ * The kitchen "Share" tab: the shop link, an Instagram bio line, WhatsApp replies and a QR card.
+ * Until the shop is live (FSSAI number checked) there is no link to share, so it says what to do.
+ */
+export function ShareKitView({
+  shop,
+  live = true,
+  onOpenFssai,
+}: {
+  shop: ShopConfig;
+  live?: boolean;
+  onOpenFssai?: () => void;
+}) {
   const link = useMemo(() => shopLink(shop.slug), [shop.slug]);
   const replies = quickReplies(shop, link);
+
+  if (!live) {
+    return (
+      <div data-testid="share-locked" className="max-w-xl space-y-3 rounded-[var(--radius-tile)] border border-ink/15 bg-cream p-5">
+        <p className="flex items-center gap-2 font-semibold text-ink">
+          <Lock className="h-4 w-4" aria-hidden="true" /> Your shop link unlocks when you go live
+        </p>
+        <p className="text-sm text-ink/80">
+          Once your FSSAI number is checked, your link, QR card and ready-made WhatsApp messages appear here, and
+          customers can order.
+        </p>
+        {onOpenFssai && (
+          <button type="button" className="k-btn k-honey min-h-11 px-4 text-sm" onClick={onOpenFssai}>
+            Go to FSSAI number
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">

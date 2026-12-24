@@ -115,6 +115,7 @@ describe('A2: email to the baker on new orders and enquiries', () => {
     });
     const deps: OrderDeps = {
       getShop: async () => ({ id: 'shop-1', config, products }),
+      isShopLive: async () => true,
       getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
       listOrdersForDate: async () => [],
       listSoldOut: async () => [],
@@ -139,6 +140,7 @@ describe('A2: email to the baker on new orders and enquiries', () => {
     const emailEnquiry = vi.fn<NonNullable<EnquiryDeps['emailBakerEnquiry']>>();
     const deps: EnquiryDeps = {
       getShop: async () => ({ id: 'shop-1', config, products }),
+      isShopLive: async () => true,
       getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
       insertEnquiry: async () => undefined,
       supabaseUrl: 'https://test.supabase.co',

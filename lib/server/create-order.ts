@@ -4,7 +4,7 @@ import { dailyLimitsForOrder, OrderRejection, validateOrderRequest } from '@/lib
 import type { CreateOrderInput } from '@/lib/repo/types';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { OrderCodeConflict, UnknownShopError } from '@/lib/server/errors';
-import { blockedNumber, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
+import { blockedNumber, notLive, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
 import { badPhoto, orderPhotosOk } from '@/lib/server/photo-check';
 import { DEFAULT_SLOT_CAPACITY } from '@/lib/slots';
 import type { Order, ShopSettings } from '@/lib/types';
@@ -13,6 +13,8 @@ export type { HandlerResult, ShopBundle } from '@/lib/server/handler-utils';
 
 export interface OrderDeps {
   getShop(slug: string): Promise<ShopBundle | null>;
+  /** True when the shop's FSSAI number is checked and current, so it may sell (see lib/go-live.ts). */
+  isShopLive(shopId: string): Promise<boolean>;
   getSettings(shopId: string, slug: string): Promise<ShopSettings>;
   listOrdersForDate(shopId: string, slug: string, date: string): Promise<Order[]>;
   /** Product ids the baker marked sold out on this IST date. */
@@ -52,6 +54,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  if (!(await deps.isShopLive(shop.id))) return notLive();
   if (await deps.isBlockedPhone?.(shop.id, input.whatsapp)) return blockedNumber();
   if (!orderPhotosOk(input.lines, shop.products, deps.supabaseUrl, shop.id)) return badPhoto();
   const [settings, existingOrders, soldOut] = await Promise.all([

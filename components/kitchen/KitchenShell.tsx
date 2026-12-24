@@ -28,6 +28,8 @@ import { OffersManagerView } from '@/components/kitchen/OffersManagerView';
 import { PrepListView } from '@/components/kitchen/PrepListView';
 import { ProofKpiStrip } from '@/components/kitchen/ProofKpiStrip';
 import { ShareKitView } from '@/components/kitchen/ShareKitView';
+import { GoLiveBanner } from '@/components/kitchen/GoLiveBanner';
+import { useGoLive } from '@/components/kitchen/use-go-live';
 import { CustomersView } from '@/components/kitchen/CustomersView';
 import { InsightsView } from '@/components/kitchen/InsightsView';
 import { MoneyView } from '@/components/kitchen/MoneyView';
@@ -69,6 +71,13 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
   const [loadFailed, setLoadFailed] = useState(false);
 
   const book = useBusinessBook(shop.slug);
+  // Not live until the FSSAI number is checked: a banner says what is left, the Share tab waits.
+  const goLive = useGoLive(liveShop);
+  const openFssai = useCallback(() => {
+    setTab('settings');
+    // The FSSAI card is the first thing on Settings; bring it into view once it has rendered.
+    window.setTimeout(() => document.getElementById('fssai-card-title')?.scrollIntoView({ block: 'center' }), 50);
+  }, []);
   // Practice buttons make sample orders: fine in the demo, never in a real shop's books.
   const practice = isPracticeMode();
 
@@ -285,7 +294,8 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
         </div>
 
         <main className="mx-auto max-w-5xl space-y-5 px-4 pt-3 lg:px-10 lg:pt-8">
-          {banner}
+          {goLive.loaded && goLive.state.live && banner}
+          <GoLiveBanner view={goLive} onOpenFssai={openFssai} />
           {loadFailed && (
             <div
               role="alert"
@@ -374,7 +384,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
               <p className="text-sm text-ink/70">Loading menu editor…</p>
             )
           ) : tab === 'share' ? (
-            <ShareKitView shop={liveShop} />
+            <ShareKitView shop={liveShop} live={goLive.state.live} onOpenFssai={openFssai} />
           ) : tab === 'settings' ? (
             <div className="space-y-6">
               <FssaiCard shop={liveShop} />

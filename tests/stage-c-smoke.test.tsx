@@ -36,6 +36,7 @@ describe('Stage C smoke', () => {
     let saved: Enquiry | undefined;
     const deps: EnquiryDeps = {
       getShop,
+      isShopLive: async () => true,
       getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
       insertEnquiry: async (_shopId, enquiry) => {
         saved = enquiry;

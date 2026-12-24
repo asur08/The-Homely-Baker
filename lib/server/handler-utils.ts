@@ -23,6 +23,15 @@ export const blockedNumber = (): HandlerResult => ({
   body: { code: 'blocked', message: 'This shop is not taking online orders from this number. Please message the shop on WhatsApp.' },
 });
 
+/**
+ * The shop is not live: its FSSAI number has not been checked yet, or it has run out. Customers
+ * cannot order or send enquiries until it is (see lib/go-live.ts).
+ */
+export const notLive = (): HandlerResult => ({
+  status: 403,
+  body: { code: 'not_live', message: 'This shop is not taking online orders yet. Please check back soon.' },
+});
+
 export const rejected = (e: OrderRejection): HandlerResult => ({
   status: 422,
   body: { code: e.code, message: e.message },

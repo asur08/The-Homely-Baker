@@ -45,6 +45,7 @@ describe('fix 1: the FSSAI tick needs an approved number', () => {
 describe('fix 4: blocked numbers and the human check', () => {
   const orderDeps = (blocked: string[]): OrderDeps => ({
     getShop: async () => ({ id: 'shop-1', config, products }),
+    isShopLive: async () => true,
     getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
     listOrdersForDate: async () => [],
     listSoldOut: async () => [],
@@ -73,6 +74,7 @@ describe('fix 4: blocked numbers and the human check', () => {
   it('refuses an enquiry from a blocked number', async () => {
     const deps: EnquiryDeps = {
       getShop: async () => ({ id: 'shop-1', config, products }),
+      isShopLive: async () => true,
       getSettings: async () => ({ shopSlug: 'eroor-demo', takingOrders: true }),
       insertEnquiry: vi.fn(async () => undefined),
       supabaseUrl: 'https://test.supabase.co',

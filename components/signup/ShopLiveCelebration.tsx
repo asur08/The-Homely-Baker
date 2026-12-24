@@ -8,6 +8,7 @@ import { sampleOrderLink } from '@/lib/brand';
 import { DEMO_KITCHEN } from '@/lib/order-links';
 import { LiveShopPreview } from '@/components/signup/LiveShopPreview';
 import type { PreviewShop } from '@/components/signup/preview-draft';
+import type { MadeShopStage } from '@/lib/go-live';
 import './live-preview.css';
 
 const COLOURS = ['pink', 'honey', 'pistachio', 'cherry', 'sky'];
@@ -37,11 +38,36 @@ function Burst() {
   );
 }
 
+/** What a shop that is set up but not live yet still needs, in one or two sentences. */
+export function notLiveYetText(stage: MadeShopStage): string {
+  switch (stage) {
+    case 'checking':
+    case 'review':
+      return 'We’re checking your FSSAI number now. As soon as it’s checked, usually within a day, your shop goes live with a link to share.';
+    case 'rejected':
+      return 'We couldn’t match your FSSAI number with FSSAI’s record. Open your kitchen to fix it, and your shop goes live once it’s checked.';
+    case 'send_failed':
+      return 'We couldn’t send your FSSAI number just now. Open your kitchen and send it from Settings to go live.';
+    default:
+      return 'Only you can see it for now. Add your FSSAI number in your kitchen to get your shop link and start taking orders.';
+  }
+}
+
 /**
- * After the last step: the finished shop grows into view with a burst of sprinkles, its link to copy
- * or share on WhatsApp, and the way into the kitchen. The demo shows the same moment but saves nothing.
+ * After the last step: the finished shop grows into view with a burst of sprinkles and the way into
+ * the kitchen. A live shop (FSSAI number checked) also gets its link to copy or share on WhatsApp;
+ * one that is not live yet gets a private preview and what is left to do. The demo saves nothing.
  */
-export function ShopLiveCelebration({ shop, demo }: { shop: PreviewShop; demo: boolean }) {
+export function ShopLiveCelebration({
+  shop,
+  demo,
+  stage = 'live',
+}: {
+  shop: PreviewShop;
+  demo: boolean;
+  stage?: MadeShopStage;
+}) {
+  const live = stage === 'live' || stage === 'expiring';
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLElement>(null);
   // The last step's button sat low on the page: bring the finished shop into view.
@@ -64,18 +90,22 @@ export function ShopLiveCelebration({ shop, demo }: { shop: PreviewShop; demo: b
     <section
       ref={ref}
       role="status"
-      aria-label={demo ? 'Demo finished' : 'Your shop is live'}
+      aria-label={demo ? 'Demo finished' : live ? 'Your shop is live' : 'Your shop is set up'}
       className="lp-live relative mx-auto max-w-[980px] scroll-mt-28"
     >
       <div className="grid items-center gap-10 rounded-[36px] bg-white p-6 shadow-[0_22px_44px_-26px_rgba(59,34,24,0.45)] sm:p-10 lg:grid-cols-[1fr_340px]">
         <div className="space-y-5">
           <p className="font-hand text-[30px] leading-none text-bk-terra">{demo ? 'demo finished' : 'all done!'}</p>
           <h2 className="bk-soft font-bake text-[clamp(2.2rem,5vw,3.2rem)] leading-[1.05] font-bold text-bk-ink">
-            {demo ? 'This is a demo: nothing was saved.' : 'Your shop is live!'}
+            {demo ? 'This is a demo: nothing was saved.' : live ? 'Your shop is live!' : 'Your shop is set up!'}
           </h2>
           {demo ? (
             <p className="text-[17px] text-bk-cocoa">
               This is how your shop would look. See what your kitchen board would look like with a few sample orders.
+            </p>
+          ) : !live ? (
+            <p data-testid="not-live-yet" className="text-[17px] text-bk-cocoa">
+              {notLiveYetText(stage)}
             </p>
           ) : (
             <>
@@ -104,6 +134,15 @@ export function ShopLiveCelebration({ shop, demo }: { shop: PreviewShop; demo: b
               <Link href={DEMO_KITCHEN} className="btn-main">
                 Open the demo kitchen
               </Link>
+            ) : !live ? (
+              <>
+                <Link href={`/s/${shop.slug}/kitchen`} className="btn-main">
+                  Go to my kitchen
+                </Link>
+                <Link href={`/s/${shop.slug}`} className="btn-quiet inline-flex items-center gap-2">
+                  <ExternalLink className="h-5 w-5" aria-hidden="true" /> Preview my shop
+                </Link>
+              </>
             ) : (
               <>
                 <Link href={`/s/${shop.slug}/kitchen?welcome=1`} className="btn-main">
