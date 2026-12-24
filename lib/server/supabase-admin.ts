@@ -15,6 +15,7 @@ import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
 import { PHOTO_BUCKET } from '@/lib/photos';
 import { orderCopySenderFromEnv, sendOrderCopy } from '@/lib/server/order-copy';
 import { bakerEmailSenderFromEnv, emailBaker, newEnquiryEmail, newOrderEmail } from '@/lib/server/baker-email';
+import { newEnquiryPush, newOrderPush, pushSenderFromEnv, pushToShop, type PushSubscriptionRow } from '@/lib/server/push';
 import type { HitRateLimit } from '@/lib/server/rate-limit';
 import type { UploadDeps } from '@/lib/server/uploads';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
@@ -53,6 +54,7 @@ export function createAdminDeps(): OrderDeps &
   const { db, url } = adminClient();
   const copySender = orderCopySenderFromEnv();
   const emailSender = bakerEmailSenderFromEnv();
+  const pushSender = pushSenderFromEnv();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? '';
 
   /** Confirmed email addresses of the shop's owners (the same people FSSAI reminders go to). */
@@ -66,6 +68,16 @@ export function createAdminDeps(): OrderDeps &
       if (email && user.data.user?.email_confirmed_at) emails.push(email);
     }
     return emails;
+  }
+
+  async function listPhones(shopId: string): Promise<PushSubscriptionRow[]> {
+    const { data, error } = await db.from('push_subscriptions').select('endpoint, p256dh, auth').eq('shop_id', shopId);
+    if (error) fail('listPushSubscriptions', error);
+    return (data ?? []) as PushSubscriptionRow[];
+  }
+  async function forgetPhone(endpoint: string): Promise<void> {
+    const { error } = await db.from('push_subscriptions').delete().eq('endpoint', endpoint);
+    if (error) fail('deletePushSubscription', error);
   }
 
   return {
@@ -202,6 +214,15 @@ export function createAdminDeps(): OrderDeps &
           after(() =>
             emailBaker(emailSender, () => ownerEmails(shop.id), newEnquiryEmail(shop.config, enquiry, siteUrl), `enquiry ${enquiry.id}`),
           )
+      : undefined,
+
+    pushBakerOrder: pushSender
+      ? (shop, order) =>
+          after(() => pushToShop(pushSender, () => listPhones(shop.id), forgetPhone, newOrderPush(shop.config, order, siteUrl)))
+      : undefined,
+    pushBakerEnquiry: pushSender
+      ? (shop, enquiry) =>
+          after(() => pushToShop(pushSender, () => listPhones(shop.id), forgetPhone, newEnquiryPush(shop.config, enquiry, siteUrl)))
       : undefined,
 
     supabaseUrl: url,

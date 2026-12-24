@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import Link from 'next/link';
 import { BookOpen, ChartColumn, ClipboardList, LayoutGrid, MessageSquareHeart, MessageSquareMore, Plus, Settings, Share2, Tag, Users, Wallet } from 'lucide-react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
-import { getOrderRepository, getShopAdminRepository, isPracticeMode, type ShopAdminRepository } from '@/lib/repo';
+import { getOrderRepository, getShopAdminRepository, isLiveMode, isPracticeMode, type ShopAdminRepository } from '@/lib/repo';
 import type { ConvertEnquiryOverrides, CreateOfferInput, SaveQuoteInput } from '@/lib/repo/types';
 import type { Enquiry, Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopConfig, ShopCopy, ShopOffer } from '@/lib/types';
 import { pushToast } from '@/components/ui/ToastStack';
@@ -13,6 +13,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { EnquiryCard } from '@/components/kitchen/EnquiryCard';
 import { FeedbackListView } from '@/components/kitchen/FeedbackListView';
 import { KitchenBoardView, type DayFilter } from '@/components/kitchen/KitchenBoardView';
+import { GettingStarted } from '@/components/kitchen/GettingStarted';
 import { KitchenHeader, TakingOrdersSwitch } from '@/components/kitchen/KitchenHeader';
 import { KitchenGroupTabs, KitchenSidebarTabs, groupOfTab, type KitchenTab, type KitchenTabItem } from '@/components/kitchen/KitchenTabs';
 import { KitchenHello } from '@/components/kitchen/KitchenHello';
@@ -32,6 +33,7 @@ import { InsightsView } from '@/components/kitchen/InsightsView';
 import { MoneyView } from '@/components/kitchen/MoneyView';
 import { useBusinessBook } from '@/components/kitchen/useBusinessBook';
 import { AlertsToggle } from '@/components/kitchen/AlertsToggle';
+import { DeleteShopCard } from '@/components/kitchen/DeleteShopCard';
 import { useOrderAlerts } from '@/components/kitchen/useOrderAlerts';
 import { buildDemoEnquiryInput, buildDemoOrderInput } from '@/components/kitchen/kitchen-demo';
 
@@ -307,13 +309,13 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
           {inToday ? (
             <div className="space-y-4 print:hidden">
               <KitchenHello shopName={liveShop.name} orders={orders} enquiries={enquiries} today={todayIst}>
-                <AlertsToggle />
+                <AlertsToggle slug={shop.slug} />
               </KitchenHello>
               <ProofKpiStrip orders={orders} enquiries={enquiries} />
             </div>
           ) : (
             <div className="flex justify-end print:hidden">
-              <AlertsToggle />
+              <AlertsToggle slug={shop.slug} />
             </div>
           )}
 
@@ -332,6 +334,11 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
           )}
 
           <div key={tab} className="k-view">
+          {tab === 'board' && !practice && orders.length === 0 && (
+            <div className="mb-4">
+              <GettingStarted shop={liveShop} products={products} onOpenTab={setTab} />
+            </div>
+          )}
           {tab === 'board' ? (
             <KitchenBoardView
               shop={liveShop}
@@ -392,6 +399,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
                 ) : (
                   <p className="text-sm">Settings are not available for this shop yet.</p>
                 ))}
+              {admin?.editable && isLiveMode() && <DeleteShopCard slug={liveShop.slug} />}
             </div>
           ) : enquiries.length === 0 ? (
             <KitchenEmpty art="donut">

@@ -33,6 +33,13 @@ export const emptyProductDraft = (): ProductDraft => ({
   allowInBox: false,
 });
 
+/** "bun maska" becomes "Bun maska" when the whole name is typed in small letters; anything else stays. */
+export function tidyItemName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed !== trimmed.toLowerCase()) return name;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
 /** A typed item as SimpleProductInput, or the first plain-words problem. */
 export function draftToInput(d: ProductDraft): { input: SimpleProductInput } | { error: string } {
   if (!d.name.trim()) return { error: 'Give the item a name' };
@@ -74,7 +81,15 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
     <div className="grid gap-3 sm:grid-cols-2">
       <label className={label}>
         <span>Item name</span>
-        <input className={input} value={value.name} onChange={(e) => set('name', e.target.value)} />
+        <input
+          className={input}
+          value={value.name}
+          onChange={(e) => set('name', e.target.value)}
+          onBlur={() => {
+            const tidy = tidyItemName(value.name);
+            if (tidy !== value.name) set('name', tidy);
+          }}
+        />
       </label>
       <label className={label}>
         <span>Price (₹)</span>
