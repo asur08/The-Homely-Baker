@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './fonts/fonts.css';
 import './globals.css';
 import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { BRAND_NAME, siteUrl } from '@/lib/brand';
 
 // Every typeface (the 12 shop designs, the kitchen and the warm landing faces) is served from
@@ -26,7 +27,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: PHOTO_FADE_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-cream text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-cream text-ink antialiased">
+        {children}
+        {/* Real-visitor speed numbers (plan D1). Off until Speed Insights is switched on in Vercel and this is set. */}
+        {process.env.NEXT_PUBLIC_SPEED_INSIGHTS === 'on' && <SpeedInsights />}
+      </body>
     </html>
   );
 }

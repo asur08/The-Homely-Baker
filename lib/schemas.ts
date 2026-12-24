@@ -18,7 +18,8 @@ const DateYYYYMMDD = z
 const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
 
 /** Most of one item a customer can put on one order line. */
-export const MAX_LINE_QTY = 50;
+export { MAX_LINE_QTY } from '@/lib/order-limits';
+import { MAX_LINE_QTY } from '@/lib/order-limits';
 /**
  * A photo value: an https link to our storage (live mode) or a shrunk data URL kept in browser
  * storage (demo mode). The server's 64 KB body cap and own-storage check stop data URLs there.

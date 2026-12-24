@@ -68,7 +68,7 @@ describe('3-step no-account checkout flow', () => {
 
     fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
     expect(dialog.textContent).toContain('Step 1 of 3');
 
     const deliveryBtn = within(dialog).getByRole('button', { name: /Delivery/i }) as HTMLButtonElement;
@@ -99,7 +99,7 @@ describe('3-step no-account checkout flow', () => {
 
       fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
 
-      const dialog = screen.getByRole('dialog');
+      const dialog = await screen.findByRole('dialog');
       expect(dialog.textContent).toContain('Step 1 of 3');
 
       // Delivery is enabled now; select Delivery, zone, and enter address
@@ -187,7 +187,7 @@ describe('3-step no-account checkout flow', () => {
     });
 
     fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Continue/i }));
     await waitFor(() => expect(dialog.textContent).toContain('Step 2 of 3'));
@@ -246,7 +246,7 @@ describe('3-step no-account checkout flow', () => {
     });
     fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
 
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
     await waitFor(() => {
       expect(dialog.textContent).toContain('Full');
     });
@@ -280,7 +280,7 @@ describe('3-step no-account checkout flow', () => {
       });
 
       fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
-      const dialog = screen.getByRole('dialog');
+      const dialog = await screen.findByRole('dialog');
 
       fireEvent.click(within(dialog).getByRole('button', { name: /Continue/i }));
       await waitFor(() => expect(dialog.textContent).toContain('Step 2 of 3'));
@@ -314,7 +314,7 @@ describe('3-step no-account checkout flow', () => {
     });
 
     fireEvent.click(within(trayPanel).getByRole('button', { name: 'Check out' }));
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
 
     const deliveryBtn = within(dialog).getByRole('button', { name: /Delivery/i }) as HTMLButtonElement;
     expect(deliveryBtn.disabled).toBe(true);

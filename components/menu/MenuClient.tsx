@@ -17,12 +17,18 @@ import {
 import type { Product, ShopConfig } from "@/lib/types";
 import { pushToast } from "@/components/ui/ToastStack";
 import { BoxBuilderModal } from "@/components/menu/BoxBuilderModal";
-import { CheckoutModal } from "@/components/checkout/CheckoutModal";
+import dynamic from "next/dynamic";
 import { MenuFilters } from "@/components/menu/MenuFilters";
 import { MenuProductGrid } from "@/components/menu/MenuProductGrid";
 import { MobileTrayBar } from "@/components/menu/MobileTrayBar";
 import { ProductSheet } from "@/components/menu/ProductSheet";
 import { TrayPanel } from "@/components/menu/TrayPanel";
+
+// The checkout (and the order checks it carries) loads only once a customer opens it, so the
+// shop page itself downloads less (improvement plan D2).
+const CheckoutModal = dynamic(() => import("@/components/checkout/CheckoutModal").then((m) => m.CheckoutModal), {
+  ssr: false,
+});
 
 export interface MenuClientProps {
   shop: ShopConfig;
@@ -95,6 +101,8 @@ export function MenuClient({
     () => products.find((p) => p.id === initialProduct && p.orderStyle === "options" && p.active) ?? null,
   );
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  // Becomes true on the first tap of checkout and stays true, so the modal keeps its state.
+  const [checkoutUsed, setCheckoutUsed] = useState(false);
   const [inFlightSlots, setInFlightSlots] = useState<number[]>([]);
   const [bestsellerIds, setBestsellerIds] = useState<Set<string>>(
     () => new Set(),
@@ -400,7 +408,10 @@ export function MenuClient({
       setInFlightSlots([]);
       tray.clearTray();
     },
-    onCheckout: () => setCheckoutOpen(true),
+    onCheckout: () => {
+      setCheckoutUsed(true);
+      setCheckoutOpen(true);
+    },
     soldOutProductIdsByDay,
   };
 
@@ -561,6 +572,7 @@ export function MenuClient({
         }}
       />
 
+      {checkoutUsed && (
       <CheckoutModal
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
@@ -571,6 +583,7 @@ export function MenuClient({
         onClearTray={tray.clearTray}
         soldOutProductIdsByDay={soldOutProductIdsByDay}
       />
+      )}
     </div>
   );
 }

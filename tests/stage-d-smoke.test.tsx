@@ -154,7 +154,7 @@ describe('Stage D smoke', () => {
       expect((within(tray).getByRole('button', { name: 'Check out' }) as HTMLButtonElement).disabled).toBe(false),
     );
     fireEvent.click(within(tray).getByRole('button', { name: 'Check out' }));
-    const dialog = screen.getByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: /Continue/i }));
     await waitFor(() => expect(dialog.textContent).toContain('Step 2 of 3'));
 

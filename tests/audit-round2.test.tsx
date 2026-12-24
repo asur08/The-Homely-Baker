@@ -159,10 +159,10 @@ describe('O8: the bottom bar opens a basket review first', () => {
     renderMenu();
     const bar = await screen.findByTestId('mobile-tray-bar');
     fireEvent.click(within(bar).getByRole('button', { name: 'Check out' }));
-    const review = screen.getByRole('dialog', { name: 'Your basket' });
+    const review = await screen.findByRole('dialog', { name: 'Your basket' });
     expect(within(review).getByText(roll.name)).toBeTruthy();
     fireEvent.click(within(review).getByRole('button', { name: 'Continue' }));
-    expect(screen.getByRole('dialog', { name: /Pickup or delivery|How/i })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Pickup or delivery|How/i })).toBeTruthy();
   });
 });
 

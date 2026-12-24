@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { addDaysToDateString } from '@/lib/lead-time';
 import type { FssaiRecord } from '@/lib/fssai-match';
 
@@ -98,11 +97,6 @@ export function fssaiKind(number: string): 'Licence' | 'Basic registration' | 'U
   if (digits.startsWith('2')) return 'Basic registration';
   return 'Unknown';
 }
-
-export const FssaiNumberSchema = z
-  .string()
-  .transform(normalizeFssaiNumber)
-  .refine((v) => fssaiNumberError(v) === null, { message: 'Please check the FSSAI number: 14 digits, starting with 1 or 2.' });
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

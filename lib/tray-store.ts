@@ -8,7 +8,7 @@ import {
   calculateOptionLineUnitPaise,
   isProductAllowedInBox,
 } from '@/lib/pricing';
-import { MAX_LINE_QTY } from '@/lib/schemas';
+import { MAX_LINE_QTY } from '@/lib/order-limits';
 import {
   choicesEqual,
   EMPTY_TRAY,

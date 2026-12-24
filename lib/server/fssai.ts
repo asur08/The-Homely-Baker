@@ -3,9 +3,10 @@ import {
   CERTIFICATE_MAX_BYTES,
   CERTIFICATE_TYPES,
   certificatePath,
-  FssaiNumberSchema,
   isCertificatePathOf,
   pinCodeError,
+  fssaiNumberError,
+  normalizeFssaiNumber,
   validTillError,
   type CertificateType,
   type FssaiAdminRow,
@@ -16,6 +17,12 @@ import type { FssaiRecord } from '@/lib/fssai-match';
 import { isAutoCheckDue, RECHECK_DAYS, runAutoCheck, type AutoCheckDeps } from '@/lib/server/fssai-auto';
 import { toIstDateString } from '@/lib/lead-time';
 import { parseInput, unknownShop, type HandlerResult } from '@/lib/server/handler-utils';
+
+// Kept on the server side so the shop page's FSSAI badge does not load the checking library (plan D2).
+const FssaiNumberSchema = z
+  .string()
+  .transform(normalizeFssaiNumber)
+  .refine((v) => fssaiNumberError(v) === null, { message: 'Please check the FSSAI number: 14 digits, starting with 1 or 2.' });
 
 /** A stored check, as the server sees it (with the private file's path and the automatic check's state). */
 export interface StoredFssaiCheck extends FssaiCheck {
