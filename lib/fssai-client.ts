@@ -42,12 +42,21 @@ export function submissionError(input: FssaiSubmission): string | null {
   );
 }
 
+/** The number and sending time the admin saw. */
+export interface ReviewedSubmission {
+  fssaiNumber: string;
+  submittedAt: string;
+}
+
 export interface FssaiAdminClient {
   listChecks(): Promise<FssaiAdminRow[]>;
   certificateUrl(shopId: string): Promise<string | null>;
-  /** validTill '' = the record shows no end date. */
-  approve(shopId: string, input: { nameOnRecord: string; validTill: string }): Promise<void>;
-  reject(shopId: string, reason: string): Promise<void>;
+  /**
+   * validTill '' = the record shows no end date. `reviewed` is the submission the admin looked
+   * at; the server refuses if it changed since.
+   */
+  approve(shopId: string, input: { nameOnRecord: string; validTill: string }, reviewed: ReviewedSubmission): Promise<void>;
+  reject(shopId: string, reason: string, reviewed: ReviewedSubmission): Promise<void>;
 }
 
 /** Checks a chosen certificate file before any upload. */
@@ -112,19 +121,19 @@ const liveAdmin: FssaiAdminClient = {
     const r = await fetch(`/api/admin/fssai/${encodeURIComponent(shopId)}/certificate`, { cache: 'no-store' });
     return (await jsonOrThrow<{ url: string }>(r, 'Could not open the certificate.')).url;
   },
-  async approve(shopId, input) {
+  async approve(shopId, input, reviewed) {
     const r = await fetch(`/api/admin/fssai/${encodeURIComponent(shopId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'approve', ...input }),
+      body: JSON.stringify({ action: 'approve', ...input, ...reviewed }),
     });
     await jsonOrThrow(r, 'Could not save. Please try again.');
   },
-  async reject(shopId, reason) {
+  async reject(shopId, reason, reviewed) {
     const r = await fetch(`/api/admin/fssai/${encodeURIComponent(shopId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'reject', reason }),
+      body: JSON.stringify({ action: 'reject', reason, ...reviewed }),
     });
     await jsonOrThrow(r, 'Could not save. Please try again.');
   },

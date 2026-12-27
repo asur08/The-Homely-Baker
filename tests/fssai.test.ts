@@ -353,6 +353,8 @@ describe("baker routes", () => {
   });
 });
 
+const REVIEWED = { fssaiNumber: NUMBER, submittedAt: "x" };
+
 describe("admin routes", () => {
   const pending: StoredFssaiCheck = {
     fssaiNumber: NUMBER,
@@ -366,8 +368,8 @@ describe("admin routes", () => {
   ): FssaiAdminDeps => ({
     listChecks: vi.fn(async () => []),
     getCheck: vi.fn(async () => current),
-    approve: vi.fn(async () => {}),
-    reject: vi.fn(async () => {}),
+    approve: vi.fn(async () => true),
+    reject: vi.fn(async () => true),
     signedCertificateUrl: vi.fn(async () => "https://storage.test/signed"),
     now: () => NOW,
   });
@@ -378,6 +380,7 @@ describe("admin routes", () => {
       action: "approve",
       nameOnRecord: " Asha ",
       validTill: "2028-03-31",
+      ...REVIEWED,
     });
     expect(r.status).toBe(200);
     expect(d.approve).toHaveBeenCalledWith(SHOP_ID, {
@@ -387,7 +390,7 @@ describe("admin routes", () => {
       checkedBy: "admin-1",
       resetReminders: true,
       nextCheckAt: "2027-03-16T06:30:00.000Z",
-    });
+    }, REVIEWED);
   });
 
   it("refuses a past date and an empty reason", async () => {
@@ -398,6 +401,7 @@ describe("admin routes", () => {
           action: "approve",
           nameOnRecord: "A",
           validTill: "2026-01-01",
+          ...REVIEWED,
         })
       ).status,
     ).toBe(400);
@@ -406,6 +410,7 @@ describe("admin routes", () => {
         await handleFssaiDecision(d, "a", SHOP_ID, {
           action: "reject",
           reason: " ",
+          ...REVIEWED,
         })
       ).status,
     ).toBe(400);
@@ -420,12 +425,14 @@ describe("admin routes", () => {
         await handleFssaiDecision(d, "a", SHOP_ID, {
           action: "reject",
           reason: "Name does not match",
+          ...REVIEWED,
         })
       ).status,
     ).toBe(200);
     expect(d.reject).toHaveBeenCalledWith(
       SHOP_ID,
       expect.objectContaining({ reason: "Name does not match" }),
+      REVIEWED,
     );
   });
 
@@ -435,6 +442,7 @@ describe("admin routes", () => {
         await handleFssaiDecision(adminDeps(null), "a", SHOP_ID, {
           action: "reject",
           reason: "x",
+          ...REVIEWED,
         })
       ).status,
     ).toBe(404);
@@ -443,6 +451,7 @@ describe("admin routes", () => {
         await handleFssaiDecision(adminDeps(), "a", "not-a-uuid", {
           action: "reject",
           reason: "x",
+          ...REVIEWED,
         })
       ).status,
     ).toBe(404);

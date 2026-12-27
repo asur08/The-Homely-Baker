@@ -67,6 +67,7 @@ export function createFssaiBakerDeps(isStaff: (slug: string) => Promise<boolean>
         review_reason: null,
         auto_attempts: 0,
         next_check_at: null,
+        ...(input.reviewReason ? { review_reason: input.reviewReason } : {}),
       });
       if (error) fail('saveFssaiSubmission', error);
     },
@@ -96,8 +97,8 @@ export function createFssaiAdminDeps(): FssaiAdminDeps {
       }));
     },
     getCheck: (shopId) => getCheck(db, shopId),
-    async approve(shopId, input) {
-      const { error } = await db
+    async approve(shopId, input, expected) {
+      const { data, error } = await db
         .from('fssai_checks')
         .update({
           status: 'approved',
@@ -111,11 +112,15 @@ export function createFssaiAdminDeps(): FssaiAdminDeps {
           next_check_at: input.nextCheckAt,
           ...(input.resetReminders ? { reminders_sent: [] } : {}),
         })
-        .eq('shop_id', shopId);
+        .eq('shop_id', shopId)
+        .eq('fssai_number', expected.fssaiNumber)
+        .eq('submitted_at', expected.submittedAt)
+        .select('shop_id');
       if (error) fail('approveFssai', error);
+      return (data ?? []).length > 0;
     },
-    async reject(shopId, input) {
-      const { error } = await db
+    async reject(shopId, input, expected) {
+      const { data, error } = await db
         .from('fssai_checks')
         .update({
           status: 'rejected',
@@ -128,8 +133,23 @@ export function createFssaiAdminDeps(): FssaiAdminDeps {
           check_source: null,
           next_check_at: null,
         })
-        .eq('shop_id', shopId);
+        .eq('shop_id', shopId)
+        .eq('fssai_number', expected.fssaiNumber)
+        .eq('submitted_at', expected.submittedAt)
+        .select('shop_id');
       if (error) fail('rejectFssai', error);
+      return (data ?? []).length > 0;
+    },
+    async numberApprovedForAnotherShop(shopId, fssaiNumber) {
+      const { data, error } = await db
+        .from('fssai_checks')
+        .select('shop_id')
+        .eq('fssai_number', fssaiNumber)
+        .eq('status', 'approved')
+        .neq('shop_id', shopId)
+        .limit(1);
+      if (error) fail('findApprovedFssaiNumber', error);
+      return (data ?? []).length > 0;
     },
     async signedCertificateUrl(path) {
       const { data, error } = await db.storage.from(FSSAI_CERTIFICATE_BUCKET).createSignedUrl(path, 60);

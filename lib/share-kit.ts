@@ -46,10 +46,11 @@ export function quickReplies(
       text: `Pre-orders are open at ${shop.name}! Pick your bakes and a pickup time here 👉 ${link}`,
     },
   ];
-  if (shop.googlePlaceId || shop.googleReviewUrl) {
+  const reviewUrl = shop.googlePlaceId || shop.googleReviewUrl ? buildGoogleReviewUrl(shop) : null;
+  if (reviewUrl) {
     replies.push({
       label: 'Ask for a review',
-      text: `Thank you for ordering from ${shop.name}! If you enjoyed it, please leave us a review: ${buildGoogleReviewUrl(shop)}`,
+      text: `Thank you for ordering from ${shop.name}! If you enjoyed it, please leave us a review: ${reviewUrl}`,
     });
   }
   return replies;

@@ -1,16 +1,27 @@
 import { toIstDateString } from '@/lib/lead-time';
 import type { ShopConfig, ShopOffer } from '@/lib/types';
 
+/** The link when it is a plain https or http web address, else null (never javascript: or data:). */
+export function safeWebUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Builds the direct Google Write-a-Review URL from Place ID when available, else configured review/Maps link.
  */
 export function buildGoogleReviewUrl(
   shop: Pick<ShopConfig, 'googlePlaceId' | 'googleReviewUrl' | 'mapsUrl'>,
-): string {
+): string | null {
   if (shop.googlePlaceId) {
     return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(shop.googlePlaceId)}`;
   }
-  return shop.googleReviewUrl ?? shop.mapsUrl;
+  return safeWebUrl(shop.googleReviewUrl) ?? safeWebUrl(shop.mapsUrl);
 }
 
 /**
@@ -19,7 +30,7 @@ export function buildGoogleReviewUrl(
 export function getInstagramUrl(
   shop: Pick<ShopConfig, 'instagram' | 'instagramUrl'>,
 ): string | null {
-  if (shop.instagramUrl) return shop.instagramUrl;
+  if (shop.instagramUrl) return safeWebUrl(shop.instagramUrl);
   if (!shop.instagram) return null;
   const handle = shop.instagram.replace(/^@/, '').trim();
   return handle ? `https://www.instagram.com/${encodeURIComponent(handle)}/` : null;

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { LogoutButton } from '@/components/auth/LogoutButton';
 import type { ShopConfig } from '@/lib/types';
 import { BrandBundtIcon } from '@/components/brand/BrandLogo';
 import { Scallops } from '@/components/kitchen/KitchenDecor';
@@ -81,9 +82,7 @@ export function KitchenHeader({ shop, takingOrders, onToggleTakingOrders }: Kitc
                   Report a problem
                 </Link>
                 {process.env.NEXT_PUBLIC_DATA_MODE === 'live' && (
-                  <a href="/logout" className="hit-area text-sm font-semibold text-[#FFF3D6]/80 underline underline-offset-2 hover:text-[#FFF3D6]">
-                    Log out
-                  </a>
+                  <LogoutButton className="hit-area text-sm font-semibold text-[#FFF3D6]/80 underline underline-offset-2 hover:text-[#FFF3D6]" />
                 )}
               </div>
             </div>

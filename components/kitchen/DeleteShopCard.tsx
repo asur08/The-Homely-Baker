@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
+import { logOut } from '@/lib/push-client';
 
 /**
  * "Delete my shop" (improvement plan C6): the owner types the shop's link name to confirm. The shop,
@@ -30,7 +31,7 @@ export function DeleteShopCard({ slug }: { slug: string }) {
         const body = (await response.json().catch(() => ({}))) as { message?: string };
         throw new Error(body.message ?? 'Could not delete the shop. Please try again.');
       }
-      window.location.assign('/logout');
+      await logOut();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete the shop. Please try again.');
       setBusy(false);

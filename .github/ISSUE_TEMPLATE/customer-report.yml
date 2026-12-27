@@ -1,6 +1,7 @@
 name: Customer report
-description: A problem a customer told us about (WhatsApp, email or phone). The AI investigator picks it up.
-labels: [customer-report]
+description: A problem a customer told us about (WhatsApp, email or phone). After a person reads it, the customer-report label hands it to the AI investigator.
+# needs-review, not customer-report: a person adds the label that starts the AI (audit finding 8).
+labels: [needs-review]
 body:
   - type: markdown
     attributes:

@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["syd1"],
+  "git": { "deploymentEnabled": { "claude/issue-*": false } },
   "crons": [
     {"path": "/api/cron/fssai-reminders", "schedule": "30 3 * * *"},
     {"path": "/api/cron/photo-cleanup", "schedule": "0 22 * * *"},

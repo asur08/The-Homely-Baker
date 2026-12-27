@@ -231,7 +231,7 @@ describe('download my data', () => {
     expect(orders).toContain('ED-ABCD');
     expect(orders).toContain('760.00');
     expect(orders).not.toContain('secret-token');
-    expect(customersCsv(bundle())).toContain('Asha,9000000002,1,0,0,760.00');
+    expect(customersCsv(bundle())).toContain('"Asha","9000000002",1,0,0,"760.00"');
     expect(menuCsv(bundle())).toContain('200.00');
   });
 

@@ -23,7 +23,8 @@ https://claude.ai/artifact/7XUZ6KbxPZHBYaTD2o4Zr3
    - `BUG_REPORT_GITHUB_TOKEN` = the token
    - `BUG_REPORT_GITHUB_REPO` = `asur08/kochi-bakery-platform`
 
-   Redeploy. Until both are set, the form politely says reports are not switched on yet.
+   Tick **Production only** for both (not Preview), so code on an unreviewed branch can never
+   read the token (security audit, 26 Dec 2026, finding 20). Redeploy. Until both are set, the form politely says reports are not switched on yet.
    The token must belong to a person with write access (not a bot), because the AI only answers
    tickets opened by people who can write to the repo.
 2. **Install the Claude GitHub App** on this repository: https://github.com/apps/claude
@@ -56,8 +57,12 @@ https://claude.ai/artifact/7XUZ6KbxPZHBYaTD2o4Zr3
 
 ## Limits and known risks
 
-- Every branch the AI pushes also gets a Vercel preview. Keep the Supabase service-role key out of
-  Preview environment variables (Production only), so code on an AI branch can never reach it.
+- AI fix branches (`claude/issue-*`) get no Vercel preview (`vercel.json`), so unreviewed code
+  never runs with the site's settings. Keep every secret (service-role key, `BUG_REPORT_GITHUB_TOKEN`,
+  Resend, WhatsApp and push keys, `CRON_SECRET`) set for Production only, never Preview.
+- The AI works with a read-only GitHub token and reads only the ticket itself, not its comments.
+  A separate script step, with no AI, pushes its fix to `claude/issue-<number>`, opens the pull
+  request and posts its note. The safety guard in CI runs from main's copy of the guard.
 - Each AI run stops after 30 minutes or 60 steps. One run per ticket at a time.
 - The form allows 5 reports per person per hour and 60 in total per hour.
 - Off-limits for AI fixes (the guard fails the check): payments and money, login and sign-up,

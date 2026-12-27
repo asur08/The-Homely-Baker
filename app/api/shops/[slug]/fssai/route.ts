@@ -38,5 +38,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       return handleFssaiSubmit(await bakerDeps(), shopSlug, body);
     },
     RATE_RULES.fssai,
+    {
+      // The shop's daily limit on paid lookups counts only the shop's own staff (audit finding 30).
+      countForShop: async (_body, shopSlug) => (await import('@/lib/auth/server')).isStaffOf(shopSlug),
+    },
   );
 }

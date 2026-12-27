@@ -81,7 +81,7 @@ export function OrderFeedbackCard({ shop, order, existingFeedback, accessToken }
 
   const handleCopyAndOpenGoogle = (entry: OrderFeedback) => {
     // Open the review page inside the tap itself: phones block windows opened after an await.
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && googleUrl) {
       window.open(googleUrl, '_blank', 'noopener,noreferrer');
     }
 

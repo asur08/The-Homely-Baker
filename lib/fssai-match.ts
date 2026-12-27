@@ -28,6 +28,11 @@ export type FssaiRecordStatus = 'active' | 'expired' | 'suspended' | 'cancelled'
 export interface BakerFacts {
   /** The shop's name and the owner's account name(s). */
   names: string[];
+  /**
+   * The names the baker can't change at will (the owner's name on their Google account). When an
+   * approval matched only the shop name, the admin gets it on a look-later list.
+   */
+  trustedNames?: string[];
   /** PIN code the baker typed with their number, if any. */
   pinCode?: string;
   /** The shop's area as typed at sign-up, e.g. "Kakkanad". */

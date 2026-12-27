@@ -15,11 +15,16 @@ const DateYYYYMMDD = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date')
   .refine(isCalendarDate, 'Enter a real calendar date');
+/** An https or http link. `z.string().url()` alone also takes javascript: and data: links. */
+export const WebUrlSchema = z
+  .string()
+  .url()
+  .refine((value) => /^https?:\/\//i.test(value.trim()), 'Use a link that starts with https://');
 const IndianPhoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number');
 
 /** Most of one item a customer can put on one order line. */
 export { MAX_LINE_QTY } from '@/lib/order-limits';
-import { MAX_LINE_QTY } from '@/lib/order-limits';
+import { MAX_BOOKING_WINDOW_DAYS, MAX_LINE_QTY } from '@/lib/order-limits';
 /**
  * A photo value: an https link to our storage (live mode) or a shrunk data URL kept in browser
  * storage (demo mode). The server's 64 KB body cap and own-storage check stop data URLs there.
@@ -27,12 +32,14 @@ import { MAX_LINE_QTY } from '@/lib/order-limits';
 const PhotoValueSchema = z.string().max(3_000_000, 'That photo is too large');
 const IdSchema = z.string().min(1).max(80);
 const LineQtySchema = z.number().int().positive().max(MAX_LINE_QTY, `At most ${MAX_LINE_QTY} of one item per order`);
-const CustomerNameSchema = z.string().trim().min(2, 'Please enter your name').max(60, 'Keep your name under 60 characters');
+/** Line breaks and tabs in a one-line field become spaces, so they can't fake extra lines (finding 31). */
+const oneLine = (value: string) => value.replace(/[\r\n\t\u2028\u2029]+/g, ' ');
+const CustomerNameSchema = z.string().overwrite(oneLine).trim().min(2, 'Please enter your name').max(60, 'Keep your name under 60 characters');
 const FulfilmentFields = {
   method: z.enum(['pickup', 'delivery']),
-  zone: z.string().max(60).optional(),
-  address: z.string().trim().max(300, 'Keep the address under 300 characters').optional(),
-  landmark: z.string().trim().max(120).optional(),
+  zone: z.string().overwrite(oneLine).max(60).optional(),
+  address: z.string().overwrite(oneLine).trim().max(300, 'Keep the address under 300 characters').optional(),
+  landmark: z.string().overwrite(oneLine).trim().max(120).optional(),
 };
 
 export const ThemePresetSchema = z.enum([
@@ -139,7 +146,7 @@ export const ShopConfigSchema = z.object({
     })
     .optional(),
   googlePlaceId: z.string().min(1).optional(),
-  googleReviewUrl: z.string().url().optional(),
+  googleReviewUrl: WebUrlSchema.optional(),
   whatsapp: z.string().regex(/^\d{10,15}$/),
   upiId: z.string().includes('@'),
   upiName: z.string().min(1),
@@ -147,18 +154,22 @@ export const ShopConfigSchema = z.object({
   fssai: z.string(),
   address: z.string().min(1),
   area: z.string().min(1),
-  mapsUrl: z.string().url(),
+  mapsUrl: WebUrlSchema,
   hours: z.string().min(1),
   openTime: TimeHHMM.optional(),
   closeTime: TimeHHMM.optional(),
   instagram: z.string().optional(),
-  instagramUrl: z.string().url().optional(),
-  swiggyUrl: z.string().url().optional(),
-  zomatoUrl: z.string().url().optional(),
+  instagramUrl: WebUrlSchema.optional(),
+  swiggyUrl: WebUrlSchema.optional(),
+  zomatoUrl: WebUrlSchema.optional(),
   defaultOffers: z.array(DefaultOfferSeedSchema).optional(),
   sameDayCutoff: TimeHHMM,
   closedDays: z.array(z.number().int().min(0).max(6)),
-  bookingWindowDays: z.number().int().positive(),
+  bookingWindowDays: z
+    .number()
+    .int()
+    .positive()
+    .transform((days) => Math.min(days, MAX_BOOKING_WINDOW_DAYS)),
   customLeadDays: z.number().int().nonnegative(),
   minDeliveryOrderPaise: IntPaiseSchema,
   deliveryZones: z.array(

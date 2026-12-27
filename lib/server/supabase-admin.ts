@@ -28,6 +28,16 @@ function fail(what: string, error: { message: string }): never {
 }
 
 /** The service-role client (bypasses RLS). Server only; throws NotConfiguredError when unset. */
+
+/** The saved phones whose owner is still staff of the shop (security audit, finding 18). */
+export function currentStaffPhones(
+  phones: (PushSubscriptionRow & { user_id: string })[],
+  staffUserIds: string[],
+): PushSubscriptionRow[] {
+  const current = new Set(staffUserIds);
+  return phones.filter((row) => current.has(row.user_id)).map(({ endpoint, p256dh, auth }) => ({ endpoint, p256dh, auth }));
+}
+
 export function adminClient(): { db: SupabaseClient; url: string } {
   if (typeof window !== 'undefined') {
     throw new Error('lib/server/supabase-admin must only run on the server');
@@ -70,10 +80,18 @@ export function createAdminDeps(): OrderDeps &
     return emails;
   }
 
+  /** Phones of people who are staff of the shop now: a removed helper stops getting alerts (finding 18). */
   async function listPhones(shopId: string): Promise<PushSubscriptionRow[]> {
-    const { data, error } = await db.from('push_subscriptions').select('endpoint, p256dh, auth').eq('shop_id', shopId);
-    if (error) fail('listPushSubscriptions', error);
-    return (data ?? []) as PushSubscriptionRow[];
+    const [phones, staff] = await Promise.all([
+      db.from('push_subscriptions').select('endpoint, p256dh, auth, user_id').eq('shop_id', shopId),
+      db.from('staff').select('user_id').eq('shop_id', shopId),
+    ]);
+    if (phones.error) fail('listPushSubscriptions', phones.error);
+    if (staff.error) fail('listStaffForPush', staff.error);
+    return currentStaffPhones(
+      (phones.data ?? []) as (PushSubscriptionRow & { user_id: string })[],
+      ((staff.data ?? []) as { user_id: string }[]).map((row) => row.user_id),
+    );
   }
   async function forgetPhone(endpoint: string): Promise<void> {
     const { error } = await db.from('push_subscriptions').delete().eq('endpoint', endpoint);

@@ -21,14 +21,17 @@ type Cell = string | number | boolean | null | undefined;
 const rupees = (paise: number) => (paise / 100).toFixed(2);
 
 /**
- * One CSV cell. Text a customer typed that starts with = + - @ is prefixed with ' so a spreadsheet
- * shows it as text instead of running it as a formula.
+ * One CSV cell. Text a customer typed that starts with = + - @ (even after spaces or control
+ * characters) is prefixed with ' so a spreadsheet shows it as text instead of running it as a
+ * formula. Every text cell is quoted, so a ; or tab inside it can't start a new cell in a
+ * spreadsheet that splits on those (security audit, finding 39).
  */
 function csvCell(value: Cell): string {
   if (value === null || value === undefined) return '';
-  let text = String(value);
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  if (typeof value !== 'string') return String(value);
+  let text = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  if (/^[\s\u0000-\u001F]*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 /** A CSV file that Excel and Google Sheets open correctly, ₹ and Malayalam included. */

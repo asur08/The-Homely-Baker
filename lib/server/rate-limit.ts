@@ -27,7 +27,11 @@ export const RATE_RULES = {
   uploads: [{ name: 'uploads', by: 'ip', limit: 12, windowSeconds: 10 * MIN }],
   /** Blocking and unblocking customer numbers from the kitchen. */
   safety: [{ name: 'safety', by: 'ip', limit: 60, windowSeconds: 60 * MIN }],
-  fssai: [{ name: 'fssai', by: 'ip', limit: 20, windowSeconds: 60 * MIN }],
+  /** Each sent number is one paid lookup, so a shop also gets only a few a day (audit finding 30). */
+  fssai: [
+    { name: 'fssai', by: 'ip', limit: 20, windowSeconds: 60 * MIN },
+    { name: 'fssai', by: 'shop', limit: 6, windowSeconds: 24 * 60 * MIN },
+  ],
   signup: [{ name: 'signup', by: 'ip', limit: 5, windowSeconds: 60 * MIN }],
   slugCheck: [{ name: 'slug-check', by: 'ip', limit: 120, windowSeconds: 10 * MIN }],
   /** Problem reports: a few per person, and a ceiling for everyone together (slug 'all'). */

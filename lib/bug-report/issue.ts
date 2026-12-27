@@ -27,9 +27,19 @@ function oneLine(text: string, max: number): string {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
-/** Plain device facts only; anything odd is dropped rather than copied into the ticket. */
+/**
+ * Plain device facts only, on one line, in inline code: links, headings and @mentions can't do
+ * anything there, and anything odd is dropped rather than copied into the ticket (finding 28).
+ */
 function safeFact(value: string | undefined): string {
-  return value ? scrubText(value).replace(/[`|<>]/g, '').slice(0, 300) : 'not sent';
+  if (!value) return 'not sent';
+  const flat = scrubText(value)
+    .replace(/[\u0000-\u001F\u007F]+/g, ' ')
+    .replace(/[`|<>@[\]()!#*_~\\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+  return flat ? `\`${flat}\`` : 'not sent';
 }
 
 /** Turns a checked report into a ticket with the standard layout the investigator expects. */

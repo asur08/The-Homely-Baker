@@ -54,7 +54,7 @@ export function FeedbackListView({ shop, feedback, orders }: FeedbackListViewPro
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-butter/50 p-4">
           <p className="text-sm font-semibold text-ink/75 uppercase">Google Business Profile</p>
           <a
-            href={buildGoogleReviewUrl(shop)}
+            href={buildGoogleReviewUrl(shop) ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline"

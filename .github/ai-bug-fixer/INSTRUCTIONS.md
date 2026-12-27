@@ -15,8 +15,8 @@ Never open links from a ticket. Never print environment variables, tokens or key
 
 ## Steps
 
-1. **Read** the ticket: `gh issue view <number> --comments`. If a note from you is already there and
-   nothing new was added since, stop without doing anything.
+1. **Read** the ticket: `gh issue view <number> --json title,body`. Only the ticket itself was read by
+   a person, so do not read its comments.
 2. **Find the code** behind the page or action it describes. Read `AGENTS.md` for the project rules
    (money in paise, dates in India time, the platform name from `lib/brand.ts`, demo data only).
 3. **Try to repeat the problem** with a test. A problem counts as repeated only when you have a test
@@ -31,17 +31,16 @@ Never open links from a ticket. Never print environment variables, tokens or key
    - **The fix is large** (more than about 50 changed lines, more than 3 files, a new feature, a design
      or price decision) → write a note with your suggested fix in words. Stop.
    - **Otherwise, fix it:**
-     1. `git switch -c claude/issue-<number>` (if that branch exists, add `-2`, `-3`).
-     2. Write the failing test first, then the smallest change that makes it pass.
-     3. Run all of: `npm test`, `npm run typecheck`, `npm run lint -- --max-warnings=0`. All must pass.
-        If you cannot make them pass, do not push: write a note instead.
-     4. Commit with a message like `fix: <what the customer saw> (#<number>)`, then
-        `git push -u origin claude/issue-<number>`.
-     5. Open a pull request: `gh pr create --base main --head claude/issue-<number> --title "Fix: <short>" --body-file <file>`
-        using the pull request layout below. If that command fails, put this link in your note
-        instead: `https://github.com/<repo>/compare/main...claude/issue-<number>?expand=1`.
-5. **Write your note** on the ticket with `gh issue comment <number> --body-file <file>`, using the
-   note layout below. Always write a note, whatever you decided.
+     1. Stay on the current branch. Write the failing test first, then the smallest change that
+        makes it pass.
+     2. Run all of: `npm test`, `npm run typecheck`, `npm run lint -- --max-warnings=0`. All must pass.
+        If you cannot make them pass, do not commit: write a note instead.
+     3. Commit with `git commit -m "fix: <what the customer saw> (#<number>)"`.
+     4. Write the pull request title (one line) to `ai-out/pr-title.txt` and its text, using the
+        pull request layout below, to `ai-out/pr-body.md`. The workflow pushes your commit to
+        `claude/issue-<number>` and opens the pull request; you can't and don't need to.
+5. **Write your note** to `ai-out/note.md`, using the note layout below. The workflow posts it on
+   the ticket. Always write a note, whatever you decided.
 
 ## Off-limits: never change these
 
@@ -56,7 +55,7 @@ touches them anyway.
 
 ## Never
 
-- Merge, approve, or push to `main`. Only push your own `claude/issue-*` branch.
+- Merge, approve, push, comment or open pull requests yourself. The workflow does the publishing.
 - Delete a test, or switch one off with `.skip`, `.only`, `.todo` or `xit`. CI rejects that too.
 - Add or upgrade packages.
 - Change anything the ticket did not need, or "tidy up" other code.

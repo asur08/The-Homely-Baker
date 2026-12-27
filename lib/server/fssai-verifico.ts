@@ -49,7 +49,11 @@ function activeFlag(flag: VerificoData['license_active_flag'], text: string): bo
   if (typeof flag === 'number') return flag === 1;
   if (typeof flag === 'string' && flag.trim()) return /^(y|yes|true|1|active)$/i.test(flag.trim());
   // No flag (Verifico often sends null): go by the words. "Active", "License Issued" and
-  // "Registration Issued" count; "Inactive" doesn't. Expired, cancelled and so on are caught later.
+  // "Registration Issued" count; "Inactive", "Not Active", "Not Issued", "Rejected" or "Pending"
+  // never do (audit finding 17). Expired, cancelled and so on are caught later.
+  if (/\b(not|non|in)[\s-]*(active|issued)\b|\binactive\b|reject|pending|refus|withdraw|under\s+process/i.test(text)) {
+    return false;
+  }
   return /\b(active|issued)\b/i.test(text) ? true : undefined;
 }
 

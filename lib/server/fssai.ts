@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BRAND_NAME } from '@/lib/brand';
 import {
   CERTIFICATE_MAX_BYTES,
   CERTIFICATE_TYPES,
@@ -54,6 +55,8 @@ export interface FssaiBakerDeps extends AutoCheckDeps {
       consentAt: string;
       submittedAt: string;
       status: 'pending' | 'checking';
+      /** Shown to the admin: why this one waits for a person. */
+      reviewReason?: string;
     },
   ): Promise<void>;
   /** Best effort: removes a certificate that a newer one replaced. */
@@ -148,23 +151,41 @@ export async function handleFssaiSubmit(deps: FssaiBakerDeps, slug: string, body
     };
   }
 
+  // One FSSAI number, one shop: say so at once instead of leaving the baker waiting.
+  if (await deps.numberUsedByAnotherShop?.(shopId, fssaiNumber)) {
+    return {
+      status: 409,
+      body: {
+        code: 'number_in_use',
+        message:
+          `This FSSAI number is already used by another shop on ${BRAND_NAME}. If it is yours, please use “Report a problem” and we will sort it out.`,
+      },
+    };
+  }
+
   const before = await deps.getCheck(shopId);
   const now = deps.now().toISOString();
   const path = newPath ?? before?.certificatePath ?? null;
+  // A number an admin sent back goes back to the admin, never to the automatic check, and the
+  // admin sees why it was sent back (audit finding 6).
+  const sentBack = before?.status === 'rejected' && before.fssaiNumber === fssaiNumber;
   await deps.saveSubmission(shopId, {
     fssaiNumber,
     certificatePath: path,
     pinCode: parsed.data.pinCode ? parsed.data.pinCode.replace(/\s/g, '') : null,
     consentAt: now,
     submittedAt: now,
-    status: deps.verifier ? 'checking' : 'pending',
+    status: deps.verifier && !sentBack ? 'checking' : 'pending',
+    ...(sentBack
+      ? { reviewReason: `Sent in again after an admin sent it back${before?.rejectReason ? `: “${before.rejectReason}”` : '.'}` }
+      : {}),
   });
   if (before?.certificatePath && path !== before.certificatePath) {
     await deps.removeCertificate(before.certificatePath).catch(() => undefined);
   }
 
   let check = await deps.getCheck(shopId);
-  if (check && deps.verifier) {
+  if (check && deps.verifier && !sentBack) {
     await runAutoCheck(deps, shopId, check);
     check = await deps.getCheck(shopId);
   }
@@ -188,24 +209,48 @@ export interface FssaiAdminDeps {
       resetReminders: boolean;
       nextCheckAt: string;
     },
-  ): Promise<void>;
-  reject(shopId: string, input: { reason: string; checkedAt: string; checkedBy: string }): Promise<void>;
+    /** The submission the admin looked at: nothing is changed when the stored one differs. */
+    expected: { fssaiNumber: string; submittedAt: string },
+  ): Promise<boolean>;
+  reject(
+    shopId: string,
+    input: { reason: string; checkedAt: string; checkedBy: string },
+    expected: { fssaiNumber: string; submittedAt: string },
+  ): Promise<boolean>;
+  /** True when another shop already has this number approved. */
+  numberApprovedForAnotherShop?(shopId: string, fssaiNumber: string): Promise<boolean>;
   /** A short-lived link to view a private certificate. */
   signedCertificateUrl(path: string): Promise<string>;
   now(): Date;
 }
+
+/** What the admin was looking at, so a decision never lands on a newer submission (findings 29, 40). */
+const ReviewedFields = {
+  fssaiNumber: z.string().trim().min(1).max(20),
+  submittedAt: z.string().trim().min(1).max(40),
+};
 
 const DecisionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('approve'),
     nameOnRecord: z.string().trim().min(1, 'Enter the name on the FSSAI record.').max(200),
     validTill: z.string().trim(),
+    ...ReviewedFields,
   }),
   z.object({
     action: z.literal('reject'),
     reason: z.string().trim().min(1, 'Say what the baker should fix.').max(300),
+    ...ReviewedFields,
   }),
 ]);
+
+const changedSinceLoaded = (): HandlerResult => ({
+  status: 409,
+  body: {
+    code: 'changed',
+    message: 'The baker sent a new number since you opened this. Please reload and check it again.',
+  },
+});
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -222,26 +267,42 @@ export async function handleFssaiDecision(
   const current = await deps.getCheck(shopId);
   if (!current) return { status: 404, body: { code: 'not_found', message: 'This shop has not sent an FSSAI number.' } };
 
+  const expected = { fssaiNumber: parsed.data.fssaiNumber, submittedAt: parsed.data.submittedAt };
+  if (current.fssaiNumber !== expected.fssaiNumber || current.submittedAt !== expected.submittedAt) {
+    return changedSinceLoaded();
+  }
+
   const now = deps.now();
   const checkedAt = now.toISOString();
   if (parsed.data.action === 'reject') {
-    await deps.reject(shopId, { reason: parsed.data.reason, checkedAt, checkedBy: adminUserId });
-    return { status: 200, body: { ok: true } };
+    const saved = await deps.reject(shopId, { reason: parsed.data.reason, checkedAt, checkedBy: adminUserId }, expected);
+    return saved ? { status: 200, body: { ok: true } } : changedSinceLoaded();
+  }
+
+  if (await deps.numberApprovedForAnotherShop?.(shopId, current.fssaiNumber)) {
+    return {
+      status: 409,
+      body: { code: 'number_in_use', message: 'Another shop already has this FSSAI number approved.' },
+    };
   }
 
   // Registrations issued from April 2026 never end, so the date may be left empty.
   const validTill = parsed.data.validTill || null;
   const dateError = validTill ? validTillError(validTill, toIstDateString(now)) : null;
   if (dateError) return { status: 400, body: { code: 'bad_request', message: dateError } };
-  await deps.approve(shopId, {
-    nameOnRecord: parsed.data.nameOnRecord,
-    validTill,
-    checkedAt,
-    checkedBy: adminUserId,
-    resetReminders: (current.validTill ?? null) !== validTill,
-    nextCheckAt: new Date(now.getTime() + RECHECK_DAYS * 86_400_000).toISOString(),
-  });
-  return { status: 200, body: { ok: true } };
+  const saved = await deps.approve(
+    shopId,
+    {
+      nameOnRecord: parsed.data.nameOnRecord,
+      validTill,
+      checkedAt,
+      checkedBy: adminUserId,
+      resetReminders: (current.validTill ?? null) !== validTill,
+      nextCheckAt: new Date(now.getTime() + RECHECK_DAYS * 86_400_000).toISOString(),
+    },
+    expected,
+  );
+  return saved ? { status: 200, body: { ok: true } } : changedSinceLoaded();
 }
 
 /** GET certificate: a 60-second link for the admin to view the file. */

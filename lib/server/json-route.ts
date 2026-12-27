@@ -36,16 +36,23 @@ export async function readCappedText(request: Request): Promise<string | null> {
 
 /**
  * Shared body of the POST route files: cap the size (413), parse JSON (400 if invalid), build the service-role
- * deps (503 if Supabase is not configured), apply the rate `rules` (429), check the visitor is
- * human when `humanCheck` is set and Turnstile is switched on (403), run the handler and return
- * its JSON result.
+ * deps (503 if Supabase is not configured), apply the per-address rate `rules` (429), check the visitor is
+ * human when `humanCheck` is set and Turnstile is switched on (403), then apply the per-shop rules, run the
+ * handler and return its JSON result.
+ *
+ * Per-shop rules are counted last, and only for requests that `countForShop` accepts (for example a body
+ * that is a real order), so junk requests can't use up a shop's limit and lock out its customers
+ * (security audit, 26 Dec 2026, finding 7). Per-address rules still count every request.
  */
 export async function runJsonRoute(
   request: Request,
   slug: string,
   handler: (deps: Deps, slug: string, body: unknown) => Promise<HandlerResult>,
   rules: readonly RateRule[] = [],
-  { humanCheck = false }: { humanCheck?: boolean } = {},
+  {
+    humanCheck = false,
+    countForShop,
+  }: { humanCheck?: boolean; countForShop?: (body: unknown, slug: string) => boolean | Promise<boolean> } = {},
 ): Promise<NextResponse> {
   const text = await readCappedText(request);
   if (text === null) return tooLarge();
@@ -67,14 +74,26 @@ export async function runJsonRoute(
     );
   }
 
+  const ipRules = rules.filter((rule) => rule.by === 'ip');
+  const shopRules = rules.filter((rule) => rule.by === 'shop');
+  const limited = () => {
+    const result = rateLimited();
+    return NextResponse.json(result.body, { status: result.status, headers: { 'Retry-After': '600' } });
+  };
   try {
-    if (rules.length > 0 && (await isRateLimited(deps.hitRateLimit, rules, clientIp(request), slug))) {
-      const limited = rateLimited();
-      return NextResponse.json(limited.body, { status: limited.status, headers: { 'Retry-After': '600' } });
+    if (ipRules.length > 0 && (await isRateLimited(deps.hitRateLimit, ipRules, clientIp(request), slug))) {
+      return limited();
     }
     if (humanCheck && !(await passesHumanCheck(request, clientIp(request)))) {
       const failed = humanCheckFailed();
       return NextResponse.json(failed.body, { status: failed.status });
+    }
+    if (
+      shopRules.length > 0 &&
+      (!countForShop || (await countForShop(body, slug))) &&
+      (await isRateLimited(deps.hitRateLimit, shopRules, clientIp(request), slug))
+    ) {
+      return limited();
     }
     const result = await handler(deps, slug, body);
     return NextResponse.json(result.body, { status: result.status });

@@ -242,6 +242,6 @@ describe('the investigator workflow', () => {
   it('CI can be started on fix branches and runs the guard there', () => {
     expect(ci).toContain('workflow_dispatch:');
     expect(ci).toContain("startsWith(github.head_ref || github.ref_name, 'claude/issue-')");
-    expect(ci).toContain('npx tsx scripts/check-ai-changes.ts origin/main');
+    expect(ci).toContain('../trusted/scripts/check-ai-changes.ts origin/main');
   });
 });

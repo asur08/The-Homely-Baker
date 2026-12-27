@@ -1,3 +1,4 @@
+import { MAX_BOOKING_WINDOW_DAYS } from '@/lib/order-limits';
 import { flattenTrayLineItems } from '@/lib/tray-format';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 
@@ -165,7 +166,8 @@ export function calculateEarliestDates({
   const pastCutoff = nowMinutes >= parseCutoffMinutes(config.sameDayCutoff);
   const minLeadDate = toIstDateString(new Date(now.getTime() + maxLeadHours * 60 * 60 * 1000));
 
-  const windowLength = Math.max(0, config.bookingWindowDays);
+  // Capped, so a huge value saved straight into the database can't hang the page.
+  const windowLength = Math.min(Math.max(0, config.bookingWindowDays), MAX_BOOKING_WINDOW_DAYS);
   const days: LeadTimeDay[] = [];
   let earliestDate: string | null = null;
 

@@ -1,4 +1,5 @@
-import { matchRecord, type BakerFacts, type FssaiRecord } from '@/lib/fssai-match';
+import { BRAND_NAME } from '@/lib/brand';
+import { matchRecord, namesMatch, type BakerFacts, type FssaiRecord } from '@/lib/fssai-match';
 import { VerifierUnavailableError, type FssaiVerifier } from '@/lib/fssai-practice';
 import type { FssaiAutoOutcome } from '@/lib/fssai';
 import { toIstDateString } from '@/lib/lead-time';
@@ -30,6 +31,8 @@ export type AutoUpdate =
       nextCheckAt: string;
       /** False on a recheck of a number the admin approved: it stays the admin's approval. */
       markAuto: boolean;
+      /** Set when the admin should look at this approval when they have time (see LOOK_LATER_REASON). */
+      lookLater?: string;
     }
   | {
       kind: 'review';
@@ -42,14 +45,37 @@ export type AutoUpdate =
   | { kind: 'retry'; provider: string; attempts: number; nextCheckAt: string }
   | { kind: 'recheck_later'; nextCheckAt: string };
 
+/** The submission a result was worked out for. A result is only saved while it is still current. */
+export interface AutoCheckBasis {
+  fssaiNumber: string;
+  submittedAt: string;
+}
+
 export interface AutoCheckDeps {
   /** null when no service is set up. */
   verifier: FssaiVerifier | null;
   /** Shop name, owner's account name(s) and area. The PIN code comes from the check itself. */
   bakerFacts(shopId: string): Promise<Omit<BakerFacts, 'pinCode'>>;
-  applyAutoUpdate(shopId: string, update: AutoUpdate): Promise<void>;
+  /**
+   * Saves the result, but only while the stored check is still `basis` (same number, same
+   * submission). A newer submission made while the lookup ran is left alone.
+   */
+  applyAutoUpdate(shopId: string, update: AutoUpdate, basis?: AutoCheckBasis): Promise<void>;
+  /** True when another shop already has this number sent in or approved. */
+  numberUsedByAnotherShop?(shopId: string, fssaiNumber: string): Promise<boolean>;
   now(): Date;
 }
+
+/**
+ * Approved at once, but on the admin's look-later list: only the shop name matched FSSAI's record,
+ * and a baker can choose any shop name, so a person glances at these when they have time.
+ */
+export const LOOK_LATER_REASON =
+  'Approved automatically on the shop name only (not the owner’s Google name). Please look when you have time.';
+
+/** Why a number that another shop already uses goes to the admin. */
+export const NUMBER_IN_USE_REASON =
+  `Another shop on ${BRAND_NAME} already uses this FSSAI number, so please check it by hand.`;
 
 /** A stored check with the server-only fields the automatic check needs. */
 export interface AutoCheckState extends StoredFssaiCheck {
@@ -133,6 +159,12 @@ export function decideAutoUpdate(
   }
 
   const keptDate = check.validTill && check.validTill >= today ? check.validTill : null;
+  // A recheck keeps the flag; a new approval is flagged when no name the baker can't change matched.
+  const lookLater = recheck
+    ? check.reviewReason
+    : baker.trustedNames && !baker.trustedNames.some((n) => n.trim() && namesMatch(n, record.name))
+      ? LOOK_LATER_REASON
+      : undefined;
   return {
     kind: 'approved',
     provider: verifierId,
@@ -142,11 +174,27 @@ export function decideAutoUpdate(
     checkedAt,
     nextCheckAt: iso(nowMs + RECHECK_DAYS * DAY),
     markAuto: !recheck || check.source === 'auto',
+    ...(lookLater ? { lookLater } : {}),
   };
 }
 
 /** Looks the number up and saves the result. Never throws for a service problem. */
 export async function runAutoCheck(deps: AutoCheckDeps, shopId: string, check: AutoCheckState): Promise<AutoUpdate> {
+  const basis: AutoCheckBasis = { fssaiNumber: check.fssaiNumber, submittedAt: check.submittedAt };
+  // A number another shop already holds is never approved automatically (audit finding 16), and
+  // it is not looked up either, so it costs no check credit.
+  if (check.status !== 'approved' && deps.numberUsedByAnotherShop && (await deps.numberUsedByAnotherShop(shopId, check.fssaiNumber))) {
+    const update: AutoUpdate = {
+      kind: 'review',
+      provider: deps.verifier?.id ?? null,
+      outcome: 'mismatch',
+      reason: NUMBER_IN_USE_REASON,
+      record: null,
+      checkedAt: deps.now().toISOString(),
+    };
+    await deps.applyAutoUpdate(shopId, update, basis);
+    return update;
+  }
   const facts = { ...(await deps.bakerFacts(shopId)), ...(check.pinCode ? { pinCode: check.pinCode } : {}) };
   const verifier = deps.verifier;
   let answer: { record: FssaiRecord | null } | { unavailable: true };
@@ -163,7 +211,7 @@ export async function runAutoCheck(deps: AutoCheckDeps, shopId: string, check: A
   }
   const update = decideAutoUpdate(check, verifier?.id ?? null, answer, facts, deps.now());
   if (!verifier && check.status === 'approved') return update; // nothing to do: keep the badge
-  await deps.applyAutoUpdate(shopId, update);
+  await deps.applyAutoUpdate(shopId, update, basis);
   return update;
 }
 

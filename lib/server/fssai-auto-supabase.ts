@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AutoCheckDeps, AutoUpdate, DueDeps } from '@/lib/server/fssai-auto';
+import { ownerNamesFromUser } from '@/lib/server/fssai-owner-names';
 import { verifierFromEnv } from '@/lib/server/fssai-verifiers';
 import { checkFromRow, fail, type CheckRow } from '@/lib/server/fssai-rows';
 import { adminClient } from '@/lib/server/supabase-admin';
@@ -20,7 +21,7 @@ export function autoUpdateColumns(update: AutoUpdate): Record<string, unknown> {
         auto_provider: update.provider,
         auto_outcome: 'match',
         auto_record: update.record,
-        review_reason: null,
+        review_reason: update.lookLater ?? null,
         reject_reason: null,
         auto_attempts: 0,
         next_check_at: update.nextCheckAt,
@@ -45,7 +46,11 @@ export function autoUpdateColumns(update: AutoUpdate): Record<string, unknown> {
   }
 }
 
-/** Shop name, area and the owners' own account names, for the automatic match. */
+/**
+ * Shop name, area and the owners' names as Google gave them, for the automatic match. Only the
+ * names on a sign-in provider's record count: user_metadata can be changed by the user at will
+ * (audit findings 5, 15).
+ */
 export function autoCheckDeps(db: SupabaseClient): AutoCheckDeps {
   return {
     verifier: verifierFromEnv(),
@@ -54,17 +59,37 @@ export function autoCheckDeps(db: SupabaseClient): AutoCheckDeps {
       if (error) fail('getShopForFssai', error);
       const config = (shop?.config ?? {}) as { name?: unknown; area?: unknown };
       const names = [typeof config.name === 'string' ? config.name : ''];
+      const trustedNames: string[] = [];
       const { data: owners, error: ownersError } = await db.from('staff').select('user_id').eq('shop_id', shopId).eq('role', 'owner');
       if (ownersError) fail('listOwnersForFssai', ownersError);
       for (const { user_id } of (owners ?? []) as { user_id: string }[]) {
-        const meta = (await db.auth.admin.getUserById(user_id)).data.user?.user_metadata as Record<string, unknown> | undefined;
-        for (const key of ['full_name', 'name']) if (typeof meta?.[key] === 'string') names.push(meta[key] as string);
+        const owner = ownerNamesFromUser((await db.auth.admin.getUserById(user_id)).data.user);
+        names.push(...owner);
+        trustedNames.push(...owner);
       }
-      return { names: [...new Set(names.filter((n) => n.trim()))], ...(typeof config.area === 'string' ? { area: config.area } : {}) };
+      return {
+        names: [...new Set(names.filter((n) => n.trim()))],
+        trustedNames: [...new Set(trustedNames)],
+        ...(typeof config.area === 'string' ? { area: config.area } : {}),
+      };
     },
-    async applyAutoUpdate(shopId, update) {
-      const { error } = await db.from('fssai_checks').update(autoUpdateColumns(update)).eq('shop_id', shopId);
+    async applyAutoUpdate(shopId, update, basis) {
+      let query = db.from('fssai_checks').update(autoUpdateColumns(update)).eq('shop_id', shopId);
+      // Only the submission this result was worked out for (audit finding 40).
+      if (basis) query = query.eq('fssai_number', basis.fssaiNumber).eq('submitted_at', basis.submittedAt);
+      const { error } = await query;
       if (error) fail('saveFssaiAutoCheck', error);
+    },
+    async numberUsedByAnotherShop(shopId, fssaiNumber) {
+      const { data, error } = await db
+        .from('fssai_checks')
+        .select('shop_id')
+        .eq('fssai_number', fssaiNumber)
+        .neq('shop_id', shopId)
+        .in('status', ['checking', 'pending', 'approved'])
+        .limit(1);
+      if (error) fail('findFssaiNumberElsewhere', error);
+      return (data ?? []).length > 0;
     },
     now: () => new Date(),
   };

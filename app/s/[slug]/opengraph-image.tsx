@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { notFound } from 'next/navigation';
 import { getCachedShop } from '@/lib/repo/request-shop';
 import { designFor } from '@/lib/themes';
 import { shopLink } from '@/lib/share-kit';
@@ -13,6 +14,8 @@ export const contentType = 'image/png';
 export default async function ShopPreviewImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const shop = await getCachedShop(slug);
+  // No picture with an order link for a shop that doesn't exist (audit finding 36).
+  if (!shop) notFound();
   const { tokens } = designFor(shop ?? { themePreset: 'verbena' });
   const name = shop?.name ?? BRAND_NAME;
   const area = shop?.area ?? '';

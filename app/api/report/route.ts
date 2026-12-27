@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { BugReportSchema } from '@/lib/bug-report/schema';
 import { handleBugReport } from '@/lib/server/bug-report';
 import { NotConfiguredError } from '@/lib/server/errors';
 import { githubIssueSinkFromEnv } from '@/lib/server/github-issues';
@@ -42,13 +43,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (await isRateLimited(rateLimitHit(), RATE_RULES.reports, clientIp(request), 'all')) {
+    // Per person first; the shared ceiling counts only a human's well-formed report, so junk
+    // requests can't switch the form off for everyone (audit finding 24).
+    const hit = rateLimitHit();
+    const tooMany = () => {
       const limited = rateLimited();
       return json(limited.body, limited.status, { 'Retry-After': '3600' });
-    }
+    };
+    const perPerson = RATE_RULES.reports.filter((rule) => rule.by === 'ip');
+    const shared = RATE_RULES.reports.filter((rule) => rule.by === 'shop');
+    if (await isRateLimited(hit, perPerson, clientIp(request), 'all')) return tooMany();
     if (!(await passesHumanCheck(request, clientIp(request)))) {
       const failed = humanCheckFailed();
       return json(failed.body, failed.status);
+    }
+    const report = BugReportSchema.safeParse(body);
+    if (report.success && !report.data.website && (await isRateLimited(hit, shared, clientIp(request), 'all'))) {
+      return tooMany();
     }
     const result = await handleBugReport(sink, body);
     return json(result.body, result.status);

@@ -70,6 +70,9 @@ function formatFulfilmentMethod(
   );
 }
 
+/** Customer text meant for one line, with any line breaks turned into spaces. */
+const flat = (text: string) => text.replace(/[\r\n\u2028\u2029]+/g, ' ');
+
 /**
  * The full order summary (who, when, how, items, totals, note, Track & pay link) under `heading`.
  * Shared by the customer's WhatsApp confirmation and the automatic copy sent to the baker.
@@ -93,17 +96,17 @@ export function buildOrderMessage(
       ? order.lines.map((l) => formatOrderLine(l, productMap, boxMap)).join('\n')
       : '• Custom order';
 
-  const deliveryDetails = formatFulfilmentMethod(
+  const deliveryDetails = flat(formatFulfilmentMethod(
     config,
     order.method,
     order.zone,
     order.address,
     order.landmark,
-  );
+  ));
 
   return [
     heading,
-    `Name: ${order.customerName} (${order.whatsapp})`,
+    `Name: ${flat(order.customerName)} (${order.whatsapp})`,
     `When: ${order.fulfilDate} · ${slotLabel}`,
     `Method: ${deliveryDetails}`,
     '',
@@ -113,7 +116,8 @@ export function buildOrderMessage(
     ...(order.deliveryPaise > 0 ? [`Delivery: ${formatInr(order.deliveryPaise)}`] : []),
     `Total: ${formatInr(order.totalPaise)}`,
     ...(order.depositPaise > 0 ? [`Advance (by UPI once confirmed): ${formatInr(order.depositPaise)}`] : []),
-    ...(order.note ? [`Note: ${order.note}`] : []),
+    // Each extra line of the note is marked as part of it, so it can't pass for a real line (finding 31).
+    ...(order.note ? [`Note: ${order.note.replace(/\r\n?|\n/g, '\n  › ')}`] : []),
     '',
     trackAndPayLine(config.slug, order, origin),
   ].join('\n');

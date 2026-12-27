@@ -10,7 +10,6 @@ import {
   formatMonthYear,
   isBadgeCurrent,
   type FssaiAdminRow,
-  type FssaiStatus,
 } from '@/lib/fssai';
 import { getFssaiAdminClient } from '@/lib/fssai-client';
 import { toIstDateString } from '@/lib/lead-time';
@@ -20,11 +19,20 @@ const field = 'w-full rounded-xl border border-bk-ink/20 bg-white px-3 py-2.5 te
 const primary = 'inline-flex min-h-11 items-center justify-center rounded-full bg-bk-ink px-5 text-sm font-bold text-white disabled:opacity-50';
 const quiet = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-bk-ink/20 bg-white px-4 text-sm font-bold';
 
-const GROUPS: { status: FssaiStatus; title: string; empty: string }[] = [
-  { status: 'pending', title: 'Needs your check', empty: 'Nothing needs you.' },
-  { status: 'checking', title: 'Waiting for the check service', empty: 'None waiting.' },
-  { status: 'approved', title: 'Checked', empty: 'None checked yet.' },
-  { status: 'rejected', title: 'Sent back to the baker', empty: 'None sent back.' },
+/** An automatic approval the admin should glance at: only the shop name matched the record. */
+const lookLater = (row: FssaiAdminRow) => row.status === 'approved' && row.source === 'auto' && Boolean(row.reviewReason);
+
+const GROUPS: { id: string; title: string; empty: string; show: (row: FssaiAdminRow) => boolean }[] = [
+  { id: 'pending', title: 'Needs your check', empty: 'Nothing needs you.', show: (r) => r.status === 'pending' },
+  {
+    id: 'look-later',
+    title: 'Look when you have time',
+    empty: 'Nothing to look at.',
+    show: lookLater,
+  },
+  { id: 'checking', title: 'Waiting for the check service', empty: 'None waiting.', show: (r) => r.status === 'checking' },
+  { id: 'approved', title: 'Checked', empty: 'None checked yet.', show: (r) => r.status === 'approved' && !lookLater(r) },
+  { id: 'rejected', title: 'Sent back to the baker', empty: 'None sent back.', show: (r) => r.status === 'rejected' },
 ];
 
 /**
@@ -68,10 +76,10 @@ export function FssaiAdminView({ initialRows }: { initialRows: FssaiAdminRow[] |
         )}
       </header>
       {GROUPS.map((g) => {
-        const list = rows.filter((r) => r.status === g.status);
+        const list = rows.filter(g.show);
         return (
-          <section key={g.status} aria-labelledby={`fssai-${g.status}`} className="space-y-3">
-            <h2 id={`fssai-${g.status}`} className="text-xl font-bold">
+          <section key={g.id} aria-labelledby={`fssai-${g.id}`} className="space-y-3">
+            <h2 id={`fssai-${g.id}`} className="text-xl font-bold">
               {g.title} ({list.length})
             </h2>
             {list.length === 0 ? (
@@ -139,6 +147,15 @@ function CheckRow({ row, onChanged }: { row: FssaiAdminRow; onChanged: () => Pro
           {row.source === 'auto' ? 'approved automatically' : 'approved by hand'}
         </p>
       )}
+      {lookLater(row) && (
+        <>
+          <p className="text-sm">
+            The shop is live. Only the shop name matched FSSAI&apos;s record, not the owner&apos;s Google name.
+            Approve to clear it from this list, or send it back if the licence isn&apos;t theirs.
+          </p>
+          <FssaiAutoResult row={row} />
+        </>
+      )}
       {row.status !== 'approved' && <FssaiAutoResult row={row} />}
       {row.status === 'rejected' && <p className="text-sm">Sent back: {row.rejectReason}</p>}
 
@@ -156,7 +173,7 @@ function CheckRow({ row, onChanged }: { row: FssaiAdminRow; onChanged: () => Pro
           className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end"
           onSubmit={(e) => {
             e.preventDefault();
-            void run(() => client.approve(row.shopId, { nameOnRecord: name.trim(), validTill }));
+            void run(() => client.approve(row.shopId, { nameOnRecord: name.trim(), validTill }, { fssaiNumber: row.fssaiNumber, submittedAt: row.submittedAt }));
           }}
         >
           <label className="block space-y-1 text-sm font-semibold">
@@ -179,7 +196,7 @@ function CheckRow({ row, onChanged }: { row: FssaiAdminRow; onChanged: () => Pro
           className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void run(() => client.reject(row.shopId, reason.trim()));
+            void run(() => client.reject(row.shopId, reason.trim(), { fssaiNumber: row.fssaiNumber, submittedAt: row.submittedAt }));
           }}
         >
           <label className="block space-y-1 text-sm font-semibold">
