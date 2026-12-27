@@ -12,6 +12,11 @@ const SECTIONS: LegalSection[] = [
         <li>Your order: name, WhatsApp number, what you ordered, the date, and an address if you chose delivery.</li>
         <li>Custom cake requests, and any reference photos you upload with them.</li>
         <li>
+          If you tell the baker you&apos;ve paid: the UPI reference number you type and, if you add it, the name on
+          the account you paid from. Only the baker and their kitchen team see it, to find your payment in their
+          bank app.
+        </li>
+        <li>
           For bakers: your login phone number or email, your shop details, UPI ID and FSSAI number, and the menu
           photos you add.
         </li>

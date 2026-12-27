@@ -11,6 +11,7 @@ import type { Order, OrderFeedback, OrderStatus, PaymentStatus, Product, ShopCon
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
 import { OrderFeedbackCard } from '@/components/order/OrderFeedbackCard';
 import { OrderUpiPanel } from '@/components/order/OrderUpiPanel';
+import { PaymentReportCard, PaymentReportWaiting } from '@/components/order/PaymentReportCard';
 
 interface OrderStatusClientProps {
   shop: ShopConfig;
@@ -141,6 +142,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
     ? (shop.deliveryZones.find((z) => z.id === order.zone)?.label ?? order.zone)
     : undefined;
   const showUpi = UPI_ELIGIBLE_STATUSES.has(order.status) && order.paymentStatus !== 'paid';
+  const paymentReported = order.paymentReport?.state === 'waiting';
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-8 sm:px-6 lg:py-10">
@@ -203,7 +205,14 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         </div>
       )}
 
-      {showUpi && <OrderUpiPanel shop={shop} order={order} />}
+      {/* While the baker checks a reported payment, the pay button hides so nobody pays twice. */}
+      {showUpi && !paymentReported && <OrderUpiPanel shop={shop} order={order} />}
+      {showUpi &&
+        (accessToken ? (
+          <PaymentReportCard shop={shop} order={order} accessToken={accessToken} onReported={setOrder} />
+        ) : (
+          <PaymentReportWaiting order={order} />
+        ))}
 
       {order.paymentStatus === 'paid' && (
         <div className="flex items-center gap-2 rounded-[var(--radius-card)] border border-success/30 bg-primary/40 px-5 py-4 text-sm font-semibold text-success">

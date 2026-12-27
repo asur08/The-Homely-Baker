@@ -32,6 +32,11 @@ export const RATE_RULES = {
     { name: 'fssai', by: 'ip', limit: 20, windowSeconds: 60 * MIN },
     { name: 'fssai', by: 'shop', limit: 6, windowSeconds: 24 * 60 * MIN },
   ],
+  /** "I've paid" reports: a few fixes per person, and a daily ceiling per shop. */
+  paymentReports: [
+    { name: 'payment-reports', by: 'ip', limit: 5, windowSeconds: 10 * MIN },
+    { name: 'payment-reports', by: 'shop', limit: 200, windowSeconds: 24 * 60 * MIN },
+  ],
   signup: [{ name: 'signup', by: 'ip', limit: 5, windowSeconds: 60 * MIN }],
   slugCheck: [{ name: 'slug-check', by: 'ip', limit: 120, windowSeconds: 10 * MIN }],
   /** Problem reports: a few per person, and a ceiling for everyone together (slug 'all'). */

@@ -8,7 +8,15 @@ import type { Order } from '@/lib/types';
 
 type OrderMethods = Pick<
   OrderRepository,
-  'listOrders' | 'getAvailability' | 'getOrderByCode' | 'createOrder' | 'updateOrderStatus' | 'updateOrderPayment'
+  | 'listOrders'
+  | 'getAvailability'
+  | 'getOrderByCode'
+  | 'createOrder'
+  | 'updateOrderStatus'
+  | 'updateOrderPayment'
+  | 'reportPayment'
+  | 'confirmPaymentReport'
+  | 'dismissPaymentReport'
 >;
 
 /** POSTs to one of our own API routes; a non-2xx answer throws the server's message. */
@@ -32,10 +40,22 @@ export async function postToApi<T>(path: string, body: unknown, key: 'order' | '
   return value as T;
 }
 
+/** A report the customer replaced, or another phone already answered, reads plainly. */
+function reportGone(e: unknown): unknown {
+  if (e instanceof Error && e.message.includes('report_gone')) {
+    return new Error('This payment report changed. The board has the latest one.');
+  }
+  return e;
+}
+
 /** Orders. Customers create through the API route and read with their token; staff work under RLS. */
 export function createOrderMethods({ client, lookup, notify }: LiveContext): OrderMethods {
   /** Runs one of the column-safe order functions (migration 0005) and returns the saved order. */
-  async function rpcOrder(slug: string, fn: 'set_order_status' | 'set_order_payment', args: Record<string, unknown>) {
+  async function rpcOrder(
+    slug: string,
+    fn: 'set_order_status' | 'set_order_payment' | 'confirm_payment_report' | 'dismiss_payment_report',
+    args: Record<string, unknown>,
+  ) {
     const saved = unwrap(fn, await client.rpc(fn, args));
     if (!saved) throw new Error(`Order not found: ${String(args.p_order_id)}`);
     notify(slug);
@@ -96,6 +116,31 @@ export function createOrderMethods({ client, lookup, notify }: LiveContext): Ord
         p_status: status,
         p_at: new Date().toISOString(),
       });
+    },
+
+    async reportPayment(slug, code, accessToken, input) {
+      // Through our API route: it checks rate limits and alerts the baker (lib/server/payment-report.ts).
+      return postToApi<Order>(
+        `/api/shops/${encodeURIComponent(slug)}/payment-reports`,
+        { code, token: accessToken, reference: input.reference, payerName: input.payerName },
+        'order',
+      );
+    },
+
+    async confirmPaymentReport(slug, orderId, reportId) {
+      try {
+        return await rpcOrder(slug, 'confirm_payment_report', { p_order_id: orderId, p_report_id: reportId });
+      } catch (e) {
+        throw reportGone(e);
+      }
+    },
+
+    async dismissPaymentReport(slug, orderId, reportId) {
+      try {
+        return await rpcOrder(slug, 'dismiss_payment_report', { p_order_id: orderId, p_report_id: reportId });
+      } catch (e) {
+        throw reportGone(e);
+      }
     },
 
     async updateOrderPayment(slug, orderId, paymentStatus, paidPaise) {

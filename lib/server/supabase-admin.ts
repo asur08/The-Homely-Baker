@@ -14,14 +14,39 @@ import type { OrderDeps } from '@/lib/server/create-order';
 import { mapPlaceOrderError, NotConfiguredError } from '@/lib/server/errors';
 import { PHOTO_BUCKET } from '@/lib/photos';
 import { orderCopySenderFromEnv, sendOrderCopy } from '@/lib/server/order-copy';
-import { bakerEmailSenderFromEnv, emailBaker, newEnquiryEmail, newOrderEmail } from '@/lib/server/baker-email';
-import { newEnquiryPush, newOrderPush, pushSenderFromEnv, pushToShop, type PushSubscriptionRow } from '@/lib/server/push';
+import {
+  bakerEmailSenderFromEnv,
+  emailBaker,
+  newEnquiryEmail,
+  newOrderEmail,
+  paymentReportEmail,
+} from '@/lib/server/baker-email';
+import { PaymentReportRefused, type PaymentReportDeps } from '@/lib/server/payment-report';
+import {
+  newEnquiryPush,
+  newOrderPush,
+  paymentReportPush,
+  pushSenderFromEnv,
+  pushToShop,
+  type PushSubscriptionRow,
+} from '@/lib/server/push';
 import type { HitRateLimit } from '@/lib/server/rate-limit';
 import type { UploadDeps } from '@/lib/server/uploads';
 import { SignupConflict, type SignupDeps } from '@/lib/server/signup';
 
 // SERVER ONLY. This is the single place that reads SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
 // `server-only` makes the build fail if browser code ever imports this file.
+
+/** Refusals report_payment_for_customer raises (migration 0021), shown to the customer as is. */
+const REFUSED_REPORT_CODES = [
+  'bad_reference',
+  'bad_payer_name',
+  'order_not_found',
+  'not_payable',
+  'reports_closed',
+  'too_many_reports',
+  'reference_used',
+] as const;
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`${what} failed: ${error.message}`);
@@ -59,6 +84,7 @@ export function adminClient(): { db: SupabaseClient; url: string } {
  */
 export function createAdminDeps(): OrderDeps &
   EnquiryDeps &
+  PaymentReportDeps &
   SignupDeps &
   Omit<UploadDeps, 'isStaff'> & { hitRateLimit: HitRateLimit; pingDatabase(): Promise<void> } {
   const { db, url } = adminClient();
@@ -179,6 +205,24 @@ export function createAdminDeps(): OrderDeps &
       if (error) fail('insertEnquiry', error);
     },
 
+    async reportPayment(slug, code, token, reference, payerName) {
+      const { data, error } = await db.rpc('report_payment_for_customer', {
+        p_slug: slug,
+        p_code: code,
+        p_token: token,
+        p_reference: reference,
+        p_payer_name: payerName ?? null,
+      });
+      if (error) {
+        // Two reports of one reference at the same moment: the unique index stops the second.
+        if (error.code === '23505') throw new PaymentReportRefused('reference_used');
+        const refused = REFUSED_REPORT_CODES.find((code) => error.message.includes(code));
+        if (refused) throw new PaymentReportRefused(refused);
+        fail('reportPayment', error);
+      }
+      return orderFromRow(data as OrderRow, slug);
+    },
+
     async isSlugTaken(slug) {
       const { data, error } = await db.from('shops').select('id').eq('slug', slug).maybeSingle();
       if (error) fail('isSlugTaken', error);
@@ -242,9 +286,20 @@ export function createAdminDeps(): OrderDeps &
           )
       : undefined,
 
+    emailBakerPaymentReport: emailSender
+      ? (shop, order) =>
+          after(() =>
+            emailBaker(emailSender, () => ownerEmails(shop.id), paymentReportEmail(shop.config, order, siteUrl), `payment report ${order.code}`),
+          )
+      : undefined,
+
     pushBakerOrder: pushSender
       ? (shop, order) =>
           after(() => pushToShop(pushSender, () => listPhones(shop.id), forgetPhone, newOrderPush(shop.config, order, siteUrl)))
+      : undefined,
+    pushBakerPaymentReport: pushSender
+      ? (shop, order) =>
+          after(() => pushToShop(pushSender, () => listPhones(shop.id), forgetPhone, paymentReportPush(shop.config, order, siteUrl)))
       : undefined,
     pushBakerEnquiry: pushSender
       ? (shop, enquiry) =>

@@ -1,5 +1,5 @@
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
-import type { DefaultOfferSeed, Enquiry, Order, OrderFeedback, Product, ShopConfig, ShopOffer } from '@/lib/types';
+import type { DefaultOfferSeed, Enquiry, Order, OrderFeedback, PaymentReport, Product, ShopConfig, ShopOffer } from '@/lib/types';
 
 /**
  * Row shapes of the Supabase `orders` and `enquiries` tables (see supabase/migrations).
@@ -23,6 +23,10 @@ export type OrderRow = {
   total_paise: number;
   source: Order['source'];
   details: unknown;
+  /** Migration 0021; absent on rows read before it ran. */
+  payment_report?: PaymentReport | null;
+  payment_report_count?: number;
+  payment_report_misses?: number;
 };
 
 export type EnquiryRow = {
@@ -72,9 +76,13 @@ export function orderToRow(order: Order): Record<string, unknown> {
     deliveryPaise,
     totalPaise,
     source,
+    // Database columns that only the payment-report functions write (0021): never into details.
+    paymentReport: _report,
+    paymentReportCount: _count,
+    paymentReportMisses: _misses,
     ...details
   } = order;
-  void _shopSlug;
+  void [_shopSlug, _report, _count, _misses];
   return {
     id,
     code,
@@ -95,8 +103,15 @@ export function orderToRow(order: Order): Record<string, unknown> {
 
 /** Columns win over any same-named keys in `details`. */
 export function orderFromRow(row: OrderRow, shopSlug: string): Order {
-  return {
-    ...(asObject(row.details) as Partial<Order>),
+  const {
+    paymentReport: _report,
+    paymentReportCount: _count,
+    paymentReportMisses: _misses,
+    ...details
+  } = asObject(row.details) as Partial<Order>;
+  void [_report, _count, _misses];
+  const order = {
+    ...details,
     id: row.id,
     shopSlug,
     code: row.code,
@@ -112,6 +127,10 @@ export function orderFromRow(row: OrderRow, shopSlug: string): Order {
     totalPaise: row.total_paise,
     source: row.source,
   } as Order;
+  if (row.payment_report) order.paymentReport = row.payment_report;
+  if (row.payment_report_count) order.paymentReportCount = row.payment_report_count;
+  if (row.payment_report_misses) order.paymentReportMisses = row.payment_report_misses;
+  return order;
 }
 
 export function enquiryToRow(enquiry: Enquiry): Record<string, unknown> {

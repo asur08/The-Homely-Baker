@@ -5,6 +5,7 @@ import { OrderCard } from '@/components/kitchen/OrderCard';
 import { useState } from 'react';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { KitchenEmpty } from '@/components/kitchen/KitchenDecor';
+import { countPaymentsToCheck } from '@/components/kitchen/PaymentReportCheck';
 
 export type DayFilter = 'all' | 'today' | 'tomorrow';
 
@@ -38,6 +39,7 @@ export function KitchenBoardView({
 }: KitchenBoardViewProps) {
   // Orders made after the board opened drop in and ring; the ones already there just show.
   const [openedAt] = useState(() => Date.now());
+  const toCheck = countPaymentsToCheck(orders);
   return (
     <div className="space-y-4">
       <SegmentedTabs
@@ -47,6 +49,16 @@ export function KitchenBoardView({
         onChange={onDayFilterChange}
         className="k-seg rounded-full border-0 bg-white p-1.5 shadow-[0_10px_24px_-18px_rgba(59,34,24,0.6)]"
       />
+
+      {toCheck > 0 && (
+        <p
+          data-testid="payments-to-check"
+          role="status"
+          className="rounded-full border border-[#E8C35A] bg-[#FFF6D6] px-4 py-2 text-sm font-bold text-ink"
+        >
+          {toCheck === 1 ? '1 payment to check' : `${toCheck} payments to check`} in your bank app
+        </p>
+      )}
 
       {orders.length === 0 ? (
         <KitchenEmpty art="cupcake">

@@ -65,6 +65,18 @@ export function newEnquiryPush(config: ShopConfig, enquiry: Enquiry, siteUrl: st
   };
 }
 
+/** "Order AB-1234: payment reported", for the baker to check in their bank app. */
+export function paymentReportPush(config: ShopConfig, order: Order, siteUrl: string): PushMessage {
+  const report = order.paymentReport;
+  return {
+    title: `Order ${order.code}: payment reported`,
+    body: report
+      ? `${order.customerName} says they paid ${formatInr(report.amountPaise)} · ref ending ${report.reference.slice(-4)}. Check your bank app.`
+      : `${order.customerName} says they paid. Check your bank app.`,
+    url: kitchenUrl(config, siteUrl),
+  };
+}
+
 /**
  * Sends the alert to every phone the shop's staff switched alerts on for, and forgets phones that
  * have gone. Never throws: the order is already saved. Returns how many alerts went out.

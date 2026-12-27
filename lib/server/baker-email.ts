@@ -1,4 +1,5 @@
 import { formatDayDate, formatInr } from '@/lib/format';
+import { groupUpiReference } from '@/lib/payment-report';
 import { orderCopyText } from '@/lib/server/order-copy';
 import type { Enquiry, Order, Product, ShopConfig } from '@/lib/types';
 
@@ -73,6 +74,30 @@ export function newEnquiryEmail(config: ShopConfig, enquiry: Enquiry, siteUrl: s
       ...(enquiry.photoUrls.length > 0 ? [`Reference photos: ${enquiry.photoUrls.length} (see the kitchen)`] : []),
       '',
       `Send a quote from your kitchen: ${kitchenLink(config, siteUrl)}`,
+    ].join('\n'),
+  };
+}
+
+/** "Order AB-1234: customer says they paid ₹500" with what to check in the bank app. */
+export function paymentReportEmail(config: ShopConfig, order: Order, siteUrl: string): BakerEmail {
+  const report = order.paymentReport;
+  const amount = report ? formatInr(report.amountPaise) : 'their payment';
+  const step = report?.stage === 'deposit' ? 'advance' : report?.stage === 'balance' ? 'balance' : 'full amount';
+  return {
+    subject: `Order ${order.code}: customer says they paid ${amount}`,
+    text: [
+      `${order.customerName} says they paid the ${step} for order ${order.code} by UPI.`,
+      ...(report
+        ? [
+            `Amount: ${amount}`,
+            `UPI reference: ${groupUpiReference(report.reference)}`,
+            ...(report.payerName ? [`Paid from: ${report.payerName}`] : []),
+          ]
+        : []),
+      '',
+      'This is only what the customer typed. Look for the payment in your bank or UPI app (search the last 4 digits),',
+      `then tap "Found it" or "Can't find it" on the order in your kitchen: ${kitchenLink(config, siteUrl)}`,
+      'Hand over the order only after the money shows in your bank app.',
     ].join('\n'),
   };
 }

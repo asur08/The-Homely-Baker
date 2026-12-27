@@ -1,3 +1,4 @@
+import { nextPaymentFor } from '@/lib/payment-report';
 import type { Order, ShopConfig } from '@/lib/types';
 
 /**
@@ -10,19 +11,10 @@ export function buildUpiLink(
   config: ShopConfig,
   order: Pick<Order, 'code' | 'totalPaise' | 'depositPaise' | 'paidPaise' | 'paymentStatus'>,
 ): { url: string; amountRupees: number; label: string } {
-  let targetPaise: number;
-  let label: string;
-
-  if (order.paymentStatus === 'unpaid' && order.depositPaise > 0) {
-    targetPaise = order.depositPaise;
-    label = 'Pay deposit via UPI';
-  } else if (order.paymentStatus === 'deposit_paid') {
-    targetPaise = Math.max(0, order.totalPaise - order.paidPaise);
-    label = 'Pay remaining balance';
-  } else {
-    targetPaise = order.totalPaise;
-    label = 'Pay via UPI';
-  }
+  // One rule for what is owed next, shared with the "I've paid" step (lib/payment-report.ts).
+  const { stage, amountPaise: targetPaise } = nextPaymentFor(order);
+  const label =
+    stage === 'deposit' ? 'Pay deposit via UPI' : stage === 'balance' ? 'Pay remaining balance' : 'Pay via UPI';
 
   const amountRupees = Number((targetPaise / 100).toFixed(2));
   const payeeName = config.upiName || config.name;

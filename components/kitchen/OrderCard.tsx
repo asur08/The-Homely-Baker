@@ -7,6 +7,7 @@ import { describeTrayLine, linePhotoUrls } from '@/lib/tray-format';
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
 import { OrderCardActions } from '@/components/kitchen/OrderCardActions';
+import { PaymentReportCheck } from '@/components/kitchen/PaymentReportCheck';
 import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
 import { OrderSteps } from '@/components/kitchen/OrderSteps';
 import { SprinkleBurst } from '@/components/kitchen/KitchenDecor';
@@ -231,6 +232,7 @@ export function OrderCard({
         />
       </div>
 
+      <PaymentReportCheck slug={shop.slug} order={order} />
       <OrderCardActions
         shop={shop}
         order={order}

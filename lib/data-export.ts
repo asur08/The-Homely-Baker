@@ -53,12 +53,15 @@ export function ordersCsv({ shop, products, orders }: ShopDataBundle): string {
   return toCsv(
     ['Order code', 'Placed at', 'For date', 'Time slot', 'Status', 'Payment', 'Customer', 'WhatsApp', 'Instagram',
       'Pickup or delivery', 'Address', 'Landmark', 'Items', 'Items total (₹)', 'Delivery (₹)', 'Total (₹)',
-      'Paid (₹)', 'Deposit (₹)', 'Note', 'Came from'],
+      'Paid (₹)', 'Deposit (₹)', 'Note', 'Came from', 'Payment reported (UPI ref)'],
     orders.map((o) => [
       o.code, o.createdAt, o.fulfilDate, slotLabel(o.slotId), o.status, o.paymentStatus, o.customerName, o.whatsapp,
       o.instagram, o.method, o.address, o.landmark, o.lines.map((l) => lineText(l, byId, shop)).join('; '),
       rupees(o.subtotalPaise), rupees(o.deliveryPaise), rupees(o.totalPaise), rupees(o.paidPaise),
       rupees(o.depositPaise), o.note, o.source === 'site' ? 'website' : 'enquiry',
+      o.paymentReport
+        ? `${o.paymentReport.reference} (${o.paymentReport.state === 'waiting' ? 'to check' : 'not found'})`
+        : '',
     ]),
   );
 }

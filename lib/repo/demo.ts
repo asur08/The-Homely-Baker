@@ -8,6 +8,15 @@ import {
   validateOrderRequest,
 } from '@/lib/order-validation';
 import { countBookedBySlot } from '@/lib/slots';
+import {
+  isValidUpiReference,
+  MAX_PAYER_NAME,
+  nextPaymentFor,
+  normalizeUpiReference,
+  paymentAfterFound,
+  REPORT_ERROR_MESSAGES,
+  reportBlockFor,
+} from '@/lib/payment-report';
 import { assertPaidPaise, assertPaidWithinTotal } from '@/lib/repo/payment-checks';
 import { OrderFeedbackInputSchema, ShopOfferInputSchema } from '@/lib/schemas';
 import { createDemoShopRepository } from '@/lib/repo/demo-shop';
@@ -28,6 +37,7 @@ import type {
   CreateOfferInput,
   CreateOrderInput,
   OrderRepository,
+  ReportPaymentInput,
   SaveQuoteInput,
   ShopRepository,
   SubmitFeedbackInput,
@@ -37,12 +47,25 @@ import type {
   Order,
   OrderFeedback,
   OrderStatus,
+  PaymentReport,
   PaymentStatus,
   ShopOffer,
   ShopSettings,
 } from '@/lib/types';
 
 export { createDemoShopRepository } from '@/lib/repo/demo-shop';
+
+/** References the baker found, kept so one payment can't be reported on a second order. */
+const foundRefsKey = (slug: string) => `${ordersKey(slug)}:found-payment-refs`;
+
+/** The order's waiting report with this id, as the database's open_payment_report checks it. */
+function openReport(order: Order, reportId: string): PaymentReport {
+  const report = order.paymentReport;
+  if (!report || report.state !== 'waiting' || report.id !== reportId) {
+    throw new Error('This payment report changed. The board has the latest one.');
+  }
+  return report;
+}
 
 /** Creates a demo OrderRepository backed by slug-scoped localStorage and BroadcastChannel. */
 export function createDemoOrderRepository(
@@ -145,6 +168,58 @@ export function createDemoOrderRepository(
       return updateOrder(slug, orderId, (order) => {
         assertPaidWithinTotal(paidPaise, order.totalPaise);
         return { ...order, paymentStatus, paidPaise };
+      });
+    },
+
+    async reportPayment(slug, code, accessToken, input: ReportPaymentInput) {
+      const order = await this.getOrderByCode(slug, code, accessToken);
+      if (!order || !accessToken) throw new Error(REPORT_ERROR_MESSAGES.order_not_found);
+      const reference = normalizeUpiReference(input.reference);
+      if (!isValidUpiReference(reference)) throw new Error(REPORT_ERROR_MESSAGES.bad_reference);
+      const payerName = input.payerName?.trim() || undefined;
+      if (payerName && payerName.length > MAX_PAYER_NAME) throw new Error(REPORT_ERROR_MESSAGES.bad_payer_name);
+      const block = reportBlockFor(order);
+      if (block) throw new Error(REPORT_ERROR_MESSAGES[block]);
+      const usedElsewhere =
+        readStorage<string[]>(foundRefsKey(slug), []).includes(reference) ||
+        readOrders(slug).some(
+          (o) => o.id !== order.id && o.paymentReport?.state === 'waiting' && o.paymentReport.reference === reference,
+        );
+      if (usedElsewhere) throw new Error(REPORT_ERROR_MESSAGES.reference_used);
+      const { stage, amountPaise } = nextPaymentFor(order);
+      return updateOrder(slug, order.id, (current, now) => ({
+        ...current,
+        paymentReport: {
+          id: generateId(),
+          stage,
+          amountPaise,
+          reference,
+          ...(payerName ? { payerName } : {}),
+          state: 'waiting',
+          reportedAt: now,
+        },
+        paymentReportCount: (current.paymentReportCount ?? 0) + 1,
+      }));
+    },
+
+    async confirmPaymentReport(slug, orderId, reportId) {
+      return updateOrder(slug, orderId, (order) => {
+        const report = openReport(order, reportId);
+        writeStorage(foundRefsKey(slug), [...readStorage<string[]>(foundRefsKey(slug), []), report.reference]);
+        const { paymentReport: _done, ...rest } = order;
+        void _done;
+        return { ...rest, ...paymentAfterFound(order, report.stage) };
+      });
+    },
+
+    async dismissPaymentReport(slug, orderId, reportId) {
+      return updateOrder(slug, orderId, (order) => {
+        const report = openReport(order, reportId);
+        return {
+          ...order,
+          paymentReport: { ...report, state: 'not_found' },
+          paymentReportMisses: (order.paymentReportMisses ?? 0) + 1,
+        };
       });
     },
 

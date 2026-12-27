@@ -28,6 +28,26 @@ export type OrderStatus =
 
 export type PaymentStatus = 'unpaid' | 'deposit_paid' | 'paid';
 
+/** Which payment a customer's "I've paid" report is for (see lib/payment-report.ts). */
+export type PaymentReportStage = 'deposit' | 'balance' | 'full';
+
+/**
+ * The customer's latest "I've paid" report: waiting for the baker to check it, or not found by
+ * the baker. A found report is cleared, and the order's payment status shows it instead. The
+ * reference is the customer's word, never proof of payment.
+ */
+export interface PaymentReport {
+  id: string;
+  stage: PaymentReportStage;
+  amountPaise: number;
+  /** The 12-digit UPI reference (UTR) the customer typed. */
+  reference: string;
+  /** Name on the account they paid from, if they gave one. */
+  payerName?: string;
+  state: 'waiting' | 'not_found';
+  reportedAt: string;
+}
+
 export type FulfilmentMethod = 'pickup' | 'delivery';
 
 export type OrderSource = 'site' | 'enquiry';
@@ -283,6 +303,12 @@ export interface Order {
   createdAt: string;
   confirmedAt?: string;
   statusChangedAt: string;
+  /** The open "I've paid" report, if any (database column, never from details). */
+  paymentReport?: PaymentReport;
+  /** "I've paid" reports sent for this order, fixes included. */
+  paymentReportCount?: number;
+  /** Times the baker answered "Can't find it" on this order. */
+  paymentReportMisses?: number;
 }
 
 export interface Enquiry {

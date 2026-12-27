@@ -436,3 +436,25 @@ export const SignupInputSchema = z.object({
 
 export type SimpleProductInput = z.infer<typeof SimpleProductInputSchema>;
 export type SignupInput = z.infer<typeof SignupInputSchema>;
+
+/**
+ * A customer's "I've paid" report (lib/payment-report.ts): the order's code and private link
+ * token, the 12-digit UPI reference (spaces and dashes dropped) and, if given, the payer's name.
+ */
+export const PaymentReportInputSchema = z.object({
+  code: z.string().trim().min(1).max(40),
+  token: z.string().trim().min(1).max(200),
+  reference: z
+    .string()
+    .max(40)
+    .transform((value) => value.replace(/[\s-]/g, ''))
+    .refine((value) => /^\d{12}$/.test(value) && !/^(\d)\1{11}$/.test(value), {
+      message: 'Please type the 12-digit UPI reference from your payment app.',
+    }),
+  payerName: z
+    .string()
+    .trim()
+    .max(60, 'Please keep the name under 60 letters.')
+    .optional()
+    .transform((value) => value || undefined),
+});

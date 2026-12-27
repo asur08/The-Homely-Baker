@@ -37,6 +37,13 @@ export interface SubmitFeedbackInput {
   comment: string;
 }
 
+export interface ReportPaymentInput {
+  /** The UPI reference (UTR); spaces are dropped before it is checked. */
+  reference: string;
+  /** Name on the account the customer paid from (optional). */
+  payerName?: string;
+}
+
 export interface CreateOrderInput {
   customerName: string;
   whatsapp: string;
@@ -128,6 +135,16 @@ export interface OrderRepository {
     paymentStatus: PaymentStatus,
     paidPaise: number,
   ): Promise<Order>;
+  /**
+   * Customer "I've paid": the 12-digit UPI reference from their payment app, with the order's
+   * `accessToken`. Live mode sends it through the API route (rate limits, baker alerts). Resolves
+   * to the order with its waiting report. The order is NOT marked paid: the baker checks first.
+   */
+  reportPayment(slug: string, code: string, accessToken: string, input: ReportPaymentInput): Promise<Order>;
+  /** Staff: the baker found the reported payment in their bank app; records it as paid. */
+  confirmPaymentReport(slug: string, orderId: string, reportId: string): Promise<Order>;
+  /** Staff: the baker can't find the reported payment; nothing is marked paid. */
+  dismissPaymentReport(slug: string, orderId: string, reportId: string): Promise<Order>;
   listEnquiries(slug: string): Promise<Enquiry[]>;
   createEnquiry(slug: string, input: CreateEnquiryInput): Promise<Enquiry>;
   saveQuote(slug: string, enquiryId: string, quote: SaveQuoteInput): Promise<Enquiry>;
