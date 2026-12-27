@@ -5,6 +5,7 @@ import { productFromInput, productIdFor } from '@/lib/shop-builder';
 import type { Product, ShopConfig } from '@/lib/types';
 import { SimpleProductFields, draftToInput, emptyProductDraft, type ProductDraft } from '@/components/signup/SimpleProductFields';
 import { ProductPhotoField } from '@/components/kitchen/ProductPhotoField';
+import { NewCategoryField } from '@/components/kitchen/NewCategoryField';
 
 interface ProductEditorProps {
   shop: ShopConfig;
@@ -15,6 +16,8 @@ interface ProductEditorProps {
   disabled: boolean;
   onSave: (product: Product) => Promise<boolean>;
   onCancel: () => void;
+  /** Adds a category to the shop from inside the editor; leave out to hide "+ New category". */
+  onAddCategory?: (label: string) => Promise<{ id: string } | { error: string }>;
 }
 
 const draftOf = (p: Product): ProductDraft => ({
@@ -31,9 +34,16 @@ const draftOf = (p: Product): ProductDraft => ({
 });
 
 /** Add or edit one menu item. Items with option groups or boxes keep those parts as they are. */
-export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onSave, onCancel }: ProductEditorProps) {
+export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onSave, onCancel, onAddCategory }: ProductEditorProps) {
   const limited = product !== undefined && (product.orderStyle === 'options' || product.orderStyle === 'box');
-  const [draft, setDraft] = useState<ProductDraft>(() => (product ? draftOf(product) : emptyProductDraft()));
+  // A new item starts in the baker's first category, which may no longer be "cakes".
+  const [draft, setDraft] = useState<ProductDraft>(() =>
+    product ? draftOf(product) : { ...emptyProductDraft(), category: shop.categories[0]?.id ?? emptyProductDraft().category },
+  );
+  // An item whose category was removed elsewhere still shows, so the baker can pick a new one.
+  const categories = shop.categories.some((c) => c.id === draft.category)
+    ? shop.categories
+    : [...shop.categories, { id: draft.category, label: 'No category yet' }];
   const [image, setImage] = useState<string | undefined>(product?.image);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -80,9 +90,12 @@ export function ProductEditor({ shop, product, takenIds, nextSort, disabled, onS
       <SimpleProductFields
         value={draft}
         onChange={setDraft}
-        categories={shop.categories.length ? shop.categories : [{ id: draft.category, label: draft.category }]}
+        categories={categories}
         limited={limited}
       />
+      {!limited && onAddCategory && (
+        <NewCategoryField disabled={disabled || saving} onAdd={onAddCategory} onAdded={(id) => setDraft((d) => ({ ...d, category: id }))} />
+      )}
       <ProductPhotoField shopSlug={shop.slug} image={image} disabled={disabled || saving} onChange={setImage} />
       {limited && product?.options && (
         <div className="rounded-xl bg-cream p-3 text-sm">

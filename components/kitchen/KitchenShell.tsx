@@ -379,7 +379,7 @@ export function KitchenShell({ shop, products, copy = null, soldOutToday = [], b
             <FeedbackListView shop={liveShop} feedback={feedback} orders={orders} />
           ) : tab === 'menu' ? (
             admin ? (
-              <MenuView shop={liveShop} repo={admin} soldOutToday={soldOutToday} />
+              <MenuView shop={liveShop} repo={admin} soldOutToday={soldOutToday} onShopChange={setLiveShop} />
             ) : (
               <p className="text-sm text-ink/70">Loading menu editor…</p>
             )

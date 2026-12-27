@@ -102,7 +102,7 @@ export function SimpleProductFields({ value, onChange, categories, limited = fal
       {!limited && (
         <>
           <label className={label}>
-            <span>Section</span>
+            <span>Category</span>
             <select className={input} value={value.category} onChange={(e) => set('category', e.target.value)}>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>

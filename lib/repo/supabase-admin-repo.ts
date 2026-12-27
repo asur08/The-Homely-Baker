@@ -2,10 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ShopAdminRepository } from '@/lib/repo/admin-types';
 import { productFromRow, shopFromRow } from '@/lib/repo/supabase-mappers';
 import { createShopLookup, unwrap } from '@/lib/repo/supabase-shop';
+import { categoriesError } from '@/lib/menu-categories';
 import { ProductSchema, ShopConfigSchema } from '@/lib/schemas';
 import type { ShopCopy } from '@/lib/types';
 
 export const SHOP_NAME_TAKEN_TEXT = 'Another shop already uses that name. Please add your area or your own name to it.';
+export const INVALID_CATEGORIES_TEXT = 'Those categories could not be saved. Check each has a name and there are no more than 12.';
 
 type ProductRow = { product_id: string; details: unknown; active?: boolean };
 
@@ -82,9 +84,13 @@ export function createSupabaseAdminRepository(client: SupabaseClient): ShopAdmin
       const { plan: _plan, ...editable } = ShopConfigSchema.parse({ ...config, id: shopId, slug });
       void _plan; // billing lives in shops.plan, not in what staff save
       const parsed = editable;
+      // Bakers set their own categories, so the stricter rules are checked here as well as in the database.
+      const categoryProblem = categoriesError(parsed.categories);
+      if (categoryProblem) throw new Error(categoryProblem);
       const result = await client.from('shops').update({ config: parsed }).eq('id', shopId).select('id, slug, plan, config').single();
       // The database refuses a name another shop already uses (migration 0015).
       if (result.error?.message.includes('name_taken')) throw new Error(SHOP_NAME_TAKEN_TEXT);
+      if (result.error?.message.includes('invalid_categories')) throw new Error(INVALID_CATEGORIES_TEXT);
       const row = unwrap('updateShopConfig', result);
       return shopFromRow(row as { id: string; slug: string; plan: string; config: unknown });
     },

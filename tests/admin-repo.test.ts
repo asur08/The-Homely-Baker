@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSupabaseAdminRepository } from '@/lib/repo/supabase-admin-repo';
+import { createSupabaseAdminRepository, INVALID_CATEGORIES_TEXT } from '@/lib/repo/supabase-admin-repo';
 import { createDemoAdminRepository } from '@/lib/repo/demo-admin';
 import type { Product } from '@/lib/types';
 import { config } from '@/tenants/eroor-demo/config';
@@ -82,6 +82,24 @@ describe('live ShopAdminRepository', () => {
     const update = calls.find((c) => c.table === 'shops' && has(c, 'update'))!;
     expect(has(update, 'eq', 'id', SHOP_ID)).toBe(true);
     expect((opArgs(update, 'update')![0] as { config: { slug: string } }).config.slug).toBe('eroor-demo');
+  });
+
+  it('updateShopConfig refuses a bad category list before writing anything', async () => {
+    const { client, calls } = fakeClient(respond);
+    const repo = createSupabaseAdminRepository(client);
+    const thirteen = Array.from({ length: 13 }, (_, i) => ({ id: `c${i}`, label: `Cat ${i}` }));
+    await expect(repo.updateShopConfig('eroor-demo', { ...config, categories: thirteen })).rejects.toThrow('You can have up to 12 categories');
+    await expect(repo.updateShopConfig('eroor-demo', { ...config, categories: [{ id: 'a', label: ' ' }] })).rejects.toThrow('Give each category a name');
+    expect(calls.some((c) => c.table === 'shops' && has(c, 'update'))).toBe(false);
+  });
+
+  it("updateShopConfig explains the database's category refusal in plain words", async () => {
+    const { client } = fakeClient((call) =>
+      call.table === 'shops' && has(call, 'update')
+        ? { data: null, error: { message: 'invalid_categories' } as never }
+        : respond(call),
+    );
+    await expect(createSupabaseAdminRepository(client).updateShopConfig('eroor-demo', config)).rejects.toThrow(INVALID_CATEGORIES_TEXT);
   });
 
   it('setSoldOut upserts a day and deletes an empty one', async () => {

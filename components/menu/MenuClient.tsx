@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { prefersReducedMotion } from "@/lib/anim/reduced-motion";
 import { isProductAllowedInBox } from "@/lib/pricing";
+import { visibleCategories } from "@/lib/menu-categories";
 import {
   checkoutReadiness,
   getTrayApi,
@@ -82,8 +83,10 @@ export function MenuClient({
   }, [lite]);
   const tray = useTrayStore(shop.slug);
   const [mounted, setMounted] = useState(false);
+  // The baker's own categories, in their order; ones with nothing on show are left out.
+  const menuCategories = useMemo(() => visibleCategories(shop.categories, products), [shop.categories, products]);
   const [activeCategory, setActiveCategory] = useState(() =>
-    shop.categories.some((c) => c.id === initialCategory)
+    menuCategories.some((c) => c.id === initialCategory)
       ? initialCategory!
       : "all",
   );
@@ -388,7 +391,7 @@ export function MenuClient({
       )}
 
       <MenuFilters
-        categories={shop.categories}
+        categories={menuCategories}
         occasions={shop.occasions}
         activeCategory={activeCategory}
         activeOccasion={activeOccasion}
@@ -418,7 +421,7 @@ export function MenuClient({
         <div ref={gridRef} className="space-y-8 lg:order-1 lg:col-span-8">
           {/* Keeps headings in order (h1 page, h2 list, h3 items) for screen readers (audit F11c). */}
           <h2 className="sr-only">
-            {shop.categories.find((c) => c.id === activeCategory)?.label ?? "All items"}
+            {menuCategories.find((c) => c.id === activeCategory)?.label ?? "All items"}
           </h2>
           {hasBoxEligible && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-ink/15 bg-butter/40 px-4 py-3.5">
