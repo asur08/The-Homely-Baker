@@ -80,7 +80,7 @@ describe('landing page', () => {
     const starts = screen.getAllByRole('link', { name: 'Start free' });
     expect(starts.length).toBeGreaterThanOrEqual(2);
     for (const link of starts) expect(link.getAttribute('href')).toBe('/signup');
-    expect(screen.getByRole('img', { name: /new order pops up/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /cake being made/ })).toBeTruthy();
     // The closing card claims a link: a GET form to sign-up with the shop's name.
     const claim = screen.getByRole('button', { name: /Claim my link/ }).closest('form')!;
     expect(claim.getAttribute('action')).toBe('/signup');
@@ -176,17 +176,15 @@ describe('landing page', () => {
     expect(readFileSync('app/layout.tsx', 'utf8')).not.toMatch(/Kerala home bakers/);
   });
 
-  it('shows the hero as a chat about one order that ends in a neat order card, with no app branding', async () => {
+  it('shows the hero as a cake being made beside its order', async () => {
     await renderPage();
-    const art = screen.getByRole('img', { name: /new order pops up/ });
-    expect(art.textContent).toContain('Did you see the name I sent for the cake?');
-    expect(art.textContent).toContain('Message buried');
+    const art = screen.getByRole('img', { name: /cake being made/ });
     expect(art.textContent).toContain('Happy Birthday Ammu');
-    expect(art.textContent).toContain('paid by UPI');
-    expect(art.textContent).not.toMatch(/WhatsApp/);
-    const hero = readFileSync('components/landing/HeroChat.tsx', 'utf8');
-    expect(hero).not.toMatch(/WhatsApp/i);
-    expect(hero).toContain('formatInr(');
+    expect(art.textContent).toContain('Handed over');
+    expect(document.querySelector('.bk-bigword')).toBeNull();
+    const hero = readFileSync('components/landing/Hero.tsx', 'utf8');
+    expect(hero).not.toMatch(/HeroChat|BigWord/);
+    expect(hero).toContain('lg:sticky');
   });
 
   it('keeps "Fresh from home ovens," together on its own line', () => {

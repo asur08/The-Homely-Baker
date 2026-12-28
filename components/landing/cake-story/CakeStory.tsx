@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type RefObject } from 'react';
+import { useRef, useState } from 'react';
 import { ensureGsapRegistered, gsap, useGSAP } from '@/lib/anim/gsap';
 import { CakeArt } from '@/components/landing/cake-story/CakeArt';
 import { OrderTicket } from '@/components/landing/cake-story/OrderTicket';
@@ -17,12 +17,13 @@ const MOTION = '(prefers-reduced-motion: no-preference) and (min-height: 600px)'
  * pours into a tin, bakes in the oven, comes out onto a stand, gets ganache, toppings and a box,
  * while the order ticket beside it lights up New, Confirmed, Baking, Ready, Handed over.
  *
- * Laptops (1024px and wider): the timeline follows the hero's tall `trackRef`, which keeps the hero
- * on screen with CSS `sticky` (never GSAP pinning). Phones: no holding; it plays while the picture
+ * Laptops (1024px and wider): the timeline follows the hero's track (`[data-hero-track]`), which gets
+ * extra scroll room while the story plays (`data-playing`) and keeps the hero on screen with CSS
+ * `sticky` (never GSAP pinning). Phones: no holding; it plays while the picture
  * crosses the screen. Without JavaScript, with reduced motion or on a screen under 600px tall it is
  * the finished still: the boxed cake and all five beads lit.
  */
-export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null> }) {
+export function CakeStory() {
   const rootRef = useRef<HTMLElement>(null);
   const [lit, setLit] = useState<Lit>(5);
 
@@ -36,9 +37,11 @@ export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null
 
       const mm = gsap.matchMedia();
       mm.add({ wide: `${MOTION} and (min-width: 1024px)`, narrow: `${MOTION} and (max-width: 1023px)` }, (ctx) => {
-        const wide = Boolean(ctx.conditions?.wide);
-        const trigger = wide ? trackRef.current : root;
-        if (!trigger) return;
+        const track = root.closest<HTMLElement>('[data-hero-track]');
+        const wide = Boolean(ctx.conditions?.wide) && track !== null;
+        const trigger = wide ? track : root;
+        // Room to scroll while the hero holds still (see `.bk-hero-track` in globals.css).
+        if (wide) track.setAttribute('data-playing', '');
 
         // The idle stir runs only at the very start, while the picture is on screen in a visible tab.
         let progress = 0;
@@ -57,6 +60,32 @@ export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null
               });
         io?.observe(root);
         document.addEventListener('visibilitychange', syncIdle);
+
+        // GSAP turns SVG parts round their top-left corner unless told otherwise: give each its pivot.
+        for (const [name, origin] of [
+          ['bowl', '50% 50%'],
+          ['whisk', '30% 85%'],
+          ['tin', '50% 50%'],
+          ['batter-stream', '50% 0%'],
+          ['oven', '50% 50%'],
+          ['stand', '50% 100%'],
+          ['sponge', '50% 100%'],
+          ['jug', '50% 50%'],
+          ['drips', '50% 0%'],
+          ['topper', '50% 100%'],
+          ['box', '50% 100%'],
+          ['ribbon', '50% 100%'],
+          ['burst', '50% 50%'],
+        ] as const)
+          gsap.set(part(name), { transformOrigin: origin });
+        for (const [name, origin] of [
+          ['tin-batter', '50% 100%'],
+          ['tin-dome', '50% 100%'],
+          ['ding', '50% 100%'],
+          ['ganache-stream', '50% 0%'],
+          ['ganache-top', '50% 50%'],
+        ] as const)
+          gsap.set(bit(name), { transformOrigin: origin });
 
         // Rewind the picture to the bowl.
         gsap.set([part('bowl'), part('whisk')], { opacity: 1 });
@@ -83,8 +112,8 @@ export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null
           defaults: { ease: 'power2.inOut' },
           scrollTrigger: {
             trigger,
-            start: wide ? 'top top' : 'top 66%',
-            end: wide ? 'bottom bottom' : 'center 33%',
+            start: wide ? 'top 72px' : 'top 66%',
+            end: wide ? () => `+=${window.innerHeight * 1.6}` : 'center 45%',
             scrub: 0.6,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -102,7 +131,7 @@ export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null
         // Pour (0 to 0.2): the whisk lifts out, a tin slides in, the bowl tips and pours.
         tl.to(part('whisk'), { x: 50, y: -70, rotate: 25, opacity: 0, duration: 0.05 }, 0)
           .to(part('tin'), { opacity: 1, y: 0, duration: 0.04, ease: 'back.out(1.6)' }, 0.02)
-          .to(part('bowl'), { x: -40, y: -110, rotate: 55, duration: 0.06 }, 0.04)
+          .to(part('bowl'), { x: -40, y: -90, rotate: 50, duration: 0.06 }, 0.04)
           .to(part('batter-stream'), { opacity: 1, scaleY: 1, duration: 0.03, ease: 'none' }, 0.085)
           .to(bit('tin-batter'), { scaleY: 1, duration: 0.07, ease: 'none' }, 0.095)
           .to(part('batter-stream'), { opacity: 0, duration: 0.015 }, 0.16)
@@ -143,12 +172,13 @@ export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null
           io?.disconnect();
           document.removeEventListener('visibilitychange', syncIdle);
           root.removeAttribute('data-idle');
+          track?.removeAttribute('data-playing');
           setLit(5);
         };
       });
       return () => mm.revert();
     },
-    { scope: rootRef, dependencies: [trackRef] },
+    { scope: rootRef },
   );
 
   return (
@@ -158,7 +188,7 @@ export function CakeStory({ trackRef }: { trackRef: RefObject<HTMLElement | null
         className="bk-glow absolute top-4 left-1/2 aspect-square w-[440px] max-w-[110%] -translate-x-1/2 rounded-full"
       />
       <CakeArt className="relative w-full" />
-      <div className="relative -mt-[72px] flex justify-end sm:-mr-8">
+      <div className="relative -mt-10 flex justify-end sm:-mr-8">
         <OrderTicket lit={lit} />
       </div>
     </figure>

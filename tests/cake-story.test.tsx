@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Hero cake story: a cake gets made as you scroll while its order ticket walks the five kitchen steps.
-import React, { createRef } from 'react';
+import React from 'react';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
@@ -93,7 +93,7 @@ describe('cake drawings', () => {
 
 describe('cake story scene', () => {
   it('shows the finished still when motion is not allowed', () => {
-    render(<CakeStory trackRef={createRef<HTMLElement>()} />);
+    render(<CakeStory />);
     const figure = screen.getByRole('img', {
       name: 'A chocolate truffle cake being made while its order moves from new to handed over',
     });

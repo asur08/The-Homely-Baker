@@ -28,12 +28,12 @@ export function OrderTicket({ lit }: { lit: Lit }) {
       <p className="mt-0.5 text-[12.5px] text-bk-cocoa">1 kg · This Saturday · 4 to 6 PM</p>
       <p className="text-[12.5px] text-bk-cocoa">On the cake: &ldquo;Happy Birthday Ammu&rdquo;</p>
       <p
-        className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-extrabold transition-colors duration-300 ${
+        className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold whitespace-nowrap transition-colors duration-300 ${
           paid ? 'bg-bk-mint text-bk-mint-ink' : 'bg-bk-butter text-bk-honey-ink'
         }`}
       >
         {paid && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-        Advance {formatInr(65000)} {paid ? 'paid by UPI' : 'asked once you confirm'}
+        Advance {formatInr(65000)} {paid ? 'paid by UPI' : 'due once you confirm'}
       </p>
 
       <ol className="relative mt-3.5 grid grid-cols-5">

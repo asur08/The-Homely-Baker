@@ -292,12 +292,6 @@ body {
       animation-timeline: view();
       animation-range: cover;
     }
-    [data-landing] .bk-bigword {
-      transform-origin: 50% 0;
-      animation: bk-sink linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
     .reveal {
       animation: motion-reveal linear backwards;
       animation-timeline: view();
@@ -610,35 +604,22 @@ body {
   transform-origin: 50% 100%;
 }
 
-/* The giant frosted word on the first screen (`BigWord`): pink frosting letters with sugar sprinkles
-   baked into them, a chocolate outline and a small ledge underneath, sized to stretch the page. */
-[data-landing] .bk-bigword-inner {
-  font-size: min(29vw, 23.5rem, 40svh);
-  margin-left: -0.04em;
+/* Hero cake story (`CakeStory`): while it plays on a laptop, the hero's track gets extra scroll room
+   so the hero can hold still (it is `lg:sticky`) while the cake gets made. */
+@media (min-width: 1024px) {
+  /* A spacer, not padding: a sticky box can only travel inside its parent's content box. */
+  [data-landing] .bk-hero-track[data-playing]::after {
+    content: '';
+    display: block;
+    height: 160svh;
+  }
 }
-[data-landing] .bk-letter-back {
-  color: var(--color-bk-ink);
-  -webkit-text-stroke: 0.056em var(--color-bk-ink);
-  text-shadow: 0 0.04em 0 var(--color-bk-ink);
-}
-[data-landing] .bk-letter-face {
-  color: var(--color-bk-pink);
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><g stroke-linecap='round' stroke-width='5'><path d='M12 14 l9 -5' stroke='%23FFF3D6'/><path d='M52 10 l3 9' stroke='%23F6D58E'/><path d='M74 38 l-8 6' stroke='%238FC7B0'/><path d='M30 46 l9 4' stroke='%239DB7E8'/><path d='M14 72 l4 -9' stroke='%23F6D58E'/><path d='M58 70 l9 -3' stroke='%23FFF3D6'/><path d='M84 82 l-3 -8' stroke='%23C8323C'/></g></svg>"),
-    linear-gradient(175deg, #F8BCCA 0%, var(--color-bk-pink) 55%, #E98FA5 100%);
-  background-size: 0.3em 0.3em, 100% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+
 /* Hides what spills over the edge without turning the box into a scroll box (`overflow: hidden` would),
    so scroll-tied animations inside still follow the page. Old browsers fall back to hidden. */
 [data-landing] .bk-clip {
   overflow: hidden;
   overflow: clip;
-}
-[data-landing] .bk-cherry-dot {
-  transform-origin: 50% 90%;
 }
 
 /* Sprinkles and flour drifting past coloured bands at their own speeds (`Drift`). They sit still
@@ -647,27 +628,10 @@ body {
   from { transform: translateY(var(--bk-speed)) rotate(0deg); }
   to { transform: translateY(calc(var(--bk-speed) * -1)) rotate(var(--bk-turn)); }
 }
-/* The giant word sinks a little slower than the page as it scrolls away, and the cherry tips. */
-@keyframes bk-sink {
-  to { transform: translateY(38%) scale(0.94); opacity: 0.55; }
-}
-/* Letters drop onto the tray like dough: a squash on landing, then they settle. */
-@keyframes bk-stir {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(6px, 3px) rotate(4deg); }
-  50% { transform: translate(0, 6px) rotate(0deg); }
-  75% { transform: translate(-6px, 3px) rotate(-4deg); }
-}
 @keyframes bk-flour {
   0%, 62% { opacity: 0; transform: translateY(8px) scale(0.6); }
   74% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-18px) scale(1.35); }
-}
-@keyframes bk-plop {
-  0% { transform: translateY(-0.35em) scale(0.9, 1.12); opacity: 0; }
-  55% { transform: translateY(0.03em) scale(1.1, 0.88); opacity: 1; }
-  78% { transform: translateY(-0.03em) scale(0.97, 1.04); }
-  100% { transform: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -706,19 +670,16 @@ body {
     animation: bk-wiggle var(--bk-dur, 2.6s) ease-in-out infinite;
   }
   /* Cake story, before the first scroll: the whisk stirs and a little flour puffs up now and then. */
+  [data-landing] .bk-cake [data-bit='stir'],
+  [data-landing] .bk-cake [data-bit='flour'] {
+    transform-box: fill-box;
+    transform-origin: 30% 90%;
+  }
   [data-landing] .bk-cake[data-idle] [data-bit='stir'] {
     animation: bk-stir 1.6s linear infinite;
   }
   [data-landing] .bk-cake[data-idle] [data-bit='flour'] {
     animation: bk-flour 4.8s ease-out infinite;
-  }
-  [data-landing] .bk-letter {
-    transform-origin: 50% 100%;
-    animation: bk-plop 0.7s cubic-bezier(0.3, 0.9, 0.4, 1.2) backwards;
-    animation-delay: calc(0.08s * var(--bk-i, 0));
-  }
-  [data-landing] .bk-letter:last-child .bk-cherry-dot {
-    animation: bk-bob 3.4s ease-in-out 1s infinite;
   }
 
   /* Hover: a springy hop and tilt. Pointer devices only, so nothing sticks on phones. */

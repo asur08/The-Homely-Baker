@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 /**
  * The hero cake story's drawing: every stage of one chocolate truffle cake (bowl, tin, oven, stand,
@@ -19,39 +19,19 @@ const GANACHE = '#3A1A10';
 const KRAFT = '#E9B872';
 const KRAFT_SHADE = '#C99A55';
 
-/** A part the story moves. `origin` is where it turns or grows from, inside its own box. */
-function Part({
-  name,
-  hidden = false,
-  origin = '50% 50%',
-  children,
-}: {
-  name: string;
-  hidden?: boolean;
-  origin?: string;
-  children: ReactNode;
-}) {
-  const style: CSSProperties = { transformBox: 'fill-box', transformOrigin: origin };
+/** A part the story moves (GSAP gives it its pivot point when the story plays). */
+function Part({ name, hidden = false, children }: { name: string; hidden?: boolean; children: ReactNode }) {
   return (
-    <g data-part={name} opacity={hidden ? 0 : undefined} style={style}>
+    <g data-part={name} opacity={hidden ? 0 : undefined}>
       {children}
     </g>
   );
 }
 
-function Bit({
-  name,
-  origin = '50% 50%',
-  children,
-  hidden = false,
-}: {
-  name: string;
-  origin?: string;
-  children: ReactNode;
-  hidden?: boolean;
-}) {
+/** A smaller piece inside a part that moves on its own. */
+function Bit({ name, hidden = false, children }: { name: string; hidden?: boolean; children: ReactNode }) {
   return (
-    <g data-bit={name} opacity={hidden ? 0 : undefined} style={{ transformBox: 'fill-box', transformOrigin: origin }}>
+    <g data-bit={name} opacity={hidden ? 0 : undefined}>
       {children}
     </g>
   );
@@ -71,34 +51,38 @@ const rimY = (x: number) => 230 + 23 * Math.sqrt(Math.max(0, 1 - ((x - 200) / 92
 
 function Strawberry({ x, y, turn }: { x: number; y: number; turn: number }) {
   return (
-    <g data-bit="topping" transform={`translate(${x} ${y}) rotate(${turn})`}>
-      <path
-        d="M0 -10 C8 -10 12 -2 8 6 C5 12 0 14 0 14 C0 14 -5 12 -8 6 C-12 -2 -8 -10 0 -10 Z"
-        fill="#E0414F"
-        stroke={INK}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path d="M4 -8 C9 -4 9 4 5 10 C8 2 7 -4 4 -8 Z" fill="#B42A3A" />
-      <circle cx="-3" cy="-1" r="1.1" fill="#FFE9A8" />
-      <circle cx="3" cy="3" r="1.1" fill="#FFE9A8" />
-      <circle cx="-2" cy="6" r="1.1" fill="#FFE9A8" />
-      <path
-        d="M-7 -10 L-2 -16 L0 -11 L3 -16 L7 -10 L0 -8 Z"
-        fill="#5B9A4A"
-        stroke={INK}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
+    <g data-bit="topping">
+      <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+        <path
+          d="M0 -10 C8 -10 12 -2 8 6 C5 12 0 14 0 14 C0 14 -5 12 -8 6 C-12 -2 -8 -10 0 -10 Z"
+          fill="#E0414F"
+          stroke={INK}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <path d="M4 -8 C9 -4 9 4 5 10 C8 2 7 -4 4 -8 Z" fill="#B42A3A" />
+        <circle cx="-3" cy="-1" r="1.1" fill="#FFE9A8" />
+        <circle cx="3" cy="3" r="1.1" fill="#FFE9A8" />
+        <circle cx="-2" cy="6" r="1.1" fill="#FFE9A8" />
+        <path
+          d="M-7 -10 L-2 -16 L0 -11 L3 -16 L7 -10 L0 -8 Z"
+          fill="#5B9A4A"
+          stroke={INK}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </g>
     </g>
   );
 }
 
 function Curl({ x, y, turn }: { x: number; y: number; turn: number }) {
   return (
-    <g data-bit="topping" transform={`translate(${x} ${y}) rotate(${turn})`}>
-      <rect x="-12" y="-4.5" width="24" height="9" rx="4.5" fill="#5E311D" stroke={INK} strokeWidth="2.2" />
-      <path d="M-7 -1 Q0 2 7 -1" fill="none" stroke="#8C5133" strokeWidth="2" strokeLinecap="round" />
+    <g data-bit="topping">
+      <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+        <rect x="-12" y="-4.5" width="24" height="9" rx="4.5" fill="#5E311D" stroke={INK} strokeWidth="2.2" />
+        <path d="M-7 -1 Q0 2 7 -1" fill="none" stroke="#8C5133" strokeWidth="2" strokeLinecap="round" />
+      </g>
     </g>
   );
 }
@@ -119,7 +103,7 @@ function Rod({ x, y, turn, color }: { x: number; y: number; turn: number; color:
 
 export function CakeArt({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 400 420" aria-hidden="true" className={`overflow-visible ${className}`}>
+    <svg viewBox="30 70 340 310" aria-hidden="true" className={`overflow-visible ${className}`}>
       {/* Soft shadow on the counter, under whatever stands there. */}
       <ellipse cx="200" cy="364" rx="128" ry="9" fill={INK} opacity="0.12" />
 
@@ -135,10 +119,10 @@ export function CakeArt({ className = '' }: { className?: string }) {
         <path d="M252 287 L276 287 L276 320 A78 15 0 0 1 252 332 Z" fill="#9AA5B1" />
         <path d="M134 296 L134 318" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
         <ellipse cx="200" cy="286" rx="78" ry="15" fill="#9AA5B1" stroke={INK} strokeWidth={W} />
-        <Bit name="tin-batter" origin="50% 100%">
+        <Bit name="tin-batter">
           <ellipse cx="200" cy="289" rx="70" ry="11" fill={BATTER} />
         </Bit>
-        <Bit name="tin-dome" origin="50% 100%" hidden>
+        <Bit name="tin-dome" hidden>
           <path
             d="M131 289 Q140 258 200 254 Q260 258 269 289 Q200 300 131 289 Z"
             fill={SPONGE}
@@ -219,7 +203,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
           opacity="0.8"
           transform="translate(0 6)"
         />
-        <Bit name="ding" origin="50% 100%">
+        <Bit name="ding">
           <text
             x="318"
             y="128"
@@ -241,17 +225,17 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* Batter pouring from the tipped bowl into the tin. Grows down from the bowl's lip. */}
-      <Part name="batter-stream" hidden origin="50% 0%">
-        <path d="M232 194 C220 228 208 260 204 292" fill="none" stroke={INK} strokeWidth="19" strokeLinecap="round" />
+      <Part name="batter-stream" hidden>
+        <path d="M258 224 C248 250 222 272 212 292" fill="none" stroke={INK} strokeWidth="19" strokeLinecap="round" />
         <path
-          d="M232 194 C220 228 208 260 204 292"
+          d="M258 224 C248 250 222 272 212 292"
           fill="none"
           stroke={BATTER}
           strokeWidth="13"
           strokeLinecap="round"
         />
         <path
-          d="M228 206 C222 226 216 244 212 262"
+          d="M252 236 C244 252 232 266 224 276"
           fill="none"
           stroke="#8C5133"
           strokeWidth="3"
@@ -295,8 +279,8 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* Balloon whisk, stirring in the bowl while the page waits. */}
-      <Part name="whisk" hidden origin="30% 85%">
-        <Bit name="stir" origin="30% 90%">
+      <Part name="whisk" hidden>
+        <Bit name="stir">
           <path d="M266 92 L228 186" stroke={INK} strokeWidth="16" strokeLinecap="round" />
           <path d="M266 92 L228 186" stroke="var(--color-bk-honey)" strokeWidth="10" strokeLinecap="round" />
           <path d="M262 102 L252 126" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
@@ -309,7 +293,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* Cake stand: a pink plate on a short foot. */}
-      <Part name="stand" origin="50% 100%">
+      <Part name="stand">
         <path
           d="M178 316 L166 346 L234 346 L222 316 Z"
           fill="#DD7C95"
@@ -337,7 +321,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* The baked chocolate sponge, with a cream layer through the middle. */}
-      <Part name="sponge" origin="50% 100%">
+      <Part name="sponge">
         <path
           d="M110 232 L110 292 A90 22 0 0 0 290 292 L290 232 A90 22 0 0 1 110 232 Z"
           fill={SPONGE}
@@ -353,7 +337,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
 
       {/* Glossy ganache on top, and the stream it pours in from the jug. */}
       <Part name="ganache">
-        <Bit name="ganache-stream" origin="50% 0%" hidden>
+        <Bit name="ganache-stream" hidden>
           <path d="M238 140 C230 168 212 196 204 224" fill="none" stroke={INK} strokeWidth="15" strokeLinecap="round" />
           <path
             d="M238 140 C230 168 212 196 204 224"
@@ -385,7 +369,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* Ganache dripping down the sides. They grow down from the rim. */}
-      <Part name="drips" origin="50% 0%">
+      <Part name="drips">
         <path d="M108 230 A92 23 0 0 0 292 230 L292 237 A92 23 0 0 1 108 237 Z" fill={GANACHE} />
         {DRIPS.map(([x, len]) => {
           const y = rimY(x) + 4;
@@ -425,7 +409,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* "Happy Birthday Ammu" topper on two sticks. */}
-      <Part name="topper" origin="50% 100%">
+      <Part name="topper">
         <path d="M176 186 L178 214 M224 186 L222 214" stroke={INK} strokeWidth="3" strokeLinecap="round" />
         <rect
           x="126"
@@ -496,7 +480,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* Bakery box with a clear window, so the cake still shows once it's packed. */}
-      <Part name="box" origin="50% 100%">
+      <Part name="box">
         <path
           fillRule="evenodd"
           d="M80 118 H320 Q330 118 330 128 V354 Q330 364 320 364 H80 Q70 364 70 354 V128 Q70 118 80 118 Z M116 140 H284 Q302 140 302 158 V316 Q302 334 284 334 H116 Q98 334 98 316 V158 Q98 140 116 140 Z"
@@ -540,7 +524,7 @@ export function CakeArt({ className = '' }: { className?: string }) {
       </Part>
 
       {/* A red ribbon and bow on the box lid. */}
-      <Part name="ribbon" origin="50% 100%">
+      <Part name="ribbon">
         <rect x="188" y="102" width="24" height="38" fill="var(--color-bk-cherry)" stroke={INK} strokeWidth="2.5" />
         <rect x="188" y="334" width="24" height="30" fill="var(--color-bk-cherry)" stroke={INK} strokeWidth="2.5" />
         <path
