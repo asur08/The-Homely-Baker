@@ -10,7 +10,10 @@ import type {
 } from '@/lib/admin-dashboard/types';
 
 export interface DashboardRows {
-  shops: { id: string; slug: string; plan: string; active: boolean; created_at: string; name: string | null; listed: string | null }[];
+  shops: { id: string; slug: string; plan: string; active: boolean; created_at: string; name: string | null; listed: string | null;
+    /** shops.hidden_by_admin (migration 0023). */
+    hidden_by_admin?: boolean | null;
+  }[];
   settings: { shop_id: string; taking_orders: boolean }[];
   staff: { shop_id: string; user_id: string; role: string }[];
   /** One row per item on show (active = true). */
@@ -57,6 +60,7 @@ export function toAdminRawData(rows: DashboardRows, isAdminEmail: (email: string
       active: s.active,
       createdAt: s.created_at,
       listed: s.listed !== 'false',
+      hiddenByAdmin: s.hidden_by_admin === true,
       takingOrders: taking.get(s.id) ?? true,
       ownerEmail: owners.get(s.id) ?? null,
       activeItems: items.get(s.id) ?? 0,

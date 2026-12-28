@@ -1,19 +1,26 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { buildAdminDashboard } from '@/lib/admin-dashboard/build';
 import { toAdminRawData, type DashboardRows } from '@/lib/admin-dashboard/rows';
 import { AdminDashboardView } from '@/components/admin/dashboard/AdminDashboardView';
 
-afterEach(cleanup);
+const refresh = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  refresh.mockReset();
+});
 
 const NOW = new Date('2026-12-28T06:30:00.000Z');
 
 const rows: DashboardRows = {
   shops: [
     { id: 's1', slug: 'asha-bakes', plan: 'free', active: true, created_at: '2026-12-16T10:00:00Z', name: 'Asha Bakes', listed: null },
-    { id: 's2', slug: 'meera-cakes', plan: 'pro', active: true, created_at: '2026-12-27T10:00:00Z', name: 'Meera Cakes', listed: 'false' },
+    { id: 's2', slug: 'meera-cakes', plan: 'pro', active: true, created_at: '2026-12-27T10:00:00Z', name: 'Meera Cakes', listed: 'false', hidden_by_admin: true },
   ],
   settings: [{ shop_id: 's2', taking_orders: false }],
   staff: [
@@ -46,6 +53,7 @@ describe('admin dashboard rows', () => {
     const raw = toAdminRawData(rows, (e) => e === 'admin@example.com');
     expect(raw.shops[0]).toMatchObject({ ownerEmail: 'asha@example.com', activeItems: 2, fssai: 'approved', fssaiLookLater: true, listed: true, takingOrders: true });
     expect(raw.shops[1]).toMatchObject({ plan: 'pro', listed: false, takingOrders: false, fssai: 'pending', fssaiLookLater: false });
+    expect(raw.shops.map((s) => s.hiddenByAdmin)).toEqual([false, true]);
     expect(raw.accounts.filter((a) => a.isAdmin)).toHaveLength(1);
     expect(raw.accounts.find((a) => !a.hasShop)?.isAdmin).toBe(true);
     expect(raw.fssaiAutoAttempts).toBe(3);
@@ -98,5 +106,30 @@ describe('admin dashboard page', () => {
     expect(screen.getByText('Nothing needs you right now.')).toBeTruthy();
     expect(screen.getByText('No orders yet, so there is no ranking.')).toBeTruthy();
     expect(screen.getByText(/Practice mode/)).toBeTruthy();
+  });
+
+  it('lets the admin hide a shop from Find a baker, or show it again', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<AdminDashboardView data={data()} practice={false} />);
+    const all = screen.getByTestId('admin-all-bakers');
+    expect(within(all).getByRole('button', { name: 'Show Meera Cakes in Find a baker' }).textContent).toBe('Show again');
+
+    fireEvent.click(within(all).getByRole('button', { name: 'Hide Asha Bakes from Find a baker' }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledWith('/api/admin/shops/s1/directory', expect.objectContaining({ method: 'POST', body: '{"hidden":true}' }));
+  });
+
+  it('says plainly when a hide does not save', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 500 })));
+    render(<AdminDashboardView data={data()} practice={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Asha Bakes from Find a baker' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not save. Please try again.');
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('switches the hide buttons off in practice mode', () => {
+    render(<AdminDashboardView data={data()} practice />);
+    expect((screen.getByRole('button', { name: 'Hide Asha Bakes from Find a baker' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

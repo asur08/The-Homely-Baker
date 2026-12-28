@@ -1,6 +1,7 @@
 import { formatInr } from '@/lib/format';
 import { formatDayMonthYear } from '@/lib/fssai';
 import type { AdminBakerRow } from '@/lib/admin-dashboard/types';
+import { DirectoryToggle } from '@/components/admin/dashboard/DirectoryToggle';
 import { card, Section } from '@/components/admin/dashboard/parts';
 
 const PLAN = { free: 'Free', baker: 'Home Baker', pro: 'Pro' } as const;
@@ -63,18 +64,26 @@ export function TopBakers({ rows }: { rows: AdminBakerRow[] }) {
 function shopState(b: AdminBakerRow): string {
   if (!b.active) return 'Switched off';
   if (!b.takingOrders) return 'Paused';
-  return b.listed ? 'Open, in Find a baker' : 'Open, not listed';
+  if (b.hiddenByAdmin) return 'Open, hidden by you';
+  return b.listed ? 'Open, in Find a baker' : 'Open, baker chose not to list';
 }
 
-/** Every baker, newest first, with the owner's email so the admin can get in touch. */
-export function AllBakers({ rows }: { rows: AdminBakerRow[] }) {
+/**
+ * Every baker, newest first, with the owner's email so the admin can get in touch, and a button
+ * to hide a shop (a test shop, say) from Find a baker.
+ */
+export function AllBakers({ rows, practice = false }: { rows: AdminBakerRow[]; practice?: boolean }) {
   return (
-    <Section id="bakers" title={`All bakers (${rows.length})`} note="Newest first.">
+    <Section
+      id="bakers"
+      title={`All bakers (${rows.length})`}
+      note="Newest first. Hide takes a shop out of Find a baker only: its own link and orders keep working."
+    >
       {rows.length === 0 ? (
         <p className={`${card} text-sm`}>No bakers yet.</p>
       ) : (
         <div className={`${card} overflow-x-auto`}>
-          <table className="w-full min-w-[56rem] text-sm" data-testid="admin-all-bakers">
+          <table className="w-full min-w-[64rem] text-sm" data-testid="admin-all-bakers">
             <thead>
               <tr className="text-bk-ink/75">
                 <th className={th}>Baker</th>
@@ -86,6 +95,7 @@ export function AllBakers({ rows }: { rows: AdminBakerRow[] }) {
                 <th className={th}>Menu items</th>
                 <th className={th}>Orders</th>
                 <th className={th}>Last order</th>
+                <th className={th}>Find a baker</th>
               </tr>
             </thead>
             <tbody>
@@ -113,6 +123,9 @@ export function AllBakers({ rows }: { rows: AdminBakerRow[] }) {
                   <td className={num}>{b.activeItems}</td>
                   <td className={num}>{b.ordersAll}</td>
                   <td className={`${td} whitespace-nowrap`}>{day(b.lastOrderAt)}</td>
+                  <td className={td}>
+                    <DirectoryToggle shopId={b.id} shopName={b.name} hidden={b.hiddenByAdmin} practice={practice} />
+                  </td>
                 </tr>
               ))}
             </tbody>

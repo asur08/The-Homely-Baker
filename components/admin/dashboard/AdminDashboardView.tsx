@@ -42,7 +42,7 @@ export function AdminDashboardView({ data, practice }: { data: AdminDashboard; p
       <Weekly weeks={data.weeks} />
       <TopBakers rows={data.topBakers} />
       <OrdersHealth orders={data.orders30d} enquiries={data.enquiries} fssai={data.fssai} />
-      <AllBakers rows={data.bakers} />
+      <AllBakers rows={data.bakers} practice={practice} />
     </div>
   );
 }

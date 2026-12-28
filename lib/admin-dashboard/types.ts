@@ -14,8 +14,10 @@ export interface AdminShopInput {
   /** False when the shop was switched off. */
   active: boolean;
   createdAt: string;
-  /** Shown in "Find a baker". */
+  /** The baker's own "show my shop in Find a baker" switch. */
   listed: boolean;
+  /** The admin hid this shop from "Find a baker" (whatever the baker's switch says). */
+  hiddenByAdmin: boolean;
   takingOrders: boolean;
   ownerEmail: string | null;
   /** Items on show on the menu. */
@@ -58,6 +60,8 @@ export interface AdminRawData {
 }
 
 export interface AdminBakerRow {
+  /** Database id, for the admin's hide / show button. */
+  id: string;
   slug: string;
   name: string;
   ownerEmail: string | null;
@@ -65,6 +69,7 @@ export interface AdminBakerRow {
   createdAt: string;
   active: boolean;
   listed: boolean;
+  hiddenByAdmin: boolean;
   takingOrders: boolean;
   activeItems: number;
   fssai: FssaiState;

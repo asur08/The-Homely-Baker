@@ -53,6 +53,7 @@ function bakerRows(shops: AdminShopInput[], orders: AdminOrderInput[], since30: 
     shops.map((s) => [
       s.id,
       {
+        id: s.id,
         slug: s.slug,
         name: s.name,
         ownerEmail: s.ownerEmail,
@@ -60,6 +61,7 @@ function bakerRows(shops: AdminShopInput[], orders: AdminOrderInput[], since30: 
         createdAt: s.createdAt,
         active: s.active,
         listed: s.listed,
+        hiddenByAdmin: s.hiddenByAdmin,
         takingOrders: s.takingOrders,
         activeItems: s.activeItems,
         fssai: s.fssai,
@@ -178,7 +180,7 @@ export function buildAdminDashboard(raw: AdminRawData, now: Date): AdminDashboar
       { label: 'Opened a shop', count: shops.length },
       { label: 'Added menu items', count: shops.filter((s) => s.activeItems > 0).length },
       { label: 'FSSAI checked', count: fssai.approved },
-      { label: 'Shown in Find a baker', count: live.filter((s) => s.listed).length },
+      { label: 'Shown in Find a baker', count: live.filter((s) => s.listed && !s.hiddenByAdmin).length },
       { label: 'Got a first order', count: shops.filter((s) => shopsWithOrders.has(s.id)).length },
     ],
     weeks,

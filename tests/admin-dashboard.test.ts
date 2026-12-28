@@ -13,6 +13,7 @@ const shop = (over: Partial<AdminShopInput>): AdminShopInput => ({
   active: true,
   createdAt: daysAgo(40),
   listed: true,
+  hiddenByAdmin: false,
   takingOrders: true,
   ownerEmail: 'asha@example.com',
   activeItems: 4,
@@ -184,6 +185,12 @@ describe('admin dashboard numbers', () => {
       NOW,
     );
     expect(d.funnel.map((s) => s.count)).toEqual([4, 3, 2, 1, 2, 1]);
+  });
+
+  it('leaves shops the admin hid out of the Find a baker count', () => {
+    const d = buildAdminDashboard(raw({ shops: [shop({ id: 'a' }), shop({ id: 'b', hiddenByAdmin: true })] }), NOW);
+    expect(d.funnel.find((s) => s.label === 'Shown in Find a baker')?.count).toBe(1);
+    expect(d.bakers.find((b) => b.id === 'b')?.hiddenByAdmin).toBe(true);
   });
 
   it('works out enquiry win rate from decided enquiries only', () => {
