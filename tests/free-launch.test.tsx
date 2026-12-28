@@ -53,6 +53,6 @@ describe('free launch', () => {
   it('brings everything back from one switch: the section, the nav link and the mint wave all read SHOW_PLAN_PRICES', () => {
     expect(readFileSync('app/(platform)/page.tsx', 'utf8')).toContain('{SHOW_PLAN_PRICES && <Pricing />}');
     expect(readFileSync('components/landing/WarmNav.tsx', 'utf8')).toMatch(/SHOW_PLAN_PRICES \? \[\{ href: '\/#pricing'/);
-    expect(readFileSync('components/landing/BakerSide.tsx', 'utf8')).toContain('{SHOW_PLAN_PRICES && <Wave from="cream" to="mint" />}');
+    expect(readFileSync('components/landing/BakerSide.tsx', 'utf8')).toContain(`<Wave from="pistachio" to={SHOW_PLAN_PRICES ? 'mint' : 'cream'} />`);
   });
 });

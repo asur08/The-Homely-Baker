@@ -103,7 +103,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
           <DesignSlider ids={ORDER} picked={picked} onPick={setPicked} fonts={near} canTry={canTry} />
         </div>
       </section>
-      <Wave from="butter" to="cream" />
+      <Wave from="butter" to="pistachio" />
     </>
   );
 }

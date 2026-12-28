@@ -40,7 +40,7 @@ export default function PlatformPage() {
       {/* Smooth wheel scrolling on computers (Lenis); off with reduced motion. */}
       <SmoothScrollProvider>
         <WarmNav />
-        <div className="relative overflow-hidden">
+        <div className="relative bk-clip">
           <Sprinkles />
           <Hero sampleHref={sampleHref} />
         </div>

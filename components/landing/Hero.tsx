@@ -4,15 +4,21 @@ import { ArrowRight } from 'lucide-react';
 import { RevealWords, SliceWord } from '@/components/landing/CakeSlice';
 import { HeroChat } from '@/components/landing/HeroChat';
 import { HeroStage } from '@/components/landing/HeroStage';
+import { BigWord } from '@/components/landing/BigWord';
 import { FREE_LAUNCH_NOTE, SHOW_PLAN_PRICES } from '@/lib/platform-plans';
 
 const delay = (s: number) => ({ '--bk-delay': `${s}s` }) as CSSProperties;
 
-/** First screen: the promise with its piped-icing underline, two buttons, and a phone showing the chat mess that the shop link fixes, with little bakes floating around it. */
+/**
+ * First screen: a giant frosted "Baked." across the page, then the promise with its piped-icing underline,
+ * two buttons, and a phone showing the chat mess that the shop link fixes, with little bakes floating around it.
+ * On laptops the phone stands in front of the giant word's foot.
+ */
 export function Hero({ sampleHref }: { sampleHref: string | null }) {
   return (
-    <section className="relative z-[1] mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-5 pt-6 pb-16 sm:px-6 lg:pt-9 lg:pb-[70px]">
-      <div className="flex min-w-0 flex-[1_1_540px] flex-col gap-6">
+    <section className="relative z-[1] mx-auto grid max-w-[1200px] gap-10 px-5 pt-4 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-y-0 lg:pt-2 lg:pb-[70px]">
+      <BigWord className="relative z-0 -mb-4 lg:col-span-2 lg:mb-0" />
+      <div className="flex min-w-0 flex-col gap-6 lg:pt-6">
         {/* Words come in one by one on load (`.bk-word`), so the headline itself has no slide-in. */}
         <h1 className="bk-soft-xl font-bake text-[clamp(2.5rem,4.2vw,3.75rem)] leading-[1.02] font-[750] tracking-[-0.02em] text-bk-ink">
           {/* Two deliberate lines on laptops so "home ovens" never splits from its sentence. */}
@@ -59,7 +65,7 @@ export function Hero({ sampleHref }: { sampleHref: string | null }) {
         </p>
       </div>
 
-      <div className="bk-in min-w-0 flex-[1_1_380px]" style={delay(0.2)}>
+      <div className="bk-in relative z-[1] min-w-0 lg:-mt-12" style={delay(0.2)}>
         <HeroStage>
           <HeroChat />
         </HeroStage>

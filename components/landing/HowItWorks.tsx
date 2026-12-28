@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { sampleOrderLink } from '@/lib/brand';
 import { Cupcake, Wave, sectionTitle } from '@/components/landing/Decor';
 import { StepRail } from '@/components/landing/StepRail';
+import { Drift } from '@/components/landing/Drift';
 
 const ink = 'var(--color-bk-ink)';
 
@@ -53,15 +54,16 @@ const STEPS: { title: string; body: string; tint: string; icon: ReactNode }[] = 
   },
 ];
 
-/** Three rounded step cards on a blush band, joined by a line a cherry draws as the page scrolls (`StepRail`). */
+/** Three rounded step cards on a bold pink frosting band with drifting sprinkles, joined by a line a cherry draws as the page scrolls (`StepRail`). */
 export function HowItWorks() {
   const link = sampleOrderLink();
 
   return (
     <>
-      <Wave from="cream" to="blush" />
-      <section className="relative z-[1] bg-bk-blush px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-12">
+      <Wave from="cream" to="pink" />
+      <section className="relative z-[1] bk-clip bg-bk-pink px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
+        <Drift colors={['honey', 'sugar', 'cherry']} />
+        <div className="relative mx-auto flex max-w-[1200px] flex-col gap-12">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="bk-rise flex min-w-0 flex-[1_1_480px] flex-col gap-2.5">
               <h2 className={sectionTitle}>From sign-up to your first order in three easy steps</h2>
@@ -93,7 +95,7 @@ export function HowItWorks() {
           </StepRail>
         </div>
       </section>
-      <Wave from="blush" to="cream" />
+      <Wave from="pink" to="brick" />
     </>
   );
 }
