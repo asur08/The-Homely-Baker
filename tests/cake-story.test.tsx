@@ -6,6 +6,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { formatInr } from '@/lib/format';
 import { BEAD_AT, CHAPTERS, beadsLit } from '@/components/landing/cake-story/steps';
 import { OrderTicket } from '@/components/landing/cake-story/OrderTicket';
+import { CakeArt } from '@/components/landing/cake-story/CakeArt';
 
 afterEach(() => cleanup());
 
@@ -50,5 +51,40 @@ describe('order ticket', () => {
       expect(t.textContent).toContain(s);
     expect(t.getAttribute('data-lit')).toBe('3');
     expect(t.querySelectorAll('[data-bead][data-on]')).toHaveLength(3);
+  });
+});
+
+describe('cake drawings', () => {
+  it('draws every part the story moves, back to front', () => {
+    const { container } = render(<CakeArt />);
+    const parts = [...container.querySelectorAll('[data-part]')].map((el) => el.getAttribute('data-part'));
+    expect(parts).toEqual([
+      'tin',
+      'oven',
+      'oven-glow',
+      'batter-stream',
+      'bowl',
+      'whisk',
+      'stand',
+      'sponge',
+      'ganache',
+      'drips',
+      'toppings',
+      'topper',
+      'jug',
+      'box',
+      'ribbon',
+      'burst',
+    ]);
+  });
+
+  it('shows the finished boxed cake by default, with the earlier steps hidden', () => {
+    const { container } = render(<CakeArt />);
+    const part = (name: string) => container.querySelector(`[data-part="${name}"]`)!;
+    for (const name of ['bowl', 'whisk', 'batter-stream', 'tin', 'oven', 'oven-glow', 'jug', 'burst'])
+      expect(part(name).getAttribute('opacity')).toBe('0');
+    for (const name of ['stand', 'sponge', 'ganache', 'drips', 'toppings', 'topper', 'box', 'ribbon'])
+      expect(part(name).getAttribute('opacity')).toBeNull();
+    expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
   });
 });
