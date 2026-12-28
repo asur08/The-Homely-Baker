@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { isLiveMode } from '@/lib/repo';
 import type { FssaiAdminRow } from '@/lib/fssai';
+import { AdminNav } from '@/components/admin/AdminNav';
 import { FssaiAdminView } from '@/components/admin/FssaiAdminView';
 
 export const metadata: Metadata = { title: 'FSSAI checks', robots: { index: false, follow: false } };
@@ -27,6 +28,7 @@ export default async function FssaiAdminPage() {
   const live = isLiveMode() ? await loadLiveRows() : null;
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+      {live && <AdminNav current="fssai" />}
       {live?.autoCheckProblem && (
         <div role="alert" className="rounded-2xl border-2 border-red-700 bg-red-50 p-4 text-red-900" data-testid="auto-check-off">
           <p className="font-bold">Automatic FSSAI checking is OFF</p>
