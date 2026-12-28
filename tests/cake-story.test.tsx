@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+// Hero cake story: a cake gets made as you scroll while its order ticket walks the five kitchen steps.
+import React from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { formatInr } from '@/lib/format';
+import { BEAD_AT, CHAPTERS, beadsLit } from '@/components/landing/cake-story/steps';
+import { OrderTicket } from '@/components/landing/cake-story/OrderTicket';
+
+afterEach(() => cleanup());
+
+describe('cake story timing', () => {
+  it('lights one more bead at each order step', () => {
+    expect(BEAD_AT).toEqual([0, 0.12, 0.3, 0.6, 0.95]);
+    expect([0, 0.11, 0.12, 0.3, 0.59, 0.6, 0.94, 0.95, 1].map(beadsLit)).toEqual([1, 1, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
+  it('clamps progress outside 0 to 1', () => {
+    expect(beadsLit(-0.5)).toBe(1);
+    expect(beadsLit(3)).toBe(5);
+    expect(beadsLit(Number.NaN)).toBe(1);
+  });
+
+  it('splits the scroll into five back-to-back chapters', () => {
+    expect(CHAPTERS.map((c) => [c.name, c.from, c.to])).toEqual([
+      ['pour', 0, 0.2],
+      ['bake', 0.2, 0.45],
+      ['ganache', 0.45, 0.7],
+      ['toppings', 0.7, 0.9],
+      ['box', 0.9, 1],
+    ]);
+  });
+});
+
+describe('order ticket', () => {
+  it('shows the cake order and the kitchen board step names', () => {
+    render(<OrderTicket lit={3} />);
+    const t = screen.getByTestId('cake-ticket');
+    for (const s of [
+      'Chocolate truffle cake',
+      '1 kg',
+      'Happy Birthday Ammu',
+      formatInr(65000),
+      'New',
+      'Confirmed',
+      'Baking',
+      'Ready',
+      'Handed over',
+    ])
+      expect(t.textContent).toContain(s);
+    expect(t.getAttribute('data-lit')).toBe('3');
+    expect(t.querySelectorAll('[data-bead][data-on]')).toHaveLength(3);
+  });
+});
