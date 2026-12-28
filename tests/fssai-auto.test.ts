@@ -4,7 +4,10 @@ import { handleFssaiStatus, handleFssaiSubmit, type StoredFssaiCheck } from "@/l
 import {
   decideAutoUpdate,
   isAutoCheckDue,
+  neverLookedUp,
+  NUMBER_IN_USE_REASON,
   runDueChecks,
+  SERVICE_OFF_REASON,
   type DueDeps,
 } from "@/lib/server/fssai-auto";
 import { memoryFssai } from "./fixtures/fssai-memory";
@@ -100,7 +103,7 @@ describe("rechecks of approved numbers", () => {
   it("are due 90 days after the last check", () => {
     expect(isAutoCheckDue(approved, NOW)).toBe(true);
     expect(isAutoCheckDue({ ...approved, nextCheckAt: later(60).toISOString() }, NOW)).toBe(false);
-    expect(isAutoCheckDue({ ...approved, status: "pending" }, NOW)).toBe(false);
+    expect(isAutoCheckDue({ ...approved, status: "pending", reviewReason: "Sent in again after an admin sent it back." }, NOW)).toBe(false);
   });
 
   it("keep the admin's approval and date when the record is still active", () => {
@@ -146,7 +149,7 @@ describe("the daily job", () => {
         { shopId: "a", check: waiting.current()! },
         { shopId: "b", check: { ...waiting.current()!, fssaiNumber: number("9999") } },
         { shopId: "broken", check: waiting.current()! },
-        { shopId: "c", check: { ...waiting.current()!, status: "pending" as const } },
+        { shopId: "c", check: { ...waiting.current()!, status: "pending" as const, reviewReason: NUMBER_IN_USE_REASON } },
       ]),
     };
     expect(await runDueChecks(deps)).toEqual({ looked: 3, approved: 1, review: 0, retry: 1 });
@@ -172,5 +175,63 @@ describe("the daily job", () => {
     expect(await runDueChecks(deps)).toMatchObject({ looked: 0 });
     expect(deps.applyAutoUpdate).not.toHaveBeenCalled();
     expect(lookup).not.toHaveBeenCalled();
+  });
+});
+
+describe("when automatic checking is off (Dec 27: a wrong setting on the live site)", () => {
+  const off = (stored: StoredFssaiCheck | null = null) =>
+    memoryFssai({ shopId: SHOP_ID, stored, verifier: null, facts, now: () => NOW, over: { notifyReview: vi.fn(async () => {}) } });
+
+  it("says why the number waits, and emails the admins", async () => {
+    const s = off();
+    const r = await submit(s.deps, "1234");
+    expect((r.body as { check: StoredFssaiCheck }).check.status).toBe("pending");
+    expect(JSON.stringify(r.body)).not.toMatch(/reviewReason/);
+    expect(s.deps.saveSubmission).toHaveBeenCalledWith(SHOP_ID, expect.objectContaining({ status: "pending", reviewReason: SERVICE_OFF_REASON }));
+    expect(s.deps.notifyReview).toHaveBeenCalledWith(SHOP_ID, number("1234"), SERVICE_OFF_REASON);
+  });
+
+  it("looks the number up on its own once checking is back on", async () => {
+    // As stored on Dec 27: pending, no reason, never looked at.
+    const stored = { fssaiNumber: number("1234"), status: "pending" as const, hasCertificate: false, submittedAt: NOW.toISOString() };
+    expect(isAutoCheckDue(stored, NOW)).toBe(true);
+    const still = off(stored);
+    await handleFssaiStatus(still.deps, "asha-bakes");
+    expect(still.updates).toEqual([]); // still off: nothing to do
+    const back = shop(stored);
+    const r = await handleFssaiStatus(back.deps, "asha-bakes");
+    expect(r.body).toMatchObject({ check: { status: "approved", source: "auto" } });
+  });
+
+  it("leaves numbers the admin sent back, or that another shop uses, with the admin", () => {
+    const base = { fssaiNumber: number("1234"), status: "pending" as const, hasCertificate: false, submittedAt: NOW.toISOString() };
+    expect(neverLookedUp({ ...base, reviewReason: "Sent in again after an admin sent it back." })).toBe(false);
+    expect(neverLookedUp({ ...base, reviewReason: NUMBER_IN_USE_REASON })).toBe(false);
+    expect(neverLookedUp({ ...base, autoProvider: "verifico", autoOutcome: "mismatch", reviewReason: "x" })).toBe(false);
+    expect(neverLookedUp({ ...base, reviewReason: SERVICE_OFF_REASON, autoOutcome: "error" })).toBe(true);
+  });
+
+  it("the daily job skips never-checked numbers while checking is off", async () => {
+    const stored = { fssaiNumber: number("1234"), status: "pending" as const, hasCertificate: false, submittedAt: NOW.toISOString() };
+    const deps: DueDeps = {
+      verifier: null,
+      bakerFacts: vi.fn(async () => facts),
+      applyAutoUpdate: vi.fn(async () => {}),
+      now: () => NOW,
+      listDue: vi.fn(async () => [{ shopId: "a", check: stored }]),
+    };
+    expect(await runDueChecks(deps)).toMatchObject({ looked: 0 });
+    expect(await runDueChecks({ ...deps, verifier: practiceVerifier })).toMatchObject({ looked: 1, approved: 1 });
+  });
+
+  it("emails the admins when a lookup sends a number to them, and a failed email changes nothing", async () => {
+    const notifyReview = vi.fn(async () => {
+      throw new Error("email down");
+    });
+    const s = memoryFssai({ shopId: SHOP_ID, verifier: practiceVerifier, facts, now: () => NOW, over: { notifyReview } });
+    const r = await submit(s.deps, "0000");
+    expect(r.status).toBe(200);
+    expect(s.current()?.status).toBe("pending");
+    expect(notifyReview).toHaveBeenCalledTimes(1);
   });
 });

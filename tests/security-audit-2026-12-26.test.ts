@@ -193,6 +193,7 @@ describe('FSSAI fixes', () => {
     expect(s.deps.applyAutoUpdate).toHaveBeenCalledWith(SHOP_ID, expect.anything(), {
       fssaiNumber: number('1234'),
       submittedAt: NOW.toISOString(),
+      status: 'checking',
     });
   });
 

@@ -15,7 +15,14 @@ import {
   type FssaiCheck,
 } from '@/lib/fssai';
 import type { FssaiRecord } from '@/lib/fssai-match';
-import { isAutoCheckDue, RECHECK_DAYS, runAutoCheck, type AutoCheckDeps } from '@/lib/server/fssai-auto';
+import {
+  isAutoCheckDue,
+  notifyAdmins,
+  RECHECK_DAYS,
+  runAutoCheck,
+  SERVICE_OFF_REASON,
+  type AutoCheckDeps,
+} from '@/lib/server/fssai-auto';
 import { toIstDateString } from '@/lib/lead-time';
 import { parseInput, unknownShop, type HandlerResult } from '@/lib/server/handler-utils';
 
@@ -96,7 +103,13 @@ export async function handleFssaiStatus(deps: FssaiBakerDeps, slug: string): Pro
   const shopId = await staffShopId(deps, slug);
   if (typeof shopId !== 'string') return shopId;
   let check = await deps.getCheck(shopId);
-  if (check?.status === 'checking' && isAutoCheckDue(check, deps.now())) {
+  // A waiting number is tried when due; one that no service ever looked at, once a service is set up.
+  if (
+    check &&
+    check.status !== 'approved' &&
+    isAutoCheckDue(check, deps.now()) &&
+    (check.status === 'checking' || deps.verifier)
+  ) {
     await runAutoCheck(deps, shopId, check);
     check = await deps.getCheck(shopId);
   }
@@ -169,6 +182,13 @@ export async function handleFssaiSubmit(deps: FssaiBakerDeps, slug: string, body
   // A number an admin sent back goes back to the admin, never to the automatic check, and the
   // admin sees why it was sent back (audit finding 6).
   const sentBack = before?.status === 'rejected' && before.fssaiNumber === fssaiNumber;
+  const reviewReason = sentBack
+    ? `Sent in again after an admin sent it back${before?.rejectReason ? `: “${before.rejectReason}”` : '.'}`
+    : deps.verifier
+      ? undefined
+      : SERVICE_OFF_REASON;
+  // Loud in the logs: without a service every number waits for a person (Dec 27: a wrong setting).
+  if (!deps.verifier) console.error('[fssai] automatic checking is off: FSSAI_VERIFY_PROVIDER or its key is missing or wrong');
   await deps.saveSubmission(shopId, {
     fssaiNumber,
     certificatePath: path,
@@ -176,9 +196,7 @@ export async function handleFssaiSubmit(deps: FssaiBakerDeps, slug: string, body
     consentAt: now,
     submittedAt: now,
     status: deps.verifier && !sentBack ? 'checking' : 'pending',
-    ...(sentBack
-      ? { reviewReason: `Sent in again after an admin sent it back${before?.rejectReason ? `: “${before.rejectReason}”` : '.'}` }
-      : {}),
+    ...(reviewReason ? { reviewReason } : {}),
   });
   if (before?.certificatePath && path !== before.certificatePath) {
     await deps.removeCertificate(before.certificatePath).catch(() => undefined);
@@ -188,6 +206,8 @@ export async function handleFssaiSubmit(deps: FssaiBakerDeps, slug: string, body
   if (check && deps.verifier && !sentBack) {
     await runAutoCheck(deps, shopId, check);
     check = await deps.getCheck(shopId);
+  } else if (reviewReason) {
+    await notifyAdmins(deps, shopId, fssaiNumber, reviewReason);
   }
   return { status: 200, body: { check: publicCheck(check) } };
 }

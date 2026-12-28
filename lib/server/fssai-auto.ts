@@ -49,6 +49,8 @@ export type AutoUpdate =
 export interface AutoCheckBasis {
   fssaiNumber: string;
   submittedAt: string;
+  /** The status the result was worked out from, so an admin's approval made meanwhile is kept. */
+  status?: StoredFssaiCheck['status'];
 }
 
 export interface AutoCheckDeps {
@@ -63,7 +65,29 @@ export interface AutoCheckDeps {
   applyAutoUpdate(shopId: string, update: AutoUpdate, basis?: AutoCheckBasis): Promise<void>;
   /** True when another shop already has this number sent in or approved. */
   numberUsedByAnotherShop?(shopId: string, fssaiNumber: string): Promise<boolean>;
+  /**
+   * Tells the platform admins that a number now waits for a hand check. Best effort: a failure is
+   * logged, never passed on to the baker.
+   */
+  notifyReview?(shopId: string, fssaiNumber: string, reason: string): Promise<void>;
   now(): Date;
+}
+
+/**
+ * Why a number waits for the admin when no check service is set up (FSSAI_VERIFY_PROVIDER and its
+ * key). Such a number is looked up on its own once the service is back (see isAutoCheckDue).
+ */
+export const SERVICE_OFF_REASON =
+  'Automatic checking was switched off when this number came in, so please check it by hand. It is tried again on its own once checking is back on.';
+
+/** Tells the admins, never throwing: a lost email must not undo or block a saved check. */
+export async function notifyAdmins(deps: AutoCheckDeps, shopId: string, fssaiNumber: string, reason: string): Promise<void> {
+  if (!deps.notifyReview) return;
+  try {
+    await deps.notifyReview(shopId, fssaiNumber, reason);
+  } catch (error) {
+    console.error('[fssai-auto] could not tell the admins about a number to check', shopId, error);
+  }
 }
 
 /**
@@ -102,7 +126,7 @@ export function decideAutoUpdate(
       kind: 'review',
       provider: null,
       outcome: 'error',
-      reason: 'Automatic checking is switched off, so please check this number by hand.',
+      reason: SERVICE_OFF_REASON,
       record: null,
       checkedAt,
     };
@@ -180,7 +204,7 @@ export function decideAutoUpdate(
 
 /** Looks the number up and saves the result. Never throws for a service problem. */
 export async function runAutoCheck(deps: AutoCheckDeps, shopId: string, check: AutoCheckState): Promise<AutoUpdate> {
-  const basis: AutoCheckBasis = { fssaiNumber: check.fssaiNumber, submittedAt: check.submittedAt };
+  const basis: AutoCheckBasis = { fssaiNumber: check.fssaiNumber, submittedAt: check.submittedAt, status: check.status };
   // A number another shop already holds is never approved automatically (audit finding 16), and
   // it is not looked up either, so it costs no check credit.
   if (check.status !== 'approved' && deps.numberUsedByAnotherShop && (await deps.numberUsedByAnotherShop(shopId, check.fssaiNumber))) {
@@ -193,6 +217,7 @@ export async function runAutoCheck(deps: AutoCheckDeps, shopId: string, check: A
       checkedAt: deps.now().toISOString(),
     };
     await deps.applyAutoUpdate(shopId, update, basis);
+    await notifyAdmins(deps, shopId, check.fssaiNumber, update.reason);
     return update;
   }
   const facts = { ...(await deps.bakerFacts(shopId)), ...(check.pinCode ? { pinCode: check.pinCode } : {}) };
@@ -212,11 +237,27 @@ export async function runAutoCheck(deps: AutoCheckDeps, shopId: string, check: A
   const update = decideAutoUpdate(check, verifier?.id ?? null, answer, facts, deps.now());
   if (!verifier && check.status === 'approved') return update; // nothing to do: keep the badge
   await deps.applyAutoUpdate(shopId, update, basis);
+  if (update.kind === 'review') await notifyAdmins(deps, shopId, check.fssaiNumber, update.reason);
   return update;
+}
+
+/**
+ * A number waiting for the admin only because no check service was set up when it came in: no
+ * service ever looked at it (rows from before Dec 28 have no reason at all). Numbers sent back by
+ * the admin, or used by another shop, carry their own reason and stay with the admin.
+ */
+export function neverLookedUp(check: AutoCheckState): boolean {
+  return (
+    check.status === 'pending' &&
+    !check.autoProvider &&
+    (!check.reviewReason || check.reviewReason === SERVICE_OFF_REASON) &&
+    (!check.autoOutcome || check.autoOutcome === 'error')
+  );
 }
 
 /** True when the automatic check should run for this stored check now. */
 export function isAutoCheckDue(check: AutoCheckState, now: Date): boolean {
+  if (neverLookedUp(check)) return true;
   if (check.status === 'checking') return !check.nextCheckAt || check.nextCheckAt <= now.toISOString();
   if (check.status === 'approved') {
     const due = check.nextCheckAt ?? (check.checkedAt ? iso(new Date(check.checkedAt).getTime() + RECHECK_DAYS * DAY) : undefined);
@@ -243,7 +284,8 @@ export async function runDueChecks(deps: DueDeps, limit = 50): Promise<DueSummar
   const summary: DueSummary = { looked: 0, approved: 0, review: 0, retry: 0 };
   for (const { shopId, check } of await deps.listDue(now, limit)) {
     if (!isAutoCheckDue(check, now)) continue;
-    if (!deps.verifier && check.status === 'approved') continue;
+    // Without a service only a "checking" number has anything to do (it goes to the admin).
+    if (!deps.verifier && check.status !== 'checking') continue;
     summary.looked += 1;
     try {
       const update = await runAutoCheck(deps, shopId, check);

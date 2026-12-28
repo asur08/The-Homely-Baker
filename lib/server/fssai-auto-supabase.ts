@@ -2,6 +2,9 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AutoCheckDeps, AutoUpdate, DueDeps } from '@/lib/server/fssai-auto';
 import { ownerNamesFromUser } from '@/lib/server/fssai-owner-names';
+import { siteUrl } from '@/lib/brand';
+import { platformAdminEmails } from '@/lib/fssai';
+import { reminderSenderFromEnv } from '@/lib/server/fssai-reminders';
 import { verifierFromEnv } from '@/lib/server/fssai-verifiers';
 import { checkFromRow, fail, type CheckRow } from '@/lib/server/fssai-rows';
 import { adminClient } from '@/lib/server/supabase-admin';
@@ -77,6 +80,9 @@ export function autoCheckDeps(db: SupabaseClient): AutoCheckDeps {
       let query = db.from('fssai_checks').update(autoUpdateColumns(update)).eq('shop_id', shopId);
       // Only the submission this result was worked out for (audit finding 40).
       if (basis) query = query.eq('fssai_number', basis.fssaiNumber).eq('submitted_at', basis.submittedAt);
+      // And only while it is still in the state the result was worked out from, so an admin's
+      // decision made while the lookup ran is never overwritten.
+      if (basis?.status) query = query.eq('status', basis.status);
       const { error } = await query;
       if (error) fail('saveFssaiAutoCheck', error);
     },
@@ -91,7 +97,34 @@ export function autoCheckDeps(db: SupabaseClient): AutoCheckDeps {
       if (error) fail('findFssaiNumberElsewhere', error);
       return (data ?? []).length > 0;
     },
+    async notifyReview(shopId, fssaiNumber, reason) {
+      const send = reminderSenderFromEnv();
+      const to = platformAdminEmails();
+      if (!send || to.length === 0) {
+        console.error('[fssai-auto] a number waits for a hand check, but no admin email is set up', shopId);
+        return;
+      }
+      const { data: shop, error } = await db.from('shops').select('slug, config').eq('id', shopId).maybeSingle();
+      if (error) fail('getShopForFssaiAlert', error);
+      const config = (shop?.config ?? {}) as { name?: unknown };
+      const name = typeof config.name === 'string' && config.name.trim() ? config.name.trim() : (shop?.slug as string) ?? shopId;
+      await send({ to, ...reviewAlertEmail(name, fssaiNumber, reason, siteUrl()) });
+    },
     now: () => new Date(),
+  };
+}
+
+/** The email the admins get when a number waits for a hand check. Plain text, no secrets. */
+export function reviewAlertEmail(shopName: string, fssaiNumber: string, reason: string, site: string) {
+  return {
+    subject: `FSSAI number to check by hand: ${shopName}`,
+    text: [
+      `${shopName} sent FSSAI number ${fssaiNumber}, and it is waiting for you.`,
+      '',
+      `Why: ${reason}`,
+      '',
+      `Their shop goes live once you approve it here: ${site}/admin/fssai`,
+    ].join('\n'),
   };
 }
 
@@ -104,8 +137,12 @@ export function createDueCheckDeps(): DueDeps {
       const { data, error } = await db
         .from('fssai_checks')
         .select('*')
-        .in('status', ['checking', 'approved'])
-        .or(`next_check_at.is.null,next_check_at.lte.${now.toISOString()}`)
+        // Waiting or approved numbers that are due, and numbers no check service ever looked at
+        // (see neverLookedUp; those have no next_check_at). One filter, so PostgREST reads it as one.
+        .or(
+          `and(status.in.(checking,approved),or(next_check_at.is.null,next_check_at.lte.${now.toISOString()})),` +
+            'and(status.eq.pending,auto_provider.is.null)',
+        )
         .order('next_check_at', { ascending: true, nullsFirst: true })
         .limit(limit);
       if (error) fail('listDueFssaiChecks', error);

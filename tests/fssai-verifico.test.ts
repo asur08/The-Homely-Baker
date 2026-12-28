@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { VerifierUnavailableError } from "@/lib/fssai-practice";
-import { verifierFromEnv } from "@/lib/server/fssai-verifiers";
+import { verifierFromEnv, verifierSetupProblem } from "@/lib/server/fssai-verifiers";
 import {
   isoDate,
   recordFromVerifico,
@@ -135,5 +135,14 @@ describe("Verifico check service", () => {
   it("is chosen by settings, and only with a key", () => {
     expect(verifierFromEnv({ FSSAI_VERIFY_PROVIDER: "verifico" })).toBeNull();
     expect(verifierFromEnv({ FSSAI_VERIFY_PROVIDER: "verifico", VERIFICO_API_KEY: "k" })?.id).toBe("verifico");
+  });
+
+  it("says in plain words why checking is off, never showing the key", () => {
+    expect(verifierSetupProblem({ FSSAI_VERIFY_PROVIDER: " Verifico ", VERIFICO_API_KEY: "k" })).toBeNull();
+    expect(verifierSetupProblem({})).toMatch(/not set/);
+    expect(verifierSetupProblem({ FSSAI_VERIFY_PROVIDER: "verifico" })).toMatch(/VERIFICO_API_KEY is empty/);
+    expect(verifierSetupProblem({ FSSAI_VERIFY_PROVIDER: "theverifico", VERIFICO_API_KEY: "secret-123" })).toMatch(/exactly verifico/);
+    expect(verifierSetupProblem({ FSSAI_VERIFY_PROVIDER: "practice", VERCEL_ENV: "production" })).toMatch(/never uses/);
+    expect(verifierSetupProblem({ FSSAI_VERIFY_PROVIDER: "x", VERIFICO_API_KEY: "secret-123" })).not.toMatch(/secret/);
   });
 });

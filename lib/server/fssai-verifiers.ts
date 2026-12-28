@@ -92,3 +92,16 @@ export function verifierFromEnv(env: Env = process.env, fetchFn: typeof fetch = 
   }
   return null;
 }
+
+/**
+ * Why there is no automatic check, in plain words for the admin page, or null when it is on.
+ * Never repeats a setting's value (the key is a secret).
+ */
+export function verifierSetupProblem(env: Env = process.env): string | null {
+  const provider = env.FSSAI_VERIFY_PROVIDER?.trim().toLowerCase();
+  if (!provider) return 'FSSAI_VERIFY_PROVIDER is not set. It should say verifico.';
+  if (provider === 'verifico') return env.VERIFICO_API_KEY?.trim() ? null : 'VERIFICO_API_KEY is empty. Paste the key from Verifico’s dashboard.';
+  if (provider === 'attestr') return env.ATTESTR_AUTH_TOKEN?.trim() ? null : 'ATTESTR_AUTH_TOKEN is empty.';
+  if (provider === 'practice') return env.VERCEL_ENV === 'production' ? 'FSSAI_VERIFY_PROVIDER says practice, which the live site never uses. It should say verifico.' : null;
+  return 'FSSAI_VERIFY_PROVIDER has a value we don’t know. It should say exactly verifico.';
+}

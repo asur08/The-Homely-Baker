@@ -28,6 +28,7 @@ import {
   type ReminderDeps,
 } from "@/lib/server/fssai-reminders";
 import { memoryFssai } from "./fixtures/fssai-memory";
+import { SERVICE_OFF_REASON } from "@/lib/server/fssai-auto";
 
 const SHOP_ID = "7e57ab1e-0000-4000-8000-000000000001";
 const OTHER_SHOP = "7e57ab1e-0000-4000-8000-000000000002";
@@ -310,6 +311,7 @@ describe("baker routes", () => {
       consentAt: NOW.toISOString(),
       submittedAt: NOW.toISOString(),
       status: "pending",
+      reviewReason: SERVICE_OFF_REASON,
     });
     expect(d.removeCertificate).toHaveBeenCalledWith(old);
   });
