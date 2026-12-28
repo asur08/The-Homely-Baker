@@ -652,6 +652,17 @@ body {
   to { transform: translateY(38%) scale(0.94); opacity: 0.55; }
 }
 /* Letters drop onto the tray like dough: a squash on landing, then they settle. */
+@keyframes bk-stir {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(6px, 3px) rotate(4deg); }
+  50% { transform: translate(0, 6px) rotate(0deg); }
+  75% { transform: translate(-6px, 3px) rotate(-4deg); }
+}
+@keyframes bk-flour {
+  0%, 62% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  74% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(1.35); }
+}
 @keyframes bk-plop {
   0% { transform: translateY(-0.35em) scale(0.9, 1.12); opacity: 0; }
   55% { transform: translateY(0.03em) scale(1.1, 0.88); opacity: 1; }
@@ -693,6 +704,13 @@ body {
   }
   [data-landing] .bk-wiggle {
     animation: bk-wiggle var(--bk-dur, 2.6s) ease-in-out infinite;
+  }
+  /* Cake story, before the first scroll: the whisk stirs and a little flour puffs up now and then. */
+  [data-landing] .bk-cake[data-idle] [data-bit='stir'] {
+    animation: bk-stir 1.6s linear infinite;
+  }
+  [data-landing] .bk-cake[data-idle] [data-bit='flour'] {
+    animation: bk-flour 4.8s ease-out infinite;
   }
   [data-landing] .bk-letter {
     transform-origin: 50% 100%;

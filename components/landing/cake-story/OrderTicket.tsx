@@ -38,7 +38,10 @@ export function OrderTicket({ lit }: { lit: Lit }) {
 
       <ol className="relative mt-3.5 grid grid-cols-5">
         {/* The piping line under the beads, filling up to the newest lit one. */}
-        <span aria-hidden="true" className="absolute top-[9px] right-[10%] left-[10%] h-1.5 rounded-full bg-bk-ink/10" />
+        <span
+          aria-hidden="true"
+          className="absolute top-[9px] right-[10%] left-[10%] h-1.5 rounded-full bg-bk-ink/10"
+        />
         <span
           aria-hidden="true"
           className="bk-ticket-fill absolute top-[9px] left-[10%] h-1.5 w-[80%] origin-left rounded-full bg-bk-crust"
@@ -53,7 +56,11 @@ export function OrderTicket({ lit }: { lit: Lit }) {
                 data-bead
                 data-on={on ? (now ? 'now' : 'done') : undefined}
                 className={`bk-bead h-6 w-6 rounded-full border-[2.5px] ${
-                  now ? 'scale-110 border-bk-ink bg-bk-terra' : on ? 'border-bk-ink bg-bk-honey' : 'border-bk-ink/25 bg-bk-cream'
+                  now
+                    ? 'scale-110 border-bk-ink bg-bk-terra'
+                    : on
+                      ? 'border-bk-ink bg-bk-honey'
+                      : 'border-bk-ink/25 bg-bk-cream'
                 }`}
               />
               <span

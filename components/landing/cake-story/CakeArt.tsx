@@ -296,14 +296,16 @@ export function CakeArt({ className = '' }: { className?: string }) {
 
       {/* Balloon whisk, stirring in the bowl while the page waits. */}
       <Part name="whisk" hidden origin="30% 85%">
-        <path d="M266 92 L228 186" stroke={INK} strokeWidth="16" strokeLinecap="round" />
-        <path d="M266 92 L228 186" stroke="var(--color-bk-honey)" strokeWidth="10" strokeLinecap="round" />
-        <path d="M262 102 L252 126" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
-        <g fill="none" stroke="#8E99A6" strokeWidth="3">
-          <ellipse cx="220" cy="206" rx="15" ry="28" transform="rotate(22 220 206)" />
-          <ellipse cx="220" cy="206" rx="9" ry="28" transform="rotate(22 220 206)" />
-          <ellipse cx="220" cy="206" rx="3" ry="28" transform="rotate(22 220 206)" />
-        </g>
+        <Bit name="stir" origin="30% 90%">
+          <path d="M266 92 L228 186" stroke={INK} strokeWidth="16" strokeLinecap="round" />
+          <path d="M266 92 L228 186" stroke="var(--color-bk-honey)" strokeWidth="10" strokeLinecap="round" />
+          <path d="M262 102 L252 126" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
+          <g fill="none" stroke="#8E99A6" strokeWidth="3">
+            <ellipse cx="220" cy="206" rx="15" ry="28" transform="rotate(22 220 206)" />
+            <ellipse cx="220" cy="206" rx="9" ry="28" transform="rotate(22 220 206)" />
+            <ellipse cx="220" cy="206" rx="3" ry="28" transform="rotate(22 220 206)" />
+          </g>
+        </Bit>
       </Part>
 
       {/* Cake stand: a pink plate on a short foot. */}

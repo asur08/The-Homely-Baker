@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 // Hero cake story: a cake gets made as you scroll while its order ticket walks the five kitchen steps.
-import React from 'react';
+import React, { createRef } from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { formatInr } from '@/lib/format';
 import { BEAD_AT, CHAPTERS, beadsLit } from '@/components/landing/cake-story/steps';
 import { OrderTicket } from '@/components/landing/cake-story/OrderTicket';
 import { CakeArt } from '@/components/landing/cake-story/CakeArt';
+import { CakeStory } from '@/components/landing/cake-story/CakeStory';
 
 afterEach(() => cleanup());
 
@@ -86,5 +88,20 @@ describe('cake drawings', () => {
     for (const name of ['stand', 'sponge', 'ganache', 'drips', 'toppings', 'topper', 'box', 'ribbon'])
       expect(part(name).getAttribute('opacity')).toBeNull();
     expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('cake story scene', () => {
+  it('shows the finished still when motion is not allowed', () => {
+    render(<CakeStory trackRef={createRef<HTMLElement>()} />);
+    const figure = screen.getByRole('img', {
+      name: 'A chocolate truffle cake being made while its order moves from new to handed over',
+    });
+    expect(screen.getByTestId('cake-ticket').getAttribute('data-lit')).toBe('5');
+    expect(figure.hasAttribute('data-idle')).toBe(false);
+  });
+
+  it('never pins with GSAP', () => {
+    expect(readFileSync('components/landing/cake-story/CakeStory.tsx', 'utf8')).not.toMatch(/\bpin\s*:/);
   });
 });
