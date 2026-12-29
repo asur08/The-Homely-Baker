@@ -64,17 +64,20 @@ export function Footer({ shop, copy, fssaiBadge = null }: FooterProps) {
               </p>
             </div>
           </div>
-          <p className="flex items-center gap-2 text-cream/85">
-            <Phone className="h-4 w-4 shrink-0 text-primary" />
-            <a
-              href={`https://wa.me/${waDigits}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center hover:text-primary"
-            >
-              {displayPhone}
-            </a>
-          </p>
+          {/* A sample storefront (lib/baker-demos.ts) has no real number to show. */}
+          {!shop.demo && (
+            <p className="flex items-center gap-2 text-cream/85">
+              <Phone className="h-4 w-4 shrink-0 text-primary" />
+              <a
+                href={`https://wa.me/${waDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center hover:text-primary"
+              >
+                {displayPhone}
+              </a>
+            </p>
+          )}
           {igHref && shop.instagram && (
             <p className="flex items-center gap-2 text-cream/85">
               <InstagramIcon className="h-4 w-4 shrink-0 text-primary" />

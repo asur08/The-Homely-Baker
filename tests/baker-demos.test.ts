@@ -41,7 +41,7 @@ describe('baker demo profiles', () => {
       expect(p.pricePaise).toBeGreaterThan(0);
     }
     expect(dmHookFor(demo, 'LINK')).toContain('LINK');
-    expect(demo.copy.footerNote).toBe(demoBannerText(demo.config.name));
+    expect(demo.copy.footerNote).toMatch(/does not take real orders/);
   });
 
   it('marks the prospect menus as samples', () => {

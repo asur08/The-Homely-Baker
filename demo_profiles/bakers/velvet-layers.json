@@ -179,7 +179,6 @@
         }
       ],
       "tags": [
-        "72h notice",
         "Bestseller"
       ],
       "allergens": [
@@ -187,7 +186,6 @@
         "Dairy",
         "Eggs"
       ],
-      "image": "/tenants/eroor-demo/images/celebration-cake.webp",
       "occasions": [
         "anniversary"
       ]
@@ -235,14 +233,13 @@
         }
       ],
       "tags": [
-        "5 days' notice"
+        "Limited each week"
       ],
       "allergens": [
         "Wheat",
         "Dairy",
         "Eggs"
       ],
-      "leadHours": 120,
       "image": "/tenants/eroor-demo/images/tiered-cake.webp",
       "occasions": [
         "anniversary"
@@ -252,7 +249,7 @@
       "id": "wedding-tiered",
       "name": "Wedding Cake (3 tiers and up)",
       "tagline": "Designed with you, quoted on WhatsApp",
-      "description": "Share your theme, colours and guest count. We send a sketch and a clear quote.",
+      "description": "Share your theme, colours and guest count, ideally two weeks ahead. We send a sketch and a clear quote.",
       "category": "tiered",
       "orderStyle": "enquiry",
       "pricePaise": 850000,
@@ -260,15 +257,13 @@
       "eggless": false,
       "shape": "tall",
       "tags": [
-        "By quote",
-        "2 weeks' notice"
+        "By quote"
       ],
       "allergens": [
         "Wheat",
         "Dairy",
         "Eggs"
       ],
-      "leadHours": 336,
       "occasions": [
         "anniversary"
       ]
@@ -326,7 +321,6 @@
         "Dairy",
         "Eggs"
       ],
-      "leadHours": 168,
       "image": "/tenants/eroor-demo/images/caramel-macaron.webp",
       "occasions": [
         "gifting",

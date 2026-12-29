@@ -158,7 +158,7 @@ export function buildBakerDemo(raw: unknown): BakerDemo {
     fssai: '',
     address: `Home kitchen, ${profile.area} (sample address)`,
     area: profile.area,
-    mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(`${profile.area}, Kochi`)}`,
+    mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(/kochi/i.test(profile.area) ? profile.area : `${profile.area}, Kochi`)}`,
     hours: profile.hours,
     openTime: profile.openTime,
     closeTime: profile.closeTime,
@@ -201,7 +201,7 @@ export function buildBakerDemo(raw: unknown): BakerDemo {
     dealsSubtitle: 'Clear prices, clear notice, one link. No more "DM for price".',
     customPageTitle: 'Custom cake enquiry',
     customPageSubtitle: 'Tell us the occasion, servings and flavours. You get a clear quote back.',
-    footerNote: demoBannerText(profile.name),
+    footerNote: 'Sample storefront for preview only. It does not take real orders.',
     pausedBanner: 'Pre-orders are paused for now. Please check back soon.',
   };
 
