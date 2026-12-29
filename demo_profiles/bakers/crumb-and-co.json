@@ -1,0 +1,418 @@
+{
+  "displayFont": "Fraunces",
+  "bookingWindowDays": 21,
+  "sameDayCutoff": "11:00",
+  "slots": [
+    {
+      "id": "noon",
+      "label": "11:00 AM – 1:30 PM",
+      "capacity": 4
+    },
+    {
+      "id": "evening",
+      "label": "4:00 PM – 7:30 PM",
+      "capacity": 6
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "label": "Birthday",
+      "description": "Cakes and bento cakes with your message"
+    },
+    {
+      "id": "anniversary",
+      "label": "Anniversary",
+      "description": "Something special for two"
+    },
+    {
+      "id": "gifting",
+      "label": "Gifting",
+      "description": "Boxes that travel well"
+    },
+    {
+      "id": "tea-time",
+      "label": "Tea-time",
+      "description": "Everyday bakes for home"
+    }
+  ],
+  "key": "crumb-and-co",
+  "name": "Crumb & Co. Kochi",
+  "niche": "Minimalist signature cakes",
+  "monogram": "CC",
+  "tagline": "Quiet, clean cakes with a lot of flavour. Belgian truffle, burnt basque and bento.",
+  "area": "Panampilly Nagar, Kochi",
+  "locality": "Panampilly Nagar",
+  "themePreset": "porcelain",
+  "heroImage": "/tenants/eroor-demo/images/hero-spread.webp",
+  "hours": "Tue–Sun, 10 AM – 7 PM (Mon closed)",
+  "openTime": "10:00",
+  "closeTime": "19:00",
+  "closedDays": [
+    1
+  ],
+  "noticeHours": 48,
+  "advancePercent": 50,
+  "minDeliveryOrderPaise": 80000,
+  "deliveryZones": [
+    {
+      "id": "panampilly-nagar",
+      "label": "Panampilly Nagar",
+      "feePaise": 4000
+    },
+    {
+      "id": "kadavanthra-and-vyttila",
+      "label": "Kadavanthra & Vyttila",
+      "feePaise": 7000
+    },
+    {
+      "id": "edappally-and-kaloor",
+      "label": "Edappally & Kaloor",
+      "feePaise": 9000
+    },
+    {
+      "id": "kakkanad",
+      "label": "Kakkanad",
+      "feePaise": 12000
+    }
+  ],
+  "categories": [
+    {
+      "id": "signature",
+      "label": "Signature cakes"
+    },
+    {
+      "id": "bento",
+      "label": "Bento cakes"
+    },
+    {
+      "id": "cheesecakes",
+      "label": "Cheesecakes"
+    }
+  ],
+  "specialties": [
+    "Belgian chocolate",
+    "Burnt basque",
+    "Bento cakes"
+  ],
+  "deals": [
+    {
+      "title": "48 hours' notice",
+      "text": "Every cake is baked to order. Pick your date and slot, and it is held for you."
+    },
+    {
+      "title": "50% UPI advance",
+      "text": "Pay half by UPI to confirm. The rest on pickup or delivery."
+    },
+    {
+      "title": "Eggless on request",
+      "text": "Most cakes can be made eggless. Look for the eggless option."
+    }
+  ],
+  "cancellationPolicy": "Change your date up to 24 hours before pickup. The advance is not refunded for cancellations within 24 hours, because your cake is already in the oven.",
+  "copy": {
+    "heroEyebrow": "Panampilly Nagar · Home bakery",
+    "heroTitle": "Signature cakes, booked in a minute.",
+    "heroSubtitle": "See every price, pick your size and date, and lock it in with a 50% UPI advance. No DMs, no waiting for a reply."
+  },
+  "products": [
+    {
+      "id": "belgian-truffle",
+      "name": "Belgian Chocolate Truffle",
+      "tagline": "Dark Callebaut ganache, soft chocolate sponge",
+      "description": "Three layers of moist chocolate sponge with 54% Belgian dark ganache. Our most-ordered cake.",
+      "category": "signature",
+      "orderStyle": "options",
+      "pricePaise": 85000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 75000
+            },
+            {
+              "id": "1-5kg",
+              "label": "1.5 kg (18–20 slices)",
+              "priceDeltaPaise": 150000
+            }
+          ]
+        },
+        {
+          "id": "eggless",
+          "label": "Make it eggless",
+          "type": "toggle",
+          "priceDeltaPaise": 10000
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Bestseller",
+        "48h notice"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "image": "/tenants/eroor-demo/images/celebration-cake.webp",
+      "occasions": [
+        "birthday",
+        "anniversary"
+      ]
+    },
+    {
+      "id": "burnt-basque",
+      "name": "Burnt Basque Cheesecake",
+      "tagline": "Caramelised top, custardy centre",
+      "description": "Baked hot and fast for a deep caramel crust and a soft, creamy middle. Served chilled.",
+      "category": "cheesecakes",
+      "orderStyle": "options",
+      "pricePaise": 140000,
+      "unit": "6 inch",
+      "eggless": false,
+      "shape": "round",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "6in",
+              "label": "6 inch (serves 6–8)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "8in",
+              "label": "8 inch (serves 10–12)",
+              "priceDeltaPaise": 70000
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Signature"
+      ],
+      "allergens": [
+        "Dairy",
+        "Eggs"
+      ],
+      "image": "/tenants/eroor-demo/images/biscoff-cheesecake.webp",
+      "occasions": [
+        "birthday",
+        "gifting"
+      ]
+    },
+    {
+      "id": "bento-cake",
+      "name": "Bento Cake",
+      "tagline": "A small cake for one or two, in a lunch box",
+      "description": "A 4-inch cake in a takeaway box, with your message piped on top.",
+      "category": "bento",
+      "orderStyle": "options",
+      "pricePaise": 55000,
+      "unit": "about 350 g",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "chocolate-truffle",
+              "label": "Chocolate truffle",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "red-velvet",
+              "label": "Red velvet",
+              "priceDeltaPaise": 5000
+            },
+            {
+              "id": "vanilla-and-berry",
+              "label": "Vanilla & berry",
+              "priceDeltaPaise": 5000
+            }
+          ]
+        },
+        {
+          "id": "eggless",
+          "label": "Make it eggless",
+          "type": "toggle",
+          "priceDeltaPaise": 5000
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Great for gifting"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "birthday",
+        "gifting"
+      ]
+    },
+    {
+      "id": "lotus-biscoff",
+      "name": "Lotus Biscoff Cake",
+      "tagline": "Biscoff cream, crushed biscuit, caramel drip",
+      "description": "Vanilla sponge layered with Biscoff cream and crumb, finished with a caramel drip.",
+      "category": "signature",
+      "orderStyle": "options",
+      "pricePaise": 95000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 80000
+            }
+          ]
+        },
+        {
+          "id": "eggless",
+          "label": "Make it eggless",
+          "type": "toggle",
+          "priceDeltaPaise": 10000
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "birthday"
+      ]
+    },
+    {
+      "id": "pistachio-rose",
+      "name": "Pistachio Rose Cake",
+      "tagline": "Roasted pistachio cream with a hint of rose",
+      "description": "Pistachio sponge with pistachio buttercream and dried rose petals.",
+      "category": "signature",
+      "orderStyle": "options",
+      "pricePaise": 110000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 95000
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs",
+        "Pistachios"
+      ],
+      "occasions": [
+        "anniversary"
+      ]
+    },
+    {
+      "id": "cheesecake-jar",
+      "name": "Cheesecake Jars (Box of 4)",
+      "tagline": "Biscoff, blueberry, Nutella and mango",
+      "description": "Four no-bake cheesecake jars, one of each flavour.",
+      "category": "cheesecakes",
+      "orderStyle": "simple",
+      "pricePaise": 72000,
+      "unit": "box of 4",
+      "eggless": true,
+      "shape": "wide",
+      "tags": [
+        "Eggless"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy"
+      ],
+      "leadHours": 24,
+      "occasions": [
+        "gifting",
+        "tea-time"
+      ]
+    }
+  ],
+  "dmHook": "Hi! I built a sample order page for a cake studio like yours, where customers see every price, pick a date with 48 hours' notice and pay a 50% UPI advance before you bake: {link}. Want me to set one up for your shop, free till March 31, 2027 with zero commission?"
+}

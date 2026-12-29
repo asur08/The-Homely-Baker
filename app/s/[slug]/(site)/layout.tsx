@@ -11,6 +11,7 @@ import { LiteShell } from '@/components/site/LiteShell';
 import { isLightPlan } from '@/lib/shop-plan';
 import { getCachedStorefrontAccess } from '@/lib/repo/storefront-access';
 import { OwnerPreviewBanner } from '@/components/site/OwnerPreviewBanner';
+import { DemoPreviewBanner } from '@/components/site/DemoPreviewBanner';
 
 interface ShopSiteLayoutProps {
   children: ReactNode;
@@ -34,7 +35,12 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
   if (access === 'closed') {
     return <main className="min-h-screen">{children}</main>;
   }
-  const preview = access === 'owner_preview' ? <OwnerPreviewBanner slug={shop.slug} /> : null;
+  const preview =
+    access === 'owner_preview' ? (
+      <OwnerPreviewBanner slug={shop.slug} />
+    ) : access === 'demo' ? (
+      <DemoPreviewBanner shopName={shop.name} />
+    ) : null;
 
   if (isLightPlan(shop)) {
     return (

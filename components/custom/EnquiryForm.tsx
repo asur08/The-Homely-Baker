@@ -63,6 +63,7 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [savedEnquiry, setSavedEnquiry] = useState<Enquiry | null>(null);
+  const [demoNote, setDemoNote] = useState(false);
 
   if (savedEnquiry) {
     return (
@@ -111,6 +112,13 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
 
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Please check the highlighted fields.');
+      return;
+    }
+
+    // A sample storefront (lib/baker-demos.ts) sends nothing: it says what would happen instead.
+    if (shop.demo) {
+      setError(null);
+      setDemoNote(true);
       return;
     }
 
@@ -202,6 +210,12 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
       />
 
       {error && <p className="text-xs font-medium text-accent">{error}</p>}
+      {demoNote && (
+        <p role="status" data-testid="demo-enquiry-note" className="rounded-[var(--radius-tile)] bg-butter/60 p-3 text-xs text-ink">
+          Sample shop: nothing was sent. In your own shop this request lands in your kitchen with the photos, and you
+          reply with a clear quote.
+        </p>
+      )}
 
       <HumanCheck />
       <button type="submit" disabled={submitting} className="w-full rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-150 hover:-translate-y-0.5 disabled:opacity-60">

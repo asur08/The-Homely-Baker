@@ -30,7 +30,8 @@ export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body:
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
-  if (!(await deps.isShopLive(shop.id))) return notLive();
+  // Sample storefronts made for outreach never take real orders, whatever else is true of them.
+  if (shop.config.demo || !(await deps.isShopLive(shop.id))) return notLive();
   if (await deps.isBlockedPhone?.(shop.id, input.whatsapp)) return blockedNumber();
   if (!enquiryPhotosOk(input.photoUrls, deps.supabaseUrl, shop.id)) return badPhoto();
   const settings = await deps.getSettings(shop.id, slug);

@@ -204,6 +204,8 @@ export const ShopConfigSchema = z.object({
   boxes: z.array(BoxDefinitionSchema),
   policies: z.object({ cancellation: z.string().trim().min(1).max(600) }).optional(),
   listedInDirectory: z.boolean().optional(),
+  /** Sample storefront for outreach: preview banner, unlisted, never takes orders (lib/baker-demos.ts). */
+  demo: z.boolean().optional(),
   specialties: z.array(z.string().trim().min(1).max(40)).max(6).optional(),
   locality: z.string().trim().min(1).max(60).optional(),
   /** Always taken from the shops.plan column in live mode, never from what staff save. */

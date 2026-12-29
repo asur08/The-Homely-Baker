@@ -45,7 +45,7 @@ export async function loadAdminDashboard(now = new Date()): Promise<AdminDashboa
     readAll<DashboardRows['shops'][number]>('adminShops', (a, b) =>
       db
         .from('shops')
-        .select('id, slug, plan, active, created_at, name:config->>name, listed:config->>listedInDirectory')
+        .select('id, slug, plan, active, created_at, name:config->>name, listed:config->>listedInDirectory, demo:config->>demo')
         .order('created_at')
         .range(a, b),
     ),

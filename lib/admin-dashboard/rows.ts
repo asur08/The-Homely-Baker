@@ -10,7 +10,7 @@ import type {
 } from '@/lib/admin-dashboard/types';
 
 export interface DashboardRows {
-  shops: { id: string; slug: string; plan: string; active: boolean; created_at: string; name: string | null; listed: string | null }[];
+  shops: { id: string; slug: string; plan: string; active: boolean; created_at: string; name: string | null; listed: string | null; demo?: string | null }[];
   settings: { shop_id: string; taking_orders: boolean }[];
   staff: { shop_id: string; user_id: string; role: string }[];
   /** One row per item on show (active = true). */
@@ -46,7 +46,8 @@ export function toAdminRawData(rows: DashboardRows, isAdminEmail: (email: string
   }
   const staffUsers = new Set(rows.staff.map((s) => s.user_id));
 
-  const shops: AdminShopInput[] = rows.shops.map((s) => {
+  // Sample storefronts made for outreach (lib/baker-demos.ts) are not bakers: leave them out of every count.
+  const shops: AdminShopInput[] = rows.shops.filter((s) => s.demo !== 'true').map((s) => {
     const check = checks.get(s.id);
     const status = FSSAI.find((f) => f === check?.status) ?? 'none';
     return {

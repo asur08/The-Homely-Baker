@@ -25,7 +25,8 @@ export function slugProblem(slug: string): 'too_short' | 'too_long' | 'reserved'
   if (slug.length < 3) return 'too_short';
   if (slug.length > 30) return 'too_long';
   if (!SLUG_SHAPE.test(slug)) return 'invalid';
-  if (RESERVED_SLUGS.includes(slug)) return 'reserved';
+  // demo-… links are kept for sample storefronts made for outreach (lib/baker-demos.ts).
+  if (RESERVED_SLUGS.includes(slug) || slug.startsWith('demo-')) return 'reserved';
   return null;
 }
 

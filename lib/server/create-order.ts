@@ -54,7 +54,8 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
-  if (!(await deps.isShopLive(shop.id))) return notLive();
+  // Sample storefronts made for outreach never take real orders, whatever else is true of them.
+  if (shop.config.demo || !(await deps.isShopLive(shop.id))) return notLive();
   if (await deps.isBlockedPhone?.(shop.id, input.whatsapp)) return blockedNumber();
   if (!orderPhotosOk(input.lines, shop.products, deps.supabaseUrl, shop.id)) return badPhoto();
   const [settings, existingOrders, soldOut] = await Promise.all([

@@ -8,6 +8,7 @@ import { browserOrigin, orderStatusPath } from '@/lib/order-links';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
 import type { Order, Product, ShopConfig } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
+import { DemoSuccessNote } from '@/components/checkout/DemoSuccessNote';
 
 interface SuccessViewProps {
   shop: ShopConfig;
@@ -28,6 +29,8 @@ export function SuccessView({ shop, products, order, onClose }: SuccessViewProps
     order.slotId === null
       ? 'To be confirmed'
       : (shop.slots.find((s) => s.id === order.slotId)?.label ?? order.slotId);
+
+  if (shop.demo) return <DemoSuccessNote shop={shop} products={products} order={order} onClose={onClose} />;
 
   return (
     <div className="space-y-4">

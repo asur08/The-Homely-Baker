@@ -10,7 +10,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "seed": "tsx scripts/seed-tenants.ts"
+    "seed": "tsx scripts/seed-tenants.ts",
+    "demos": "tsx scripts/seed-baker-demos.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

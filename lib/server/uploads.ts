@@ -35,6 +35,10 @@ export async function handleCreateUpload(deps: UploadDeps, slug: string, body: u
 
   const shop = await deps.getShop(slug);
   if (!shop) return unknownShop();
+  // Sample storefronts made for outreach keep nothing, so they take no photos either.
+  if (shop.config.demo) {
+    return { status: 409, body: { code: 'demo_shop', message: 'This is a sample shop, so photos are not saved.' } };
+  }
   if (kind === 'product' && !(await deps.isStaff(slug))) {
     return { status: 403, body: { code: 'forbidden', message: 'Only the shop can add menu photos.' } };
   }

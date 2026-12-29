@@ -156,6 +156,11 @@ export interface ShopConfig {
   advancePercent?: number;
   /** Whether this shop is shown on the public Kochi `/explore` directory (defaults to true). */
   listedInDirectory?: boolean;
+  /**
+   * A sample storefront made for outreach (scripts/seed-baker-demos.ts). Shows a preview banner,
+   * stays out of search and the directory, and never takes real orders or enquiries.
+   */
+  demo?: boolean;
   /** Curated baker specialties shown on `/explore` cards. */
   specialties?: string[];
   /** Normalized Kochi locality hub id for `/explore` filtering. */

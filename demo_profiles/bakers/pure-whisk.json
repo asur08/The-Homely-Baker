@@ -1,0 +1,320 @@
+{
+  "displayFont": "Fraunces",
+  "bookingWindowDays": 21,
+  "sameDayCutoff": "11:00",
+  "slots": [
+    {
+      "id": "noon",
+      "label": "11:00 AM – 1:30 PM",
+      "capacity": 4
+    },
+    {
+      "id": "evening",
+      "label": "4:00 PM – 7:30 PM",
+      "capacity": 6
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "label": "Birthday",
+      "description": "Cakes and bento cakes with your message"
+    },
+    {
+      "id": "anniversary",
+      "label": "Anniversary",
+      "description": "Something special for two"
+    },
+    {
+      "id": "gifting",
+      "label": "Gifting",
+      "description": "Boxes that travel well"
+    },
+    {
+      "id": "tea-time",
+      "label": "Tea-time",
+      "description": "Everyday bakes for home"
+    }
+  ],
+  "key": "pure-whisk",
+  "name": "Pure Whisk Ernakulam",
+  "niche": "Eggless & healthy bakes",
+  "monogram": "PW",
+  "tagline": "100% eggless celebration cakes, jaggery loaves and gluten-friendly brownies.",
+  "area": "Kaloor, Ernakulam",
+  "locality": "Kaloor",
+  "themePreset": "matcha",
+  "heroImage": "/tenants/eroor-demo/images/cardamom-loaf.webp",
+  "hours": "Mon–Sat, 9 AM – 7 PM (Sun closed)",
+  "openTime": "09:00",
+  "closeTime": "19:00",
+  "closedDays": [
+    0
+  ],
+  "noticeHours": 48,
+  "advancePercent": 50,
+  "minDeliveryOrderPaise": 60000,
+  "deliveryZones": [
+    {
+      "id": "kaloor-and-kathrikadavu",
+      "label": "Kaloor & Kathrikadavu",
+      "feePaise": 4000
+    },
+    {
+      "id": "edappally-and-palarivattom",
+      "label": "Edappally & Palarivattom",
+      "feePaise": 6000
+    },
+    {
+      "id": "panampilly-nagar-and-kadavanthra",
+      "label": "Panampilly Nagar & Kadavanthra",
+      "feePaise": 8000
+    },
+    {
+      "id": "kakkanad",
+      "label": "Kakkanad",
+      "feePaise": 11000
+    }
+  ],
+  "categories": [
+    {
+      "id": "cakes",
+      "label": "Eggless cakes"
+    },
+    {
+      "id": "loaves",
+      "label": "Jaggery loaves"
+    },
+    {
+      "id": "brownies",
+      "label": "Gluten-friendly"
+    }
+  ],
+  "specialties": [
+    "100% eggless",
+    "Jaggery-sweetened",
+    "Gluten-friendly"
+  ],
+  "deals": [
+    {
+      "title": "100% eggless kitchen",
+      "text": "Nothing here has egg in it. Ever."
+    },
+    {
+      "title": "No refined sugar on loaves",
+      "text": "Loaves are sweetened with jaggery and dates."
+    }
+  ],
+  "cancellationPolicy": "Change your date up to 24 hours before. Within 24 hours, the advance is kept because the bake has started.",
+  "copy": {
+    "heroEyebrow": "Kaloor · 100% eggless home bakery",
+    "heroTitle": "Eggless cakes you can order without asking twice.",
+    "heroSubtitle": "Every item says what's in it, what it costs and how much notice we need. Book your date with a 50% UPI advance."
+  },
+  "products": [
+    {
+      "id": "eggless-chocolate",
+      "name": "Eggless Chocolate Celebration Cake",
+      "tagline": "Rich, moist and completely egg-free",
+      "description": "Chocolate sponge made with yoghurt, layered with dark chocolate ganache.",
+      "category": "cakes",
+      "orderStyle": "options",
+      "pricePaise": 80000,
+      "unit": "500 g",
+      "eggless": true,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 65000
+            },
+            {
+              "id": "2kg",
+              "label": "2 kg (25+ slices)",
+              "priceDeltaPaise": 200000
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Eggless",
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy"
+      ],
+      "image": "/tenants/eroor-demo/images/celebration-cake.webp",
+      "occasions": [
+        "birthday"
+      ]
+    },
+    {
+      "id": "eggless-rasmalai",
+      "name": "Eggless Rasmalai Cake",
+      "tagline": "Saffron milk sponge with rasmalai cream",
+      "description": "Cardamom sponge soaked in saffron milk, topped with pistachio and rose.",
+      "category": "cakes",
+      "orderStyle": "options",
+      "pricePaise": 95000,
+      "unit": "500 g",
+      "eggless": true,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 80000
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Eggless",
+        "Festive"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Pistachios"
+      ],
+      "occasions": [
+        "birthday",
+        "anniversary"
+      ]
+    },
+    {
+      "id": "jaggery-banana-loaf",
+      "name": "Jaggery Banana Walnut Loaf",
+      "tagline": "Sweetened with jaggery, no refined sugar",
+      "description": "Nendran banana, walnuts and whole wheat, sweetened only with jaggery.",
+      "category": "loaves",
+      "orderStyle": "simple",
+      "pricePaise": 38000,
+      "unit": "450 g loaf",
+      "eggless": true,
+      "shape": "wide",
+      "tags": [
+        "No refined sugar",
+        "Whole wheat"
+      ],
+      "allergens": [
+        "Wheat",
+        "Walnuts",
+        "Dairy"
+      ],
+      "leadHours": 24,
+      "image": "/tenants/eroor-demo/images/cardamom-loaf.webp",
+      "occasions": [
+        "tea-time"
+      ]
+    },
+    {
+      "id": "dates-ragi-loaf",
+      "name": "Dates & Ragi Loaf",
+      "tagline": "Ragi, dates and a little cinnamon",
+      "description": "A soft, earthy loaf made with ragi flour and dates. Good with chai.",
+      "category": "loaves",
+      "orderStyle": "simple",
+      "pricePaise": 36000,
+      "unit": "450 g loaf",
+      "eggless": true,
+      "shape": "wide",
+      "tags": [
+        "Millet",
+        "No refined sugar"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy"
+      ],
+      "leadHours": 24,
+      "occasions": [
+        "tea-time"
+      ]
+    },
+    {
+      "id": "almond-flour-brownies",
+      "name": "Almond-Flour Brownies (Box of 6)",
+      "tagline": "Fudgy, made without wheat flour",
+      "description": "Made with almond flour and dark chocolate. Baked in a kitchen that also uses wheat.",
+      "category": "brownies",
+      "orderStyle": "simple",
+      "pricePaise": 54000,
+      "unit": "box of 6",
+      "eggless": true,
+      "shape": "square",
+      "tags": [
+        "Gluten-friendly",
+        "Eggless"
+      ],
+      "allergens": [
+        "Almonds",
+        "Dairy"
+      ],
+      "leadHours": 24,
+      "occasions": [
+        "gifting"
+      ]
+    },
+    {
+      "id": "millet-cookies",
+      "name": "Millet Choco-Chip Cookies (Jar of 12)",
+      "tagline": "Jowar, jaggery and dark chocolate chips",
+      "description": "Crisp-edged cookies made with jowar and jaggery.",
+      "category": "brownies",
+      "orderStyle": "simple",
+      "pricePaise": 42000,
+      "unit": "jar of 12",
+      "eggless": true,
+      "shape": "round",
+      "tags": [
+        "Millet"
+      ],
+      "allergens": [
+        "Dairy"
+      ],
+      "leadHours": 24,
+      "occasions": [
+        "gifting",
+        "tea-time"
+      ]
+    }
+  ],
+  "dmHook": "Hi! I made a sample order page for an eggless home bakery, where every cake shows its price, its notice period and an \"eggless\" tag, and customers pay a 50% UPI advance to book: {link}. Shall I make one for your bakes, free till March 31, 2027 with zero commission?"
+}

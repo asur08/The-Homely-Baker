@@ -1,0 +1,379 @@
+{
+  "displayFont": "Fraunces",
+  "bookingWindowDays": 21,
+  "sameDayCutoff": "11:00",
+  "slots": [
+    {
+      "id": "noon",
+      "label": "11:00 AM – 1:30 PM",
+      "capacity": 4
+    },
+    {
+      "id": "evening",
+      "label": "4:00 PM – 7:30 PM",
+      "capacity": 6
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "label": "Birthday",
+      "description": "Cakes and bento cakes with your message"
+    },
+    {
+      "id": "anniversary",
+      "label": "Anniversary",
+      "description": "Something special for two"
+    },
+    {
+      "id": "gifting",
+      "label": "Gifting",
+      "description": "Boxes that travel well"
+    },
+    {
+      "id": "tea-time",
+      "label": "Tea-time",
+      "description": "Everyday bakes for home"
+    }
+  ],
+  "key": "cakeo",
+  "name": "Cakeo",
+  "niche": "Prospect: cakes (menu not read, sample)",
+  "prospect": {
+    "instagram": "@cakeo.kochi",
+    "menuIsSample": true
+  },
+  "monogram": "CK",
+  "tagline": "Celebration cakes and bento cakes, baked to order in Kochi.",
+  "area": "Kochi",
+  "locality": "Kochi",
+  "themePreset": "velvet",
+  "hours": "Tue–Sun, 10 AM – 7 PM (Mon closed)",
+  "openTime": "10:00",
+  "closeTime": "19:00",
+  "closedDays": [
+    1
+  ],
+  "noticeHours": 48,
+  "advancePercent": 50,
+  "minDeliveryOrderPaise": 80000,
+  "deliveryZones": [
+    {
+      "id": "within-5-km",
+      "label": "Within 5 km",
+      "feePaise": 5000
+    },
+    {
+      "id": "ernakulam-city",
+      "label": "Ernakulam city",
+      "feePaise": 9000
+    },
+    {
+      "id": "kakkanad-and-edappally",
+      "label": "Kakkanad & Edappally",
+      "feePaise": 12000
+    }
+  ],
+  "categories": [
+    {
+      "id": "cakes",
+      "label": "Cakes"
+    },
+    {
+      "id": "bento",
+      "label": "Bento cakes"
+    },
+    {
+      "id": "desserts",
+      "label": "Desserts & boxes"
+    }
+  ],
+  "deals": [
+    {
+      "title": "48 hours' notice",
+      "text": "Pick your date and slot. It is held for you."
+    },
+    {
+      "title": "50% UPI advance",
+      "text": "Pay half by UPI to confirm. The rest on pickup or delivery."
+    }
+  ],
+  "cancellationPolicy": "Change your date up to 24 hours before. Within 24 hours the advance is kept, as your cake is already being made.",
+  "copy": {
+    "heroEyebrow": "Kochi · Home bakery",
+    "heroTitle": "See the price. Pick your date. Done.",
+    "heroSubtitle": "Every cake with its price, sizes and notice period, booked with a 50% UPI advance. No more waiting on DMs."
+  },
+  "products": [
+    {
+      "id": "chocolate-truffle",
+      "name": "Chocolate Truffle Cake",
+      "tagline": "Moist chocolate sponge, dark ganache",
+      "description": "Sample item: rename and reprice to match your menu.",
+      "category": "cakes",
+      "orderStyle": "options",
+      "pricePaise": 80000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 70000
+            }
+          ]
+        },
+        {
+          "id": "eggless",
+          "label": "Make it eggless",
+          "type": "toggle",
+          "priceDeltaPaise": 10000
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "birthday"
+      ]
+    },
+    {
+      "id": "red-velvet",
+      "name": "Red Velvet Cream Cheese Cake",
+      "tagline": "Soft red velvet, cream cheese frosting",
+      "description": "Sample item: rename and reprice to match your menu.",
+      "category": "cakes",
+      "orderStyle": "options",
+      "pricePaise": 90000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "500g",
+              "label": "500 g (6–8 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 80000
+            }
+          ]
+        },
+        {
+          "id": "eggless",
+          "label": "Make it eggless",
+          "type": "toggle",
+          "priceDeltaPaise": 10000
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "birthday",
+        "anniversary"
+      ]
+    },
+    {
+      "id": "bento",
+      "name": "Bento Cake",
+      "tagline": "A small cake in a lunch box, with your message",
+      "description": "Sample item: rename and reprice to match your menu.",
+      "category": "bento",
+      "orderStyle": "options",
+      "pricePaise": 55000,
+      "unit": "about 350 g",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "chocolate",
+              "label": "Chocolate",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "vanilla-and-berry",
+              "label": "Vanilla & berry",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "biscoff",
+              "label": "Biscoff",
+              "priceDeltaPaise": 5000
+            }
+          ]
+        },
+        {
+          "id": "eggless",
+          "label": "Make it eggless",
+          "type": "toggle",
+          "priceDeltaPaise": 5000
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "Great for gifting"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "birthday",
+        "gifting"
+      ]
+    },
+    {
+      "id": "tres-leches",
+      "name": "Tres Leches (Tub)",
+      "tagline": "Sponge soaked in three milks",
+      "description": "Sample item: rename and reprice to match your menu.",
+      "category": "desserts",
+      "orderStyle": "options",
+      "pricePaise": 45000,
+      "unit": "500 ml tub",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "classic",
+              "label": "Classic",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "rose-pistachio",
+              "label": "Rose pistachio",
+              "priceDeltaPaise": 5000
+            },
+            {
+              "id": "biscoff",
+              "label": "Biscoff",
+              "priceDeltaPaise": 5000
+            }
+          ]
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "leadHours": 24,
+      "occasions": [
+        "tea-time"
+      ]
+    },
+    {
+      "id": "cupcake-box",
+      "name": "Cupcake Box of 6",
+      "tagline": "Six cupcakes, mixed flavours",
+      "description": "Sample item: rename and reprice to match your menu.",
+      "category": "desserts",
+      "orderStyle": "options",
+      "pricePaise": 48000,
+      "unit": "box of 6",
+      "eggless": false,
+      "shape": "wide",
+      "options": [
+        {
+          "id": "note",
+          "label": "Gift note",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "gifting",
+        "birthday"
+      ]
+    },
+    {
+      "id": "custom-theme",
+      "name": "Custom Theme Cake",
+      "tagline": "Your theme, quoted on WhatsApp",
+      "description": "Send your theme and reference photos for a clear quote. Sample item.",
+      "category": "cakes",
+      "orderStyle": "enquiry",
+      "pricePaise": 220000,
+      "unit": "starts from",
+      "eggless": false,
+      "shape": "tall",
+      "tags": [
+        "By quote",
+        "72h notice"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "leadHours": 72,
+      "occasions": [
+        "birthday"
+      ]
+    }
+  ],
+  "dmHook": "Hi Cakeo! I made a sample order page in your name where customers see prices, pick a date with 48 hours' notice and pay a 50% UPI advance, so no more \"DM for price\": {link}. The menu and prices are placeholders I made up, so send me yours and I'll set it up free till March 31, 2027 with zero commission."
+}

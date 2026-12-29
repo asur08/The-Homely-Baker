@@ -107,9 +107,16 @@ export const FSSAI_CHANGED_EVENT = 'fssai-check-changed';
  * Who may see a shop's pages: everyone once it is live; only its own staff (a private preview)
  * before that; nobody else. Practice (demo) mode has no FSSAI records, so its sample shops are open.
  */
-export type StorefrontAccess = 'open' | 'owner_preview' | 'closed';
+/** 'demo': a sample storefront made for outreach (lib/baker-demos.ts): open to look at, never takes orders. */
+export type StorefrontAccess = 'open' | 'owner_preview' | 'demo' | 'closed';
 
-export function storefrontAccess(input: { liveMode: boolean; verified: boolean; isStaff: boolean }): StorefrontAccess {
+export function storefrontAccess(input: {
+  liveMode: boolean;
+  verified: boolean;
+  isStaff: boolean;
+  demo?: boolean;
+}): StorefrontAccess {
+  if (input.demo) return 'demo';
   if (!input.liveMode || input.verified) return 'open';
   return input.isStaff ? 'owner_preview' : 'closed';
 }

@@ -1,0 +1,338 @@
+{
+  "displayFont": "Fraunces",
+  "bookingWindowDays": 60,
+  "sameDayCutoff": "11:00",
+  "slots": [
+    {
+      "id": "noon",
+      "label": "11:00 AM – 1:30 PM",
+      "capacity": 4
+    },
+    {
+      "id": "evening",
+      "label": "4:00 PM – 7:30 PM",
+      "capacity": 6
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "label": "Birthday",
+      "description": "Cakes and bento cakes with your message"
+    },
+    {
+      "id": "anniversary",
+      "label": "Anniversary",
+      "description": "Something special for two"
+    },
+    {
+      "id": "gifting",
+      "label": "Gifting",
+      "description": "Boxes that travel well"
+    },
+    {
+      "id": "tea-time",
+      "label": "Tea-time",
+      "description": "Everyday bakes for home"
+    }
+  ],
+  "key": "velvet-layers",
+  "name": "Velvet Layers Panampilly",
+  "niche": "Wedding & tiered custom cakes",
+  "monogram": "VL",
+  "tagline": "Floral buttercream tiers, engagement cakes and macaron boxes for your big days.",
+  "area": "Panampilly Nagar, Kochi",
+  "locality": "Panampilly Nagar",
+  "themePreset": "rosewater",
+  "heroImage": "/tenants/eroor-demo/images/tiered-cake.webp",
+  "hours": "Tue–Sun, 10 AM – 6 PM, consultations by appointment (Mon closed)",
+  "openTime": "10:00",
+  "closeTime": "18:00",
+  "closedDays": [
+    1
+  ],
+  "noticeHours": 72,
+  "advancePercent": 50,
+  "minDeliveryOrderPaise": 150000,
+  "deliveryZones": [
+    {
+      "id": "panampilly-nagar-and-kadavanthra",
+      "label": "Panampilly Nagar & Kadavanthra",
+      "feePaise": 6000
+    },
+    {
+      "id": "ernakulam-city",
+      "label": "Ernakulam city",
+      "feePaise": 10000
+    },
+    {
+      "id": "kakkanad-and-edappally",
+      "label": "Kakkanad & Edappally",
+      "feePaise": 15000
+    },
+    {
+      "id": "fort-kochi-and-mattancherry",
+      "label": "Fort Kochi & Mattancherry",
+      "feePaise": 18000
+    }
+  ],
+  "categories": [
+    {
+      "id": "engagement",
+      "label": "Engagement & anniversary"
+    },
+    {
+      "id": "tiered",
+      "label": "Tiered cakes"
+    },
+    {
+      "id": "macarons",
+      "label": "Macaron boxes"
+    }
+  ],
+  "specialties": [
+    "Wedding cakes",
+    "Floral buttercream",
+    "Macarons"
+  ],
+  "deals": [
+    {
+      "title": "Tiered cakes by quote",
+      "text": "Send your theme and guest count. You get a clear quote back, not a guess."
+    },
+    {
+      "title": "Your date, held",
+      "text": "A 50% UPI advance books your date. We take a limited number of tiered cakes each week."
+    }
+  ],
+  "cancellationPolicy": "Tiered and wedding cakes can be moved once, up to 7 days before. The advance is not refunded after that, as sugar flowers and sponges are made days ahead.",
+  "copy": {
+    "heroEyebrow": "Panampilly Nagar · Wedding & celebration cakes",
+    "heroTitle": "Your wedding cake, booked before the date is gone.",
+    "heroSubtitle": "Clear starting prices, 72 hours' notice for cakes, and your date held with a 50% UPI advance."
+  },
+  "products": [
+    {
+      "id": "floral-engagement",
+      "name": "Floral Buttercream Engagement Cake",
+      "tagline": "Hand-piped buttercream flowers in your colours",
+      "description": "Vanilla bean or chocolate sponge, finished with piped buttercream florals in your colour theme.",
+      "category": "engagement",
+      "orderStyle": "options",
+      "pricePaise": 180000,
+      "unit": "1 kg",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "1kg",
+              "label": "1 kg (12–14 slices)",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "2kg",
+              "label": "2 kg (25–28 slices)",
+              "priceDeltaPaise": 160000
+            }
+          ]
+        },
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "vanilla-bean-and-berry",
+              "label": "Vanilla bean & berry",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "belgian-chocolate",
+              "label": "Belgian chocolate",
+              "priceDeltaPaise": 10000
+            },
+            {
+              "id": "red-velvet",
+              "label": "Red velvet",
+              "priceDeltaPaise": 10000
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "id": "photo",
+          "label": "Colour or design reference (optional)",
+          "type": "photo",
+          "required": false
+        }
+      ],
+      "tags": [
+        "72h notice",
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "image": "/tenants/eroor-demo/images/celebration-cake.webp",
+      "occasions": [
+        "anniversary"
+      ]
+    },
+    {
+      "id": "two-tier",
+      "name": "Two-Tier Celebration Cake",
+      "tagline": "6 + 8 inch tiers, about 3 kg",
+      "description": "Two tiers in buttercream with fresh-flower or gold-leaf finish.",
+      "category": "tiered",
+      "orderStyle": "options",
+      "pricePaise": 450000,
+      "unit": "about 3 kg",
+      "eggless": false,
+      "shape": "tall",
+      "options": [
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "vanilla-bean-and-berry",
+              "label": "Vanilla bean & berry",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "belgian-chocolate",
+              "label": "Belgian chocolate",
+              "priceDeltaPaise": 20000
+            },
+            {
+              "id": "pistachio-rose",
+              "label": "Pistachio rose",
+              "priceDeltaPaise": 40000
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message on the cake",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "tags": [
+        "5 days' notice"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "leadHours": 120,
+      "image": "/tenants/eroor-demo/images/tiered-cake.webp",
+      "occasions": [
+        "anniversary"
+      ]
+    },
+    {
+      "id": "wedding-tiered",
+      "name": "Wedding Cake (3 tiers and up)",
+      "tagline": "Designed with you, quoted on WhatsApp",
+      "description": "Share your theme, colours and guest count. We send a sketch and a clear quote.",
+      "category": "tiered",
+      "orderStyle": "enquiry",
+      "pricePaise": 850000,
+      "unit": "starts from",
+      "eggless": false,
+      "shape": "tall",
+      "tags": [
+        "By quote",
+        "2 weeks' notice"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "leadHours": 336,
+      "occasions": [
+        "anniversary"
+      ]
+    },
+    {
+      "id": "macaron-box-12",
+      "name": "French Macaron Box of 12",
+      "tagline": "Pistachio, rose, salted caramel, raspberry",
+      "description": "Twelve almond macarons in four flavours, boxed with a ribbon.",
+      "category": "macarons",
+      "orderStyle": "options",
+      "pricePaise": 144000,
+      "unit": "box of 12",
+      "eggless": false,
+      "shape": "round",
+      "options": [
+        {
+          "id": "note",
+          "label": "Gift note",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "tags": [
+        "Gluten-free shells"
+      ],
+      "allergens": [
+        "Almonds",
+        "Dairy",
+        "Eggs",
+        "Pistachios"
+      ],
+      "leadHours": 48,
+      "image": "/tenants/eroor-demo/images/pistachio-macaron.webp",
+      "occasions": [
+        "gifting"
+      ]
+    },
+    {
+      "id": "macaron-favours",
+      "name": "Macaron Wedding Favours (Set of 25)",
+      "tagline": "Two macarons per guest box, in your colours",
+      "description": "25 favour boxes of two macarons each, with a printed name tag.",
+      "category": "macarons",
+      "orderStyle": "simple",
+      "pricePaise": 250000,
+      "unit": "25 boxes",
+      "eggless": false,
+      "shape": "wide",
+      "tags": [
+        "Wedding favours"
+      ],
+      "allergens": [
+        "Almonds",
+        "Dairy",
+        "Eggs"
+      ],
+      "leadHours": 168,
+      "image": "/tenants/eroor-demo/images/caramel-macaron.webp",
+      "occasions": [
+        "gifting",
+        "anniversary"
+      ]
+    }
+  ],
+  "dmHook": "Hi! I put together a sample page for a wedding cake studio, where couples see starting prices, send their theme for a quote and book their date with a 50% UPI advance: {link}. Can I set one up for you, free till March 31, 2027 with zero commission?"
+}

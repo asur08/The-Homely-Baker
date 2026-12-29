@@ -1,0 +1,268 @@
+{
+  "displayFont": "Fraunces",
+  "bookingWindowDays": 21,
+  "sameDayCutoff": "08:00",
+  "slots": [
+    {
+      "id": "morning",
+      "label": "8:00 AM – 10:00 AM",
+      "capacity": 10
+    },
+    {
+      "id": "late",
+      "label": "10:00 AM – 12:00 PM",
+      "capacity": 10
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "label": "Birthday",
+      "description": "Cakes and bento cakes with your message"
+    },
+    {
+      "id": "anniversary",
+      "label": "Anniversary",
+      "description": "Something special for two"
+    },
+    {
+      "id": "gifting",
+      "label": "Gifting",
+      "description": "Boxes that travel well"
+    },
+    {
+      "id": "tea-time",
+      "label": "Tea-time",
+      "description": "Everyday bakes for home"
+    }
+  ],
+  "key": "sourdough-and-crumb",
+  "name": "Sourdough & Crumb Fort Kochi",
+  "niche": "Artisanal breads & tea cakes",
+  "monogram": "SC",
+  "tagline": "Slow-fermented sourdough, cinnamon rolls and tea cakes from a home oven in Fort Kochi.",
+  "area": "Fort Kochi",
+  "locality": "Fort Kochi",
+  "themePreset": "terracotta",
+  "heroImage": "/tenants/eroor-demo/images/cinnamon-rolls.webp",
+  "hours": "Wed–Sun, bread pickup 8 AM – 12 PM (Mon & Tue closed)",
+  "openTime": "08:00",
+  "closeTime": "12:00",
+  "closedDays": [
+    1,
+    2
+  ],
+  "noticeHours": 48,
+  "advancePercent": 50,
+  "minDeliveryOrderPaise": 60000,
+  "deliveryZones": [
+    {
+      "id": "fort-kochi-and-mattancherry",
+      "label": "Fort Kochi & Mattancherry",
+      "feePaise": 3000
+    },
+    {
+      "id": "thoppumpady-and-willingdon-island",
+      "label": "Thoppumpady & Willingdon Island",
+      "feePaise": 6000
+    },
+    {
+      "id": "ernakulam-city",
+      "label": "Ernakulam city",
+      "feePaise": 12000
+    }
+  ],
+  "categories": [
+    {
+      "id": "breads",
+      "label": "Sourdough"
+    },
+    {
+      "id": "rolls",
+      "label": "Rolls & buns"
+    },
+    {
+      "id": "teacakes",
+      "label": "Tea cakes"
+    }
+  ],
+  "specialties": [
+    "Sourdough",
+    "Cinnamon rolls",
+    "Tea cakes"
+  ],
+  "deals": [
+    {
+      "title": "Baked twice a week",
+      "text": "Order by Monday for Wednesday, by Thursday for Saturday."
+    },
+    {
+      "title": "Limited loaves",
+      "text": "Each bake day has a set number of loaves, so book yours."
+    }
+  ],
+  "cancellationPolicy": "Change or cancel up to 48 hours before pickup. After that the dough is already fermenting.",
+  "copy": {
+    "heroEyebrow": "Fort Kochi · Small-batch bread",
+    "heroTitle": "Reserve your loaf before the bake sells out.",
+    "heroSubtitle": "48 hours' notice, a 50% UPI advance, and your sourdough is waiting for you in the morning."
+  },
+  "products": [
+    {
+      "id": "country-sourdough",
+      "name": "Country Sourdough",
+      "tagline": "Crackly crust, open crumb, 36-hour ferment",
+      "description": "Our everyday loaf with a mild tang, made from flour, water, salt and starter.",
+      "category": "breads",
+      "orderStyle": "options",
+      "pricePaise": 32000,
+      "unit": "750 g loaf",
+      "eggless": true,
+      "shape": "round",
+      "options": [
+        {
+          "id": "slice",
+          "label": "Slice it for me",
+          "type": "toggle",
+          "priceDeltaPaise": 0
+        }
+      ],
+      "tags": [
+        "Vegan",
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat"
+      ],
+      "occasions": [
+        "tea-time"
+      ]
+    },
+    {
+      "id": "multigrain-sourdough",
+      "name": "Multigrain Seeded Sourdough",
+      "tagline": "Flax, sunflower, sesame and oats",
+      "description": "A hearty loaf packed with seeds and a little whole wheat.",
+      "category": "breads",
+      "orderStyle": "simple",
+      "pricePaise": 38000,
+      "unit": "750 g loaf",
+      "eggless": true,
+      "shape": "round",
+      "tags": [
+        "Vegan"
+      ],
+      "allergens": [
+        "Wheat",
+        "Sesame"
+      ]
+    },
+    {
+      "id": "cinnamon-rolls",
+      "name": "Cinnamon Rolls (Box of 4)",
+      "tagline": "Soft, swirly, with cream cheese glaze",
+      "description": "Brioche-style rolls with Kerala cinnamon and a cream cheese glaze.",
+      "category": "rolls",
+      "orderStyle": "options",
+      "pricePaise": 42000,
+      "unit": "box of 4",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "size",
+          "label": "Size",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "4",
+              "label": "Box of 4",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "6",
+              "label": "Box of 6",
+              "priceDeltaPaise": 18000
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "image": "/tenants/eroor-demo/images/cinnamon-rolls.webp",
+      "occasions": [
+        "tea-time",
+        "gifting"
+      ]
+    },
+    {
+      "id": "banana-walnut",
+      "name": "Banana Walnut Tea Cake",
+      "tagline": "Ripe nendran banana and toasted walnut",
+      "description": "A moist loaf cake that keeps for days. Lovely with black tea.",
+      "category": "teacakes",
+      "orderStyle": "simple",
+      "pricePaise": 42000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "wide",
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs",
+        "Walnuts"
+      ],
+      "image": "/tenants/eroor-demo/images/cardamom-loaf.webp",
+      "occasions": [
+        "tea-time"
+      ]
+    },
+    {
+      "id": "plum-tea-cake",
+      "name": "Kerala Plum Tea Cake",
+      "tagline": "Rum-free fruit cake with spices",
+      "description": "Dates, raisins, orange peel and warm spices, baked low and slow.",
+      "category": "teacakes",
+      "orderStyle": "simple",
+      "pricePaise": 48000,
+      "unit": "500 g",
+      "eggless": false,
+      "shape": "wide",
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs",
+        "Cashews"
+      ],
+      "occasions": [
+        "gifting"
+      ]
+    },
+    {
+      "id": "focaccia",
+      "name": "Rosemary Focaccia",
+      "tagline": "Olive oil, sea salt and rosemary",
+      "description": "A soft, dimpled tray bread. Half tray feeds four.",
+      "category": "breads",
+      "orderStyle": "simple",
+      "pricePaise": 34000,
+      "unit": "half tray",
+      "eggless": true,
+      "shape": "wide",
+      "tags": [
+        "Vegan"
+      ],
+      "allergens": [
+        "Wheat"
+      ]
+    }
+  ],
+  "dmHook": "Hi! I made a sample page for a small-batch bread baker, where customers reserve loaves for your bake days with 48 hours' notice and a 50% UPI advance, so nothing goes to waste: {link}. Shall I set one up for you, free till March 31, 2027 with zero commission?"
+}

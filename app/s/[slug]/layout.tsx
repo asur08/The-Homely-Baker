@@ -28,7 +28,8 @@ export async function generateMetadata({
   }
   const title = `${shop.name} — ${shop.area}`;
   // A shop that is not live yet (FSSAI not checked) stays out of search results.
-  const live = !isLiveMode() || (await getCachedFssaiBadge(slug)) !== null;
+  // Sample storefronts made for outreach never show in search either.
+  const live = !shop.demo && (!isLiveMode() || (await getCachedFssaiBadge(slug)) !== null);
   // Title and line for the preview card when the shop's link is shared (the picture is opengraph-image.tsx).
   return {
     title,

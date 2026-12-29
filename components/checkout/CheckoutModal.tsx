@@ -6,6 +6,7 @@ import { SwipeSheet } from '@/components/ui/SwipeSheet';
 import { isOutageError } from '@/lib/api-error';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
+import { buildDemoOrder } from '@/lib/demo-order';
 import { CheckoutInputSchema } from '@/lib/schemas';
 import { slotsFromCounts } from '@/lib/slots';
 import { normalizeIndianPhone } from '@/lib/phone';
@@ -174,7 +175,10 @@ export function CheckoutModal({
     setSubmitError(null);
     setBackupDraft(null);
     try {
-      const order = await getOrderRepository().createOrder(shop.slug, parsed.data);
+      // A sample storefront shows the receipt it would make, and sends nothing.
+      const order = shop.demo
+        ? buildDemoOrder(shop, products, parsed.data)
+        : await getOrderRepository().createOrder(shop.slug, parsed.data);
       setCreatedOrder(order);
       onClearTray();
     } catch (err) {

@@ -5,6 +5,8 @@ import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
 import { config as candyConfig } from '@/tenants/candy-demo/config';
 import { copy as candyCopy } from '@/tenants/candy-demo/copy';
 import { products as candyProducts } from '@/tenants/candy-demo/products';
+import { buildBakerDemo } from '@/lib/baker-demos';
+import { BAKER_DEMO_PROFILES } from '@/demo_profiles/bakers';
 import { config as eroorDemoConfig } from '@/tenants/eroor-demo/config';
 import { copy as eroorDemoCopy } from '@/tenants/eroor-demo/copy';
 import { products as eroorDemoProducts } from '@/tenants/eroor-demo/products';
@@ -33,9 +35,17 @@ export const DEMO_TENANTS: Record<string, TenantBundle> = {
   },
 };
 
+/** Sample storefronts for outreach (demo_profiles/bakers/), so demo mode shows them too. Not seeded by `npm run seed`. */
+export const BAKER_DEMO_TENANTS: Record<string, TenantBundle> = Object.fromEntries(
+  BAKER_DEMO_PROFILES.map((raw) => {
+    const demo = buildBakerDemo(raw);
+    return [demo.slug, { config: demo.config, products: demo.products, copy: demo.copy }];
+  }),
+);
+
 /** Creates a ShopRepository backed by Zod-validated tenant config and product files. */
 export function createDemoShopRepository(
-  tenants: Record<string, TenantBundle> = DEMO_TENANTS,
+  tenants: Record<string, TenantBundle> = { ...DEMO_TENANTS, ...BAKER_DEMO_TENANTS },
 ): ShopRepository {
   return {
     async getShopBySlug(slug) {

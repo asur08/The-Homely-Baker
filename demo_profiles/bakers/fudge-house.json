@@ -1,0 +1,321 @@
+{
+  "displayFont": "Fraunces",
+  "bookingWindowDays": 21,
+  "sameDayCutoff": "11:00",
+  "slots": [
+    {
+      "id": "noon",
+      "label": "11:00 AM – 1:30 PM",
+      "capacity": 4
+    },
+    {
+      "id": "evening",
+      "label": "4:00 PM – 7:30 PM",
+      "capacity": 6
+    }
+  ],
+  "occasions": [
+    {
+      "id": "birthday",
+      "label": "Birthday",
+      "description": "Cakes and bento cakes with your message"
+    },
+    {
+      "id": "anniversary",
+      "label": "Anniversary",
+      "description": "Something special for two"
+    },
+    {
+      "id": "gifting",
+      "label": "Gifting",
+      "description": "Boxes that travel well"
+    },
+    {
+      "id": "tea-time",
+      "label": "Tea-time",
+      "description": "Everyday bakes for home"
+    }
+  ],
+  "key": "fudge-house",
+  "name": "Fudge House Kakkanad",
+  "niche": "Brownies, cookies & gift hampers",
+  "monogram": "FH",
+  "tagline": "Brownie slabs, stuffed New York cookies and festive hamper boxes.",
+  "area": "Kakkanad, Kochi",
+  "locality": "Kakkanad",
+  "themePreset": "roastery",
+  "hours": "Daily, 11 AM – 8 PM",
+  "openTime": "11:00",
+  "closeTime": "20:00",
+  "closedDays": [],
+  "noticeHours": 24,
+  "advancePercent": 50,
+  "minDeliveryOrderPaise": 50000,
+  "deliveryZones": [
+    {
+      "id": "kakkanad-and-infopark",
+      "label": "Kakkanad & Infopark",
+      "feePaise": 4000
+    },
+    {
+      "id": "edappally-and-palarivattom",
+      "label": "Edappally & Palarivattom",
+      "feePaise": 8000
+    },
+    {
+      "id": "vyttila-and-kadavanthra",
+      "label": "Vyttila & Kadavanthra",
+      "feePaise": 9000
+    }
+  ],
+  "categories": [
+    {
+      "id": "brownies",
+      "label": "Brownies"
+    },
+    {
+      "id": "cookies",
+      "label": "NY cookies"
+    },
+    {
+      "id": "hampers",
+      "label": "Gift hampers"
+    }
+  ],
+  "specialties": [
+    "Fudgy brownies",
+    "Stuffed cookies",
+    "Hampers"
+  ],
+  "deals": [
+    {
+      "title": "Order by 11 AM, get it tomorrow",
+      "text": "Brownies and cookies need just 24 hours' notice."
+    },
+    {
+      "title": "Office orders",
+      "text": "Hampers for 10 or more? Ask for a quote."
+    }
+  ],
+  "cancellationPolicy": "Cancel up to 12 hours before your slot for a full refund of the advance.",
+  "copy": {
+    "heroEyebrow": "Kakkanad · Brownies & cookies",
+    "heroTitle": "Brownies and cookies, ordered in three taps.",
+    "heroSubtitle": "Pick a box, pick a day, pay a 50% UPI advance. Delivered around Kakkanad and Infopark."
+  },
+  "products": [
+    {
+      "id": "brownie-slab",
+      "name": "Classic Fudge Brownie Slab",
+      "tagline": "Dense, fudgy, cut into 9",
+      "description": "A whole 8-inch slab of dark chocolate brownie, cut into nine squares.",
+      "category": "brownies",
+      "orderStyle": "options",
+      "pricePaise": 65000,
+      "unit": "slab of 9",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "classic-dark",
+              "label": "Classic dark",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "walnut",
+              "label": "Walnut",
+              "priceDeltaPaise": 5000
+            },
+            {
+              "id": "nutella-swirl",
+              "label": "Nutella swirl",
+              "priceDeltaPaise": 8000
+            },
+            {
+              "id": "biscoff",
+              "label": "Biscoff",
+              "priceDeltaPaise": 8000
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "tea-time",
+        "gifting"
+      ]
+    },
+    {
+      "id": "brownie-box-6",
+      "name": "Assorted Brownie Box of 6",
+      "tagline": "Six flavours in one box",
+      "description": "Classic, walnut, Nutella, Biscoff, red velvet and blondie.",
+      "category": "brownies",
+      "orderStyle": "options",
+      "pricePaise": 52000,
+      "unit": "box of 6",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "note",
+          "label": "Gift note",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs",
+        "Walnuts"
+      ],
+      "occasions": [
+        "gifting"
+      ]
+    },
+    {
+      "id": "ny-cookies-4",
+      "name": "Stuffed NY Cookies (Box of 4)",
+      "tagline": "Big, gooey, stuffed with Nutella or Biscoff",
+      "description": "Four 120 g New York style cookies with a molten centre.",
+      "category": "cookies",
+      "orderStyle": "options",
+      "pricePaise": 52000,
+      "unit": "box of 4",
+      "eggless": false,
+      "shape": "round",
+      "options": [
+        {
+          "id": "flavour",
+          "label": "Flavour",
+          "type": "single",
+          "required": true,
+          "choices": [
+            {
+              "id": "nutella-stuffed",
+              "label": "Nutella stuffed",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "biscoff-stuffed",
+              "label": "Biscoff stuffed",
+              "priceDeltaPaise": 0
+            },
+            {
+              "id": "mixed-box",
+              "label": "Mixed box",
+              "priceDeltaPaise": 0
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "Bestseller"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "gifting",
+        "tea-time"
+      ]
+    },
+    {
+      "id": "ny-cookies-8",
+      "name": "Stuffed NY Cookies (Box of 8)",
+      "tagline": "The big box for sharing",
+      "description": "Eight cookies, mix of Nutella, Biscoff, triple chocolate and red velvet.",
+      "category": "cookies",
+      "orderStyle": "simple",
+      "pricePaise": 98000,
+      "unit": "box of 8",
+      "eggless": false,
+      "shape": "wide",
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "gifting"
+      ]
+    },
+    {
+      "id": "festive-hamper",
+      "name": "Festive Hamper Box",
+      "tagline": "Brownies, cookies and a jar of hot chocolate",
+      "description": "6 brownies, 4 cookies, a hot chocolate jar and a handwritten card, in a kraft gift box.",
+      "category": "hampers",
+      "orderStyle": "options",
+      "pricePaise": 185000,
+      "unit": "1 hamper",
+      "eggless": false,
+      "shape": "wide",
+      "options": [
+        {
+          "id": "note",
+          "label": "Gift note",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "tags": [
+        "Gift-ready"
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "leadHours": 48,
+      "occasions": [
+        "gifting"
+      ]
+    },
+    {
+      "id": "mini-hamper",
+      "name": "Mini Thank-You Box",
+      "tagline": "2 brownies and 2 cookies",
+      "description": "A small box that says thanks, with a printed tag.",
+      "category": "hampers",
+      "orderStyle": "options",
+      "pricePaise": 48000,
+      "unit": "1 box",
+      "eggless": false,
+      "shape": "square",
+      "options": [
+        {
+          "id": "note",
+          "label": "Gift note",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "allergens": [
+        "Wheat",
+        "Dairy",
+        "Eggs"
+      ],
+      "occasions": [
+        "gifting"
+      ]
+    }
+  ],
+  "dmHook": "Hi! I made a sample order page for a brownie and cookie bakery, where customers pick a box, choose a delivery day and pay a 50% UPI advance, no \"DM for price\" needed: {link}. Want one for your shop, free till March 31, 2027 with zero commission?"
+}
