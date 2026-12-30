@@ -48,6 +48,20 @@
   "area": "Kochi",
   "locality": "Kochi",
   "themePreset": "butter",
+  "heroArt": [
+    {
+      "kind": "tub",
+      "flavour": "caramel"
+    },
+    {
+      "kind": "custom",
+      "flavour": "vanilla"
+    },
+    {
+      "kind": "cupcakes",
+      "flavour": "mixed"
+    }
+  ],
   "hours": "Tue–Sun, 10 AM – 7 PM (Mon closed)",
   "openTime": "10:00",
   "closeTime": "19:00",
@@ -272,7 +286,11 @@
       "occasions": [
         "birthday",
         "gifting"
-      ]
+      ],
+      "art": {
+        "kind": "bento",
+        "flavour": "strawberry"
+      }
     },
     {
       "id": "tres-leches",

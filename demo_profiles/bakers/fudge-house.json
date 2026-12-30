@@ -44,6 +44,20 @@
   "area": "Kakkanad, Kochi",
   "locality": "Kakkanad",
   "themePreset": "roastery",
+  "heroArt": [
+    {
+      "kind": "cookies",
+      "flavour": "chocolate"
+    },
+    {
+      "kind": "hamper",
+      "flavour": "mixed"
+    },
+    {
+      "kind": "brownies",
+      "flavour": "chocolate"
+    }
+  ],
   "hours": "Daily, 11 AM – 8 PM",
   "openTime": "11:00",
   "closeTime": "20:00",
@@ -185,7 +199,11 @@
       ],
       "occasions": [
         "gifting"
-      ]
+      ],
+      "art": {
+        "kind": "browniebox",
+        "flavour": "chocolate"
+      }
     },
     {
       "id": "ny-cookies-4",
@@ -314,7 +332,11 @@
       ],
       "occasions": [
         "gifting"
-      ]
+      ],
+      "art": {
+        "kind": "hamper",
+        "flavour": "blueberry"
+      }
     }
   ],
   "dmHook": "Hi! I made a sample order page for a brownie and cookie bakery, where customers pick a box, choose a delivery day and pay a 50% UPI advance, no \"DM for price\" needed: {link}. Want one for your shop, free till March 31, 2027 with zero commission?"

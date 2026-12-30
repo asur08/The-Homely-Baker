@@ -8,12 +8,23 @@
 import { z } from 'zod';
 import { ProductSchema, ShopConfigSchema, ThemePresetSchema } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
+import {
+  DEMO_ART_FLAVOURS,
+  DEMO_ART_KINDS,
+  type DemoArtSpec,
+  demoArtPath,
+  demoArtTint,
+  demoHeroPath,
+  inferDemoArt,
+} from '@/lib/demo-art';
 
 /** Every demo shop's link starts with this, so a real baker's link is never taken by a demo. */
 export const DEMO_SLUG_PREFIX = 'demo-';
 
 /** Free for every baker until this date (lib/platform-plans.ts launch offer). */
 export const DEMO_FREE_UNTIL = 'March 31, 2027';
+/** The same date, short enough for the one-line preview bar. */
+export const DEMO_FREE_UNTIL_SHORT = '31 Mar 2027';
 
 /** Not a real WhatsApp number (no Indian mobile starts with 0), so chat links lead nowhere. */
 export const DEMO_WHATSAPP = '910000000000';
@@ -24,7 +35,16 @@ export const DEMO_UPI_ID = 'sample.only@preview';
 const TIME = z.string().regex(/^\d{2}:\d{2}$/);
 const PAISE = z.number().int().nonnegative();
 
-/** A menu item as written in a profile: a Product with the boring fields filled in for you. */
+/** A drawing from lib/demo-art.ts, e.g. { "kind": "bento", "flavour": "strawberry" }. */
+const DemoArtSpecSchema = z.object({
+  kind: z.enum(DEMO_ART_KINDS),
+  flavour: z.enum(DEMO_ART_FLAVOURS as [string, ...string[]]),
+}) as z.ZodType<DemoArtSpec>;
+
+/**
+ * A menu item as written in a profile: a Product with the boring fields filled in for you.
+ * An item with no photo gets a drawing: `art` picks it, or one is guessed from the item's name.
+ */
 const DemoProductSchema = ProductSchema.partial({
   occasions: true,
   tags: true,
@@ -35,7 +55,7 @@ const DemoProductSchema = ProductSchema.partial({
   sort: true,
   shape: true,
   bg: true,
-});
+}).extend({ art: DemoArtSpecSchema.optional() });
 
 export const BakerDemoProfileSchema = z.object({
   /** Short link name; the shop's link becomes demo-<key>. */
@@ -59,6 +79,8 @@ export const BakerDemoProfileSchema = z.object({
   plan: z.enum(['free', 'baker', 'pro']).default('free'),
   displayFont: z.enum(['Fraunces', 'Gluten']).default('Fraunces'),
   heroImage: z.string().startsWith('/').optional(),
+  /** Up to three drawings for the wide picture at the top, when there is no heroImage. */
+  heroArt: z.array(DemoArtSpecSchema).min(1).max(3).optional(),
   hours: z.string().trim().min(1),
   openTime: TIME,
   closeTime: TIME,
@@ -107,6 +129,18 @@ function orderPrefix(monogram: string): string {
   return (letters.length >= 2 ? letters : `${letters}DM`).slice(0, 4);
 }
 
+/** A drawn picture and its card colour for an item with no photo (and records it for the top picture). */
+function drawingFor(
+  item: { name: string; image?: string; bg?: string },
+  art: DemoArtSpec | undefined,
+  arts: DemoArtSpec[],
+): { image?: string; bg?: string } {
+  if (item.image) return {};
+  const spec = art ?? inferDemoArt(item.name);
+  arts.push(spec);
+  return { image: demoArtPath(spec), bg: demoArtTint(spec.flavour) };
+}
+
 /** The banner and footer line shown on every demo shop. */
 export function demoBannerText(shopName: string): string {
   return `Preview Mode — This is a sample storefront built for ${shopName}. Claim & customize it free through ${DEMO_FREE_UNTIL} (0% commission).`;
@@ -118,7 +152,8 @@ export function buildBakerDemo(raw: unknown): BakerDemo {
   const slug = `${DEMO_SLUG_PREFIX}${profile.key}`;
   const categoryIds = new Set(profile.categories.map((c) => c.id));
 
-  const products = profile.products.map((item, index) => {
+  const arts: DemoArtSpec[] = [];
+  const products = profile.products.map(({ art, ...item }, index) => {
     if (!categoryIds.has(item.category)) {
       throw new Error(`${profile.key}: item "${item.id}" uses category "${item.category}", which is not in categories`);
     }
@@ -132,9 +167,11 @@ export function buildBakerDemo(raw: unknown): BakerDemo {
       sort: index + 1,
       shape: 'round',
       bg: PASTELS[index % PASTELS.length],
+      ...drawingFor(item, art, arts),
       ...item,
     });
   });
+  const heroArt = profile.heroArt ?? arts.slice(0, 3);
 
   const config = ShopConfigSchema.parse({
     id: `shop-${slug}`,
@@ -143,7 +180,11 @@ export function buildBakerDemo(raw: unknown): BakerDemo {
     monogram: profile.monogram,
     cityCode: `${profile.locality.toUpperCase()} · KOCHI`,
     tagline: profile.tagline,
-    ...(profile.heroImage ? { heroImage: profile.heroImage } : {}),
+    ...(profile.heroImage
+      ? { heroImage: profile.heroImage }
+      : heroArt.length > 0
+        ? { heroImage: demoHeroPath(heroArt) }
+        : {}),
     orderPrefix: orderPrefix(profile.monogram),
     themePreset: profile.themePreset,
     displayFont: profile.displayFont,

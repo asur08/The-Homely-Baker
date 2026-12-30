@@ -44,7 +44,20 @@
   "area": "Panampilly Nagar, Kochi",
   "locality": "Panampilly Nagar",
   "themePreset": "rosewater",
-  "heroImage": "/tenants/eroor-demo/images/tiered-cake.webp",
+  "heroArt": [
+    {
+      "kind": "macarons",
+      "flavour": "floral"
+    },
+    {
+      "kind": "tiered",
+      "flavour": "floral"
+    },
+    {
+      "kind": "floral",
+      "flavour": "floral"
+    }
+  ],
   "hours": "Tue–Sun, 10 AM – 6 PM, consultations by appointment (Mon closed)",
   "openTime": "10:00",
   "closeTime": "18:00",

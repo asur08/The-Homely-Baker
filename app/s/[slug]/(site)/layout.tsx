@@ -35,18 +35,18 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
   if (access === 'closed') {
     return <main className="min-h-screen">{children}</main>;
   }
-  const preview =
-    access === 'owner_preview' ? (
-      <OwnerPreviewBanner slug={shop.slug} />
-    ) : access === 'demo' ? (
-      <DemoPreviewBanner shopName={shop.name} />
-    ) : null;
+  const preview = access === 'owner_preview' ? <OwnerPreviewBanner slug={shop.slug} /> : null;
+  // Sample storefronts: a slim bar fixed to the bottom of the screen, placed after the footer.
+  const demoBar = access === 'demo' ? <DemoPreviewBanner shopName={shop.name} /> : null;
 
   if (isLightPlan(shop)) {
     return (
-      <LiteShell shop={shop} copy={copy} fssaiBadge={fssaiBadge} notice={preview}>
-        {children}
-      </LiteShell>
+      <>
+        <LiteShell shop={shop} copy={copy} fssaiBadge={fssaiBadge} notice={preview}>
+          {children}
+        </LiteShell>
+        {demoBar}
+      </>
     );
   }
 
@@ -67,6 +67,7 @@ export default async function ShopSiteLayout({ children, params }: ShopSiteLayou
           </div>
           <main className="flex-1">{children}</main>
           <Footer shop={shop} copy={copy} fssaiBadge={fssaiBadge} />
+          {demoBar}
         </div>
       </PageTransitionProvider>
     </SmoothScrollProvider>

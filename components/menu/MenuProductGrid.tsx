@@ -19,6 +19,8 @@ interface MenuProductGridProps {
   /** How many of each item are in the box being filled. */
   boxQtyById?: Map<string, number>;
   onRemoveFromBox?: (product: Product) => void;
+  /** Two items per row on phones (sample storefronts), with compact cards. */
+  compact?: boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export function MenuProductGrid({
   boxes = [],
   boxQtyById,
   onRemoveFromBox,
+  compact = false,
 }: MenuProductGridProps) {
   if (products.length === 0) {
     return (
@@ -54,7 +57,10 @@ export function MenuProductGrid({
   }
 
   return (
-    <div data-testid="product-grid" className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <div
+      data-testid="product-grid"
+      className={compact ? 'grid grid-cols-2 gap-3 sm:gap-5' : 'grid grid-cols-1 gap-5 sm:grid-cols-2'}
+    >
       {products.map((product) => (
         <ProductCard
           key={product.id}
@@ -69,6 +75,7 @@ export function MenuProductGrid({
           box={product.orderStyle === 'box' ? boxForProduct(boxes, product) : undefined}
           boxQty={boxQtyById?.get(product.id) ?? 0}
           onRemoveFromBox={onRemoveFromBox}
+          compact={compact}
         />
       ))}
     </div>

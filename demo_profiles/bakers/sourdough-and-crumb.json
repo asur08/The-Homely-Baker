@@ -44,7 +44,20 @@
   "area": "Fort Kochi",
   "locality": "Fort Kochi",
   "themePreset": "terracotta",
-  "heroImage": "/tenants/eroor-demo/images/cinnamon-rolls.webp",
+  "heroArt": [
+    {
+      "kind": "rolls",
+      "flavour": "cinnamon"
+    },
+    {
+      "kind": "sourdough",
+      "flavour": "wheat"
+    },
+    {
+      "kind": "focaccia",
+      "flavour": "rosemary"
+    }
+  ],
   "hours": "Wed–Sun, bread pickup 8 AM – 12 PM (Mon & Tue closed)",
   "openTime": "08:00",
   "closeTime": "12:00",

@@ -23,6 +23,8 @@ interface ProductCardProps {
   box?: BoxDefinition;
   boxQty?: number;
   onRemoveFromBox?: (product: Product) => void;
+  /** Two-per-row phone layout (sample storefronts): smaller picture, fewer tags, button under the price. */
+  compact?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export function ProductCard({
   box,
   boxQty = 0,
   onRemoveFromBox,
+  compact = false,
 }: ProductCardProps) {
   const qtyBump = useBump(simpleQty);
   const [boxTaps, setBoxTaps] = useState(0);
@@ -49,7 +52,10 @@ export function ProductCard({
     product.orderStyle === 'enquiry'
       ? `From ${formatInr(product.pricePaise)}`
       : formatInr(product.pricePaise);
-  const unitText = boxed ? `${product.unit} · Boxes of ${boxSizesText(box)}` : product.unit;
+  const baseUnitText = boxed ? `${product.unit} · Boxes of ${boxSizesText(box)}` : product.unit;
+  // Compact cards move the notice tag into the unit line, so the tags fit on a narrow card.
+  const unitText =
+    compact && product.leadHours > 24 ? `${baseUnitText} · ${product.leadHours}h notice` : baseUnitText;
 
   const findVisual = (target: EventTarget & HTMLElement) =>
     target.closest('article')?.querySelector<HTMLElement>('[data-product-visual]') ?? null;
@@ -57,7 +63,10 @@ export function ProductCard({
   return (
     <article
       data-menu-card={product.id}
-      className="atelier-card-hover group flex flex-col justify-between rounded-[var(--radius-card)] border border-ink/12 bg-cream p-4 hover:border-ink/35 hover:shadow-[var(--shadow-warm)]"
+      data-compact={compact ? '' : undefined}
+      className={`atelier-card-hover group flex min-w-0 flex-col justify-between rounded-[var(--radius-card)] border border-ink/12 bg-cream hover:border-ink/35 hover:shadow-[var(--shadow-warm)] ${
+        compact ? 'p-2.5' : 'p-4'
+      }`}
     >
       <div>
         <div className="relative">
@@ -67,7 +76,7 @@ export function ProductCard({
             shape={product.shape}
             bg={product.bg}
             image={product.image}
-            className="h-40 w-full overflow-hidden"
+            className={compact ? 'h-28 w-full overflow-hidden' : 'h-40 w-full overflow-hidden'}
             imageClassName="transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]"
           />
           {bestseller && (
@@ -81,31 +90,37 @@ export function ProductCard({
           )}
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+        <div className={`flex flex-wrap items-center gap-1.5 ${compact ? 'mt-2.5' : 'mt-3.5'}`}>
           <DietMark product={product} />
-          <span
-            className={`rounded-[var(--radius-tile)] px-2 py-0.5 text-[11px] font-medium ${
-              product.eggless ? 'bg-success/12 text-success-ink' : 'bg-butter text-ink/80'
-            }`}
-          >
-            {product.eggless ? 'Eggless' : 'Contains egg'}
-          </span>
+          {!(compact && egglessOption) && (
+            <span
+              className={`rounded-[var(--radius-tile)] px-2 py-0.5 text-[11px] font-medium ${
+                product.eggless ? 'bg-success/12 text-success-ink' : 'bg-butter text-ink/80'
+              }`}
+            >
+              {product.eggless ? 'Eggless' : 'Contains egg'}
+            </span>
+          )}
           {egglessOption && (
             <span className="rounded-[var(--radius-tile)] border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-ink/85">
               Eggless option
             </span>
           )}
-          {product.leadHours > 24 && (
+          {!compact && product.leadHours > 24 && (
             <span className="rounded-[var(--radius-tile)] bg-accent/12 px-2 py-0.5 text-[11px] font-medium text-accent-ink">
               {product.leadHours}h notice
             </span>
           )}
         </div>
 
-        <h3 className="font-heading mt-2.5 text-lg font-semibold leading-snug text-ink">
+        <h3
+          className={`font-heading mt-2 font-semibold leading-snug text-ink ${compact ? 'text-[15px]' : 'mt-2.5 text-lg'}`}
+        >
           {product.name}
         </h3>
-        <p className="mt-1 text-sm leading-relaxed text-ink/75">{product.tagline}</p>
+        <p className={`mt-1 text-ink/75 ${compact ? 'line-clamp-2 text-xs leading-snug' : 'text-sm leading-relaxed'}`}>
+          {product.tagline}
+        </p>
 
         {product.allergens && product.allergens.length > 0 && (
           <p className="mt-2 text-[11px] text-ink/70">
@@ -114,7 +129,13 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
+      <div
+        className={
+          compact
+            ? 'mt-3 flex flex-col items-stretch gap-2 border-t border-ink/10 pt-2.5 [&>a]:justify-center [&>button]:justify-center [&>div]:justify-between'
+            : 'mt-4 flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5'
+        }
+      >
         <div>
           <p className="text-base font-bold tabular-nums text-ink">{priceText}</p>
           <p className="text-[11px] text-ink/70">{unitText}</p>

@@ -44,7 +44,20 @@
   "area": "Panampilly Nagar, Kochi",
   "locality": "Panampilly Nagar",
   "themePreset": "porcelain",
-  "heroImage": "/tenants/eroor-demo/images/hero-spread.webp",
+  "heroArt": [
+    {
+      "kind": "jars",
+      "flavour": "biscoff"
+    },
+    {
+      "kind": "layer",
+      "flavour": "pistachio"
+    },
+    {
+      "kind": "cheesecake",
+      "flavour": "caramel"
+    }
+  ],
   "hours": "Tue–Sun, 10 AM – 7 PM (Mon closed)",
   "openTime": "10:00",
   "closeTime": "19:00",
@@ -288,7 +301,11 @@
       "occasions": [
         "birthday",
         "gifting"
-      ]
+      ],
+      "art": {
+        "kind": "bento",
+        "flavour": "strawberry"
+      }
     },
     {
       "id": "lotus-biscoff",
@@ -411,7 +428,11 @@
       "occasions": [
         "gifting",
         "tea-time"
-      ]
+      ],
+      "art": {
+        "kind": "jars",
+        "flavour": "biscoff"
+      }
     }
   ],
   "dmHook": "Hi! I built a sample order page for a cake studio like yours, where customers see every price, pick a date with 48 hours' notice and pay a 50% UPI advance before you bake: {link}. Want me to set one up for your shop, free till March 31, 2027 with zero commission?"

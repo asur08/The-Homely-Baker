@@ -44,7 +44,20 @@
   "area": "Kaloor, Ernakulam",
   "locality": "Kaloor",
   "themePreset": "matcha",
-  "heroImage": "/tenants/eroor-demo/images/cardamom-loaf.webp",
+  "heroArt": [
+    {
+      "kind": "loaf",
+      "flavour": "ragi"
+    },
+    {
+      "kind": "layer",
+      "flavour": "saffron"
+    },
+    {
+      "kind": "browniebox",
+      "flavour": "chocolate"
+    }
+  ],
   "hours": "Mon–Sat, 9 AM – 7 PM (Sun closed)",
   "openTime": "09:00",
   "closeTime": "19:00",
@@ -290,7 +303,11 @@
       "leadHours": 24,
       "occasions": [
         "gifting"
-      ]
+      ],
+      "art": {
+        "kind": "browniebox",
+        "flavour": "chocolate"
+      }
     },
     {
       "id": "millet-cookies",
