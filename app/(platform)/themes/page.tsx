@@ -8,7 +8,7 @@ import { WarmPage } from '@/components/landing/WarmPage';
 
 export const metadata: Metadata = {
   title: `Shop designs — ${BRAND_NAME}`,
-  description: 'Twelve editorial looks for your bakery page, from formal patisserie to warm modern craft.',
+  description: 'Eleven editorial looks for your bakery page, from formal patisserie to warm modern craft.',
 };
 
 const GROUPS: { mood: ThemeMood; title: string; blurb: string }[] = [
@@ -19,7 +19,7 @@ const GROUPS: { mood: ThemeMood; title: string; blurb: string }[] = [
 
 const idsFor = (mood: ThemeMood) => THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood);
 
-/** The gallery of 12 shop designs. Each card renders a live mini-storefront in that edition. */
+/** The gallery of 11 shop designs. Each card renders a live mini-storefront in that edition. */
 export default function ThemesPage() {
   const canTry = !isLiveMode();
   return (
@@ -29,7 +29,7 @@ export default function ThemesPage() {
       band="butter"
       intro={
         <p>
-          Twelve designs, each with its own colours, fonts and feel. Your menu, prices and photos stay the same, and you
+          Eleven designs, each with its own colours, fonts and feel. Your menu, prices and photos stay the same, and you
           can switch any time in Settings.
         </p>
       }

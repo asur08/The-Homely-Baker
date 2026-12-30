@@ -22,9 +22,9 @@ export function LiteHome({ shop, copy, products, soldOutProductIdsByDay }: LiteH
         <p className="mt-1 text-sm text-ink/75">{shop.tagline}</p>
         <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/80">{copy.heroSubtitle}</p>
       </section>
-      {/* Sample storefronts show a wide picture first, so the food shows before the menu (lib/demo-art.ts). */}
-      {shop.demo && shop.heroImage && (
-        <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6" data-testid="demo-hero">
+      {/* A wide picture first, so the food shows before the menu: the cover photo, or drawn bakes (lib/storefront-look.ts). */}
+      {shop.heroImage && (
+        <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6" data-testid="shop-hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={shop.heroImage}

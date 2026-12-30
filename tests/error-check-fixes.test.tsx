@@ -86,9 +86,9 @@ describe('menu filters', () => {
 });
 
 describe('item-coloured panels on dark designs', () => {
-  it('only Noir Velvet counts as a dark design', async () => {
+  it('no design bakers can pick is dark (Noir Velvet retired 30 Dec 2026)', async () => {
     const { THEME_DESIGNS, THEME_IDS, isDarkDesign } = await import('@/lib/themes');
-    expect(THEME_IDS.filter((id) => isDarkDesign(THEME_DESIGNS[id]))).toEqual(['velvet']);
+    expect(THEME_IDS.filter((id) => isDarkDesign(THEME_DESIGNS[id]))).toEqual([]);
   });
 
   it('dark designs blend item colours into the page so light text stays readable', async () => {

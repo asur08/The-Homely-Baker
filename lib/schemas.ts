@@ -57,6 +57,9 @@ export const ThemePresetSchema = z.enum([
   'rosewater',
 ]);
 
+/** Designs a baker can choose now: Noir Velvet (dark) is retired and only kept so old saved shops still read. */
+export const PickableThemeSchema = ThemePresetSchema.exclude(['velvet']);
+
 export const ThemeTokensSchema = z.object({
   primary: HexColorSchema,
   ink: HexColorSchema,
@@ -418,7 +421,7 @@ export const SignupInputSchema = z.object({
     .trim()
     .refine((v) => v === '' || /^[12]\d{13}$/.test(v), 'An FSSAI number has 14 digits and starts with 1 or 2'),
   area: z.string().trim().min(2, 'Enter your area').max(60),
-  themePreset: ThemePresetSchema,
+  themePreset: PickableThemeSchema,
   customLeadDays: z.number().int().min(0).max(30),
   advancePercent: z.number().int().min(0, 'Advance is 0 to 100%').max(100, 'Advance is 0 to 100%').optional(),
   closedDays: z.array(z.number().int().min(0).max(6)),

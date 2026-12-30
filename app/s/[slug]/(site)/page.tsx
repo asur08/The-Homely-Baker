@@ -18,6 +18,7 @@ import { ArtDivider } from '@/components/themes/art/ArtDivider';
 import { ArtRibbon } from '@/components/themes/art/ArtRibbon';
 import { jsonLdText, shopJsonLd } from '@/lib/shop-structured-data';
 import { shopLink } from '@/lib/share-kit';
+import { withDrawings, withTopPicture } from '@/lib/storefront-look';
 import type { Metadata } from 'next';
 
 interface StorefrontPageProps {
@@ -37,21 +38,23 @@ export async function generateMetadata({ params }: StorefrontPageProps): Promise
 export default async function StorefrontPage({ params }: StorefrontPageProps) {
   const { slug } = await params;
   const repo = getShopRepository();
-  const [shop, products, copy] = await Promise.all([
+  const [savedShop, products, copy] = await Promise.all([
     getCachedShop(slug),
     getCachedProducts(slug),
     getCachedCopy(slug),
   ]);
 
-  if (!shop || !copy) {
+  if (!savedShop || !copy) {
     notFound();
   }
 
   if ((await getCachedStorefrontAccess(slug)) === 'closed') {
-    return <ShopNotOpenYet shopName={shop.name} />;
+    return <ShopNotOpenYet shopName={savedShop.name} />;
   }
 
-  const activeProducts = products.filter((p) => p.active);
+  // Drawings for items with no photo, and a drawn top picture unless the baker has a cover photo.
+  const activeProducts = withDrawings(products.filter((p) => p.active));
+  const shop = withTopPicture(savedShop, products.filter((p) => p.active));
 
   if (isLightPlan(shop)) {
     const today = toIstDateString(new Date());

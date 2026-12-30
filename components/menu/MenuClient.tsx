@@ -447,7 +447,7 @@ export function MenuClient({
           )}
           <MenuProductGrid
             shopSlug={shop.slug}
-            compact={shop.demo === true}
+            compact
             products={filteredProducts}
             bestsellerIds={bestsellerIds}
             simpleQtyById={simpleQtyById}

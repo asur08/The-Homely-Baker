@@ -3,11 +3,11 @@ import { THEME_DESIGNS, THEME_IDS, contrastRatio, designFor, themeStyle } from '
 import { ShopConfigSchema } from '@/lib/schemas';
 import { config as eroorConfig } from '@/tenants/eroor-demo/config';
 
-describe('twelve shop designs', () => {
-  it('has twelve designs across formal, semi-formal and playful', () => {
-    expect(THEME_IDS).toHaveLength(12);
+describe('eleven shop designs', () => {
+  it('has eleven designs across formal, semi-formal and playful', () => {
+    expect(THEME_IDS).toHaveLength(11);
     const moods = THEME_IDS.map((id) => THEME_DESIGNS[id].mood);
-    expect(moods.filter((m) => m === 'formal')).toHaveLength(4);
+    expect(moods.filter((m) => m === 'formal')).toHaveLength(3);
     expect(moods.filter((m) => m === 'semi-formal')).toHaveLength(4);
     expect(moods.filter((m) => m === 'playful')).toHaveLength(4);
   });
@@ -23,8 +23,8 @@ describe('twelve shop designs', () => {
 
   it('every design has its own typeface pairing and name', () => {
     const pairs = THEME_IDS.map((id) => THEME_DESIGNS[id].displayFont);
-    expect(new Set(pairs).size).toBe(12);
-    expect(new Set(THEME_IDS.map((id) => THEME_DESIGNS[id].name)).size).toBe(12);
+    expect(new Set(pairs).size).toBe(11);
+    expect(new Set(THEME_IDS.map((id) => THEME_DESIGNS[id].name)).size).toBe(11);
   });
 
   it('themeStyle sets colours, fonts, shapes and the display weight', () => {

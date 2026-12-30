@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { firstParam, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { OrderStatusClient } from '@/components/order/OrderStatusClient';
+import { withDrawings } from '@/lib/storefront-look';
 
 /** Private pages: keep them out of search results. */
 export const metadata = { robots: { index: false, follow: false } };
@@ -29,7 +30,7 @@ export default async function OrderStatusPage({ params, searchParams }: OrderSta
   return (
     <OrderStatusClient
       shop={shop}
-      products={products}
+      products={withDrawings(products)}
       code={decodeURIComponent(code)}
       accessToken={accessToken}
     />

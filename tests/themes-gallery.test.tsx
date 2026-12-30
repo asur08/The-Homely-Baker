@@ -21,10 +21,10 @@ afterEach(() => {
 });
 
 describe('shop design gallery', () => {
-  it('shows all twelve designs with a Try it link in demo mode', () => {
+  it('shows all eleven designs with a Try it link in demo mode', () => {
     render(<ThemesPage />);
     for (const id of THEME_IDS) expect(screen.getByTestId(`theme-card-${id}`)).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: 'Try it' })).toHaveLength(12);
+    expect(screen.getAllByRole('link', { name: 'Try it' })).toHaveLength(11);
   });
 
   it('hides Try it in live mode', () => {

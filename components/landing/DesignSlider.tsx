@@ -20,7 +20,7 @@ const arrow =
   'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-[2.5px] border-bk-ink bg-white text-bk-ink shadow-[0_4px_0_var(--color-bk-ink)]';
 
 /**
- * All twelve shop designs in a row people can swipe or drag through, one centred at a time, looping
+ * All eleven shop designs in a row people can swipe or drag through, one centred at a time, looping
  * round at the end. Smooothy (MIT) moves it and is only downloaded once the page is open; until then,
  * and without JavaScript, the row is an ordinary sideways-scrolling strip. The macaron tray above and
  * the arrow buttons below move it too, so it works by keyboard and screen reader as well as by touch.
@@ -127,7 +127,7 @@ export function DesignSlider({ ids, picked, onPick, fonts, canTry }: DesignSlide
   const design = THEME_DESIGNS[picked];
 
   return (
-    <div className="flex flex-col gap-5" role="region" aria-roledescription="carousel" aria-label="The twelve shop designs">
+    <div className="flex flex-col gap-5" role="region" aria-roledescription="carousel" aria-label="The eleven shop designs">
       <div className="-my-6 overflow-hidden py-6">
         <div
           ref={trackRef}
@@ -171,7 +171,7 @@ export function DesignSlider({ ids, picked, onPick, fonts, canTry }: DesignSlide
           </button>
         </div>
         <Link href={canTry ? `/themes/try/${design.id}` : '/themes'} prefetch={false} className="btn-quiet shrink-0">
-          {canTry ? `Try ${design.name} on a sample shop` : 'See all twelve designs'}
+          {canTry ? `Try ${design.name} on a sample shop` : 'See all eleven designs'}
         </Link>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { firstParam, getCachedProducts, getCachedShop } from '@/lib/repo/request
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { isLightPlan } from '@/lib/shop-plan';
 import { MenuClient } from '@/components/menu/MenuClient';
+import { withDrawings } from '@/lib/storefront-look';
 
 interface MenuPageProps {
   params: Promise<{ slug: string }>;
@@ -50,7 +51,7 @@ export default async function MenuPage({ params, searchParams }: MenuPageProps) 
   return (
     <MenuClient
       shop={shop}
-      products={products.filter((p) => p.active)}
+      products={withDrawings(products.filter((p) => p.active))}
       initialOccasion={firstParam(query.occasion)}
       initialCategory={firstParam(query.category)}
       initialBox={firstParam(query.box)}

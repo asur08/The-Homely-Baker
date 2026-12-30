@@ -2,6 +2,7 @@ import { formatOperatingHours, operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
 import { parseDeliveryZones, resolveCancellationPolicy } from '@/lib/shop-builder';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
+import { liveThemeId } from '@/lib/themes';
 import type { BoxDefinition, ShopConfig, ThemePresetName } from '@/lib/types';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
 import type { SlotRow, ZoneRow } from '@/components/kitchen/SettingsLists';
@@ -54,7 +55,8 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
     chime,
     offerBox: shop.boxes.length > 0,
     listedInDirectory: shop.listedInDirectory !== false,
-    themePreset: shop.themePreset,
+    // A retired design (Noir Velvet) shows as its light replacement, so saving keeps what the shop shows.
+    themePreset: liveThemeId(shop.themePreset),
   };
 }
 

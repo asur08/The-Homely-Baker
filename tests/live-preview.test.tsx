@@ -49,8 +49,8 @@ describe('live shop preview in sign-up', () => {
     expect(previews()[0].getAttribute('data-theme')).toBe('verbena');
     // The sample shop's details are filled in, so step to the look screen.
     for (let i = 0; i < 5; i += 1) next();
-    fireEvent.click(screen.getByRole('radio', { name: /Noir Velvet/ }));
-    expect(previews()[0].getAttribute('data-theme')).toBe('velvet');
+    fireEvent.click(screen.getByRole('radio', { name: /Porcelain Bleu/ }));
+    expect(previews()[0].getAttribute('data-theme')).toBe('porcelain');
     expect(within(previews()[0]).getByText('Sample plum cake')).toBeTruthy();
   });
 

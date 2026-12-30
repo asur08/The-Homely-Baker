@@ -28,9 +28,9 @@ describe('each shop design has its own drawings', () => {
   });
 
   it('no two designs share an ornament or what drifts through the hero', () => {
-    expect(new Set(THEME_IDS.map((id) => THEME_ART[id].divider)).size).toBe(12);
-    expect(new Set(THEME_IDS.map((id) => THEME_ART[id].particles)).size).toBe(12);
-    expect(new Set(THEME_IDS.map((id) => THEME_ART[id].motifs[0])).size).toBeGreaterThanOrEqual(11);
+    expect(new Set(THEME_IDS.map((id) => THEME_ART[id].divider)).size).toBe(11);
+    expect(new Set(THEME_IDS.map((id) => THEME_ART[id].particles)).size).toBe(11);
+    expect(new Set(THEME_IDS.map((id) => THEME_ART[id].motifs[0])).size).toBeGreaterThanOrEqual(10);
   });
 
   it('formal designs are finely inked and calm, warm-craft ones bold and bouncy', () => {
@@ -130,11 +130,11 @@ describe('drawings on the shop pages', () => {
     expect(container.querySelector('[data-motif="matchaBowl"]')).toBeTruthy();
   });
 
-  it('the sign-up and Settings picker still offers all twelve, each with its own drawings', () => {
+  it('the sign-up and Settings picker still offers all eleven, each with its own drawings', () => {
     const picked: string[] = [];
     const { container } = render(<ThemePicker value="maison" onChange={(id) => picked.push(id)} />);
-    expect(screen.getAllByRole('radio')).toHaveLength(12);
-    expect(container.querySelectorAll('[data-motif]').length).toBeGreaterThanOrEqual(12 * 2);
+    expect(screen.getAllByRole('radio')).toHaveLength(11);
+    expect(container.querySelectorAll('[data-motif]').length).toBeGreaterThanOrEqual(11 * 2);
     fireEvent.click(screen.getByRole('radio', { name: /Kyoto Matcha/ }));
     expect(picked).toEqual(['matcha']);
   });

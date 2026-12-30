@@ -125,7 +125,7 @@ describe('Speed: theme fonts only when the jars are near', () => {
     const { DesignShelf } = await import('@/components/landing/DesignShelf');
     render(<DesignShelf canTry />);
     const faces = [...document.querySelectorAll<HTMLElement>('[data-jar-face]')].map((el) => el.style.fontFamily);
-    expect(faces.length).toBe(12);
+    expect(faces.length).toBe(11);
     for (const face of faces) expect(face).not.toMatch(/--font-/);
   });
 });

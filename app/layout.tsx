@@ -5,7 +5,7 @@ import { PHOTO_FADE_SCRIPT } from '@/lib/anim/photo-fade';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { BRAND_NAME, siteUrl } from '@/lib/brand';
 
-// Every typeface (the 12 shop designs, the kitchen and the warm landing faces) is served from
+// Every typeface (the 11 shop designs, the kitchen and the warm landing faces) is served from
 // the site itself: app/fonts/fonts.css sets the --font-* variables and points at the files in
 // app/fonts/files. Nothing is downloaded from Google, at build time or in the visitor's browser.
 

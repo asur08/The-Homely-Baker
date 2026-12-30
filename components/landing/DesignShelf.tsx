@@ -12,11 +12,11 @@ const MOODS: { mood: ThemeMood; label: string; title: string }[] = [
   { mood: 'playful', label: 'Playful', title: 'Fun and playful' },
 ];
 
-/** The twelve designs in tray order (formal, then semi-formal, then playful), which is also the slider's order. */
+/** The eleven designs in tray order (formal, then semi-formal, then playful), which is also the slider's order. */
 const ORDER = MOODS.flatMap(({ mood }) => THEME_IDS.filter((id) => THEME_DESIGNS[id].mood === mood));
 
 /**
- * The 12 shop designs as a tray of macarons above a row of drawn shop fronts people can swipe through.
+ * The 11 shop designs as a tray of macarons above a row of drawn shop fronts people can swipe through.
  * Tapping a macaron glides the row to that design, and swiping the row lights up its macaron.
  * Each design's own font only loads once the tray is close to the screen.
  */
@@ -49,7 +49,7 @@ export function DesignShelf({ canTry }: { canTry: boolean }) {
       <section ref={shelfRef} className="relative z-[1] bg-bk-butter px-5 pt-20 pb-24 sm:px-6 lg:pt-24 lg:pb-28">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
           <div className="bk-rise flex max-w-[680px] flex-col gap-2.5">
-            <h2 className={sectionTitle}>Twelve shop designs, like a tray of macarons</h2>
+            <h2 className={sectionTitle}>Eleven shop designs, like a tray of macarons</h2>
             <p className="text-lg leading-[1.7] text-bk-cocoa">
               From smart patisserie to cosy and playful. Tap one or swipe through them, and switch any time in Settings.
             </p>

@@ -9,7 +9,7 @@ import { ThemeSample } from '@/components/themes/ThemeSample';
 const MOOD_LABEL = { formal: 'Formal', 'semi-formal': 'Semi-formal', playful: 'Warm craft' } as const;
 
 /**
- * Twelve designs as radio cards, each with a live miniature storefront preview.
+ * Eleven designs as radio cards, each with a live miniature storefront preview.
  * Used in sign-up and Settings.
  */
 export function ThemePicker({

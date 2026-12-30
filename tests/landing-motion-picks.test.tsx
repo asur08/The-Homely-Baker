@@ -56,29 +56,29 @@ describe('FAQ answers', () => {
 });
 
 describe('design row', () => {
-  it('shows all twelve designs as slides and follows the macaron tray', async () => {
+  it('shows all eleven designs as slides and follows the macaron tray', async () => {
     await renderPage();
-    const row = screen.getByRole('region', { name: 'The twelve shop designs' });
+    const row = screen.getByRole('region', { name: 'The eleven shop designs' });
     const slides = within(row).getAllByRole('group');
-    expect(slides).toHaveLength(12);
-    expect(slides[0].getAttribute('aria-label')).toMatch(/, 1 of 12$/);
+    expect(slides).toHaveLength(11);
+    expect(slides[0].getAttribute('aria-label')).toMatch(/, 1 of 11$/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Damask Rose, Playful' }));
-    expect(within(row).getByText(/^Damask Rose · \d+ of 12$/)).toBeTruthy();
+    expect(within(row).getByText(/^Damask Rose · \d+ of 11$/)).toBeTruthy();
     const active = slides.find((s) => s.hasAttribute('data-active'))!;
     expect(active.getAttribute('aria-label')).toMatch(/^Damask Rose,/);
   });
 
   it('steps through the designs with the arrow buttons and loops round', async () => {
     await renderPage();
-    const row = screen.getByRole('region', { name: 'The twelve shop designs' });
-    const count = () => within(row).getByText(/ of 12$/).textContent!;
-    const start = Number(count().match(/(\d+) of 12/)![1]);
+    const row = screen.getByRole('region', { name: 'The eleven shop designs' });
+    const count = () => within(row).getByText(/ of 11$/).textContent!;
+    const start = Number(count().match(/(\d+) of 11/)![1]);
     fireEvent.click(within(row).getByRole('button', { name: 'Next design' }));
-    expect(count()).toMatch(new RegExp(`${(start % 12) + 1} of 12$`));
+    expect(count()).toMatch(new RegExp(`${(start % 11) + 1} of 11$`));
     fireEvent.click(within(row).getByRole('button', { name: 'Previous design' }));
     fireEvent.click(within(row).getByRole('button', { name: 'Previous design' }));
-    expect(count()).toMatch(new RegExp(`${((start - 2 + 12) % 12) + 1} of 12$`));
+    expect(count()).toMatch(new RegExp(`${((start - 2 + 11) % 11) + 1} of 11$`));
   });
 });
 

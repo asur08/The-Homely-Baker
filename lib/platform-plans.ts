@@ -64,7 +64,7 @@ export const PLATFORM_PLANS: PlatformPlan[] = [
     yearlyPaise: 999900,
     features: [
       'Everything in Home Baker',
-      'All 12 shop designs',
+      'All 11 shop designs',
       'Your own web address',
       'Your own badge',
       'Monthly menu ideas',

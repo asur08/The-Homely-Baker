@@ -296,20 +296,35 @@ export const THEME_DESIGNS: Record<ThemePresetName, ThemeDesign> = {
 };
 
 /** Gallery order: formal first, then semi-formal, then warm modern craft. */
-export const THEME_IDS = Object.keys(THEME_DESIGNS) as ThemePresetName[];
+/**
+ * Designs no longer offered (30 Dec 2026: the dark Noir Velvet). A shop that still has one saved
+ * shows the light design named here, and every picker, preview and showcase leaves it out.
+ */
+export const RETIRED_THEMES: Partial<Record<ThemePresetName, ThemePresetName>> = { velvet: 'maison' };
+
+/** A design bakers can still pick. */
+export type PickableThemeName = Exclude<ThemePresetName, 'velvet'>;
+
+/** The design a shop shows: its own, or the replacement for a retired one. */
+export function liveThemeId(id: ThemePresetName): PickableThemeName {
+  return (RETIRED_THEMES[id] ?? id) as PickableThemeName;
+}
+
+/** The designs bakers can pick (retired ones left out). */
+export const THEME_IDS = (Object.keys(THEME_DESIGNS) as ThemePresetName[]).filter((id) => !(id in RETIRED_THEMES));
 
 /** Colour tokens per design (kept for older callers). */
 export const THEME_PRESETS = Object.fromEntries(
-  THEME_IDS.map((id) => [id, THEME_DESIGNS[id].tokens]),
+  (Object.keys(THEME_DESIGNS) as ThemePresetName[]).map((id) => [id, THEME_DESIGNS[id].tokens]),
 ) as Record<ThemePresetName, ThemeTokens>;
 
 export function resolveThemeTokens(config: Pick<ShopConfig, 'themePreset' | 'themeOverrides'>): ThemeTokens {
   return designFor(config).tokens;
 }
 
-/** The shop's design, with its own colour overrides applied. Unknown ids fall back to Verbena Linen. */
+/** The shop's design, with its own colour overrides applied. Retired ids show their replacement; unknown ids Verbena Linen. */
 export function designFor(config: Pick<ShopConfig, 'themePreset' | 'themeOverrides'>): ThemeDesign {
-  const base = THEME_DESIGNS[config.themePreset] ?? THEME_DESIGNS.verbena;
+  const base = THEME_DESIGNS[liveThemeId(config.themePreset)] ?? THEME_DESIGNS.verbena;
   return { ...base, tokens: { ...base.tokens, ...(config.themeOverrides ?? {}) } };
 }
 

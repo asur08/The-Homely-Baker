@@ -136,7 +136,7 @@ describe('landing page', () => {
     await renderPage();
     expect(screen.queryByRole('link', { name: 'See a sample order page' })).toBeNull();
     expect(screen.getByRole('link', { name: 'See the shop designs' }).getAttribute('href')).toBe('/themes');
-    expect(screen.getByRole('link', { name: 'See all twelve designs' }).getAttribute('href')).toBe('/themes');
+    expect(screen.getByRole('link', { name: 'See all eleven designs' }).getAttribute('href')).toBe('/themes');
   });
 
   it('lets a baker pick a design from the tray of macarons', async () => {
