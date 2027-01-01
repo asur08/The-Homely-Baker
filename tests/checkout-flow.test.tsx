@@ -15,6 +15,16 @@ const mockNotFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND');
 });
 
+// The real map (Leaflet) needs a browser layout; a button that drops a pin near the demo shop stands in.
+vi.mock('@/components/map/SpotPicker', () => ({
+  KOCHI_CENTRE: { lat: 9.9816, lng: 76.2999 },
+  SpotPicker: ({ onChange }: { onChange: (spot: { lat: number; lng: number }) => void }) => (
+    <button type="button" onClick={() => onChange({ lat: 9.965, lng: 76.3305 })}>
+      Drop test pin
+    </button>
+  ),
+}));
+
 vi.mock('next/navigation', () => ({
   notFound: () => mockNotFound(),
   usePathname: () => '/s/eroor-demo/menu',
@@ -111,6 +121,13 @@ describe('3-step no-account checkout flow', () => {
         target: { value: '14 Palm Grove Lane, Eroor South' },
       });
 
+      // No pin yet: the fee waits for one, and Continue says so.
+      fireEvent.click(within(dialog).getByRole('button', { name: /Continue/i }));
+      expect(dialog.textContent).toContain('mark your delivery address on the map');
+      fireEvent.click(await within(dialog).findByRole('button', { name: 'Drop test pin' }));
+      expect(within(dialog).getByTestId('delivery-quote').textContent).toContain('0.7 km');
+      fireEvent.change(within(dialog).getByLabelText(/Pincode/i), { target: { value: '682306' } });
+
       fireEvent.click(within(dialog).getByRole('button', { name: /Continue/i }));
 
       await waitFor(() => {
@@ -141,7 +158,7 @@ describe('3-step no-account checkout flow', () => {
         expect(dialog.textContent).toContain('Step 3 of 3');
       });
 
-      // Step 3 shows canonical subtotal (₹760), delivery fee (₹40 for first zone), and total (₹800)
+      // Step 3 shows canonical subtotal (₹760), delivery fee (₹40 for the first band), and total (₹800)
       expect(dialog.textContent).toContain(formatInr(76000));
       expect(dialog.textContent).toContain(formatInr(4000));
       expect(dialog.textContent).toContain(formatInr(80000));
@@ -303,8 +320,8 @@ describe('3-step no-account checkout flow', () => {
     }
   });
 
-  it('shows Pickup only and disables Delivery cleanly when shop.deliveryZones is empty', async () => {
-    const pickupOnlyShop = { ...config, deliveryZones: [] };
+  it('shows Pickup only and disables Delivery cleanly when the shop has no delivery', async () => {
+    const pickupOnlyShop = { ...config, deliveryZones: [], deliveryBands: [] };
     getTrayApi('eroor-demo').setSimpleQty(simpleProduct.id, 2, simpleProduct.pricePaise);
 
     render(<MenuClient shop={pickupOnlyShop} products={products.filter((p) => p.active)} />);

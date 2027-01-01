@@ -1,11 +1,12 @@
 import { formatOperatingHours, operatingHoursError } from '@/lib/format';
 import { feeToPaise } from '@/lib/money-input';
-import { parseDeliveryZones, resolveCancellationPolicy } from '@/lib/shop-builder';
+import { resolveCancellationPolicy } from '@/lib/shop-builder';
+import { deliveryAreaFromShop, parseDeliveryArea, type DeliveryAreaDraft } from '@/lib/delivery-area-form';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
 import { liveThemeId } from '@/lib/themes';
 import type { BoxDefinition, ShopConfig, ThemePresetName } from '@/lib/types';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
-import type { SlotRow, ZoneRow } from '@/components/kitchen/SettingsLists';
+import type { SlotRow } from '@/components/kitchen/SettingsLists';
 
 export interface SettingsForm {
   customLeadDays: number;
@@ -14,7 +15,7 @@ export interface SettingsForm {
   closeTime: string;
   sameDayCutoff: string;
   slots: SlotRow[];
-  zones: ZoneRow[];
+  delivery: DeliveryAreaDraft;
   minDeliveryText: string;
   pausedBanner: string;
   policyChoice: PolicyChoice;
@@ -47,7 +48,7 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
     closeTime: shop.closeTime ?? '21:00',
     sameDayCutoff: shop.sameDayCutoff,
     slots: shop.slots.map((s) => ({ id: s.id, label: s.label, capacity: s.capacity ?? 10 })),
-    zones: shop.deliveryZones.map((z) => ({ id: z.id, label: z.label, feeText: String(z.feePaise / 100) })),
+    delivery: deliveryAreaFromShop(shop),
     minDeliveryText: String(shop.minDeliveryOrderPaise / 100),
     pausedBanner,
     policyChoice: preset >= 0 ? preset : policy ? 'custom' : 'none',
@@ -69,13 +70,9 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     return { error: 'Notice must be between 0 and 30 days' };
   const hoursProblem = operatingHoursError(f.openTime, f.closeTime, f.sameDayCutoff);
   if (hoursProblem) return { error: hoursProblem };
-  const zonesResult = parseDeliveryZones(f.zones);
-  if ('error' in zonesResult) return { error: zonesResult.error };
-  const zones: ShopConfig['deliveryZones'] = zonesResult.zones.map((z) => ({
-    id: z.id ?? '',
-    label: z.label,
-    feePaise: z.feePaise,
-  }));
+  const areaResult = parseDeliveryArea(f.delivery, shop.deliveryZones);
+  if ('error' in areaResult) return { error: areaResult.error };
+  const { area } = areaResult;
   const min = feeToPaise(f.minDeliveryText);
   if ('error' in min) return { error: `Minimum delivery order: ${min.error}` };
   if (!f.pausedBanner.trim()) return { error: 'Write a pause message' };
@@ -93,7 +90,11 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     hours: formatOperatingHours(f.openTime, f.closeTime, sortedClosedDays),
     sameDayCutoff: f.sameDayCutoff,
     slots: f.slots.map((s) => ({ id: s.id, label: s.label.trim(), capacity: s.capacity })),
-    deliveryZones: zones,
+    deliveryZones: area.deliveryZones,
+    deliveryBands: area.deliveryBands,
+    deliveryFeeByBaker: area.deliveryFeeByBaker,
+    location: area.location,
+    freeDeliveryAbovePaise: area.freeDeliveryAbovePaise,
     minDeliveryOrderPaise: min.paise,
     boxes: f.offerBox ? (shop.boxes.length > 0 ? shop.boxes : [DEFAULT_CUSTOM_BOX]) : [],
     listedInDirectory: f.listedInDirectory,

@@ -23,7 +23,11 @@ export function ReviewStep({ input }: { input: SignupInput }) {
     ['Times', input.slots.map((s) => `${s.label} (${s.capacity})`).join(', ')],
     [
       'Delivery',
-      input.deliveryZones.length ? input.deliveryZones.map((z) => `${z.label} ${formatInr(z.feePaise)}`).join(', ') : 'Pickup only',
+      input.deliveryBands.length === 0
+        ? 'Pickup only'
+        : input.deliveryFeeByBaker
+          ? `Up to ${input.deliveryBands[input.deliveryBands.length - 1].upToKm} km, you confirm each fee`
+          : input.deliveryBands.map((b) => `Up to ${b.upToKm} km ${formatInr(b.feePaise)}`).join(', '),
     ],
     ['Cancellation', input.policy ?? 'No policy'],
     ['Design', THEME_DESIGNS[input.themePreset].name],

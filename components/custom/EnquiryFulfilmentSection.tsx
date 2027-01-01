@@ -1,12 +1,14 @@
 'use client';
 
 import { Store, Truck } from 'lucide-react';
-import { formatInr } from '@/lib/format';
-import type { FulfilmentMethod, ShopConfig } from '@/lib/types';
+import { offersDelivery } from '@/lib/delivery';
+import type { FulfilmentMethod, LatLng, ShopConfig } from '@/lib/types';
+import { DeliveryFields } from '@/components/checkout/DeliveryFields';
 
 export interface EnquiryContactValues {
   method: FulfilmentMethod;
-  zone: string;
+  pin?: LatLng;
+  pincode: string;
   address: string;
   landmark: string;
   customerName: string;
@@ -48,7 +50,7 @@ export function EnquiryFulfilmentSection({
           </button>
           <button
             type="button"
-            disabled={shop.deliveryZones.length === 0}
+            disabled={!offersDelivery(shop)}
             aria-pressed={values.method === 'delivery'}
             onClick={() => onChange({ method: 'delivery' })}
             className={`flex items-center gap-2 rounded-[var(--radius-tile)] border px-3.5 py-2.5 text-xs font-semibold disabled:opacity-50 ${
@@ -61,42 +63,8 @@ export function EnquiryFulfilmentSection({
           </button>
         </div>
 
-        {values.method === 'delivery' && shop.deliveryZones.length > 0 && (
-          <div className="grid gap-3 rounded-[var(--radius-tile)] border border-ink/10 bg-butter/35 p-3.5 sm:grid-cols-2">
-            <div className="space-y-1 sm:col-span-2">
-              <label htmlFor="enquiry-zone" className="block text-xs font-semibold text-ink">
-                Delivery zone
-              </label>
-              <select
-                id="enquiry-zone"
-                value={values.zone}
-                onChange={(e) => onChange({ zone: e.target.value })}
-                className={inputClass}
-              >
-                {shop.deliveryZones.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label} ({formatInr(item.feePaise)})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <input
-              type="text"
-              aria-label="Delivery address (optional)"
-              value={values.address}
-              onChange={(e) => onChange({ address: e.target.value })}
-              placeholder="Address (optional for quote)"
-              className={inputClass}
-            />
-            <input
-              type="text"
-              aria-label="Landmark (optional)"
-              value={values.landmark}
-              onChange={(e) => onChange({ landmark: e.target.value })}
-              placeholder="Landmark (optional)"
-              className={inputClass}
-            />
-          </div>
+        {values.method === 'delivery' && offersDelivery(shop) && (
+          <DeliveryFields shop={shop} subtotalPaise={0} values={values} onChange={onChange} />
         )}
       </div>
 

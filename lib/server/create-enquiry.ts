@@ -1,8 +1,10 @@
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
+import { formatKm, quoteDelivery } from '@/lib/delivery';
 import { OrderRejection } from '@/lib/order-validation';
 import { EnquiryInputSchema } from '@/lib/schemas';
 import { blockedNumber, notLive, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
 import { badPhoto, enquiryPhotosOk } from '@/lib/server/photo-check';
+import { pincodeOffKm } from '@/lib/server/pincodes';
 import type { Enquiry, ShopSettings } from '@/lib/types';
 
 export interface EnquiryDeps {
@@ -51,8 +53,35 @@ export async function handleCreateEnquiry(deps: EnquiryDeps, slug: string, body:
     );
   }
 
+  const { pin, pincode, ...rest } = input;
+  let distanceKm: number | undefined;
+  if (input.method === 'delivery') {
+    const quote = quoteDelivery(shop.config, { pin, subtotalPaise: 0 });
+    if (quote.kind === 'unavailable') {
+      return rejected(new OrderRejection('delivery_unavailable', 'Sorry, this shop offers pickup only.'));
+    }
+    if (quote.kind === 'needs_pin') {
+      return rejected(new OrderRejection('delivery_pin_needed', 'Please mark your delivery address on the map.'));
+    }
+    if (quote.kind === 'outside') {
+      return rejected(
+        new OrderRejection(
+          'outside_delivery_area',
+          `Sorry, ${shop.config.name} delivers within ${formatKm(quote.maxKm)} of ${shop.config.area}, and this address is about ${formatKm(quote.distanceKm)} away. You can pick up instead, or message the baker.`,
+        ),
+      );
+    }
+    distanceKm = quote.distanceKm;
+  }
+  const delivery = input.method === 'delivery';
+  const offKm = delivery ? pincodeOffKm(pincode, pin) : undefined;
+
   const enquiry: Enquiry = {
-    ...input,
+    ...rest,
+    ...(delivery && pin ? { deliveryPin: pin } : {}),
+    ...(delivery && pincode ? { pincode } : {}),
+    ...(distanceKm !== undefined ? { distanceKm } : {}),
+    ...(offKm !== undefined ? { pincodeOffKm: offKm } : {}),
     id: globalThis.crypto.randomUUID(),
     shopSlug: slug,
     status: 'new',

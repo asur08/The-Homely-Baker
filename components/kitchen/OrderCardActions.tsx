@@ -48,6 +48,8 @@ export function OrderCardActions({
   const [busy, setBusy] = useState(false);
 
   const nextStep = nextStepFor(order);
+  // The customer sees the full price before any payment, so confirming waits for the fee.
+  const feeWaiting = order.deliveryFeePending === true && order.status === 'new';
   const canCancel = order.status !== 'cancelled' && order.status !== 'handed';
   const open = order.status !== 'cancelled';
   const canMarkDeposit = open && order.paymentStatus === 'unpaid' && order.depositPaise > 0;
@@ -79,7 +81,7 @@ export function OrderCardActions({
           {(nextStep || paidIsMain) && (
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || feeWaiting}
               data-main-action
               onClick={
                 nextStep
@@ -102,7 +104,7 @@ export function OrderCardActions({
               }
               className="k-btn min-h-12 flex-1 text-base"
             >
-              {nextStep ? nextStep.label : 'Mark Paid'}
+              {feeWaiting ? 'Set the delivery fee first' : nextStep ? nextStep.label : 'Mark Paid'}
             </button>
           )}
           <a

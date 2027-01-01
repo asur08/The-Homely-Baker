@@ -5,6 +5,7 @@ import type { CreateOrderInput } from "@/lib/repo/types";
 import type { Order, OrderStatus, TrayLine } from "@/lib/types";
 import { config } from "@/tenants/eroor-demo/config";
 import { products } from "@/tenants/eroor-demo/products";
+import { MID_PIN, NEAR_PIN, NEAR_PINCODE } from './fixtures/delivery-pins';
 
 const NOW = new Date("2026-12-15T04:30:00Z"); // Tuesday 10:00 IST
 const ROLLS = "wheat-cinnamon-rolls-4";
@@ -106,7 +107,8 @@ describe("validateOrderRequest", () => {
     const i = input({
       lines: [rolls(1)],
       method: "delivery",
-      zone: "eroor-tripunithura",
+      pin: NEAR_PIN,
+      pincode: NEAR_PINCODE,
     });
     expect(codeOf(() => validateOrderRequest(ctx(), i))).toBe(
       "below_delivery_minimum",

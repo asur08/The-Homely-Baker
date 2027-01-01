@@ -89,6 +89,28 @@
       "feePaise": 18000
     }
   ],
+  "location": {
+    "lat": 9.958,
+    "lng": 76.296
+  },
+  "deliveryBands": [
+    {
+      "upToKm": 3,
+      "feePaise": 6000
+    },
+    {
+      "upToKm": 6,
+      "feePaise": 10000
+    },
+    {
+      "upToKm": 10,
+      "feePaise": 15000
+    },
+    {
+      "upToKm": 15,
+      "feePaise": 18000
+    }
+  ],
   "categories": [
     {
       "id": "engagement",

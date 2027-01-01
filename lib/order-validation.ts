@@ -1,8 +1,10 @@
 import { calculateEarliestDates } from "@/lib/lead-time";
 import {
   calculateEnquiryTotalPaise,
+  DeliveryPriceError,
   recalculateOrderTotals,
 } from "@/lib/pricing";
+import { formatKm } from "@/lib/delivery";
 import { buildEnquiryOrder } from "@/lib/build-order";
 import type {
   ConvertEnquiryOverrides,
@@ -30,7 +32,10 @@ export type OrderRejectionCode =
   | "date_unavailable"
   | "slot_unavailable"
   | "daily_limit"
-  | "policy_not_accepted";
+  | "policy_not_accepted"
+  | "delivery_unavailable"
+  | "delivery_pin_needed"
+  | "outside_delivery_area";
 
 export class OrderRejection extends Error {
   constructor(
@@ -58,6 +63,10 @@ export interface ValidatedOrder {
   subtotalPaise: number;
   deliveryPaise: number;
   totalPaise: number;
+  /** The baker still has to set the delivery fee. */
+  deliveryFeePending: boolean;
+  /** Road distance estimate from the shop (km), when known. */
+  distanceKm?: number;
 }
 
 /** Units of each product in the given lines, including items inside box lines. */
@@ -190,7 +199,7 @@ export function prepareConvertedEnquiryOrder(params: {
     config,
     enquiry.quotePaise,
     overrides?.method ?? enquiry.method,
-    overrides?.zone ?? enquiry.zone,
+    { pin: enquiry.deliveryPin },
   );
   return buildEnquiryOrder({
     id: orderId,
@@ -206,6 +215,26 @@ export function prepareConvertedEnquiryOrder(params: {
 export interface OrderValidationOptions {
   enforceDateWindow?: boolean;
   requireSlot?: boolean;
+}
+
+/** The customer message for a delivery that can't be priced. */
+function deliveryRejection(config: ShopConfig, e: DeliveryPriceError): OrderRejection {
+  if (e.reason === "outside") {
+    return new OrderRejection(
+      "outside_delivery_area",
+      `Sorry, ${config.name} delivers within ${formatKm(e.maxKm ?? 0)} of ${config.area}, and this address is about ${formatKm(e.distanceKm ?? 0)} away. You can pick up instead, or message the baker.`,
+    );
+  }
+  if (e.reason === "needs_pin") {
+    return new OrderRejection(
+      "delivery_pin_needed",
+      "Please mark your delivery address on the map.",
+    );
+  }
+  return new OrderRejection(
+    "delivery_unavailable",
+    "Sorry, this shop offers pickup only.",
+  );
 }
 
 /** Pure server-side order checks; throws `OrderRejection` on the first failure. */
@@ -243,9 +272,10 @@ export function validateOrderRequest(
       products,
       input.lines,
       input.method,
-      input.zone,
+      { pin: input.pin, pincode: input.pincode },
     );
-  } catch {
+  } catch (e) {
+    if (e instanceof DeliveryPriceError) throw deliveryRejection(config, e);
     throw new OrderRejection(
       "invalid_items",
       "Some items in your basket are no longer available. Please check your basket.",

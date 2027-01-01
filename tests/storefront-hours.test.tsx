@@ -78,7 +78,7 @@ describe('Storefront operating hours & cut-off display', () => {
     const slots = getSlotAvailability(eveningShop, [], leadTime.earliestDate ?? '2026-12-04');
     const values: StepHowValues = {
       method: 'pickup',
-      zone: '',
+      pincode: '',
       address: '',
       landmark: '',
       fulfilDate: leadTime.earliestDate ?? '',

@@ -17,10 +17,17 @@ const filled = (): WizardState => ({
   upiId: 'amma@okbank',
   fssai: '1234 5678 9012 34',
   area: 'Kakkanad',
-  zones: [
-    { label: 'Kakkanad', feeText: '40' },
-    { label: ' ', feeText: '' },
-  ],
+  delivery: {
+    offersDelivery: true,
+    location: { lat: 10.0159, lng: 76.3419 },
+    bands: [
+      { kmText: '3', feeText: '40' },
+      { kmText: ' ', feeText: '' },
+    ],
+    feeByBaker: false,
+    maxKmText: '10',
+    freeAboveText: '',
+  },
   products: [
     { ...emptyProductDraft(), name: 'Plum cake', priceText: '650', eggless: true },
     { ...emptyProductDraft(), name: '', priceText: '100' },
@@ -59,7 +66,7 @@ describe('previewFromWizard', () => {
     expect(p.fssai).toBe(true);
     expect(p.cutoff).toBe('Order by 6:00 PM for same-day');
     expect(p.hours).toMatch(/10:00 AM/);
-    expect(p.zones).toEqual(['Kakkanad']);
+    expect(p.zones).toEqual(['Up to 3 km ₹40']);
     expect(p.themePreset).toBe('porcelain');
     expect(p.items).toEqual([
       expect.objectContaining({ name: 'Plum cake', pricePaise: 65000, eggless: true, enquiry: false }),

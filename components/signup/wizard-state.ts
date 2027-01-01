@@ -1,7 +1,7 @@
 import { normalizeSlug } from '@/lib/slug';
 import { operatingHoursError } from '@/lib/format';
-import { feeToPaise } from '@/lib/money-input';
-import { parseDeliveryZones, resolveCancellationPolicy } from '@/lib/shop-builder';
+import { resolveCancellationPolicy } from '@/lib/shop-builder';
+import { emptyDeliveryArea, parseDeliveryArea, type DeliveryAreaDraft } from '@/lib/delivery-area-form';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
 import { SignupInputSchema, type SignupInput } from '@/lib/schemas';
 import { draftToInput, emptyProductDraft, type ProductDraft } from '@/components/signup/SimpleProductFields';
@@ -29,7 +29,8 @@ export interface WizardState {
   closeTime: string;
   sameDayCutoff: string;
   slots: { label: string; capacity: number }[];
-  zones: { label: string; feeText: string }[];
+  /** Delivery on or off, the kitchen's spot and the distance bands. */
+  delivery: DeliveryAreaDraft;
   policyChoice: PolicyChoice;
   customPolicy: string;
   products: ProductDraft[];
@@ -56,7 +57,7 @@ export const initialWizardState = (): WizardState => ({
     { label: 'Morning (10am–1pm)', capacity: 5 },
     { label: 'Evening (4pm–7pm)', capacity: 5 },
   ],
-  zones: [],
+  delivery: emptyDeliveryArea(),
   policyChoice: 0,
   customPolicy: '',
   products: [emptyProductDraft()],
@@ -106,12 +107,9 @@ export function toSignupInput(s: WizardState): { input: SignupInput } | { error:
     if ('error' in r) return { error: draft.name ? `${draft.name}: ${r.error}` : r.error };
     products.push(r.input);
   }
-  const zonesResult = parseDeliveryZones(s.zones);
-  if ('error' in zonesResult) return { error: zonesResult.error };
-  const deliveryZones: SignupInput['deliveryZones'] = zonesResult.zones.map(({ label, feePaise }) => ({
-    label,
-    feePaise,
-  }));
+  const areaResult = parseDeliveryArea(s.delivery);
+  if ('error' in areaResult) return { error: areaResult.error };
+  const { area: deliveryArea } = areaResult;
   const policy = resolveCancellationPolicy(s.policyChoice, s.customPolicy);
   const hoursProblem = operatingHoursError(s.openTime, s.closeTime, s.sameDayCutoff);
   if (hoursProblem) return { error: hoursProblem };
@@ -130,7 +128,10 @@ export function toSignupInput(s: WizardState): { input: SignupInput } | { error:
     closeTime: s.closeTime,
     sameDayCutoff: s.sameDayCutoff,
     slots: s.slots,
-    deliveryZones,
+    location: deliveryArea.location,
+    deliveryBands: (deliveryArea.deliveryBands ?? []).map(({ upToKm, feePaise }) => ({ upToKm, feePaise })),
+    freeDeliveryAbovePaise: deliveryArea.freeDeliveryAbovePaise,
+    deliveryFeeByBaker: deliveryArea.deliveryFeeByBaker || undefined,
     products,
     policy,
   });
@@ -172,11 +173,8 @@ export function stepProblem(step: number, s: WizardState): string | null {
       if (area) return area;
       const hoursProblem = operatingHoursError(s.openTime, s.closeTime, s.sameDayCutoff);
       if (hoursProblem) return hoursProblem;
-      for (const z of s.zones) {
-        if (!z.label.trim()) return 'Name each delivery area';
-        const fee = feeToPaise(z.feeText);
-        if ('error' in fee) return fee.error;
-      }
+      const delivery = parseDeliveryArea(s.delivery);
+      if ('error' in delivery) return delivery.error;
       if (s.policyChoice === 'custom' && !s.customPolicy.trim()) return 'Write your cancellation policy';
       return null;
     }

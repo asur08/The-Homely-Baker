@@ -47,7 +47,7 @@ describe('F3 tap targets', () => {
     );
     expect(toggles.length).toBeGreaterThan(8);
     for (const el of toggles) expect(bigEnough(el), el.outerHTML.slice(0, 80)).toBe(true);
-    for (const name of [/add a time slot/i, /add a delivery area/i]) {
+    for (const name of [/add a time slot/i, /add a band/i]) {
       expect(bigEnough(screen.getByRole('button', { name }))).toBe(true);
     }
   });

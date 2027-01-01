@@ -2,6 +2,15 @@
 
 All notable milestones for The Homely Baker are documented here.
 
+## [Delivery by distance] — 2027-01-01
+
+- Bakers mark their kitchen on a map and set distance bands ("up to 3 km ₹40", up to 4 bands; the last one is the furthest they deliver), with optional free delivery above an amount (`lib/delivery.ts`, `components/delivery/DeliveryAreaEditor.tsx`, sign-up and Settings).
+- Checkout asks for a map pin (Leaflet, `components/map/SpotPicker.tsx`; "Use my location" or drag) and a pincode. The server works out the fee from the pin (straight line × 1.4 for road bends) and refuses delivery beyond the last band, offering pickup or a message to the baker. Custom cake enquiries use the same check.
+- "I'll confirm the fee" switch: delivery orders wait for the baker to set the fee on the order card. Migration 0024 adds `set_order_delivery_fee` (new or waiting orders, before any payment; total and advance worked out again) and stops `set_order_status` from confirming an order whose fee is waiting.
+- Older shops with named delivery areas and no spot on the map: every delivery fee is confirmed by the baker until they set their spot (Settings shows a nudge).
+- The kitchen card shows the distance, an "Open the customer's pin in Maps" link and a warning when the pin is far from the typed pincode (`lib/server/pincodes.ts`, India Post open data, built by `scripts/pincode-centroids.py`).
+- The browser may now ask for location on our own pages (`Permissions-Policy: geolocation=(self)`).
+
 ## [Name and address: The Homely Baker] — 2026-12-17
 
 - The platform's final name is **The Homely Baker**, at https://www.thehomelybaker.com. Bakers' personal links are `<shop>.thehomelybaker.com`.

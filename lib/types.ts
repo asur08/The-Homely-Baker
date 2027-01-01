@@ -69,6 +69,27 @@ export interface DeliveryZone {
   feePaise: number;
 }
 
+/** A spot on the map. */
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+/** Delivery up to `upToKm` (road distance estimate, see lib/delivery.ts) costs `feePaise`. */
+export interface DeliveryBand {
+  id: string;
+  upToKm: number;
+  feePaise: number;
+}
+
+/** Where a delivery goes, as the customer marked it at checkout. */
+export interface DeliveryPlace {
+  /** The customer's map pin for the delivery address. */
+  pin?: LatLng;
+  /** The 6-digit pincode they typed. */
+  pincode?: string;
+}
+
 export interface FulfilmentSlot {
   id: string;
   label: string;
@@ -146,7 +167,16 @@ export interface ShopConfig {
   bookingWindowDays: number;
   customLeadDays: number;
   minDeliveryOrderPaise: number;
+  /** Older named delivery areas. Shops without a spot and bands: the baker confirms each fee. */
   deliveryZones: DeliveryZone[];
+  /** The shop's spot on the map, measured from for delivery fees. */
+  location?: LatLng;
+  /** Distance bands, nearest first; the last one is the furthest the shop delivers. */
+  deliveryBands?: DeliveryBand[];
+  /** Items total at or above which delivery is free. */
+  freeDeliveryAbovePaise?: number;
+  /** "I'll confirm the fee": every delivery order waits for the baker to set its fee. */
+  deliveryFeeByBaker?: boolean;
   slots: FulfilmentSlot[];
   occasions: OccasionDef[];
   categories: CategoryDef[];
@@ -294,6 +324,15 @@ export interface Order {
   zone?: string;
   address?: string;
   landmark?: string;
+  /** Delivery pin and pincode from checkout. */
+  deliveryPin?: LatLng;
+  pincode?: string;
+  /** Road distance estimate from the shop, in km, when the shop has a spot. */
+  distanceKm?: number;
+  /** True while the baker still has to set the delivery fee. */
+  deliveryFeePending?: boolean;
+  /** Set when the pin is far from the typed pincode (km between them). */
+  pincodeOffKm?: number;
   fulfilDate: string;
   slotId: string | null;
   lines: TrayLine[];
@@ -333,6 +372,15 @@ export interface Enquiry {
   zone?: string;
   address?: string;
   landmark?: string;
+  /** Delivery pin and pincode from checkout. */
+  deliveryPin?: LatLng;
+  pincode?: string;
+  /** Road distance estimate from the shop, in km, when the shop has a spot. */
+  distanceKm?: number;
+  /** True while the baker still has to set the delivery fee. */
+  deliveryFeePending?: boolean;
+  /** Set when the pin is far from the typed pincode (km between them). */
+  pincodeOffKm?: number;
   customerName: string;
   whatsapp: string;
   company?: string;

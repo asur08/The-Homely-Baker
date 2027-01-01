@@ -1074,3 +1074,32 @@ body {
     animation: bk-link-pulse 1.6s ease-in-out infinite;
   }
 }
+
+/* Map pin for components/map/SpotPicker.tsx (a drawn pin, so no marker images are needed). */
+.spot-pin {
+  background: transparent;
+  border: 0;
+}
+.spot-pin__head {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-accent, #c2410c);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.spot-pin__tip {
+  position: absolute;
+  left: 11px;
+  top: 18px;
+  width: 6px;
+  height: 16px;
+  border-radius: 0 0 3px 3px;
+  background: var(--color-accent, #c2410c);
+}
+.spot-picker .leaflet-control-attribution {
+  font-size: 9px;
+}

@@ -85,6 +85,24 @@
       "feePaise": 12000
     }
   ],
+  "location": {
+    "lat": 9.9658,
+    "lng": 76.2421
+  },
+  "deliveryBands": [
+    {
+      "upToKm": 3,
+      "feePaise": 3000
+    },
+    {
+      "upToKm": 6,
+      "feePaise": 6000
+    },
+    {
+      "upToKm": 10,
+      "feePaise": 12000
+    }
+  ],
   "categories": [
     {
       "id": "breads",

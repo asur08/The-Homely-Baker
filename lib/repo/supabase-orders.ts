@@ -14,6 +14,7 @@ type OrderMethods = Pick<
   | 'createOrder'
   | 'updateOrderStatus'
   | 'updateOrderPayment'
+  | 'setOrderDeliveryFee'
   | 'reportPayment'
   | 'confirmPaymentReport'
   | 'dismissPaymentReport'
@@ -53,7 +54,12 @@ export function createOrderMethods({ client, lookup, notify }: LiveContext): Ord
   /** Runs one of the column-safe order functions (migration 0005) and returns the saved order. */
   async function rpcOrder(
     slug: string,
-    fn: 'set_order_status' | 'set_order_payment' | 'confirm_payment_report' | 'dismiss_payment_report',
+    fn:
+      | 'set_order_status'
+      | 'set_order_payment'
+      | 'set_order_delivery_fee'
+      | 'confirm_payment_report'
+      | 'dismiss_payment_report',
     args: Record<string, unknown>,
   ) {
     const saved = unwrap(fn, await client.rpc(fn, args));
@@ -115,6 +121,14 @@ export function createOrderMethods({ client, lookup, notify }: LiveContext): Ord
         p_order_id: orderId,
         p_status: status,
         p_at: new Date().toISOString(),
+      });
+    },
+
+    async setOrderDeliveryFee(slug, orderId, deliveryPaise) {
+      // RLS limits the row to staff of its shop; the function checks the order may still change.
+      return rpcOrder(slug, 'set_order_delivery_fee', {
+        p_order_id: orderId,
+        p_delivery_paise: deliveryPaise,
       });
     },
 

@@ -3,6 +3,7 @@
 import { operatingHoursError } from '@/lib/format';
 import { fieldClass, hintClass, labelClass, type StepProps } from '@/components/signup/steps/ui';
 import { PolicyPicker } from '@/components/signup/PolicyPicker';
+import { DeliveryAreaEditor } from '@/components/delivery/DeliveryAreaEditor';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const small = 'rounded-lg border border-ink/20 bg-white px-2 py-2 text-sm';
@@ -125,35 +126,7 @@ export function RulesStep({ state, update }: StepProps) {
         <p className={hintClass}>The number is how many orders you can handle in that slot.</p>
       </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Delivery areas (leave empty for pickup only)</legend>
-        {state.zones.map((zone, i) => (
-          <div key={i} className="flex gap-2">
-            <input
-              aria-label={`Delivery area ${i + 1}`}
-              className={`${small} flex-1`}
-              value={zone.label}
-              onChange={(e) => update({ zones: state.zones.map((z, j) => (j === i ? { ...z, label: e.target.value } : z)) })}
-            />
-            <input
-              aria-label={`Delivery fee ${i + 1} (₹)`}
-              inputMode="numeric"
-              placeholder="₹ fee"
-              className={`${small} w-24`}
-              value={zone.feeText}
-              onChange={(e) => update({ zones: state.zones.map((z, j) => (j === i ? { ...z, feeText: e.target.value } : z)) })}
-            />
-            <button type="button" className="text-sm underline" onClick={() => update({ zones: state.zones.filter((_, j) => j !== i) })}>
-              Remove
-            </button>
-          </div>
-        ))}
-        {state.zones.length < 10 && (
-          <button type="button" className="text-sm font-semibold underline" onClick={() => update({ zones: [...state.zones, { label: '', feeText: '' }] })}>
-            Add a delivery area
-          </button>
-        )}
-      </fieldset>
+      <DeliveryAreaEditor draft={state.delivery} onChange={(patch) => update({ delivery: { ...state.delivery, ...patch } })} />
 
       <PolicyPicker
         choice={state.policyChoice}

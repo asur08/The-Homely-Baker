@@ -5,6 +5,7 @@
 // out of search and the /explore directory, and never takes real orders or enquiries.
 // scripts/seed-baker-demos.ts writes them to Supabase; demo mode reads them from
 // demo_profiles/bakers/index.ts.
+import { withBandIds } from '@/lib/delivery';
 import { z } from 'zod';
 import { ProductSchema, ShopConfigSchema, ThemePresetSchema } from '@/lib/schemas';
 import type { Product, ShopConfig, ShopCopy } from '@/lib/types';
@@ -93,6 +94,9 @@ export const BakerDemoProfileSchema = z.object({
   sameDayCutoff: TIME.default('11:00'),
   minDeliveryOrderPaise: PAISE,
   deliveryZones: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), feePaise: PAISE })),
+  /** A spot in the shop's area (never a real address) and distance bands, for delivery by distance. */
+  location: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(),
+  deliveryBands: z.array(z.object({ upToKm: z.number().positive().max(50), feePaise: PAISE })).max(4).optional(),
   slots: z
     .array(z.object({ id: z.string().min(1), label: z.string().min(1), capacity: z.number().int().positive().optional() }))
     .min(1),
@@ -214,7 +218,9 @@ export function buildBakerDemo(raw: unknown): BakerDemo {
     bookingWindowDays: profile.bookingWindowDays,
     customLeadDays: Math.max(1, Math.ceil(profile.noticeHours / 24)),
     minDeliveryOrderPaise: profile.minDeliveryOrderPaise,
-    deliveryZones: profile.deliveryZones,
+    ...(profile.location && profile.deliveryBands?.length
+      ? { deliveryZones: [], location: profile.location, deliveryBands: withBandIds(profile.deliveryBands) }
+      : { deliveryZones: profile.deliveryZones }),
     slots: profile.slots,
     occasions: profile.occasions,
     categories: profile.categories,

@@ -49,7 +49,9 @@ describe('buildShopFromSignup', () => {
     expect(built.config.whatsapp).toBe('919847012345');
     expect(built.config.policies?.cancellation).toBe(POLICY_PRESETS[1]);
     expect(built.config.slots.map((s) => s.id)).toEqual(['slot-1', 'slot-2']);
-    expect(built.config.deliveryZones[0].id).toBe('zone-1');
+    expect(built.config.deliveryZones).toEqual([]);
+    expect(built.config.deliveryBands).toEqual([{ id: 'band-1', upToKm: 5, feePaise: 5000 }]);
+    expect(built.config.location).toEqual({ lat: 10.0159, lng: 76.3419 });
   });
   it('keeps product order and gives unique ids', () => {
     expect(built.products.map((p) => p.sort)).toEqual([0, 1, 2]);

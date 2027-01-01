@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { recalculateOrderTotals } from '@/lib/pricing';
 import { advanceFor } from '@/lib/advance';
+import { formatKm } from '@/lib/delivery';
 import { formatInr } from '@/lib/format';
 import type { Product, ShopConfig, TrayLine } from '@/lib/types';
 import { OrderLinesReceipt } from '@/components/checkout/OrderLinesReceipt';
@@ -54,13 +55,7 @@ export function StepReview({
     try {
       return {
         ok: true as const,
-        data: recalculateOrderTotals(
-          shop,
-          products,
-          lines,
-          how.method,
-          how.method === 'delivery' ? how.zone : undefined,
-        ),
+        data: recalculateOrderTotals(shop, products, lines, how.method, { pin: how.pin }),
       };
     } catch (err) {
       return {
@@ -68,21 +63,19 @@ export function StepReview({
         message: err instanceof Error ? err.message : 'Unable to calculate order totals',
       };
     }
-  }, [shop, products, lines, how.method, how.zone]);
+  }, [shop, products, lines, how.method, how.pin]);
 
   const policy = shop.policies?.cancellation;
   const needsTick = Boolean(policy) && !policyAccepted;
 
-  const zoneLabel =
-    how.method === 'delivery'
-      ? shop.deliveryZones.find((z) => z.id === how.zone)?.label ?? how.zone
-      : undefined;
+  const distanceKm = totals.ok ? totals.data.distanceKm : undefined;
+  const deliveryLabel = how.method === 'delivery' && distanceKm !== undefined ? formatKm(distanceKm) : undefined;
 
   return (
     <div className="space-y-4">
       <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-butter/35 p-3.5 text-xs text-ink">
         <p className="font-semibold">
-          {how.method === 'delivery' ? `Delivery · ${zoneLabel}` : `Pickup · ${shop.area}`}
+          {how.method === 'delivery' ? `Delivery${deliveryLabel ? ` · ${deliveryLabel}` : ''}` : `Pickup · ${shop.area}`}
         </p>
         <p className="mt-0.5 text-ink/80">
           {dateLabel} · {slotLabel}
@@ -90,6 +83,7 @@ export function StepReview({
         {how.method === 'delivery' && (
           <p className="mt-1 text-ink/75">
             {how.address}
+            {how.pincode ? `, ${how.pincode}` : ''}
             {how.landmark ? ` (Landmark: ${how.landmark})` : ''}
           </p>
         )}
@@ -109,7 +103,8 @@ export function StepReview({
             subtotalPaise={totals.data.subtotalPaise}
             deliveryPaise={totals.data.deliveryPaise}
             totalPaise={totals.data.totalPaise}
-            deliveryLabel={zoneLabel}
+            deliveryLabel={deliveryLabel}
+            deliveryPending={totals.data.deliveryFeePending}
           />
         </div>
       ) : (
@@ -118,7 +113,12 @@ export function StepReview({
         </div>
       )}
 
-      {totals.ok && <AdvanceNote shop={shop} totalPaise={totals.data.totalPaise} method={how.method} />}
+      {totals.ok &&
+        (totals.data.deliveryFeePending ? (
+          <PendingFeeNote shopName={shop.name} />
+        ) : (
+          <AdvanceNote shop={shop} totalPaise={totals.data.totalPaise} method={how.method} />
+        ))}
 
       {policy && (
         <div className="rounded-[var(--radius-tile)] border border-ink/15 bg-cream px-3 py-2.5 text-xs text-ink">
@@ -165,6 +165,25 @@ export function StepReview({
         >
           {submitting ? 'Placing order…' : 'Place order'}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** Delivery fee waiting for the baker: nothing is asked until they set it and confirm. */
+function PendingFeeNote({ shopName }: { shopName: string }) {
+  return (
+    <div
+      data-testid="pending-fee-note"
+      className="flex items-start gap-2 rounded-[var(--radius-tile)] border border-ink/10 bg-primary/35 px-3 py-2.5 text-xs text-ink"
+    >
+      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+      <div>
+        <p className="font-semibold">{shopName} will confirm the delivery fee</p>
+        <p className="mt-0.5 text-ink/80">
+          Nothing to pay now. Once they add the fee and confirm your slot, you get a UPI link for the exact amount on
+          WhatsApp and on your order page.
+        </p>
       </div>
     </div>
   );

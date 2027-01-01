@@ -1,6 +1,6 @@
+import { withBandIds } from '@/lib/delivery';
 import { formatOperatingHours } from '@/lib/format';
 import { normalizeLocality } from '@/lib/marketplace';
-import { feeToPaise } from '@/lib/money-input';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { POLICY_PRESETS, type SignupInput, type SimpleProductInput } from '@/lib/schemas';
 import { normalizeSlug } from '@/lib/slug';
@@ -13,20 +13,6 @@ export function resolveCancellationPolicy(choice: PolicyChoiceOption, customPoli
   if (choice === 'none') return undefined;
   if (choice === 'custom') return customPolicy.trim() || undefined;
   return POLICY_PRESETS[choice];
-}
-
-/** Validates and converts delivery area rows (label + rupee string) into integer-paise zones. */
-export function parseDeliveryZones<T extends { id?: string; label: string; feeText: string }>(
-  zones: readonly T[],
-): { zones: { id?: string; label: string; feePaise: number }[] } | { error: string } {
-  const parsed: { id?: string; label: string; feePaise: number }[] = [];
-  for (const z of zones) {
-    if (!z.label.trim()) return { error: 'Name each delivery area' };
-    const fee = feeToPaise(z.feeText);
-    if ('error' in fee) return { error: `${z.label}: ${fee.error}` };
-    parsed.push({ ...(z.id !== undefined ? { id: z.id } : {}), label: z.label.trim(), feePaise: fee.paise });
-  }
-  return { zones: parsed };
 }
 
 /** First letters of the first two words, uppercased, padded with X: "Amma Cakes" → "AC". */
@@ -133,7 +119,11 @@ export function buildShopFromSignup(input: SignupInput): { config: ShopConfig; c
     customLeadDays: input.customLeadDays,
     ...(input.advancePercent !== undefined ? { advancePercent: input.advancePercent } : {}),
     minDeliveryOrderPaise: 0,
-    deliveryZones: input.deliveryZones.map((z, i) => ({ id: `zone-${i + 1}`, label: z.label.trim(), feePaise: z.feePaise })),
+    deliveryZones: [],
+    ...(input.location ? { location: input.location } : {}),
+    ...(input.deliveryBands?.length ? { deliveryBands: withBandIds(input.deliveryBands) } : {}),
+    ...(input.freeDeliveryAbovePaise ? { freeDeliveryAbovePaise: input.freeDeliveryAbovePaise } : {}),
+    ...(input.deliveryFeeByBaker ? { deliveryFeeByBaker: true } : {}),
     slots: input.slots.map((s, i) => ({ id: `slot-${i + 1}`, label: s.label.trim(), capacity: s.capacity })),
     occasions: [
       { id: 'birthday', label: 'Birthday' },

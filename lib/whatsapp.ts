@@ -1,8 +1,9 @@
+import { formatKm, mapsLinkFor } from '@/lib/delivery';
 import { formatInr } from '@/lib/format';
 import { orderStatusPath } from '@/lib/order-links';
 import { toWhatsAppNumber } from '@/lib/phone';
 import { calculateEnquiryTotalPaise } from '@/lib/pricing';
-import type { BoxDefinition, Enquiry, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
+import type { BoxDefinition, Enquiry, LatLng, Order, Product, ShopConfig, TrayLine } from '@/lib/types';
 import { itemName, summarizeOptionChoices } from '@/lib/tray-format';
 
 function normalizeWhatsAppPhone(phone: string): string {
@@ -50,23 +51,30 @@ function formatOrderLine(
   return `• ${boxName} (${line.size} pcs: ${itemsText}) — ${formatInr(line.pricePaise)}`;
 }
 
-function formatFulfilmentMethod(
-  config: ShopConfig,
-  method: Order['method'],
-  zoneId?: string,
-  address?: string,
-  landmark?: string,
-): string {
-  if (method !== 'delivery') {
+interface FulfilmentPlace {
+  method: Order['method'];
+  zone?: string;
+  address?: string;
+  landmark?: string;
+  pincode?: string;
+  distanceKm?: number;
+  deliveryPin?: LatLng;
+}
+
+function formatFulfilmentMethod(config: ShopConfig, place: FulfilmentPlace): string {
+  if (place.method !== 'delivery') {
     return `Pick up (${config.area})`;
   }
-  const zoneLabel = zoneId
-    ? (config.deliveryZones.find((z) => z.id === zoneId)?.label ?? zoneId)
+  const zoneLabel = place.zone
+    ? (config.deliveryZones.find((z) => z.id === place.zone)?.label ?? place.zone)
     : undefined;
+  const where = place.distanceKm !== undefined ? formatKm(place.distanceKm) : zoneLabel;
   return (
-    `Delivery${zoneLabel ? ` (${zoneLabel})` : ''}` +
-    `${address ? ` — ${address}` : ''}` +
-    `${landmark ? ` (Landmark: ${landmark})` : ''}`
+    `Delivery${where ? ` (${where})` : ''}` +
+    `${place.address ? ` — ${place.address}` : ''}` +
+    `${place.pincode ? `, ${place.pincode}` : ''}` +
+    `${place.landmark ? ` (Landmark: ${place.landmark})` : ''}` +
+    `${place.deliveryPin ? ` · Pin: ${mapsLinkFor(place.deliveryPin)}` : ''}`
   );
 }
 
@@ -96,13 +104,7 @@ export function buildOrderMessage(
       ? order.lines.map((l) => formatOrderLine(l, productMap, boxMap)).join('\n')
       : '• Custom order';
 
-  const deliveryDetails = flat(formatFulfilmentMethod(
-    config,
-    order.method,
-    order.zone,
-    order.address,
-    order.landmark,
-  ));
+  const deliveryDetails = flat(formatFulfilmentMethod(config, order));
 
   return [
     heading,
@@ -113,8 +115,12 @@ export function buildOrderMessage(
     linesText,
     '',
     `Subtotal: ${formatInr(order.subtotalPaise)}`,
-    ...(order.deliveryPaise > 0 ? [`Delivery: ${formatInr(order.deliveryPaise)}`] : []),
-    `Total: ${formatInr(order.totalPaise)}`,
+    ...(order.deliveryFeePending
+      ? ['Delivery: the baker will confirm the fee']
+      : order.deliveryPaise > 0
+        ? [`Delivery: ${formatInr(order.deliveryPaise)}`]
+        : []),
+    `Total: ${formatInr(order.totalPaise)}${order.deliveryFeePending ? ' + delivery' : ''}`,
     ...(order.depositPaise > 0 ? [`Advance (by UPI once confirmed): ${formatInr(order.depositPaise)}`] : []),
     // Each extra line of the note is marked as part of it, so it can't pass for a real line (finding 31).
     ...(order.note ? [`Note: ${order.note.replace(/\r\n?|\n/g, '\n  › ')}`] : []),
@@ -144,6 +150,8 @@ export interface BackupOrderDraft {
   zone?: string;
   address?: string;
   landmark?: string;
+  pincode?: string;
+  pin?: LatLng;
   fulfilDate: string;
   slotId: string | null;
   lines: TrayLine[];
@@ -164,7 +172,7 @@ export function buildWhatsAppBackupOrderUrl(config: ShopConfig, draft: BackupOrd
     `Hi ${config.name}! I'd like to place an order (your website couldn't save it, so I'm sending it here)`,
     `Name: ${draft.customerName} (${draft.whatsapp})`,
     `When: ${draft.fulfilDate} · ${slotLabel}`,
-    `Method: ${formatFulfilmentMethod(config, draft.method, draft.zone, draft.address, draft.landmark)}`,
+    `Method: ${formatFulfilmentMethod(config, { ...draft, deliveryPin: draft.pin })}`,
     '',
     ...draft.lines.map((l) => formatOrderLine(l, productMap, boxMap)),
     '',
@@ -194,13 +202,7 @@ export function buildWhatsAppCustomerOrderUrl(config: ShopConfig, order: Order, 
  * Builds a pre-filled WhatsApp URL addressed to the shop for a custom cake enquiry.
  */
 export function buildWhatsAppEnquiryUrl(config: ShopConfig, enquiry: Enquiry): string {
-  const methodLine = formatFulfilmentMethod(
-    config,
-    enquiry.method,
-    enquiry.zone,
-    enquiry.address,
-    enquiry.landmark,
-  );
+  const methodLine = formatFulfilmentMethod(config, enquiry);
 
   const parts = [
     `Hi ${config.name}! Custom cake enquiry`,
@@ -236,9 +238,9 @@ export function buildWhatsAppQuoteUrl(
   let totalPaise = quotePaise;
   let deliveryPaise = 0;
 
-  if (enquiry.method === 'delivery' && enquiry.zone) {
+  if (enquiry.method === 'delivery') {
     try {
-      const totals = calculateEnquiryTotalPaise(config, quotePaise, enquiry.method, enquiry.zone);
+      const totals = calculateEnquiryTotalPaise(config, quotePaise, enquiry.method, { pin: enquiry.deliveryPin });
       totalPaise = totals.totalPaise;
       deliveryPaise = totals.deliveryPaise;
     } catch {

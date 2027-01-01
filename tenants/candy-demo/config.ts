@@ -99,10 +99,13 @@ export const config: ShopConfig = {
   bookingWindowDays: 14,
   customLeadDays: 3,
   minDeliveryOrderPaise: 50000,
-  deliveryZones: [
-    { id: 'eroor-tripunithura', label: 'Eroor & Thrippunithura', feePaise: 4000 },
-    { id: 'vyttila-maradu', label: 'Vyttila & Maradu', feePaise: 7000 },
-    { id: 'kakkanad-panampilly', label: 'Kakkanad & Panampilly Nagar', feePaise: 9500 },
+  deliveryZones: [],
+  // A spot in Eroor (not a real shop) and distance bands: fees follow the customer's map pin.
+  location: { lat: 9.9605, lng: 76.3305 },
+  deliveryBands: [
+    { id: 'band-1', upToKm: 3, feePaise: 4000 },
+    { id: 'band-2', upToKm: 6, feePaise: 7000 },
+    { id: 'band-3', upToKm: 10, feePaise: 9500 },
   ],
   slots: [
     { id: 'morning', label: '11:00 AM – 1:30 PM', capacity: 8 },

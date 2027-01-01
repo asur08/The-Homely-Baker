@@ -24,6 +24,7 @@ import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
 import { validSignup } from '@/tests/fixtures/signup-input';
 import type { Enquiry, Product } from '@/lib/types';
+import { MID_PIN, NEAR_PIN, NEAR_PINCODE } from './fixtures/delivery-pins';
 
 describe('pricing, order codes, UPI and WhatsApp builders', () => {
   it('recomputes tray line prices from canonical config/products and ignores tampered client prices', () => {
@@ -53,7 +54,7 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
         },
       ],
       'delivery',
-      config.deliveryZones[0].id,
+      { pin: NEAR_PIN },
     );
 
     const expectedSimpleLine = simpleProd.pricePaise * 2;
@@ -72,8 +73,9 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
     expect(result.lines[1].pricePaise).toBe(expectedBoxLine);
     expect(result.lines[2].pricePaise).toBe(expectedOptLine);
     expect(result.subtotalPaise).toBe(expectedSubtotal);
-    expect(result.deliveryPaise).toBe(config.deliveryZones[0].feePaise);
-    expect(result.totalPaise).toBe(expectedSubtotal + config.deliveryZones[0].feePaise);
+    expect(result.deliveryPaise).toBe(4000);
+    expect(result.distanceKm).toBe(0.7);
+    expect(result.totalPaise).toBe(expectedSubtotal + 4000);
   });
 
   it('throws explicit validation errors on invalid products, box counts, missing required options, or invalid zones', () => {
@@ -148,22 +150,22 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
         products,
         [{ type: 'simple', productId: simpleProd.id, qty: 1, pricePaise: 0 }],
         'delivery',
-        'nonexistent-zone',
+        {},
       ),
-    ).toThrow(/zone/i);
+    ).toThrow(/needs_pin/i);
   });
 
-  it('adds zone delivery fee to enquiry quote subtotal when delivery is chosen and 0 for pickup', () => {
+  it('adds the distance delivery fee to enquiry quote subtotal when delivery is chosen and 0 for pickup', () => {
     const deliveryTotals = calculateEnquiryTotalPaise(
       config,
       250000,
       'delivery',
-      config.deliveryZones[0].id,
+      { pin: MID_PIN },
     );
     expect(deliveryTotals).toEqual({
       subtotalPaise: 250000,
-      deliveryPaise: config.deliveryZones[0].feePaise,
-      totalPaise: 250000 + config.deliveryZones[0].feePaise,
+      deliveryPaise: 7000,
+      totalPaise: 250000 + 7000,
     });
 
     const pickupTotals = calculateEnquiryTotalPaise(config, 250000, 'pickup');
@@ -300,7 +302,8 @@ describe('pricing, order codes, UPI and WhatsApp builders', () => {
       notes: 'Pastel floral theme',
       photoUrls: [],
       method: 'delivery',
-      zone: config.deliveryZones[0].id,
+      deliveryPin: NEAR_PIN,
+      pincode: NEAR_PINCODE,
       address: 'Demo Street 4',
       customerName: 'Arjun',
       whatsapp: '9876543210',

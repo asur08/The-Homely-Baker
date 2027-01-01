@@ -1,5 +1,7 @@
 import { rankBestsellers } from '@/lib/bestsellers';
 import { buildSiteOrder } from '@/lib/build-order';
+import { applyDeliveryFee } from '@/lib/delivery-fee';
+import { quoteDelivery } from '@/lib/delivery';
 import { generateAccessToken, generateOrderCode } from '@/lib/order-code';
 import {
   assertOrderStatusTransition,
@@ -154,6 +156,9 @@ export function createDemoOrderRepository(
     async updateOrderStatus(slug, orderId, status: OrderStatus) {
       return updateOrder(slug, orderId, (order, now) => {
         assertOrderStatusTransition(order.status, status);
+        if (order.deliveryFeePending && status !== 'new' && status !== 'cancelled') {
+          throw new Error('Set the delivery fee before you confirm this order.');
+        }
         return {
           ...order,
           status,
@@ -161,6 +166,12 @@ export function createDemoOrderRepository(
           statusChangedAt: now,
         };
       });
+    },
+
+    async setOrderDeliveryFee(slug, orderId, deliveryPaise: number) {
+      const config = await shopRepo.getShopBySlug(slug);
+      if (!config) throw new Error(`Unknown shop: ${slug}`);
+      return updateOrder(slug, orderId, (order) => applyDeliveryFee(order, deliveryPaise, config));
     },
 
     async updateOrderPayment(slug, orderId, paymentStatus: PaymentStatus, paidPaise: number) {
@@ -233,11 +244,19 @@ export function createDemoOrderRepository(
         throw new Error(`Unknown shop: ${slug}`);
       }
       const existing = readEnquiries(slug);
+      const { pin, pincode, ...rest } = input;
+      const delivery = input.method === 'delivery';
+      const quote = delivery ? quoteDelivery(config, { pin, subtotalPaise: 0 }) : undefined;
+      if (quote?.kind === 'outside') throw new Error('This address is outside the delivery area.');
+      const distanceKm = quote && 'distanceKm' in quote ? quote.distanceKm : undefined;
       const enquiry: Enquiry = {
         id: generateId(),
         shopSlug: slug,
         status: 'new',
-        ...input,
+        ...rest,
+        ...(delivery && pin ? { deliveryPin: pin } : {}),
+        ...(delivery && pincode ? { pincode } : {}),
+        ...(distanceKm !== undefined ? { distanceKm } : {}),
         createdAt: new Date().toISOString(),
       };
       writeStorage(enquiriesKey(slug), [enquiry, ...existing]);

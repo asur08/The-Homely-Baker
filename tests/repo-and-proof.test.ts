@@ -7,6 +7,7 @@ import { getOrderRepository, getShopRepository } from '@/lib/repo';
 import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
 import type { Enquiry, Order } from '@/lib/types';
+import { NEAR_PIN, NEAR_PINCODE } from './fixtures/delivery-pins';
 
 describe('DemoShopRepository', () => {
   it('resolves eroor-demo config, products, and copy and returns null/empty for unknown shops', async () => {
@@ -85,7 +86,8 @@ describe('demo OrderRepository isolation and proof tracking', () => {
       customerName: 'Meera',
       whatsapp: '9876543210',
       method: 'delivery',
-      zone: config.deliveryZones[0].id,
+      pin: NEAR_PIN,
+      pincode: NEAR_PINCODE,
       address: 'Eroor South Junction',
       fulfilDate: '2026-12-10',
       slotId: null,
@@ -93,8 +95,8 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     });
 
     expect(order.subtotalPaise).toBe(simple.pricePaise * 2);
-    expect(order.deliveryPaise).toBe(config.deliveryZones[0].feePaise);
-    expect(order.totalPaise).toBe(simple.pricePaise * 2 + config.deliveryZones[0].feePaise);
+    expect(order.deliveryPaise).toBe(4000);
+    expect(order.totalPaise).toBe(simple.pricePaise * 2 + 4000);
     expect(order.status).toBe('new');
     expect(order.paymentStatus).toBe('unpaid');
     expect(order.paidPaise).toBe(0);
@@ -136,7 +138,8 @@ describe('demo OrderRepository isolation and proof tracking', () => {
         customerName: 'Meera',
         whatsapp: '9876543210',
         method: 'delivery',
-        zone: config.deliveryZones[0].id,
+        pin: NEAR_PIN,
+      pincode: NEAR_PINCODE,
         address: 'Eroor South Junction',
         fulfilDate: '2026-12-20',
         slotId: config.slots[0].id,
@@ -200,7 +203,8 @@ describe('demo OrderRepository isolation and proof tracking', () => {
       notes: 'Gold drip',
       photoUrls: [],
       method: 'delivery',
-      zone: config.deliveryZones[0].id,
+      pin: NEAR_PIN,
+      pincode: NEAR_PINCODE,
       address: 'Near Eroor Temple',
       landmark: 'Opposite library',
       customerName: 'Dev',
@@ -221,7 +225,7 @@ describe('demo OrderRepository isolation and proof tracking', () => {
     expect(converted.depositPaise).toBe(100000);
     expect(converted.address).toBe('Near Eroor Temple');
     expect(converted.landmark).toBe('Opposite library');
-    expect(converted.totalPaise).toBe(240000 + config.deliveryZones[0].feePaise);
+    expect(converted.totalPaise).toBe(240000 + 4000);
 
     // Prevent duplicate conversion
     await expect(repo.convertEnquiryToOrder('eroor-demo', enq.id)).rejects.toThrow();

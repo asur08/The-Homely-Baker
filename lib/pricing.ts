@@ -1,27 +1,56 @@
+import { quoteDelivery } from '@/lib/delivery';
 import type {
   BoxDefinition,
+  DeliveryPlace,
   FulfilmentMethod,
   Product,
   ShopConfig,
   TrayLine,
 } from '@/lib/types';
 
-function resolveDeliveryPaise(
+/** Why a delivery could not be priced; lib/order-validation.ts turns it into a customer message. */
+export class DeliveryPriceError extends Error {
+  constructor(
+    public readonly reason: 'unavailable' | 'needs_pin' | 'outside',
+    public readonly distanceKm?: number,
+    public readonly maxKm?: number,
+  ) {
+    super(`Delivery not possible: ${reason}`);
+    this.name = 'DeliveryPriceError';
+  }
+}
+
+export interface DeliveryPricing {
+  deliveryPaise: number;
+  /** The baker still has to set the fee (deliveryPaise is 0 until then). */
+  deliveryFeePending: boolean;
+  distanceKm?: number;
+}
+
+/**
+ * The delivery part of an order, from the shop's spot and bands and the customer's pin
+ * (see lib/delivery.ts). Pickup is free. Throws DeliveryPriceError when delivery can't be done.
+ */
+export function resolveDelivery(
   config: ShopConfig,
   method: FulfilmentMethod,
-  zoneId?: string,
-): number {
-  if (method === 'pickup') {
-    return 0;
+  subtotalPaise: number,
+  place: DeliveryPlace = {},
+): DeliveryPricing {
+  if (method === 'pickup') return { deliveryPaise: 0, deliveryFeePending: false };
+  const quote = quoteDelivery(config, { pin: place.pin, subtotalPaise });
+  switch (quote.kind) {
+    case 'fee':
+      return { deliveryPaise: quote.feePaise, deliveryFeePending: false, distanceKm: quote.distanceKm };
+    case 'pending':
+      return { deliveryPaise: 0, deliveryFeePending: true, ...(quote.distanceKm !== undefined ? { distanceKm: quote.distanceKm } : {}) };
+    case 'outside':
+      throw new DeliveryPriceError('outside', quote.distanceKm, quote.maxKm);
+    case 'needs_pin':
+      throw new DeliveryPriceError('needs_pin');
+    default:
+      throw new DeliveryPriceError('unavailable');
   }
-  if (!zoneId) {
-    throw new Error('Delivery zone is required for delivery orders');
-  }
-  const zone = config.deliveryZones.find((z) => z.id === zoneId);
-  if (!zone) {
-    throw new Error(`Unknown delivery zone: ${zoneId}`);
-  }
-  return zone.feePaise;
 }
 
 /** Returns true when a non-eggless product offers an optional eggless toggle. */
@@ -170,8 +199,8 @@ export function recalculateOrderTotals(
   products: Product[],
   lines: TrayLine[],
   method: FulfilmentMethod,
-  zoneId?: string,
-): { lines: TrayLine[]; subtotalPaise: number; deliveryPaise: number; totalPaise: number } {
+  place: DeliveryPlace = {},
+): { lines: TrayLine[]; subtotalPaise: number; totalPaise: number } & DeliveryPricing {
   const productMap = new Map(products.map((p) => [p.id, p]));
   const boxMap = new Map(config.boxes.map((b) => [b.id, b]));
 
@@ -212,30 +241,34 @@ export function recalculateOrderTotals(
   });
 
   const subtotalPaise = canonicalLines.reduce((sum, line) => sum + line.pricePaise, 0);
-  const deliveryPaise = resolveDeliveryPaise(config, method, zoneId);
+  const delivery = resolveDelivery(config, method, subtotalPaise, place);
 
   return {
     lines: canonicalLines,
     subtotalPaise,
-    deliveryPaise,
-    totalPaise: subtotalPaise + deliveryPaise,
+    ...delivery,
+    totalPaise: subtotalPaise + delivery.deliveryPaise,
   };
 }
 
 /**
- * Computes canonical enquiry quote totals by adding the delivery zone fee
- * when delivery is selected.
+ * Computes canonical enquiry quote totals. With a shop spot and bands the delivery fee comes from
+ * the distance; otherwise the baker includes delivery in the quote (fee 0 here).
  */
 export function calculateEnquiryTotalPaise(
   config: ShopConfig,
   quotePaise: number,
   method: FulfilmentMethod,
-  zoneId?: string,
+  place: DeliveryPlace = {},
 ): { subtotalPaise: number; deliveryPaise: number; totalPaise: number } {
   if (!Number.isInteger(quotePaise) || quotePaise < 0) {
     throw new Error('Quote amount must be a non-negative integer in paise');
   }
-  const deliveryPaise = resolveDeliveryPaise(config, method, zoneId);
+  let deliveryPaise = 0;
+  if (method === 'delivery') {
+    const quote = quoteDelivery(config, { pin: place.pin, subtotalPaise: quotePaise });
+    deliveryPaise = quote.kind === 'fee' ? quote.feePaise : 0;
+  }
   return {
     subtotalPaise: quotePaise,
     deliveryPaise,

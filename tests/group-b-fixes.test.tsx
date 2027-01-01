@@ -47,7 +47,7 @@ describe('B3: the FSSAI number is labelled in the shop footer', () => {
 describe('B4: no "Delivery min ₹0", and the basket count reads right', () => {
   it('only mentions a delivery minimum when there is one', () => {
     const tray = read('components/menu/TrayPanel.tsx');
-    expect(tray).toContain('shop.deliveryZones.length > 0 && shop.minDeliveryOrderPaise > 0');
+    expect(tray).toContain('offersDelivery(shop) && shop.minDeliveryOrderPaise > 0');
     expect(read('components/site/Header.tsx')).toContain("trayCount === 1 ? 'item' : 'items'");
   });
 });

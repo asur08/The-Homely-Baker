@@ -13,6 +13,8 @@ interface OrderLinesReceiptProps {
   deliveryPaise: number;
   totalPaise: number;
   deliveryLabel?: string;
+  /** The baker still has to set the delivery fee. */
+  deliveryPending?: boolean;
   depositPaise?: number;
   paidPaise?: number;
   emptyNote?: string;
@@ -29,6 +31,7 @@ export function OrderLinesReceipt({
   deliveryPaise,
   totalPaise,
   deliveryLabel,
+  deliveryPending = false,
   depositPaise = 0,
   paidPaise = 0,
   emptyNote,
@@ -63,14 +66,14 @@ export function OrderLinesReceipt({
           <span>Subtotal</span>
           <span>{formatInr(subtotalPaise)}</span>
         </div>
-        {deliveryPaise > 0 && (
-          <div className="flex justify-between text-ink/80">
+        {(deliveryPaise > 0 || deliveryPending) && (
+          <div className="flex justify-between gap-3 text-ink/80">
             <span>{deliveryLabel ? `Delivery (${deliveryLabel})` : 'Delivery'}</span>
-            <span>{formatInr(deliveryPaise)}</span>
+            <span>{deliveryPending ? 'Baker will confirm' : formatInr(deliveryPaise)}</span>
           </div>
         )}
         <div className="flex justify-between pt-0.5 text-sm font-bold text-ink">
-          <span>Total</span>
+          <span>{deliveryPending ? 'Total before delivery' : 'Total'}</span>
           <span>{formatInr(totalPaise)}</span>
         </div>
         {depositPaise > 0 && (

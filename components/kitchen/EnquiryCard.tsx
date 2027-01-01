@@ -1,5 +1,6 @@
 'use client';
 
+import { formatKm, mapsLinkFor, quoteDelivery } from '@/lib/delivery';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { browserOrigin, orderStatusPath } from '@/lib/order-links';
@@ -37,9 +38,22 @@ export function EnquiryCard({
   onSaveQuote,
   onConvert,
 }: EnquiryCardProps) {
-  const zoneLabel = enquiry.zone
-    ? (shop.deliveryZones.find((z) => z.id === enquiry.zone)?.label ?? enquiry.zone)
-    : undefined;
+  const zoneLabel =
+    enquiry.distanceKm !== undefined
+      ? formatKm(enquiry.distanceKm)
+      : enquiry.zone
+        ? (shop.deliveryZones.find((z) => z.id === enquiry.zone)?.label ?? enquiry.zone)
+        : undefined;
+  // With distance bands the fee is added for them; otherwise the baker includes it in the quote.
+  const feeNote =
+    enquiry.method === 'delivery'
+      ? (() => {
+          const q = quoteDelivery(shop, { pin: enquiry.deliveryPin, subtotalPaise: enquiry.quotePaise ?? 0 });
+          return q.kind === 'fee'
+            ? `Delivery fee ${formatInr(q.feePaise)} is added to your quote.`
+            : 'Include the delivery fee in your quote.';
+        })()
+      : null;
 
   return (
     <article className="space-y-3 rounded-[var(--radius-card)] border border-ink/15 bg-cream p-4 shadow-sm">
@@ -82,9 +96,27 @@ export function EnquiryCard({
       </div>
 
       <p className="rounded-[var(--radius-tile)] bg-butter/40 px-3 py-1.5 text-sm text-ink/85">
-        {enquiry.method === 'delivery'
-          ? `Delivery · ${zoneLabel ?? 'Zone TBD'}${enquiry.address ? ` — ${enquiry.address}` : ''}`
-          : `Pickup · ${shop.area}`}
+        <span>
+          {enquiry.method === 'delivery'
+            ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${enquiry.address ? ` — ${enquiry.address}` : ''}${
+                enquiry.pincode ? `, ${enquiry.pincode}` : ''
+              }`
+            : `Pickup · ${shop.area}`}
+        </span>
+        {enquiry.deliveryPin && (
+          <>
+            {' '}
+            <a href={mapsLinkFor(enquiry.deliveryPin)} target="_blank" rel="noreferrer" className="font-semibold underline">
+              Open pin in Maps
+            </a>
+          </>
+        )}
+        {feeNote && <span className="block text-sm text-ink/70">{feeNote}</span>}
+        {enquiry.pincodeOffKm !== undefined && (
+          <span className="block text-sm font-medium text-[#8A3B12]">
+            The pin is about {formatKm(enquiry.pincodeOffKm)} from pincode {enquiry.pincode}. Check the address.
+          </span>
+        )}
       </p>
 
       <div className="space-y-1 text-sm text-ink/85">

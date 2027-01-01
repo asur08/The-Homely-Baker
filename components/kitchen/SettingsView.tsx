@@ -5,7 +5,8 @@ import type { ShopAdminRepository } from '@/lib/repo/admin-types';
 import { DEMO_EDIT_MESSAGE } from '@/lib/repo/demo-admin';
 import type { ShopConfig, ShopCopy } from '@/lib/types';
 import { PolicyPicker } from '@/components/signup/PolicyPicker';
-import { SlotsEditor, ZonesEditor } from '@/components/kitchen/SettingsLists';
+import { SlotsEditor } from '@/components/kitchen/SettingsLists';
+import { DeliveryAreaEditor } from '@/components/delivery/DeliveryAreaEditor';
 import { formFromShop, shopFromForm, type SettingsForm } from '@/components/kitchen/settings-form';
 import { pushToast } from '@/components/ui/ToastStack';
 import { ThemePicker } from '@/components/themes/ThemePicker';
@@ -25,6 +26,8 @@ const label = 'block space-y-1 text-sm font-medium';
 /** The kitchen Settings tab: rules, times, delivery, pause message, cancellation policy, design and chime. */
 export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewProps) {
   const [form, setForm] = useState<SettingsForm>(() => formFromShop(shop, copy.pausedBanner, chime));
+  // An older shop with named delivery areas and no spot on the map yet.
+  const needsSpot = shop.deliveryZones.length > 0 && !shop.location;
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const readOnly = !repo.editable;
@@ -101,7 +104,17 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           </div>
         </fieldset>
         <SlotsEditor rows={form.slots} disabled={readOnly} onChange={(slots) => set({ slots })} />
-        <ZonesEditor rows={form.zones} disabled={readOnly} onChange={(zones) => set({ zones })} />
+        {needsSpot && (
+          <p className="rounded-lg bg-butter/60 px-3 py-2 text-sm">
+            Mark your kitchen on the map and set your delivery distances, so customers far away can&apos;t pick
+            delivery. Until then, you confirm the fee on each delivery order.
+          </p>
+        )}
+        <DeliveryAreaEditor
+          draft={form.delivery}
+          disabled={readOnly}
+          onChange={(patch) => set({ delivery: { ...form.delivery, ...patch } })}
+        />
         <label className={label}>
           <span>Minimum order for delivery (₹)</span>
           <input inputMode="numeric" className={field} value={form.minDeliveryText} onChange={(e) => set({ minDeliveryText: e.target.value })} />

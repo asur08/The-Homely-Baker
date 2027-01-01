@@ -41,6 +41,16 @@ export interface PreviewShop {
 }
 
 export const PREVIEW_NAME_STANDIN = 'Your bakery';
+
+/** "Up to 3 km ₹40" for each band typed so far, or the one "up to" line when the baker sets fees. */
+function deliveryPreviewLabels(s: WizardState): string[] {
+  const d = s.delivery;
+  if (!d.offersDelivery) return [];
+  if (d.feeByBaker) return d.maxKmText.trim() ? [`Delivery up to ${d.maxKmText.trim()} km`] : [];
+  return d.bands
+    .filter((b) => b.kmText.trim() && b.feeText.trim())
+    .map((b) => `Up to ${b.kmText.trim()} km ₹${b.feeText.replace(/[₹\s]/g, '')}`);
+}
 export const PREVIEW_SLUG_STANDIN = 'yourshop';
 
 /** Sign-up step indexes, matching STEP_TITLES in wizard-state.ts. */
@@ -64,7 +74,7 @@ export function previewFromWizard(s: WizardState, reached: number): PreviewShop 
     cutoff: atRules ? `Order by ${formatTime12h(s.sameDayCutoff)} for same-day` : null,
     hours: atRules ? formatOperatingHours(s.openTime, s.closeTime, s.closedDays) : null,
     leadDays: atRules ? s.customLeadDays : null,
-    zones: atRules ? s.zones.map((z) => z.label.trim()).filter(Boolean) : [],
+    zones: atRules ? deliveryPreviewLabels(s) : [],
     items: s.products.flatMap((p, i) => {
       const itemName = p.name.trim();
       if (!itemName) return [];

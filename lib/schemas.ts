@@ -3,6 +3,15 @@ import { normalizeIndianPhone } from '@/lib/phone';
 
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected 6-digit hex color');
 const IntPaiseSchema = z.number().int().nonnegative();
+/** A spot on the map (shop spot or the customer's delivery pin). */
+export const LatLngSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+const DeliveryBandInputSchema = z.object({
+  upToKm: z.number().positive('Each band needs a distance above 0 km').max(50, 'Bands can reach up to 50 km'),
+  feePaise: IntPaiseSchema,
+});
 const TimeHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm time');
 /** True when a YYYY-MM-DD string names a real calendar day (rejects 2026-02-30, 2026-13-45). */
 function isCalendarDate(value: string): boolean {
@@ -40,6 +49,13 @@ const FulfilmentFields = {
   zone: z.string().overwrite(oneLine).max(60).optional(),
   address: z.string().overwrite(oneLine).trim().max(300, 'Keep the address under 300 characters').optional(),
   landmark: z.string().overwrite(oneLine).trim().max(120).optional(),
+  /** The customer's map pin for the delivery address. */
+  pin: LatLngSchema.optional(),
+  pincode: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{5}$/, 'Enter a 6-digit pincode')
+    .optional(),
 };
 
 export const ThemePresetSchema = z.enum([
@@ -182,6 +198,10 @@ export const ShopConfigSchema = z.object({
       feePaise: IntPaiseSchema,
     }),
   ),
+  location: LatLngSchema.optional(),
+  deliveryBands: z.array(DeliveryBandInputSchema.extend({ id: z.string().min(1) })).max(4).optional(),
+  freeDeliveryAbovePaise: IntPaiseSchema.optional(),
+  deliveryFeeByBaker: z.boolean().optional(),
   slots: z
     .array(
       z.object({
@@ -354,11 +374,11 @@ export const CheckoutInputSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.method === 'delivery') {
-      if (!data.zone) {
-        ctx.addIssue({ code: 'custom', path: ['zone'], message: 'Select a delivery zone' });
-      }
       if (!data.address || data.address.length < 5) {
         ctx.addIssue({ code: 'custom', path: ['address'], message: 'Enter your delivery address' });
+      }
+      if (!data.pincode) {
+        ctx.addIssue({ code: 'custom', path: ['pincode'], message: 'Enter your 6-digit pincode' });
       }
     }
   });
@@ -381,8 +401,8 @@ export const EnquiryInputSchema = z
     quantity: z.number().int().positive().max(5000).optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.method === 'delivery' && !data.zone?.trim()) {
-      ctx.addIssue({ code: 'custom', path: ['zone'], message: 'Select a delivery zone' });
+    if (data.method === 'delivery' && !data.pincode) {
+      ctx.addIssue({ code: 'custom', path: ['pincode'], message: 'Enter your 6-digit pincode' });
     }
   });
 
@@ -432,9 +452,11 @@ export const SignupInputSchema = z.object({
     .array(z.object({ label: z.string().trim().min(1, 'Name each time slot'), capacity: z.number().int().min(1).max(100) }))
     .min(1, 'Add at least one time slot')
     .max(6),
-  deliveryZones: z
-    .array(z.object({ label: z.string().trim().min(1, 'Name each delivery area'), feePaise: IntPaiseSchema }))
-    .max(10),
+  /** The kitchen's spot on the map; delivery needs it. */
+  location: LatLngSchema.optional(),
+  deliveryBands: z.array(DeliveryBandInputSchema).max(4, 'Add up to 4 distance bands').default([]),
+  freeDeliveryAbovePaise: IntPaiseSchema.optional(),
+  deliveryFeeByBaker: z.boolean().optional(),
   products: z.array(SimpleProductInputSchema).min(1, 'Add at least one item').max(10, 'Add up to 10 items for now'),
   policy: z.string().trim().min(1).max(600).optional(),
 });

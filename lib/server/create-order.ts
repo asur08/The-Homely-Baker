@@ -6,6 +6,7 @@ import { CheckoutInputSchema } from '@/lib/schemas';
 import { OrderCodeConflict, UnknownShopError } from '@/lib/server/errors';
 import { blockedNumber, notLive, parseInput, rejected, unknownShop, type HandlerResult, type ShopBundle } from '@/lib/server/handler-utils';
 import { badPhoto, orderPhotosOk } from '@/lib/server/photo-check';
+import { pincodeOffKm } from '@/lib/server/pincodes';
 import { DEFAULT_SLOT_CAPACITY } from '@/lib/slots';
 import type { Order, ShopSettings } from '@/lib/types';
 
@@ -90,6 +91,7 @@ export async function handleCreateOrder(deps: OrderDeps, slug: string, body: unk
       now: now.toISOString(),
       policyText: shop.config.policies?.cancellation,
       advancePercent: shop.config.advancePercent,
+      pincodeOffKm: input.method === 'delivery' ? pincodeOffKm(input.pincode, input.pin) : undefined,
     };
 
     for (let attempt = 0; ; attempt++) {

@@ -82,6 +82,24 @@
       "feePaise": 9000
     }
   ],
+  "location": {
+    "lat": 10.0159,
+    "lng": 76.3419
+  },
+  "deliveryBands": [
+    {
+      "upToKm": 3,
+      "feePaise": 4000
+    },
+    {
+      "upToKm": 6,
+      "feePaise": 8000
+    },
+    {
+      "upToKm": 10,
+      "feePaise": 9000
+    }
+  ],
   "categories": [
     {
       "id": "brownies",

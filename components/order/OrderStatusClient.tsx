@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Clock, MessageCircle } from 'lucide-react';
+import { formatKm } from '@/lib/delivery';
 import { formatDayDate, formatInr } from '@/lib/format';
 import { browserOrigin } from '@/lib/order-links';
 import { getOrderRepository, isPracticeMode } from '@/lib/repo';
@@ -138,9 +139,12 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
     order.slotId === null
       ? 'To be confirmed'
       : (shop.slots.find((s) => s.id === order.slotId)?.label ?? order.slotId);
-  const zoneLabel = order.zone
-    ? (shop.deliveryZones.find((z) => z.id === order.zone)?.label ?? order.zone)
-    : undefined;
+  const zoneLabel =
+    order.distanceKm !== undefined
+      ? formatKm(order.distanceKm)
+      : order.zone
+        ? (shop.deliveryZones.find((z) => z.id === order.zone)?.label ?? order.zone)
+        : undefined;
   const showUpi = UPI_ELIGIBLE_STATUSES.has(order.status) && order.paymentStatus !== 'paid';
   const paymentReported = order.paymentReport?.state === 'waiting';
 
@@ -188,8 +192,9 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             <div>
               <p className="font-semibold text-ink">Awaiting kitchen confirmation</p>
               <p className="mt-1">
-                UPI payment unlocks as soon as our kitchen confirms your slot. Send your summary on
-                WhatsApp if you haven&apos;t yet.
+                {order.deliveryFeePending
+                  ? `${shop.name} will add the delivery fee and confirm your slot. UPI payment unlocks then, for the full amount.`
+                  : "UPI payment unlocks as soon as our kitchen confirms your slot. Send your summary on WhatsApp if you haven't yet."}
               </p>
             </div>
           </div>
@@ -225,7 +230,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
         <h2 className="font-heading text-sm font-semibold text-ink">Order summary</h2>
         <p className="text-ink/80">
           {order.method === 'delivery'
-            ? `Delivery (${zoneLabel ?? 'Local'}) — ${order.address ?? ''}${
+            ? `Delivery (${zoneLabel ?? 'Local'}) — ${order.address ?? ''}${order.pincode ? `, ${order.pincode}` : ''}${
                 order.landmark ? ` (Landmark: ${order.landmark})` : ''
               }`
             : `Pickup at ${shop.area}`}
@@ -239,6 +244,7 @@ export function OrderStatusClient({ shop, products, code, accessToken }: OrderSt
             deliveryPaise={order.deliveryPaise}
             totalPaise={order.totalPaise}
             deliveryLabel={zoneLabel}
+            deliveryPending={order.deliveryFeePending}
             depositPaise={order.depositPaise}
             paidPaise={order.paidPaise}
             emptyNote={`Custom celebration order${order.note ? ` — ${order.note}` : ''}`}

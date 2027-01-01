@@ -16,7 +16,8 @@ export const validSignup: SignupInput = {
     { label: 'Morning', capacity: 5 },
     { label: 'Evening', capacity: 5 },
   ],
-  deliveryZones: [{ label: 'Kakkanad', feePaise: 5000 }],
+  location: { lat: 10.0159, lng: 76.3419 },
+  deliveryBands: [{ upToKm: 5, feePaise: 5000 }],
   products: [
     { name: 'Plum Cake', pricePaise: 65000, category: 'cakes', shape: 'round', bg: '#F4DCE2', eggless: false, veg: false, orderStyle: 'simple' },
     { name: 'Brownies', description: 'Box of 6', pricePaise: 45000, category: 'bakes', shape: 'square', bg: '#E9D5C0', eggless: true, veg: true, orderStyle: 'simple' },

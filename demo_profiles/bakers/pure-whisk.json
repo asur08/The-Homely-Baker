@@ -89,6 +89,28 @@
       "feePaise": 11000
     }
   ],
+  "location": {
+    "lat": 9.996,
+    "lng": 76.292
+  },
+  "deliveryBands": [
+    {
+      "upToKm": 3,
+      "feePaise": 4000
+    },
+    {
+      "upToKm": 6,
+      "feePaise": 6000
+    },
+    {
+      "upToKm": 10,
+      "feePaise": 8000
+    },
+    {
+      "upToKm": 15,
+      "feePaise": 11000
+    }
+  ],
   "categories": [
     {
       "id": "cakes",

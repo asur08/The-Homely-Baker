@@ -2,6 +2,7 @@ import type { MarketplaceShopSummary } from '@/lib/marketplace';
 import type {
   Enquiry,
   FulfilmentMethod,
+  LatLng,
   OccasionReminder,
   OfferBadgeType,
   Order,
@@ -53,6 +54,9 @@ export interface CreateOrderInput {
   zone?: string;
   address?: string;
   landmark?: string;
+  /** The customer's map pin and pincode for a delivery. */
+  pin?: LatLng;
+  pincode?: string;
   fulfilDate: string;
   slotId: string | null;
   lines: TrayLine[];
@@ -76,6 +80,8 @@ export interface CreateEnquiryInput {
   zone?: string;
   address?: string;
   landmark?: string;
+  pin?: LatLng;
+  pincode?: string;
   customerName: string;
   whatsapp: string;
   company?: string;
@@ -129,6 +135,11 @@ export interface OrderRepository {
   getOrderByCode(slug: string, code: string, accessToken?: string): Promise<Order | null>;
   createOrder(slug: string, input: CreateOrderInput): Promise<Order>;
   updateOrderStatus(slug: string, orderId: string, status: OrderStatus): Promise<Order>;
+  /**
+   * Staff: sets the delivery fee on an order that is still new (or still waiting for its fee),
+   * and works out the total and the advance again. Rejects other orders.
+   */
+  setOrderDeliveryFee(slug: string, orderId: string, deliveryPaise: number): Promise<Order>;
   updateOrderPayment(
     slug: string,
     orderId: string,

@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { formatKm, maxDeliveryKm, offersDelivery } from '@/lib/delivery';
 import { formatInr } from '@/lib/format';
 import { itemName, summarizeOptionChoices } from '@/lib/tray-format';
 import type { CheckoutCheck, OpenBoxState } from '@/lib/tray-store';
@@ -177,7 +178,12 @@ export function TrayContents({
           <span className="tabular-nums">{formatInr(subtotalPaise)}</span>
         </div>
         {/* Nothing to say when the shop only does pickup, or delivers with no minimum. */}
-        {shop.deliveryZones.length > 0 && shop.minDeliveryOrderPaise > 0 && (
+        {maxDeliveryKm(shop) !== undefined && offersDelivery(shop) && (
+          <p data-testid="delivery-range" className="text-ink/70">
+            Delivers within {formatKm(maxDeliveryKm(shop) ?? 0)} of {shop.area}.
+          </p>
+        )}
+        {offersDelivery(shop) && shop.minDeliveryOrderPaise > 0 && (
           <p className="text-ink/70">
             {subtotalPaise > 0 && subtotalPaise < shop.minDeliveryOrderPaise
               ? `Add ${formatInr(shop.minDeliveryOrderPaise - subtotalPaise)} more for delivery (pickup has no minimum).`

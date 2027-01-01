@@ -1,5 +1,6 @@
 'use client';
 
+import { needsDeliveryPin, quoteDelivery } from '@/lib/delivery';
 import { useMemo, useState } from 'react';
 import { addDaysToDateString, toIstDateString } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
@@ -54,7 +55,7 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
   const [quantity, setQuantity] = useState('');
   const [contact, setContact] = useState<EnquiryContactValues>({
     method: 'pickup',
-    zone: shop.deliveryZones[0]?.id ?? '',
+    pincode: '',
     address: '',
     landmark: '',
     customerName: '',
@@ -90,6 +91,17 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
     const parsedServings = servings.trim() ? Number.parseInt(servings, 10) : undefined;
     const parsedQty = quantity.trim() ? Number.parseInt(quantity, 10) : undefined;
 
+    if (contact.method === 'delivery') {
+      if (needsDeliveryPin(shop) && !contact.pin) {
+        setError('Please mark your delivery address on the map.');
+        return;
+      }
+      if (quoteDelivery(shop, { pin: contact.pin, subtotalPaise: 0 }).kind === 'outside') {
+        setError(`This address is outside ${shop.name}'s delivery area. Please pick up instead, or message the baker.`);
+        return;
+      }
+    }
+
     const parsed = EnquiryInputSchema.safeParse({
       occasion,
       neededDate,
@@ -101,7 +113,8 @@ export function EnquiryForm({ shop, initialFlavour = '', initialNotes = '' }: En
       notes: notes.trim(),
       photoUrls,
       method: contact.method,
-      zone: contact.method === 'delivery' ? contact.zone || undefined : undefined,
+      pin: contact.method === 'delivery' ? contact.pin : undefined,
+      pincode: contact.method === 'delivery' ? contact.pincode || undefined : undefined,
       address: contact.method === 'delivery' ? contact.address.trim() || undefined : undefined,
       landmark: contact.method === 'delivery' ? contact.landmark.trim() || undefined : undefined,
       customerName: contact.customerName.trim(),

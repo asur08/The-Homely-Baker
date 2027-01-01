@@ -18,6 +18,16 @@ const mockNotFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND');
 });
 
+// The real map (Leaflet) needs a browser layout; a button that drops a pin near the demo shop stands in.
+vi.mock('@/components/map/SpotPicker', () => ({
+  KOCHI_CENTRE: { lat: 9.9816, lng: 76.2999 },
+  SpotPicker: ({ onChange }: { onChange: (spot: { lat: number; lng: number }) => void }) => (
+    <button type="button" onClick={() => onChange({ lat: 9.965, lng: 76.3305 })}>
+      Drop test pin
+    </button>
+  ),
+}));
+
 vi.mock('next/navigation', () => ({
   notFound: () => mockNotFound(),
   usePathname: () => '/s/eroor-demo/custom',
@@ -40,7 +50,7 @@ vi.mock('next/link', () => ({
 }));
 
 describe('EnquiryInputSchema and resizeImageToDataUrl', () => {
-  it('requires zone when method is delivery while keeping address optional', () => {
+  it('requires a pincode when method is delivery while keeping address optional', () => {
     const base = {
       occasion: 'Birthday',
       neededDate: '2026-12-10',
@@ -53,15 +63,16 @@ describe('EnquiryInputSchema and resizeImageToDataUrl', () => {
       whatsapp: '9847012345',
     };
 
-    const missingZone = EnquiryInputSchema.safeParse({ ...base, method: 'delivery' });
-    expect(missingZone.success).toBe(false);
+    const missingPincode = EnquiryInputSchema.safeParse({ ...base, method: 'delivery' });
+    expect(missingPincode.success).toBe(false);
 
-    const withZoneNoAddress = EnquiryInputSchema.safeParse({
+    const withPincodeNoAddress = EnquiryInputSchema.safeParse({
       ...base,
       method: 'delivery',
-      zone: 'eroor-demo-zone',
+      pincode: '682306',
+      pin: { lat: 9.965, lng: 76.3305 },
     });
-    expect(withZoneNoAddress.success).toBe(true);
+    expect(withPincodeNoAddress.success).toBe(true);
   });
 
   it('validates image MIME and 15MB limit and falls back cleanly in jsdom', async () => {
@@ -134,9 +145,11 @@ describe('/s/[slug]/custom cake enquiry page', () => {
     });
     expect(await getOrderRepository().listEnquiries('eroor-demo')).toHaveLength(0);
 
-    // Fix date to valid lead date and select Delivery (requires zone, address optional)
+    // Fix date to valid lead date and select Delivery (needs a map pin and pincode, address optional)
     fireEvent.change(screen.getByLabelText(/Needed date/i), { target: { value: validDate } });
     fireEvent.click(screen.getByRole('button', { name: /Delivery/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Drop test pin' }));
+    fireEvent.change(screen.getByLabelText(/Pincode/i), { target: { value: '682306' } });
 
     fireEvent.click(screen.getByRole('button', { name: /Send custom cake enquiry/i }));
 
@@ -324,7 +337,8 @@ describe('/s/[slug]/kitchen KitchenShell & Proof KPIs', () => {
       notes: 'Two-tier floral',
       photoUrls: [],
       method: 'delivery',
-      zone: config.deliveryZones[1].id,
+      pin: { lat: 9.9905, lng: 76.3305 },
+      pincode: '682306',
       customerName: 'Kiran Thomas',
       whatsapp: '9847000022',
     });
@@ -380,7 +394,8 @@ describe('/s/[slug]/kitchen KitchenShell & Proof KPIs', () => {
     // Switch to Enquiries and verify method/zone, servings, budget, and delivery-only Override address
     fireEvent.click(screen.getByRole('button', { name: /Enquiries/i }));
     await waitFor(() => {
-      expect(screen.getByText(`Delivery · ${config.deliveryZones[1].label}`)).toBeTruthy();
+      expect(screen.getByText('Delivery · 4.7 km, 682306')).toBeTruthy();
+      expect(screen.getByText('Delivery fee ₹70 is added to your quote.')).toBeTruthy();
       expect(screen.getByText(`Pickup · ${config.area}`)).toBeTruthy();
       expect(screen.getByText(/~45 servings/)).toBeTruthy();
       expect(screen.getByText('₹5,000')).toBeTruthy();

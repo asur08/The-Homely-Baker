@@ -6,16 +6,26 @@ import { Clock, Store, Truck } from 'lucide-react';
 import { formatInr, formatTime12h } from '@/lib/format';
 import type { LeadTimeResult } from '@/lib/lead-time';
 import type { SlotAvailability } from '@/lib/slots';
-import type { FulfilmentMethod, ShopConfig } from '@/lib/types';
+import { deliveryModeFor, formatKm, maxDeliveryKm, needsDeliveryPin, offersDelivery, quoteDelivery } from '@/lib/delivery';
+import type { FulfilmentMethod, LatLng, ShopConfig } from '@/lib/types';
 import { DeliveryFields } from '@/components/checkout/DeliveryFields';
 
 export interface StepHowValues {
   method: FulfilmentMethod;
-  zone: string;
   address: string;
   landmark: string;
+  pincode: string;
+  /** The customer's map pin (shops with a spot). */
+  pin?: LatLng;
   fulfilDate: string;
   slotId: string;
+}
+
+/** The short line under "Delivery" on the method button. */
+function deliveryButtonNote(shop: ShopConfig): string {
+  const maxKm = maxDeliveryKm(shop);
+  if (deliveryModeFor(shop) === 'distance' && maxKm !== undefined) return `Within ${formatKm(maxKm)}`;
+  return 'Fee confirmed by baker';
 }
 
 interface StepHowProps {
@@ -41,18 +51,14 @@ export function StepHow({
   onNext,
 }: StepHowProps) {
   const [error, setError] = useState<string | null>(null);
-  const hasZones = shop.deliveryZones.length > 0;
+  const hasZones = offersDelivery(shop);
   const deliveryAllowed = hasZones && subtotalPaise >= shop.minDeliveryOrderPaise;
   const shortfallPaise = Math.max(0, shop.minDeliveryOrderPaise - subtotalPaise);
-  const minZoneFee = hasZones ? Math.min(...shop.deliveryZones.map((z) => z.feePaise)) : 0;
 
   const handleSelectMethod = (method: FulfilmentMethod) => {
     if (method === 'delivery' && !deliveryAllowed) return;
     setError(null);
-    onChange({
-      method,
-      zone: method === 'delivery' ? values.zone || shop.deliveryZones[0]?.id || '' : values.zone,
-    });
+    onChange({ method });
   };
 
   const handleContinue = () => {
@@ -65,8 +71,17 @@ export function StepHow({
       return;
     }
     if (values.method === 'delivery') {
-      if (!values.zone) {
-        setError('Please select a delivery zone.');
+      if (needsDeliveryPin(shop) && !values.pin) {
+        setError('Please mark your delivery address on the map.');
+        return;
+      }
+      const quote = quoteDelivery(shop, { pin: values.pin, subtotalPaise });
+      if (quote.kind === 'outside') {
+        setError(`This address is outside ${shop.name}'s delivery area. Please pick up instead, or message the baker.`);
+        return;
+      }
+      if (!/^[1-9]\d{5}$/.test(values.pincode)) {
+        setError('Please enter your 6-digit pincode.');
         return;
       }
       if (values.address.trim().length < 5) {
@@ -121,7 +136,7 @@ export function StepHow({
               {!hasZones
                 ? 'Pickup only'
                 : deliveryAllowed
-                  ? `Zones from ${formatInr(minZoneFee)}`
+                  ? deliveryButtonNote(shop)
                   : `Add ${formatInr(shortfallPaise)} more for delivery`}
             </span>
           </button>
@@ -142,13 +157,7 @@ export function StepHow({
       </div>
 
       {values.method === 'delivery' && (
-        <DeliveryFields
-          zones={shop.deliveryZones}
-          zone={values.zone}
-          address={values.address}
-          landmark={values.landmark}
-          onChange={onChange}
-        />
+        <DeliveryFields shop={shop} subtotalPaise={subtotalPaise} values={values} onChange={onChange} />
       )}
 
       <div className="space-y-2">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToastStore } from '@/components/ui/ToastStack';
 import { SwipeSheet } from '@/components/ui/SwipeSheet';
 import { isOutageError } from '@/lib/api-error';
+import { offersDelivery } from '@/lib/delivery';
 import { calculateEarliestDates } from '@/lib/lead-time';
 import { getOrderRepository } from '@/lib/repo';
 import { buildDemoOrder } from '@/lib/demo-order';
@@ -63,9 +64,9 @@ export function CheckoutModal({
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [how, setHow] = useState<StepHowValues>({
     method: 'pickup',
-    zone: shop.deliveryZones[0]?.id ?? '',
     address: '',
     landmark: '',
+    pincode: '',
     fulfilDate: '',
     slotId: shop.slots[0]?.id ?? '',
   });
@@ -100,10 +101,9 @@ export function CheckoutModal({
     setHow((prev) => ({
       ...prev,
       method: 'pickup',
-      zone: prev.zone || shop.deliveryZones[0]?.id || '',
       fulfilDate: leadTime.earliestDate ?? '',
     }));
-  }, [open, shop.deliveryZones, leadTime.earliestDate]);
+  }, [open, leadTime.earliestDate]);
 
   const effectiveDate = leadTime.days.some((d) => d.date === how.fulfilDate && d.enabled)
     ? how.fulfilDate
@@ -141,7 +141,7 @@ export function CheckoutModal({
   const effectiveHow: StepHowValues = {
     ...how,
     method:
-      subtotalPaise < shop.minDeliveryOrderPaise || shop.deliveryZones.length === 0
+      subtotalPaise < shop.minDeliveryOrderPaise || !offersDelivery(shop)
         ? 'pickup'
         : how.method,
     fulfilDate: effectiveDate,
@@ -158,9 +158,10 @@ export function CheckoutModal({
       instagram: who.instagram.trim() || undefined,
       note: who.note.trim() || undefined,
       method: effectiveHow.method,
-      zone: effectiveHow.method === 'delivery' ? effectiveHow.zone : undefined,
       address: effectiveHow.method === 'delivery' ? effectiveHow.address : undefined,
       landmark: effectiveHow.method === 'delivery' ? effectiveHow.landmark || undefined : undefined,
+      pincode: effectiveHow.method === 'delivery' ? effectiveHow.pincode : undefined,
+      pin: effectiveHow.method === 'delivery' ? effectiveHow.pin : undefined,
       fulfilDate: effectiveHow.fulfilDate,
       slotId: effectiveHow.slotId || null,
       lines,

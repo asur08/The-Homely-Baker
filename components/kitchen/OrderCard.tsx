@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, CalendarClock, Phone, Store, Truck } from 'lucide-react';
+import { Bell, CalendarClock, Phone } from 'lucide-react';
 import { formatDayDate, formatInr } from '@/lib/format';
 import { describeTrayLine, linePhotoUrls } from '@/lib/tray-format';
 import type { Order, OrderStatus, PaymentStatus, Product, ShopConfig } from '@/lib/types';
 import { ProductVisual } from '@/components/ui/ProductVisual';
+import { OrderDelivery } from '@/components/kitchen/OrderDelivery';
 import { OrderCardActions } from '@/components/kitchen/OrderCardActions';
 import { PaymentReportCheck } from '@/components/kitchen/PaymentReportCheck';
 import { ReferencePhotos } from '@/components/kitchen/ReferencePhotos';
@@ -78,9 +79,6 @@ export function OrderCard({
     order.slotId === null
       ? 'Slot TBD'
       : (shop.slots.find((s) => s.id === order.slotId)?.label ?? order.slotId);
-  const zoneLabel = order.zone
-    ? (shop.deliveryZones.find((z) => z.id === order.zone)?.label ?? order.zone)
-    : undefined;
 
   const thumbs = useMemo(() => {
     const list: Product[] = [];
@@ -163,18 +161,7 @@ export function OrderCard({
 
       {order.status !== 'cancelled' && <OrderSteps status={order.status} />}
 
-      <p className="flex items-start gap-2 rounded-[var(--radius-tile)] bg-[#FFF6E6] px-3.5 py-2.5 text-sm text-ink/85">
-        {order.method === 'delivery' ? (
-          <Truck className="mt-0.5 h-4 w-4 flex-none text-[#7A5200]" aria-hidden="true" />
-        ) : (
-          <Store className="mt-0.5 h-4 w-4 flex-none text-[#7A5200]" aria-hidden="true" />
-        )}
-        <span>
-          {order.method === 'delivery'
-            ? `Delivery${zoneLabel ? ` · ${zoneLabel}` : ''}${order.address ? ` — ${order.address}` : ''}`
-            : `Pickup · ${shop.area}`}
-        </span>
-      </p>
+      <OrderDelivery shop={shop} order={order} />
 
       {thumbs.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5" aria-hidden="true">

@@ -7,6 +7,7 @@ import { orderFromRow, orderToRow, type OrderRow } from '@/lib/repo/supabase-map
 import type { TrayLine } from '@/lib/types';
 import { config } from '@/tenants/eroor-demo/config';
 import { products } from '@/tenants/eroor-demo/products';
+import { MID_PIN, NEAR_PIN, NEAR_PINCODE } from './fixtures/delivery-pins';
 
 // The full path a live order takes: server builds it -> JSON over the wire -> place_order ->
 // customer reads it back through get_order_for_customer -> the client maps it to an Order again.
@@ -44,12 +45,12 @@ describe('order seam: buildSiteOrder -> place_order -> get_order_for_customer', 
         pricePaise: 1,
       },
     ];
-    const zone = config.deliveryZones[1].id;
     const input = {
       customerName: 'Demo Customer',
       whatsapp: '9000000002',
       method: 'delivery' as const,
-      zone,
+      pin: MID_PIN,
+      pincode: NEAR_PINCODE,
       address: 'Demo Street 4',
       landmark: 'Near the demo park',
       note: 'Ring twice',
@@ -63,7 +64,7 @@ describe('order seam: buildSiteOrder -> place_order -> get_order_for_customer', 
       code: 'ED-SEAM',
       accessToken: 'abcdefghijklmnopqrstuvwxyz012345',
       input,
-      totals: recalculateOrderTotals(config, products, lines, 'delivery', zone),
+      totals: recalculateOrderTotals(config, products, lines, 'delivery', { pin: MID_PIN }),
       now: '2026-12-19T04:30:00.000Z',
     });
     expect(order.deliveryPaise).toBeGreaterThan(0);
