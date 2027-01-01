@@ -18,7 +18,7 @@ interface SmartHeroProps {
  * Big welcome: the shop's name large, one word slanted in the design's accent colour, the FSSAI
  * check close by, and three short facts under a thin line. Beside it on wide screens: a stack of
  * the baker's own photos when there are enough, else the cover photo or drawn top picture.
- * On phones it stays short so the menu starts on the first screen.
+ * On phones it stays short (name, tagline and the FSSAI check) so the menu starts on the first screen.
  */
 export function SmartHero({ shop, copy, plan, fssaiBadge }: SmartHeroProps) {
   const words = shop.name.trim().split(/\s+/).filter(Boolean);
@@ -44,16 +44,19 @@ export function SmartHero({ shop, copy, plan, fssaiBadge }: SmartHeroProps) {
             {shop.tagline}
           </p>
           <p
-            className="sm-rise mt-2 max-w-xl text-sm leading-relaxed text-ink/80 sm:mt-4 sm:text-[15px]"
+            className="sm-rise mt-4 hidden max-w-xl text-[15px] leading-relaxed text-ink/80 sm:block"
             style={{ ['--i' as string]: words.length + 2 }}
           >
             {copy.heroSubtitle}
           </p>
           <div className="sm-rise mt-4 flex flex-wrap items-center gap-3 sm:mt-6" style={{ ['--i' as string]: words.length + 3 }}>
-            <a href="#menu" className="sm-pill sm-pill-solid hidden sm:inline-flex">
-              See the menu
-              <ArrowDown aria-hidden className="sm-pill-icon" />
-            </a>
+            {/* Phones go straight to the menu below, so the button shows from tablet size up. */}
+            <span className="hidden sm:block">
+              <a href="#menu" className="sm-pill sm-pill-solid">
+                See the menu
+                <ArrowDown aria-hidden className="sm-pill-icon" />
+              </a>
+            </span>
             {fssaiBadge && <TrustPill badge={fssaiBadge} />}
           </div>
         </div>

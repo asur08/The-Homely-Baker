@@ -1128,7 +1128,7 @@ body {
 .sm-hero { border-bottom: 1px solid color-mix(in oklab, var(--c-ink) 10%, transparent); }
 .sm-name {
   font-family: var(--font-display); font-weight: var(--display-weight, 500); color: var(--c-ink);
-  font-size: clamp(2.35rem, 10vw, 6.75rem); line-height: 0.95; letter-spacing: -0.03em;
+  font-size: clamp(2.1rem, 9vw, 6.75rem); line-height: 0.95; letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .sm-word { display: inline-block; }
