@@ -29,7 +29,7 @@ export function SmartHero({ shop, copy, plan, fssaiBadge }: SmartHeroProps) {
         {stack.length === 0 && !shop.heroImage && <ArtStage variant="corner" />}
         <div className="md:col-span-7">
           <Kicker className="sm-rise">{shop.area}</Kicker>
-          <h1 id="sm-shop-name" className="sm-name mt-3">
+          <h1 id="sm-shop-name" className={`sm-name mt-3 ${shop.name.trim().length > 16 ? 'sm-name-long' : ''}`}>
             {words.map((word, i) => (
               <Fragment key={`${word}-${i}`}>
                 {/* The space sits outside the word: a space inside an inline-block word is dropped. */}

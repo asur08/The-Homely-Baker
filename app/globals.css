@@ -1131,6 +1131,8 @@ body {
   font-size: clamp(2.1rem, 9vw, 6.75rem); line-height: 0.95; letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
+/* Longer names (over 16 letters) a size down, so they take two or three lines, not four. */
+.sm-name-long { font-size: clamp(2rem, 8vw, 5rem); }
 .sm-word { display: inline-block; }
 .sm-flourish {
   margin-top: 0.6rem; font-family: var(--font-display); font-style: italic;
