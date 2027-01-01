@@ -75,3 +75,16 @@ describe('kitchen delivery details', () => {
     expect(screen.getByRole('button', { name: 'Start preparing' })).toBeTruthy();
   });
 });
+
+describe('checkout: address outside the delivery range', () => {
+  it('says how far it is and offers a WhatsApp message to the baker', async () => {
+    const { DeliveryQuoteLine } = await import('@/components/checkout/DeliveryFields');
+    const { FAR_PIN } = await import('./fixtures/delivery-pins');
+    render(<DeliveryQuoteLine shop={config} subtotalPaise={100000} pin={FAR_PIN} />);
+    expect(screen.getByTestId('delivery-outside').textContent).toMatch(/delivers within 10 km/);
+    const link = screen.getByTestId('delivery-outside-message') as HTMLAnchorElement;
+    expect(link.textContent).toMatch(/Message the baker/);
+    expect(link.href).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
+    expect(decodeURIComponent(link.href)).toMatch(/Could you deliver there/);
+  });
+});

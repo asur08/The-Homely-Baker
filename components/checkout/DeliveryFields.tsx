@@ -1,9 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { MapPin } from 'lucide-react';
+import { MapPin, MessageCircle } from 'lucide-react';
 import { formatInr } from '@/lib/format';
 import { formatKm, needsDeliveryPin, quoteDelivery } from '@/lib/delivery';
+import { toWhatsAppNumber } from '@/lib/phone';
 import type { LatLng, ShopConfig } from '@/lib/types';
 
 // Leaflet touches `window`, so the map is only made in the browser.
@@ -36,11 +37,26 @@ export function DeliveryQuoteLine({ shop, subtotalPaise, pin }: { shop: ShopConf
     return <p className="text-xs text-ink/75">Mark your delivery address on the map to see the fee.</p>;
   }
   if (quote.kind === 'outside') {
+    const askText = `Hi ${shop.name}! My address is about ${formatKm(quote.distanceKm)} from you. Could you deliver there, or is pickup better?`;
     return (
-      <p data-testid="delivery-outside" className="text-xs font-medium text-accent">
-        This address is about {formatKm(quote.distanceKm)} away. {shop.name} delivers within{' '}
-        {formatKm(quote.maxKm)} of {shop.area}. You can pick up instead, or message the baker.
-      </p>
+      <div className="space-y-2">
+        <p data-testid="delivery-outside" className="text-xs font-medium text-accent">
+          This address is about {formatKm(quote.distanceKm)} away. {shop.name} delivers within{' '}
+          {formatKm(quote.maxKm)} of {shop.area}. You can pick up instead, or message the baker.
+        </p>
+        {shop.whatsapp && (
+          <a
+            data-testid="delivery-outside-message"
+            href={`https://wa.me/${toWhatsAppNumber(shop.whatsapp)}?text=${encodeURIComponent(askText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-tile)] border border-ink/20 bg-cream px-3 text-sm font-semibold text-ink"
+          >
+            <MessageCircle className="h-4 w-4 text-accent" />
+            Message the baker
+          </a>
+        )}
+      </div>
     );
   }
   if (quote.kind === 'pending') {
