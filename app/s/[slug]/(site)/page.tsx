@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCachedStorefrontAccess } from '@/lib/repo/storefront-access';
 import { ShopNotOpenYet } from '@/components/site/ShopNotOpenYet';
 import { getShopRepository } from '@/lib/repo';
-import { getCachedCopy, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
+import { getCachedCopy, getCachedFssaiBadge, getCachedProducts, getCachedShop } from '@/lib/repo/request-shop';
 import { BoxSizes } from '@/components/site/BoxSizes';
 import { DealsAndApps } from '@/components/site/DealsAndApps';
 import { Hero } from '@/components/site/Hero';
@@ -58,11 +58,14 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
 
   if (isLightPlan(shop)) {
     const today = toIstDateString(new Date());
-    const soldOut = await repo.listSoldOut(slug, today, addDaysToDateString(today, shop.bookingWindowDays));
+    const [soldOut, fssaiBadge] = await Promise.all([
+      repo.listSoldOut(slug, today, addDaysToDateString(today, shop.bookingWindowDays)),
+      getCachedFssaiBadge(slug),
+    ]);
     return (
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(shopJsonLd(shop)) }} />
-        <LiteHome shop={shop} copy={copy} products={activeProducts} soldOutProductIdsByDay={soldOut} />
+        <LiteHome shop={shop} copy={copy} products={activeProducts} soldOutProductIdsByDay={soldOut} fssaiBadge={fssaiBadge} />
       </>
     );
   }

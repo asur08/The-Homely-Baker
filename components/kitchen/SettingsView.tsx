@@ -9,6 +9,7 @@ import { SlotsEditor } from '@/components/kitchen/SettingsLists';
 import { DeliveryAreaEditor } from '@/components/delivery/DeliveryAreaEditor';
 import { formFromShop, shopFromForm, type SettingsForm } from '@/components/kitchen/settings-form';
 import { pushToast } from '@/components/ui/ToastStack';
+import { MotionPicker } from '@/components/kitchen/MotionPicker';
 import { ThemePicker } from '@/components/themes/ThemePicker';
 
 interface SettingsViewProps {
@@ -135,6 +136,7 @@ export function SettingsView({ shop, copy, chime, repo, onSaved }: SettingsViewP
           <p className="text-sm text-ink/70">Changes the colours, typefaces and shapes of your shop page.</p>
           <ThemePicker name="settings-theme" value={form.themePreset} onChange={(themePreset) => set({ themePreset })} />
         </section>
+        <MotionPicker value={form.motion} onChange={(motion) => set({ motion })} />
         <label className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-ink/15 px-3 text-sm font-medium">
           <input type="checkbox" className="h-5 w-5 accent-current" checked={form.offerBox} onChange={(e) => set({ offerBox: e.target.checked })} />
           Offer Build-Your-Own Box

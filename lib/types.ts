@@ -196,7 +196,11 @@ export interface ShopConfig {
   /** Normalized Kochi locality hub id for `/explore` filtering. */
   locality?: string;
   plan?: 'free' | 'baker' | 'pro';
+  /** How much the shop page moves: 'lively' (default) or 'calm'. Chosen in kitchen Settings. */
+  motion?: ShopMotion;
 }
+
+export type ShopMotion = 'calm' | 'lively';
 
 export type OptionGroup =
   | {

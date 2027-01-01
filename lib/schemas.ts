@@ -233,6 +233,8 @@ export const ShopConfigSchema = z.object({
   locality: z.string().trim().min(1).max(60).optional(),
   /** Always taken from the shops.plan column in live mode, never from what staff save. */
   plan: z.enum(['free', 'baker', 'pro']).optional(),
+  /** How much the shop page moves: 'lively' (default) or 'calm' (no sliding, rising or counting). */
+  motion: z.enum(['calm', 'lively']).optional(),
 });
 
 export const OptionGroupSchema = z.discriminatedUnion('type', [

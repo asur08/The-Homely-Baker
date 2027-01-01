@@ -1103,3 +1103,150 @@ body {
 .spot-picker .leaflet-control-attribution {
   font-size: 9px;
 }
+
+/* ------------------------------------------------------------------------------------------
+   Smart shop home (components/site/smart, components/site/LiteHome.tsx). Works in all 11
+   designs from their own colours and type. Motion only for Lively shops (the default) and only
+   when the visitor has not asked for less motion; transform and opacity only, CSS first.
+   ------------------------------------------------------------------------------------------ */
+.smart-page { --sm-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.smart-page em { font-style: italic; color: var(--c-accent); }
+
+.sm-kicker {
+  display: flex; align-items: center; gap: 0.7rem;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+  color: color-mix(in oklab, var(--c-ink) 75%, transparent);
+}
+.sm-kicker-line { display: inline-block; width: 1.75rem; height: 1px; background: currentColor; opacity: 0.6; }
+
+.sm-title {
+  font-family: var(--font-display); font-weight: var(--display-weight, 400); letter-spacing: -0.02em; line-height: 1.04;
+  font-size: clamp(2rem, 5.5vw, 3.75rem); color: var(--c-ink);
+}
+
+/* Welcome */
+.sm-hero { border-bottom: 1px solid color-mix(in oklab, var(--c-ink) 10%, transparent); }
+.sm-name {
+  font-family: var(--font-display); font-weight: var(--display-weight, 500); color: var(--c-ink);
+  font-size: clamp(2.35rem, 10vw, 6.75rem); line-height: 0.95; letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.sm-word { display: inline-block; }
+.sm-flourish {
+  margin-top: 0.6rem; font-family: var(--font-display); font-style: italic;
+  font-size: clamp(1.05rem, 2.6vw, 1.6rem); color: color-mix(in oklab, var(--c-ink) 78%, transparent);
+}
+.sm-trust {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.35rem 0.85rem;
+  border-radius: 999px; font-size: 12.5px; color: var(--c-ink);
+  background: color-mix(in oklab, var(--c-success) 10%, var(--c-cream));
+  border: 1px solid color-mix(in oklab, var(--c-success) 30%, transparent);
+}
+.sm-trust svg { color: var(--c-success); }
+.sm-stack { position: relative; height: 420px; max-width: 420px; margin-inline: auto; width: 100%; }
+.sm-stack-photo {
+  position: absolute; object-fit: cover; border-radius: var(--radius-card, 14px);
+  box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45); border: 5px solid var(--c-cream);
+  transition: transform 0.5s var(--sm-ease);
+}
+.sm-stack-1 { width: 62%; aspect-ratio: 1; left: 6%; top: 2%; transform: rotate(-4deg); z-index: 2; }
+.sm-stack-2 { width: 46%; aspect-ratio: 1; right: 0; top: 30%; transform: rotate(5deg); z-index: 3; }
+.sm-stack-3 { width: 38%; aspect-ratio: 1; left: 0; bottom: 0; transform: rotate(3deg); z-index: 4; }
+.sm-facts {
+  gap: 1rem; padding-top: 1.1rem; padding-bottom: 1.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--c-ink) 18%, transparent);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.sm-facts dt { font-size: 10.5px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: color-mix(in oklab, var(--c-ink) 70%, transparent); }
+.sm-facts dd { margin-top: 0.3rem; font-size: 15px; color: var(--c-ink); }
+
+/* Rounded buttons with an arrow */
+.sm-pill {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 46px; padding: 0 1.3rem;
+  border-radius: 999px; border: 1px solid currentColor; font-size: 14px; font-weight: 500;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--sm-ease);
+}
+.sm-pill-solid { background: var(--c-ink); color: var(--c-cream); border-color: var(--c-ink); }
+.sm-pill-icon { width: 1rem; height: 1rem; transition: transform 0.3s var(--sm-ease); }
+
+/* Photo strip: still by default (a row you can swipe), moving for Lively shops */
+.sm-strip { overflow-x: auto; padding: 1rem 0 0.25rem; scrollbar-width: none; }
+.sm-strip::-webkit-scrollbar { display: none; }
+.sm-strip-rail { display: flex; width: max-content; }
+.sm-strip-track { display: flex; align-items: flex-start; gap: 10px; padding-right: 10px; }
+.sm-strip-track[data-copy] { display: none; }
+.sm-strip-item { flex: none; width: 128px; height: 150px; border-radius: var(--radius-tile, 12px); overflow: hidden; background: var(--c-butter); }
+.sm-strip-low { margin-top: 22px; height: 128px; }
+.sm-strip-item img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 768px) {
+  .sm-strip { padding: 2.25rem 0 0.5rem; }
+  .sm-strip-track { gap: 14px; padding-right: 14px; }
+  .sm-strip-item { width: 210px; height: 270px; }
+  .sm-strip-low { height: 230px; margin-top: 44px; }
+}
+@keyframes sm-marquee { to { transform: translateX(-50%); } }
+
+/* Dark band */
+.sm-band { background: var(--c-ink); color: var(--c-cream); }
+.sm-band .sm-kicker { color: color-mix(in oklab, var(--c-cream) 80%, transparent); }
+.sm-band em { color: var(--c-primary); }
+.sm-band-title {
+  font-family: var(--font-display); font-weight: var(--display-weight, 400); line-height: 1.08; letter-spacing: -0.02em;
+  font-size: clamp(1.9rem, 5vw, 3.25rem);
+}
+.sm-band .sm-pill { color: var(--c-cream); }
+.sm-band .sm-pill-solid { background: var(--c-cream); color: var(--c-ink); border-color: var(--c-cream); }
+
+/* Order steps in a light band */
+.sm-steps { background: var(--c-butter); }
+.sm-count { display: inline-block; overflow: hidden; height: 1.08em; font-family: var(--font-display); font-size: 7rem; line-height: 1; color: var(--c-ink); }
+.sm-count-digits { display: inline-block; }
+.sm-timeline { position: relative; padding-left: 2.5rem; }
+.sm-timeline-line { position: absolute; left: 0.55rem; top: 0.4rem; bottom: 0.4rem; width: 1px; background: color-mix(in oklab, var(--c-ink) 22%, transparent); }
+.sm-timeline-fill { position: absolute; inset: 0; background: var(--c-ink); transform-origin: top; }
+.sm-step { position: relative; padding: 0 0 2.25rem; color: color-mix(in oklab, var(--c-ink) 72%, transparent); }
+.sm-step:last-child { padding-bottom: 0; }
+.sm-step-dot {
+  position: absolute; left: -2.5rem; top: 0.1rem; width: 1.15rem; height: 1.15rem; border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--c-ink) 40%, transparent); background: var(--c-cream);
+}
+.sm-step.is-done .sm-step-dot { background: var(--c-accent); border-color: var(--c-accent); }
+.sm-step.is-active { color: var(--c-ink); }
+.sm-step-num { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+.sm-step-title { margin-top: 0.4rem; font-family: var(--font-display); font-weight: var(--display-weight, 400); font-size: clamp(1.5rem, 4.2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.02em; }
+@media (min-width: 768px) { .sm-step { padding-bottom: 18vh; } }
+
+/* Top bar: solid and lifted once the page is scrolled (every shop) */
+.glass-bar[data-scrolled='true'] { background-color: var(--c-cream); box-shadow: 0 10px 28px -20px rgb(0 0 0 / 0.4); }
+
+/* Lively motion: only when the visitor has not asked for less */
+@media (prefers-reduced-motion: no-preference) {
+  .smart-page[data-motion='lively'] .sm-word,
+  .smart-page[data-motion='lively'] .sm-rise { animation: sm-rise-in 0.85s var(--sm-ease) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  .smart-page[data-motion='lively'] .sm-stack-photo { animation: sm-photo-in 0.9s var(--sm-ease) both; }
+  .smart-page[data-motion='lively'] .sm-stack-2 { animation-delay: 0.12s; }
+  .smart-page[data-motion='lively'] .sm-stack-3 { animation-delay: 0.24s; }
+  .smart-page[data-motion='lively'] .sm-stack:hover .sm-stack-1 { transform: rotate(-6deg) translateY(-6px); }
+  .smart-page[data-motion='lively'] .sm-stack:hover .sm-stack-2 { transform: rotate(8deg) translateX(6px); }
+  .smart-page[data-motion='lively'] .sm-pill:hover { transform: translateY(-1px); }
+  .smart-page[data-motion='lively'] .sm-pill:hover .sm-pill-icon { transform: translateX(3px); }
+  .smart-page[data-motion='lively'] .sm-strip { overflow: hidden; }
+  .smart-page[data-motion='lively'] .sm-strip-track[data-copy] { display: flex; }
+  .smart-page[data-motion='lively'] .sm-strip-rail { animation: sm-marquee var(--sm-strip-seconds, 32s) linear infinite; }
+  .smart-page[data-motion='lively'] .sm-strip:hover .sm-strip-rail,
+  .smart-page[data-motion='lively'] .sm-strip:active .sm-strip-rail { animation-play-state: paused; }
+  .smart-page[data-motion='lively'] .sm-count-digits { animation: sm-count-in 0.45s var(--sm-ease); }
+  .smart-page[data-motion='lively'] .sm-timeline-fill { transition: transform 0.15s linear; }
+  .smart-page[data-motion='lively'] .sm-step,
+  .smart-page[data-motion='lively'] .sm-step-dot { transition: color 0.4s ease, background-color 0.3s ease, border-color 0.3s ease; }
+  /* Menu cards rise in as they scroll into view, where the browser supports it (no script). */
+  @supports (animation-timeline: view()) {
+    .smart-page[data-motion='lively'] .sm-menu article { animation: sm-card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  }
+  .sm-reveal[data-reveal='pending'] { opacity: 0; transform: translateY(24px); }
+  .sm-reveal[data-reveal='in'] { opacity: 1; transform: none; transition: opacity 0.7s var(--sm-ease), transform 0.7s var(--sm-ease); }
+}
+@keyframes sm-rise-in { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+@keyframes sm-photo-in { from { opacity: 0; translate: 0 20px; scale: 0.95; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes sm-card-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes sm-count-in { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }

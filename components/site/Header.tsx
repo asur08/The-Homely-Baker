@@ -21,6 +21,7 @@ export function Header({ shop }: HeaderProps) {
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const lines = useTrayStore(shop.slug, (s) => s.lines);
   const openBox = useTrayStore(shop.slug, (s) => s.openBox);
 
@@ -33,6 +34,7 @@ export function Header({ shop }: HeaderProps) {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      setScrolled(y > 24);
       if (y > 100 && y > lastY + 8) {
         setHiddenOnScroll(true);
       } else if (y < lastY - 6 || y <= 80) {
@@ -56,6 +58,7 @@ export function Header({ shop }: HeaderProps) {
 
   return (
     <header
+      data-scrolled={String(scrolled)}
       className={`glass-bar fixed inset-x-0 top-0 z-40 border-b border-ink/12 transition-transform duration-200 ease-[var(--ease-out)] ${
         hiddenOnScroll && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
       }`}

@@ -4,7 +4,7 @@ import { resolveCancellationPolicy } from '@/lib/shop-builder';
 import { deliveryAreaFromShop, parseDeliveryArea, type DeliveryAreaDraft } from '@/lib/delivery-area-form';
 import { POLICY_PRESETS, ShopConfigSchema } from '@/lib/schemas';
 import { liveThemeId } from '@/lib/themes';
-import type { BoxDefinition, ShopConfig, ThemePresetName } from '@/lib/types';
+import type { BoxDefinition, ShopConfig, ShopMotion, ThemePresetName } from '@/lib/types';
 import type { PolicyChoice } from '@/components/signup/PolicyPicker';
 import type { SlotRow } from '@/components/kitchen/SettingsLists';
 
@@ -24,6 +24,8 @@ export interface SettingsForm {
   offerBox: boolean;
   listedInDirectory: boolean;
   themePreset: ThemePresetName;
+  /** How much the shop page moves (lib/shop-welcome.ts). */
+  motion: ShopMotion;
 }
 
 const DEFAULT_CUSTOM_BOX: BoxDefinition = {
@@ -58,6 +60,7 @@ export function formFromShop(shop: ShopConfig, pausedBanner: string, chime: bool
     listedInDirectory: shop.listedInDirectory !== false,
     // A retired design (Noir Velvet) shows as its light replacement, so saving keeps what the shop shows.
     themePreset: liveThemeId(shop.themePreset),
+    motion: shop.motion === 'calm' ? 'calm' : 'lively',
   };
 }
 
@@ -99,6 +102,7 @@ export function shopFromForm(shop: ShopConfig, f: SettingsForm): { config: ShopC
     boxes: f.offerBox ? (shop.boxes.length > 0 ? shop.boxes : [DEFAULT_CUSTOM_BOX]) : [],
     listedInDirectory: f.listedInDirectory,
     themePreset: f.themePreset,
+    motion: f.motion,
     ...(cancellation ? { policies: { cancellation } } : {}),
   };
   const parsed = ShopConfigSchema.safeParse(next);
